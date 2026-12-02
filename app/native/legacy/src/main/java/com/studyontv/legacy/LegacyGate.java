@@ -77,7 +77,7 @@ final class LegacyGate {
         root.addView(content, contentParams);
 
         TextView title = new TextView(context);
-        title.setText("学习时间已用完");
+        title.setText("Đã hết thời gian xem");
         title.setTextColor(Color.WHITE);
         title.setTextSize(34);
         title.setGravity(Gravity.CENTER);
@@ -94,7 +94,7 @@ final class LegacyGate {
         content.addView(messageView, messageParams);
 
         Button quiz = new Button(context);
-        quiz.setText("去答题（+5 分钟）");
+        quiz.setText("Làm bài (+5 phút)");
         quiz.setTextSize(20);
         quiz.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -110,7 +110,7 @@ final class LegacyGate {
         content.addView(quiz, quizParams);
 
         Button settings = new Button(context);
-        settings.setText("家长设置");
+        settings.setText("Cài đặt phụ huynh");
         settings.setTextSize(18);
         settings.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -122,7 +122,7 @@ final class LegacyGate {
         content.addView(settings, settingsParams);
 
         TextView note = new TextView(context);
-        note.setText("答题或家长解锁后自动恢复；按遥控器菜单键也可进入家长设置。");
+        note.setText("Tự mở khóa sau khi trả lời đúng hoặc phụ huynh mở khóa; nhấn nút Menu trên remote để vào cài đặt phụ huynh.");
         note.setTextColor(0xFF6B6B74);
         note.setTextSize(14);
         note.setGravity(Gravity.CENTER);

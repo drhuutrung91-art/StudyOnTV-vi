@@ -48,12 +48,21 @@ jobs:
         working-directory: app/native
         run: gradle assembleTvDebug assembleMobileDebug :parent:assembleDebug --no-daemon
 
-      - name: Collect APKs
+      - name: Collect Standard APKs
         run: |
           mkdir -p out-apks
           cp app/native/app/build/outputs/apk/tv/debug/app-tv-debug.apk out-apks/HocTruocXemSau-AndroidTV-vi.apk
           cp app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk out-apks/HocTruocXemSau-Mobile-vi.apk
           cp app/native/parent/build/outputs/apk/debug/parent-debug.apk out-apks/HocTruocXemSau-PhuHuynh-vi.apk
+
+      - name: Build Local-Only Offline APKs (Zero Internet)
+        working-directory: app/native
+        run: gradle assembleTvDebug assembleMobileDebug -PlocalOnly=true --no-daemon
+
+      - name: Collect Local-Only APKs
+        run: |
+          cp app/native/app/build/outputs/apk/tv/debug/app-tv-debug.apk out-apks/HocTruocXemSau-AndroidTV-Offline-vi.apk
+          cp app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk out-apks/HocTruocXemSau-Mobile-Offline-vi.apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4

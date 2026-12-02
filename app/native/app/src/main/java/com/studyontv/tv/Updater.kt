@@ -10,7 +10,7 @@ import org.json.JSONObject
  * 不再访问 GitHub 或第三方镜像；蒲公英失败时由更新页引导用户手动下载。
  */
 object Updater {
-    const val OWNER_REPO = "chadyi/StudyOnTV"
+    const val OWNER_REPO = "drhuutrung91-art/StudyOnTV-vi"
     val DEFAULT_MIRRORS = emptyList<String>()
     private const val CACHE_MS = 6L * 60 * 60 * 1000
 
@@ -176,23 +176,13 @@ object Updater {
             return null to log
         }
         UpdateDownload.cleanupObsoleteApk(ctx)
-        val current = currentVersion(ctx)
-        val started = System.currentTimeMillis()
-        var info: Info? = null
-        try {
-            info = Pgyer.info(ctx, current, currentVersionCode(ctx))
-            log.put(JSONObject().put("source", "Pgyer").put("ok", true).put("ms", System.currentTimeMillis() - started)
-                .put("message", if (info == null) "Hiện đang là phiên bản mới nhất" else "v" + info.latest))
-        } catch (e: Exception) {
-            Diag.error("Update", "Pgyer check failed", e)
-            log.put(JSONObject().put("source", "Pgyer").put("ok", false).put("ms", System.currentTimeMillis() - started)
-                .put("message", e.message?.take(160) ?: e.javaClass.simpleName))
-        }
-        Prefs.setUpdateInfo(ctx, info?.let { toJson(it).toString() } ?: "")
+        // Bản Việt hóa tắt tự động kiểm tra/tải bản cập nhật Pgyer tiếng Trung từ repo gốc
+        log.put(JSONObject().put("source", "StudyOnTV-vi").put("ok", true).put("ms", 0)
+            .put("message", "Bản Việt hóa chỉ cập nhật thủ công từ repo StudyOnTV-vi"))
+        Prefs.setUpdateInfo(ctx, "")
         Prefs.setUpdateCheckedAt(ctx, System.currentTimeMillis())
         Prefs.setUpdateLog(ctx, JSONObject().put("at", System.currentTimeMillis()).put("items", log).toString())
-        preDownloadIfNeeded(ctx, info)
-        return info to log
+        return null to log
     }
 
     fun toJson(info: Info): JSONObject = JSONObject()

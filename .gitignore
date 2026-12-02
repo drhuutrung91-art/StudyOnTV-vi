@@ -57,3 +57,5 @@ StudyOnTV-*.apk
 /.crash-local.json
 /.crash-reports/
 
+
+out-apks/

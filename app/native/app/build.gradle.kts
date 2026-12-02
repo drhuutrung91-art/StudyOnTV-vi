@@ -106,8 +106,7 @@ android {
 }
 
 dependencies {
-    // Bugly 崩溃上报（用户同意后才初始化，见 BuglyInit.kt）
-    implementation(files("libs/bugly-crashreport.aar"))
+    // Đã loại bỏ Tencent Bugly AAR để đảm bảo quyền riêng tư, không gửi log ra ngoài
     testImplementation("junit:junit:4.13.2")
 }
 

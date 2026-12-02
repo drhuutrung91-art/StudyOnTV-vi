@@ -34,22 +34,22 @@ public class LegacySettingsActivity extends Activity {
     private void askPin() {
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        input.setHint("默认 1234");
+        input.setHint("Mặc định 1234");
         new AlertDialog.Builder(this)
-                .setTitle("家长验证")
+                .setTitle("Xác minh phụ huynh")
                 .setView(input)
                 .setCancelable(false)
-                .setPositiveButton("进入", new DialogInterface.OnClickListener() {
+                .setPositiveButton("Vào", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface dialog, int which) {
                         if (input.getText().toString().equals(LegacyPrefs.pin(LegacySettingsActivity.this))) {
                             showForm();
                         } else {
-                            Toast.makeText(LegacySettingsActivity.this, "密码不正确", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(LegacySettingsActivity.this, "Sai mật khẩu", Toast.LENGTH_SHORT).show();
                             finish();
                         }
                     }
                 })
-                .setNegativeButton("取消", new DialogInterface.OnClickListener() {
+                .setNegativeButton("Hủy", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface dialog, int which) {
                         finish();
                     }
@@ -65,7 +65,7 @@ public class LegacySettingsActivity extends Activity {
         scroll.addView(root);
 
         TextView title = new TextView(this);
-        title.setText("旧版管控 · 家长设置");
+        title.setText("Quản lý bản cũ · Cài đặt phụ huynh");
         title.setTextSize(24);
         title.setGravity(Gravity.START);
         root.addView(title);
@@ -75,17 +75,17 @@ public class LegacySettingsActivity extends Activity {
         status.setPadding(0, dp(12), 0, dp(12));
         root.addView(status);
 
-        minutes = numberField(root, "每日可用分钟（0 表示立即拦截）", String.valueOf(LegacyPrefs.dailyMinutes(this)));
-        start = textField(root, "可用开始时间（HH:mm）", LegacyPrefs.windowStart(this));
-        end = textField(root, "可用结束时间（HH:mm）", LegacyPrefs.windowEnd(this));
+        minutes = numberField(root, "Số phút mỗi ngày (0 = khóa ngay)", String.valueOf(LegacyPrefs.dailyMinutes(this)));
+        start = textField(root, "Giờ bắt đầu cho phép (HH:mm)", LegacyPrefs.windowStart(this));
+        end = textField(root, "Giờ kết thúc cho phép (HH:mm)", LegacyPrefs.windowEnd(this));
 
         allDay = new CheckBox(this);
-        allDay.setText("全天可用");
+        allDay.setText("Cho phép cả ngày");
         allDay.setChecked(LegacyPrefs.allDay(this));
         root.addView(allDay);
 
         Button save = new Button(this);
-        save.setText("保存设置");
+        save.setText("Lưu cài đặt");
         save.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { save(); }
         });
@@ -93,24 +93,24 @@ public class LegacySettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button reset = new Button(this);
-        reset.setText("重置今日用量");
+        reset.setText("Đặt lại thời gian hôm nay");
         reset.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 LegacyPrefs.resetToday(LegacySettingsActivity.this);
                 refreshStatus();
-                Toast.makeText(LegacySettingsActivity.this, "已重置今日用量", Toast.LENGTH_SHORT).show();
+                Toast.makeText(LegacySettingsActivity.this, "Đã đặt lại thời gian hôm nay", Toast.LENGTH_SHORT).show();
             }
         });
         root.addView(reset, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Button unlock = new Button(this);
-        unlock.setText("临时解锁 30 分钟");
+        unlock.setText("Mở khóa tạm 30 phút");
         unlock.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 LegacyPrefs.setUnlockUntil(LegacySettingsActivity.this,
                         System.currentTimeMillis() + 30 * 60 * 1000L);
-                Toast.makeText(LegacySettingsActivity.this, "已解锁 30 分钟", Toast.LENGTH_SHORT).show();
+                Toast.makeText(LegacySettingsActivity.this, "Đã mở khóa 30 phút", Toast.LENGTH_SHORT).show();
                 finish();
             }
         });
@@ -118,9 +118,7 @@ public class LegacySettingsActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView note = new TextView(this);
-        note.setText("PoC 说明：每日用量按亮屏且不在本应用内的时长累计；"
-                + "Android 4.4 用 getRunningTasks 识别前台，Android 5.0+ 会退化为按本应用可见性估算。"
-                + "老系统无法真正阻止卸载。");
+        note.setText("Ghi chú: Thời gian sử dụng tính khi màn hình bật và không ở trong ứng dụng này; trên Android cũ không thể chặn gỡ cài đặt hoàn toàn.");
         note.setTextSize(13);
         note.setPadding(0, dp(20), 0, 0);
         root.addView(note);
@@ -159,29 +157,29 @@ public class LegacySettingsActivity extends Activity {
         try {
             limit = Integer.parseInt(minutes.getText().toString().trim());
         } catch (NumberFormatException error) {
-            Toast.makeText(this, "请输入有效的分钟数", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Vui lòng nhập số phút hợp lệ", Toast.LENGTH_SHORT).show();
             return;
         }
         if (limit < 0 || limit > 480) {
-            Toast.makeText(this, "分钟数需要在 0–480 之间", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Số phút phải nằm trong khoảng 0–480", Toast.LENGTH_SHORT).show();
             return;
         }
         String startText = start.getText().toString().trim();
         String endText = end.getText().toString().trim();
         if (!startText.matches("([01][0-9]|2[0-3]):[0-5][0-9]")
                 || !endText.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) {
-            Toast.makeText(this, "时间格式应为 HH:mm", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Định dạng giờ phải là HH:mm", Toast.LENGTH_SHORT).show();
             return;
         }
         if (!allDay.isChecked() && startText.equals(endText)) {
-            Toast.makeText(this, "开始与结束时间不能相同", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Giờ bắt đầu và kết thúc không được trùng nhau", Toast.LENGTH_SHORT).show();
             return;
         }
         LegacyPrefs.setDailyMinutes(this, limit);
         LegacyPrefs.setWindow(this, startText, endText);
         LegacyPrefs.setAllDay(this, allDay.isChecked());
         refreshStatus();
-        Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Đã lưu", Toast.LENGTH_SHORT).show();
     }
 
     private void refreshStatus() {
@@ -189,9 +187,9 @@ public class LegacySettingsActivity extends Activity {
         int used = (int) Math.ceil(LegacyPrefs.usedSeconds(this) / 60.0);
         long unlock = LegacyPrefs.unlockUntil(this);
         String extra = unlock > System.currentTimeMillis()
-                ? "；临时解锁剩余 " + Math.max(1, (unlock - System.currentTimeMillis()) / 60000L) + " 分钟"
+                ? "; mở khóa tạm còn " + Math.max(1, (unlock - System.currentTimeMillis()) / 60000L) + " phút"
                 : "";
-        status.setText("今日已用 " + used + " 分钟 / 上限 " + LegacyPrefs.dailyMinutes(this) + " 分钟" + extra);
+        status.setText("Hôm nay đã dùng " + used + " phút / giới hạn " + LegacyPrefs.dailyMinutes(this) + " phút" + extra);
     }
 
     @Override protected void onResume() {

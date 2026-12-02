@@ -27,8 +27,8 @@ object ReleaseApkFetcher {
     private const val MAX_REDIRECTS = 6
 
     private val MANIFEST_URLS = listOf(
-        "https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV@main/update.json",
-        "https://raw.githubusercontent.com/chadyi/StudyOnTV/main/update.json"
+        "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/update.json",
+        "https://raw.githubusercontent.com/drhuutrung91-art/StudyOnTV-vi/main/update.json"
     )
 
     data class ReleaseMeta(
@@ -42,11 +42,6 @@ object ReleaseApkFetcher {
 
     fun fetchLatestMeta(flavor: TvProvisioner.TargetFlavor): ReleaseMeta {
         val errors = ArrayList<String>()
-        try {
-            fetchFromPgyer(flavor)?.let { return it }
-        } catch (e: Exception) {
-            errors.add("Pgyer: ${e.message}")
-        }
         for (url in MANIFEST_URLS) {
             try {
                 fetchFromManifest(url, flavor)?.let { return it }
@@ -54,7 +49,7 @@ object ReleaseApkFetcher {
                 errors.add("${URL(url).host}: ${e.message}")
             }
         }
-        throw IOException("Lấy gói cài đặt thất bại, bạn có thể chọn «Gói cài đặt cục bộ»")
+        throw IOException("Hãy chọn «Gói cài đặt cục bộ» (file HocTruocXemSau-AndroidTV-vi.apk trên điện thoại) để cài đặt bản tiếng Việt cho TV")
     }
 
     private fun fetchFromPgyer(flavor: TvProvisioner.TargetFlavor): ReleaseMeta? {

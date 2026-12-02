@@ -118,13 +118,13 @@ public class LegacyService extends Service {
     private String gateMessage(long now) {
         if (!LegacyPrefs.inWindow(this, now)) {
             if (!LegacyPrefs.allDay(this)) {
-                return "当前不在可用时段（" + LegacyPrefs.windowStart(this) + "–"
-                        + LegacyPrefs.windowEnd(this) + "）";
+                return "Hiện chưa đến khung giờ được phép xem (" + LegacyPrefs.windowStart(this) + "–"
+                        + LegacyPrefs.windowEnd(this) + ")";
             }
         }
         int used = (int) Math.ceil(LegacyPrefs.usedSeconds(this) / 60.0);
         int limit = LegacyPrefs.dailyMinutes(this);
-        return "今日已用 " + used + " 分钟，上限 " + limit + " 分钟";
+        return "Hôm nay đã dùng " + used + " phút, giới hạn " + limit + " phút";
     }
 
     private boolean isScreenOn() {
@@ -195,8 +195,8 @@ public class LegacyService extends Service {
         }
         return new Notification.Builder(this)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("题了个题 · 旧版管控运行中")
-                .setContentText("正在检查前台应用与今日可用时间")
+                .setContentTitle("Học Trước Xem Sau · Bản cũ đang chạy")
+                .setContentText("Đang kiểm tra ứng dụng mở và thời gian sử dụng hôm nay")
                 .setContentIntent(pending)
                 .setOngoing(true)
                 .getNotification();
@@ -209,12 +209,12 @@ public class LegacyService extends Service {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null && manager.getNotificationChannel(CHANNEL) == null) {
                 manager.createNotificationChannel(new NotificationChannel(
-                        CHANNEL, "旧版管控", NotificationManager.IMPORTANCE_LOW));
+                        CHANNEL, "Quản lý bản cũ", NotificationManager.IMPORTANCE_LOW));
             }
             return new Notification.Builder(context, CHANNEL)
                     .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                    .setContentTitle("题了个题 · 旧版管控运行中")
-                    .setContentText("正在检查前台应用与今日可用时间")
+                    .setContentTitle("Học Trước Xem Sau · Bản cũ đang chạy")
+                    .setContentText("Đang kiểm tra ứng dụng mở và thời gian sử dụng hôm nay")
                     .setContentIntent(pending)
                     .setOngoing(true)
                     .build();
