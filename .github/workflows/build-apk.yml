@@ -1,0 +1,63 @@
+name: Build Vietnamese APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build TV, Mobile & Parent APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: parent-ui/package-lock.json
+
+      - name: Setup Gradle 8.14.3
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Install parent-ui dependencies
+        working-directory: parent-ui
+        run: npm ci
+
+      - name: Run repo-guard and TypeScript check
+        working-directory: parent-ui
+        run: npx tsc --noEmit && node repo-guard.mjs
+
+      - name: Build parent-ui into admin/
+        working-directory: parent-ui
+        run: npm run build
+
+      - name: Build Debug APKs (TV, Mobile, Parent)
+        working-directory: app/native
+        run: gradle assembleTvDebug assembleMobileDebug :parent:assembleDebug --no-daemon
+
+      - name: Collect APKs
+        run: |
+          mkdir -p out-apks
+          cp app/native/app/build/outputs/apk/tv/debug/app-tv-debug.apk out-apks/HocTruocXemSau-AndroidTV-vi.apk
+          cp app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk out-apks/HocTruocXemSau-Mobile-vi.apk
+          cp app/native/parent/build/outputs/apk/debug/parent-debug.apk out-apks/HocTruocXemSau-PhuHuynh-vi.apk
+
+      - name: Upload APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: StudyOnTV-Vietnamese-APKs
+          path: out-apks/*.apk
+          retention-days: 30

@@ -64,7 +64,7 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
     }
   }, [activeChildId, configSnapshot]);
 
-  // 失败后记住失败时的值，避免 isPending 变化触发同一个值反复自动重试（网络断开时每 0.8 秒弹一次错误）。
+  // Ghi nhớ giá trị khi thất bại để tránh thay đổi isPending kích hoạt thử lại liên tục (mất mạng cứ 0.8s lại hiện 1 thông báo lỗi).
   const failedSignature = useRef('');
   const validationToast = useRef('');
   const save = useMutation({
@@ -97,7 +97,7 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
           collectErrorMessages(form.formState.errors)[0]?.text;
         if (text && validationToast.current !== text) {
           validationToast.current = text;
-          toast.error('无法自动保存：' + text);
+          toast.error('Không thể tự động lưu: ' + text);
         }
       }
     }, 800);
@@ -150,7 +150,7 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
     <form
       onSubmit={form.handleSubmit(
         v => save.mutate(v),
-        () => toast.error('请检查设置中的输入'),
+        () => toast.error('Vui lòng kiểm tra lại dữ liệu nhập trong cài đặt'),
       )}
       className="rules-form space-y-5"
     >
@@ -159,7 +159,7 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <GraduationCap className="size-4 text-primary" />
-              运行模式
+              Chế độ vận hành
             </div>
             {statusNode}
           </div>
@@ -174,16 +174,16 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
               }`}
             >
               <div className="flex w-full items-center justify-between gap-2">
-                <span className="text-sm font-semibold">📚 只学习，不锁屏</span>
+                <span className="text-sm font-semibold">📚 Chỉ học, không khóa màn hình</span>
                 {!supervisionEnabled && (
                   <Badge variant="default" className="h-5 px-1.5 text-[11px]">
                     <Check className="me-0.5 size-3" />
-                    启用中
+                    Đang bật
                   </Badge>
                 )}
               </div>
               <span className="text-xs leading-5 text-muted-foreground">
-                不限制看电视，孩子随时打开刷题、背诵和复习错题
+                Không giới hạn xem TV, bé mở làm bài, ghi nhớ và ôn tập câu sai bất cứ lúc nào
               </span>
             </button>
             <button
@@ -196,16 +196,16 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
               }`}
             >
               <div className="flex w-full items-center justify-between gap-2">
-                <span className="text-sm font-semibold">⏳ 先答题，再看电视</span>
+                <span className="text-sm font-semibold">⏳ Làm bài trước, xem TV sau</span>
                 {supervisionEnabled && (
                   <Badge variant="default" className="h-5 px-1.5 text-[11px]">
                     <Check className="me-0.5 size-3" />
-                    启用中
+                    Đang bật
                   </Badge>
                 )}
               </div>
               <span className="text-xs leading-5 text-muted-foreground">
-                答对题赚取观看时间，到点自动弹题并限制每日时长
+                Trả lời đúng để kiếm thời gian xem, đến giờ tự động bật câu hỏi và giới hạn thời lượng mỗi ngày
               </span>
             </button>
           </div>
@@ -216,10 +216,10 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
         <TabsList className="flex w-full max-w-full flex-nowrap justify-start gap-1 overflow-x-auto sm:justify-center">
           {(
             [
-              ['task', '答题与奖励'],
-              ['scope', '出题范围与顺序'],
-              ['more', '复习与加练'],
-              ['time', supervisionEnabled ? '时间与防护' : '时间管控（未启用）'],
+              ['task', 'Làm bài & Thưởng'],
+              ['scope', 'Phạm vi & Thứ tự ra đề'],
+              ['more', 'Ôn tập & Luyện thêm'],
+              ['time', supervisionEnabled ? 'Thời gian & Bảo vệ' : 'Quản lý thời gian (Chưa bật)'],
             ] as const
           ).map(([id, label]) => (
             <TabsTrigger
@@ -272,7 +272,7 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
           />
         </TabsContent>
 
-        {/* forceMount：保持子组件状态稳定，按 data-state 隐藏非激活页签 */}
+        {/* forceMount: giữ trạng thái component con ổn định, ẩn tab chưa chọn theo data-state */}
         <TabsContent value="more" forceMount className="mt-0 space-y-5 data-[state=inactive]:hidden">
           <MemoryRulesTab
             form={form}

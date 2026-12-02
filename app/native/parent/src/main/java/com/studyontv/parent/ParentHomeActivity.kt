@@ -85,7 +85,7 @@ class ParentHomeActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         titleCol.addView(TextView(this).apply {
-            text = "题了个题 · 家长端"
+            text = "Học Trước Xem Sau · Phụ Huynh"
             textSize = 22f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(p.textPrimary)
@@ -117,20 +117,20 @@ class ParentHomeActivity : Activity() {
         val actionsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        scanBtn = ParentUi.secondaryButton(this, p, "扫描设备") {
+        scanBtn = ParentUi.secondaryButton(this, p, "Quét thiết bị") {
             triggerLanScan(silent = false)
         }.apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         actionsRow.addView(scanBtn)
         actionsRow.addView(ParentUi.spacer(this, heightDp = 1, widthDp = 8))
-        actionsRow.addView(ParentUi.secondaryButton(this, p, "添加设备") {
+        actionsRow.addView(ParentUi.secondaryButton(this, p, "Thêm thiết bị") {
             showManualAddDialog()
         }.apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
         actionsRow.addView(ParentUi.spacer(this, heightDp = 1, widthDp = 8))
-        actionsRow.addView(ParentUi.tintedButton(this, p.accentSoft, p.accentText, "无线安装") {
+        actionsRow.addView(ParentUi.tintedButton(this, p.accentSoft, p.accentText, "Cài không dây") {
             openAdbWizard(prefillIp = null, fixOnly = false)
         }.apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -144,7 +144,7 @@ class ParentHomeActivity : Activity() {
             setPadding(ParentUi.dp(this@ParentHomeActivity, 2), ParentUi.dp(this@ParentHomeActivity, 16), 0, ParentUi.dp(this@ParentHomeActivity, 8))
         }
         listHeader.addView(TextView(this).apply {
-            text = "设备"
+            text = "Thiết bị"
             textSize = 14f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(p.textPrimary)
@@ -167,7 +167,7 @@ class ParentHomeActivity : Activity() {
 
     private fun updateNetworkSubtitle() {
         val ips = LanNet.localPrivateIpv4Addresses()
-        subtitleView.text = if (ips.isNotEmpty()) "本机 ${ips.first()}" else "未连接 Wi-Fi"
+        subtitleView.text = if (ips.isNotEmpty()) "Máy này ${ips.first()}" else "Chưa kết nối Wi-Fi"
     }
 
     private fun checkAppUpdate() {
@@ -188,9 +188,9 @@ class ParentHomeActivity : Activity() {
     private fun triggerLanScan(silent: Boolean) {
         if (!scanning.compareAndSet(false, true)) return
         runOnUiThread {
-            scanBtn.text = "扫描中…"
+            scanBtn.text = "Đang quét…"
             scanBtn.isEnabled = false
-            scanStatusView.text = "扫描中…"
+            scanStatusView.text = "Đang quét…"
         }
         io.execute {
             try {
@@ -218,25 +218,25 @@ class ParentHomeActivity : Activity() {
                 runOnUiThread {
                     devices = merged
                     onlineIds = liveIds
-                    scanBtn.text = "扫描设备"
+                    scanBtn.text = "Quét thiết bị"
                     scanBtn.isEnabled = true
                     scanStatusView.text = when {
-                        liveIds.isNotEmpty() -> "在线 ${liveIds.size} 台"
-                        merged.isNotEmpty() -> "共 ${merged.size} 台"
+                        liveIds.isNotEmpty() -> "Trực tuyến ${liveIds.size}"
+                        merged.isNotEmpty() -> "Tổng ${merged.size}"
                         else -> ""
                     }
                     updateNetworkSubtitle()
                     renderDevices()
                     if (!silent && liveIds.isEmpty() && merged.isEmpty()) {
-                        Toast.makeText(this, "未发现设备，可手动添加或无线安装", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Không tìm thấy thiết bị, bạn có thể thêm thủ công hoặc cài không dây", Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 ParentDiag.warn("LanScan", "scan failed: ${e.javaClass.simpleName} ${e.message}")
                 runOnUiThread {
-                    scanBtn.text = "扫描设备"
+                    scanBtn.text = "Quét thiết bị"
                     scanBtn.isEnabled = true
-                    scanStatusView.text = "扫描中断"
+                    scanStatusView.text = "Quét bị gián đoạn"
                 }
             } finally {
                 scanning.set(false)
@@ -249,18 +249,18 @@ class ParentHomeActivity : Activity() {
         if (devices.isEmpty()) {
             val emptyCard = ParentUi.card(this, p, paddingDp = 16)
             emptyCard.addView(TextView(this).apply {
-                text = "暂无设备"
+                text = "Chưa có thiết bị"
                 textSize = 15f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(p.textPrimary)
             })
             emptyCard.addView(TextView(this).apply {
-                text = "在设备上打开「题了个题」后点「扫描设备」"
+                text = "Mở «Học Trước Xem Sau» trên thiết bị rồi nhấn «Quét thiết bị»"
                 textSize = 13f
                 setTextColor(p.textMuted)
                 setPadding(0, ParentUi.dp(this@ParentHomeActivity, 6), 0, ParentUi.dp(this@ParentHomeActivity, 12))
             })
-            emptyCard.addView(ParentUi.primaryButton(this, p, "无线安装 / 修权限") {
+            emptyCard.addView(ParentUi.primaryButton(this, p, "Cài không dây / Sửa quyền") {
                 openAdbWizard(prefillIp = null, fixOnly = false)
             })
             deviceListContainer.addView(emptyCard)
@@ -303,21 +303,21 @@ class ParentHomeActivity : Activity() {
         nameLine.addView(
             ParentUi.badge(
                 this,
-                if (isOnline) "在线" else "离线",
+                if (isOnline) "Trực tuyến" else "Ngoại tuyến",
                 if (isOnline) p.greenSoft else p.surfaceAlt,
                 if (isOnline) p.green else p.textMuted
             )
         )
         if (hasSession) {
             nameLine.addView(ParentUi.spacer(this, 1, 6))
-            nameLine.addView(ParentUi.badge(this, "已登录", p.accentSoft, p.accentText))
+            nameLine.addView(ParentUi.badge(this, "Đã đăng nhập", p.accentSoft, p.accentText))
         }
         titleWrap.addView(nameLine)
 
         val metaParts = ArrayList<String>()
         metaParts.add(dev.host)
         if (dev.version.isNotBlank()) metaParts.add("v${dev.version}")
-        if (dev.questions > 0) metaParts.add("${dev.questions} 题")
+        if (dev.questions > 0) metaParts.add("${dev.questions} câu")
         titleWrap.addView(TextView(this).apply {
             text = metaParts.joinToString(" · ")
             textSize = 12.5f
@@ -346,18 +346,18 @@ class ParentHomeActivity : Activity() {
         val btnRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        btnRow.addView(ParentUi.primaryButton(this, p, "进入后台") {
+        btnRow.addView(ParentUi.primaryButton(this, p, "Vào quản trị") {
             openDeviceConsole(dev)
         }.apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f)
         })
         btnRow.addView(ParentUi.spacer(this, 1, 8))
-        btnRow.addView(ParentUi.secondaryButton(this, p, "修权限") {
+        btnRow.addView(ParentUi.secondaryButton(this, p, "Sửa quyền") {
             openAdbWizard(prefillIp = dev.ip, fixOnly = true)
         })
         btnRow.addView(ParentUi.spacer(this, 1, 8))
-        btnRow.addView(ParentUi.secondaryButton(this, p, "复制网址") {
-            ParentUi.copyToClipboard(this, "StudyOnTV Admin URL", dev.adminUrl, "已复制 ${dev.adminUrl}")
+        btnRow.addView(ParentUi.secondaryButton(this, p, "Sao chép URL") {
+            ParentUi.copyToClipboard(this, "StudyOnTV Admin URL", dev.adminUrl, "Đã sao chép ${dev.adminUrl}")
         })
         card.addView(btnRow)
 
@@ -366,11 +366,11 @@ class ParentHomeActivity : Activity() {
 
     private fun showDeviceMenu(anchor: View, dev: DeviceStore.SavedDevice) {
         val menu = PopupMenu(this, anchor)
-        menu.menu.add(0, 1, 0, if (dev.pinned) "取消置顶" else "置顶")
-        menu.menu.add(0, 2, 1, "刷新状态")
-        menu.menu.add(0, 3, 2, "重装 / 升级")
-        if (DeviceStore.hasSessionToken(this, dev.id)) menu.menu.add(0, 5, 3, "退出登录")
-        menu.menu.add(0, 4, 4, "移除")
+        menu.menu.add(0, 1, 0, if (dev.pinned) "Bỏ ghim" else "Ghim lên đầu")
+        menu.menu.add(0, 2, 1, "Làm mới trạng thái")
+        menu.menu.add(0, 3, 2, "Cài lại / Nâng cấp")
+        if (DeviceStore.hasSessionToken(this, dev.id)) menu.menu.add(0, 5, 3, "Đăng xuất")
+        menu.menu.add(0, 4, 4, "Xóa")
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 1 -> {
@@ -382,7 +382,7 @@ class ParentHomeActivity : Activity() {
                 5 -> {
                     DeviceStore.saveSessionToken(this, dev.id, "")
                     renderDevices()
-                    Toast.makeText(this, "已退出登录", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Đã đăng xuất", Toast.LENGTH_SHORT).show()
                 }
                 4 -> {
                     devices = DeviceStore.remove(this, dev.id)
@@ -401,21 +401,21 @@ class ParentHomeActivity : Activity() {
             setPadding(pad, ParentUi.dp(this@ParentHomeActivity, 10), pad, 0)
         }
         val input = EditText(this).apply {
-            hint = if (BuildConfig.LOCAL_ONLY) "192.168.1.88" else "IP 或域名，如 192.168.1.88"
+            hint = if (BuildConfig.LOCAL_ONLY) "192.168.1.88" else "IP hoặc tên miền, VD: 192.168.1.88"
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             isSingleLine = true
         }
         container.addView(input)
 
         AlertDialog.Builder(this)
-            .setTitle("添加设备")
+            .setTitle("Thêm thiết bị")
             .setView(container)
-            .setNegativeButton("取消", null)
-            .setPositiveButton("连接") { _, _ ->
+            .setNegativeButton("Hủy", null)
+            .setPositiveButton("Kết nối") { _, _ ->
                 val raw = input.text?.toString().orEmpty().trim()
                 val parsed = LanNet.parseManualHost(raw, LanNet.DEFAULT_HTTP_PORT)
                 if (parsed == null) {
-                    val tip = if (BuildConfig.LOCAL_ONLY) "仅支持局域网 IP" else "请输入有效 IP 或域名"
+                    val tip = if (BuildConfig.LOCAL_ONLY) "Chỉ hỗ trợ IP mạng LAN" else "Vui lòng nhập IP hoặc tên miền hợp lệ"
                     Toast.makeText(this, tip, Toast.LENGTH_SHORT).show()
                 } else {
                     probeSingleHost(parsed.baseUrl, openOnSuccess = true)
@@ -426,7 +426,7 @@ class ParentHomeActivity : Activity() {
 
     private fun probeSingleHost(rawHost: String, openOnSuccess: Boolean) {
         val parsed = LanNet.parseManualHost(rawHost, LanNet.DEFAULT_HTTP_PORT) ?: return
-        Toast.makeText(this, "正在连接 ${parsed.host}…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Đang kết nối tới ${parsed.host}…", Toast.LENGTH_SHORT).show()
         io.execute {
             val found = LanNet.probeHelloTarget(parsed, timeoutMs = 4000)
             runOnUiThread {
@@ -434,14 +434,14 @@ class ParentHomeActivity : Activity() {
                     devices = DeviceStore.recordDiscovered(this, listOf(found))
                     onlineIds = onlineIds + found.id
                     renderDevices()
-                    Toast.makeText(this, "已连上「${found.name}」", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Đã kết nối tới «${found.name}»", Toast.LENGTH_SHORT).show()
                     if (openOnSuccess) {
                         devices.firstOrNull { it.id == found.id }?.let { openDeviceConsole(it) }
                     }
                 } else {
                     Toast.makeText(
                         this,
-                        "连不上 ${parsed.host}，请确认设备已打开「题了个题」",
+                        "Không thể kết nối tới ${parsed.host}, vui lòng xác nhận thiết bị đã mở «Học Trước Xem Sau»",
                         Toast.LENGTH_LONG
                     ).show()
                 }

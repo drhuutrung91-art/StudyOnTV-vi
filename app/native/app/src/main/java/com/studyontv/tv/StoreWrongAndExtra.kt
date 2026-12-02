@@ -85,7 +85,7 @@ internal fun LocalStore.listWrongQuestionsImpl(
     }
     if (!bank.isNullOrBlank()) {
         val b = bank.trim()
-        if (b == "默认题库") {
+        if (b == "Bộ đề mặc định") {
             where.append(" AND (questions.bank=? OR questions.bank='')")
         } else {
             where.append(" AND questions.bank=?")
@@ -117,7 +117,7 @@ internal fun LocalStore.listWrongQuestionsImpl(
             val tip = c.getString(c.getColumnIndexOrThrow("tip")) ?: ""
             val subj = c.getString(c.getColumnIndexOrThrow("subject")) ?: ""
             val lvl = c.getString(c.getColumnIndexOrThrow("level")) ?: ""
-            val bankName = (c.getString(c.getColumnIndexOrThrow("bank")) ?: "").ifBlank { full.optString("bank").ifBlank { "默认题库" } }
+            val bankName = (c.getString(c.getColumnIndexOrThrow("bank")) ?: "").ifBlank { full.optString("bank").ifBlank { "Bộ đề mặc định" } }
             val type = (c.getString(c.getColumnIndexOrThrow("type")) ?: "").ifBlank { full.optString("type").ifBlank { "single" } }
             full.put("a", options).put("k", k).put("type", type)
             val answered = c.getInt(c.getColumnIndexOrThrow("answered_count"))

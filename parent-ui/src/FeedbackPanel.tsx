@@ -15,15 +15,15 @@ import {api} from './api';
 const lines=(v:string)=>v.split('\n').map(s=>s.trim()).filter(Boolean);
 const phraseError=(items:string[])=>{
  const long=items.findIndex(s=>s.length>40);
- if(long>=0)return `第 ${long+1} 句超过 40 个字`;
- return items.length>30?'最多填写 30 句':'';
+ if(long>=0)return `Câu thứ ${long+1} vượt quá 40 ký tự`;
+ return items.length>30?'Tối đa 30 câu':'';
 };
 const themes=[
- {id:'dark',name:'深色',note:'推荐 · 适合晚上和客厅',bg:'#141414',card:'#222222',text:'#E8E8E8',focus:'#2A2A2A',ring:'rgba(229,229,229,.72)'},
- {id:'light',name:'浅色',note:'适合白天明亮的房间',bg:'#F4F4F4',card:'#FFFFFF',text:'#1E1E1E',focus:'#FFFFFF',ring:'rgba(30,30,30,.5)'},
- {id:'system',name:'跟随系统',note:'跟随电视的深色模式设置',bg:'linear-gradient(135deg,#141414 50%,#F4F4F4 50%)',card:'#999999',text:'#999999',focus:'#B3B3B3',ring:'rgba(120,120,120,.7)'}];
+ {id:'dark',name:'Tối',note:'Khuyên dùng · Phù hợp buổi tối và phòng khách',bg:'#141414',card:'#222222',text:'#E8E8E8',focus:'#2A2A2A',ring:'rgba(229,229,229,.72)'},
+ {id:'light',name:'Sáng',note:'Phù hợp phòng sáng ban ngày',bg:'#F4F4F4',card:'#FFFFFF',text:'#1E1E1E',focus:'#FFFFFF',ring:'rgba(30,30,30,.5)'},
+ {id:'system',name:'Theo hệ thống',note:'Theo chế độ tối của TV',bg:'linear-gradient(135deg,#141414 50%,#F4F4F4 50%)',card:'#999999',text:'#999999',focus:'#B3B3B3',ring:'rgba(120,120,120,.7)'}];
 
-/** 答题反馈（参考多邻国）：答完在题目下方显示结果和鼓励语，孩子按“继续”进入下一题 */
+/** Phản hồi trả lời (kiểu Duolingo): hiển thị kết quả và lời khích lệ bên dưới câu hỏi, bé bấm "Tiếp tục" để sang câu kế tiếp */
 export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:number}){
  const client=useQueryClient();
  const config=state?.config;
@@ -31,7 +31,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
  const [saved,setSaved]=useState(false),[saveError,setSaveError]=useState(''),[failedSignature,setFailedSignature]=useState('');
  const praiseItems=lines(praise),encourageItems=lines(encourage);
  const seconds=Number(auto);
- const autoError=auto.trim()===''||!Number.isInteger(seconds)||seconds<0||seconds>30?'请输入 0–30 的整数':'';
+ const autoError=auto.trim()===''||!Number.isInteger(seconds)||seconds<0||seconds>30?'Vui lòng nhập số nguyên từ 0–30':'';
  const praiseError=phraseError(praiseItems),encourageError=phraseError(encourageItems);
  const valid=!autoError&&!praiseError&&!encourageError;
  const payload={praisePhrases:praiseItems,encouragePhrases:encourageItems,autoNextSeconds:seconds};
@@ -39,7 +39,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
  const latestSignature=useRef(signature);
  latestSignature.current=signature;
  useEffect(()=>{if(config&&!dirty){setPraise((config.praisePhrases||[]).join('\n'));setEncourage((config.encouragePhrases||[]).join('\n'));setAuto(String(config.autoNextSeconds??0));}},[config]);
- const theme=useMutation({mutationFn:(id:string)=>api('/api/config','PUT',{theme:id}),onSuccess:()=>{client.invalidateQueries({queryKey:['state',sessionId]});toast.success('外观已应用，电视画面几秒内会更新');},onError:(e:any)=>toast.error(e.message)});
+ const theme=useMutation({mutationFn:(id:string)=>api('/api/config','PUT',{theme:id}),onSuccess:()=>{client.invalidateQueries({queryKey:['state',sessionId]});toast.success('Đã áp dụng giao diện, màn hình TV sẽ cập nhật sau vài giây');},onError:(e:any)=>toast.error(e.message)});
  const save=useMutation({
   mutationFn:(body:typeof payload)=>api('/api/config','PUT',body),
   onMutate:()=>setSaveError(''),
@@ -47,7 +47,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
    if(latestSignature.current===JSON.stringify(body)){setDirty(false);setSaved(true);setFailedSignature('');}
    client.invalidateQueries({queryKey:['state',sessionId]});
   },
-  onError:(e:any,body)=>{setSaveError(e.message||'自动保存失败，请重试');setFailedSignature(JSON.stringify(body));}
+  onError:(e:any,body)=>{setSaveError(e.message||'Tự động lưu thất bại, vui lòng thử lại');setFailedSignature(JSON.stringify(body));}
  });
  useEffect(()=>{
   if(!dirty||!valid||save.isPending||failedSignature===signature)return;
@@ -60,13 +60,13 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
  const current=['dark','light','system'].includes(config?.theme)?config.theme:'dark';
 
  return <section className="space-y-2">
-  <SectionHeading icon={MessageCircleHeart} title="界面与反馈" action={<SaveStatus state={saveState}/>}/>
+  <SectionHeading icon={MessageCircleHeart} title="Giao diện & phản hồi" action={<SaveStatus state={saveState}/>}/>
   <Card className="gap-0 overflow-hidden py-0 shadow-xs">
   <CardContent className="px-4 sm:px-5">
    <ItemGroup className="divide-y divide-border/60">
     <Item size="sm" className="flex-col items-stretch rounded-none px-0 py-4">
      <FieldSet className="gap-3">
-     <FieldLegend variant="label" className="mb-0">电视学习页外观</FieldLegend>
+     <FieldLegend variant="label" className="mb-0">Giao diện trang học trên TV</FieldLegend>
      <div className="grid grid-cols-3 gap-2">
       {themes.map(t=>{
        const on=current===t.id;
@@ -83,20 +83,20 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
     </Item>
     <Item size="sm" className="rounded-none px-0 py-4" data-invalid={!!autoError}>
      <ItemContent>
-      <ItemTitle>进入下一题</ItemTitle>
-      <ItemDescription className="text-xs">0 表示由孩子手动选择“继续”。</ItemDescription>
+      <ItemTitle>Sang câu tiếp theo</ItemTitle>
+      <ItemDescription className="text-xs">0 nghĩa là bé tự bấm "Tiếp tục" thủ công.</ItemDescription>
       <FieldError>{autoError}</FieldError>
      </ItemContent>
-     <div className="flex items-center gap-2"><Input aria-label="自动下一题秒数" aria-invalid={!!autoError} className="h-8 w-16 text-center" type="number" min={0} max={30} value={auto} onChange={e=>change(setAuto,e.target.value)}/><span className="text-xs text-muted-foreground">秒后自动</span></div>
+     <div className="flex items-center gap-2"><Input aria-label="Số giây tự động sang câu tiếp theo" aria-invalid={!!autoError} className="h-8 w-16 text-center" type="number" min={0} max={30} value={auto} onChange={e=>change(setAuto,e.target.value)}/><span className="text-xs text-muted-foreground">giây tự chuyển</span></div>
     </Item>
     <div className="grid gap-4 py-4 sm:grid-cols-2">
       <Field data-invalid={!!praiseError}>
-       <FieldLabel htmlFor="feedback-praise">答对时（每行一句，随机显示）</FieldLabel>
+       <FieldLabel htmlFor="feedback-praise">Khi trả lời đúng (mỗi dòng một câu, hiện ngẫu nhiên)</FieldLabel>
        <Textarea id="feedback-praise" aria-invalid={!!praiseError} className="min-h-24 resize-y" rows={4} value={praise} onChange={e=>change(setPraise,e.target.value)}/>
        <FieldError>{praiseError}</FieldError>
       </Field>
       <Field data-invalid={!!encourageError}>
-       <FieldLabel htmlFor="feedback-encourage">答错时（之后会显示正确答案）</FieldLabel>
+       <FieldLabel htmlFor="feedback-encourage">Khi trả lời sai (sau đó sẽ hiện đáp án đúng)</FieldLabel>
        <Textarea id="feedback-encourage" aria-invalid={!!encourageError} className="min-h-24 resize-y" rows={4} value={encourage} onChange={e=>change(setEncourage,e.target.value)}/>
        <FieldError>{encourageError}</FieldError>
       </Field>
@@ -104,7 +104,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
     {saveError&&<div className="py-3"><FieldError>{saveError}</FieldError></div>}
    </ItemGroup>
    <div className="flex justify-end gap-2 border-t py-3">
-    <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={restoreDefaults}>恢复默认</Button>
+    <Button type="button" variant="ghost" size="sm" disabled={save.isPending} onClick={restoreDefaults}>Khôi phục mặc định</Button>
    </div>
   </CardContent>
  </Card>

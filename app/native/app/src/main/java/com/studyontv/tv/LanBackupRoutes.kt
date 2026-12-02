@@ -62,8 +62,8 @@ internal fun LanServer.registerBackupRoutes() {
                 400,
                 err("invalid_host").put(
                     "message",
-                    if (LocalOnlyGuard.enabled) "仅本地隐私版只支持局域网私有 IPv4 地址（10.x / 172.16-31.x / 192.168.x）及合法端口（1024–65535）"
-                    else "请输入有效的设备 IP 或域名（如 192.168.1.20:8099、100.64.x.x 或 https://tv.example.com）"
+                    if (LocalOnlyGuard.enabled) "Phiên bản riêng tư cục bộ chỉ hỗ trợ địa chỉ IPv4 mạng LAN riêng tư (10.x / 172.16-31.x / 192.168.x) và cổng hợp lệ (1024–65535)"
+                    else "Vui lòng nhập IP hoặc tên miền thiết bị hợp lệ (như 192.168.1.20:8099, 100.64.x.x hoặc https://tv.example.com)"
                 )
             )
         val probed = probePeerHello(parsed)
@@ -72,7 +72,7 @@ internal fun LanServer.registerBackupRoutes() {
                 .put("ok", false)
                 .put("online", false)
                 .put("host", parsed.host)
-                .put("message", "无法连接该设备，请确认设备已开机且网络可达"))
+                .put("message", "Không thể kết nối tới thiết bị này, vui lòng xác nhận thiết bị đã bật và mạng thông suốt"))
         }
         PeerDiscovery.recordProbedPeer(probed)
         val peerJson = probed.toJson()
@@ -92,7 +92,7 @@ internal fun LanServer.registerBackupRoutes() {
     router.post("/api/peers/sync") { ctx ->
         val input = JSONObject(ctx.body)
         val targets = input.optJSONArray("targets")
-        require(targets != null && targets.length() in 1..20) { "请选择 1–20 台目标设备" }
+        require(targets != null && targets.length() in 1..20) { "Vui lòng chọn từ 1–20 thiết bị đích" }
         val scopesRaw = mutableListOf<String>()
         input.optJSONArray("scopes")?.let { arr ->
             for (i in 0 until arr.length()) {
@@ -101,9 +101,9 @@ internal fun LanServer.registerBackupRoutes() {
             }
         }
         val scopes = LocalStore.normalizeSyncScopes(scopesRaw)
-        require(scopes.isNotEmpty()) { "请至少选择一项需要同步的内容" }
+        require(scopes.isNotEmpty()) { "Vui lòng chọn ít nhất một nội dung cần đồng bộ" }
         val mode = input.optString("mode", "merge").trim().lowercase(Locale.US)
-        require(mode in listOf("merge", "replace")) { "同步模式仅支持 merge 或 replace" }
+        require(mode in listOf("merge", "replace")) { "Chế độ đồng bộ chỉ hỗ trợ merge hoặc replace" }
         val defaultPassword = input.optString("defaultPassword", "")
 
         DeviceRuntime.learning.flushUsage()
@@ -125,8 +125,8 @@ internal fun LanServer.registerBackupRoutes() {
                     .put("ok", false)
                     .put(
                         "message",
-                        if (LocalOnlyGuard.enabled) "仅本地隐私版只支持局域网私有 IPv4 地址及合法端口（1024–65535）"
-                        else "目标设备地址格式无效"
+                        if (LocalOnlyGuard.enabled) "Phiên bản riêng tư cục bộ chỉ hỗ trợ địa chỉ IPv4 mạng LAN riêng tư và cổng hợp lệ (1024–65535)"
+                        else "Định dạng địa chỉ thiết bị đích không hợp lệ"
                     ))
                 continue
             }
@@ -136,7 +136,7 @@ internal fun LanServer.registerBackupRoutes() {
                     .put("host", parsed.host)
                     .put("name", Prefs.deviceName(context))
                     .put("ok", false)
-                    .put("message", "无需同步到当前本机设备"))
+                    .put("message", "Không cần đồng bộ tới chính thiết bị hiện tại"))
                 continue
             }
             val knownPeer = PeerDiscovery.listPeers().firstOrNull { it.ip == parsed.ip && it.port == parsed.port }
@@ -148,7 +148,7 @@ internal fun LanServer.registerBackupRoutes() {
                     .put("host", parsed.host)
                     .put("name", targetName)
                     .put("ok", false)
-                    .put("message", "需要输入该台设备的管理密码"))
+                    .put("message", "Cần nhập mật khẩu quản trị của thiết bị này"))
                 continue
             }
             val syncResult = syncToPeer(parsed, targetName, password, scopedPayload, scopes, mode)
@@ -217,14 +217,14 @@ private fun syncToPeer(
         .put("host", target.host)
         .put("name", resolvedName)
         .put("ok", false)
-        .put("message", "无法连接目标设备，请确认设备已开机且在同一局域网")
+        .put("message", "Không thể kết nối thiết bị đích, vui lòng xác nhận thiết bị đã bật và cùng mạng LAN")
 
     if (authResp.first == 401) {
         return JSONObject()
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", "管理密码错误，需要输入该台设备的管理密码")
+            .put("message", "Mật khẩu quản trị sai, cần nhập mật khẩu quản trị của thiết bị này")
     }
     if (authResp.first !in 200..299) {
         val remoteMsg = try { JSONObject(authResp.second).optString("message") } catch (_: Exception) { "" }
@@ -232,7 +232,7 @@ private fun syncToPeer(
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", remoteMsg.ifBlank { "目标设备鉴权失败（HTTP ${authResp.first}）" })
+            .put("message", remoteMsg.ifBlank { "Xác thực thiết bị đích thất bại (HTTP ${authResp.first})" })
     }
     val remoteToken = try { JSONObject(authResp.second).optString("token") } catch (_: Exception) { "" }
     if (remoteToken.isBlank()) {
@@ -240,7 +240,7 @@ private fun syncToPeer(
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", "目标设备未返回有效会话令牌")
+            .put("message", "Thiết bị đích không trả về mã phiên hợp lệ")
     }
 
     val restoreBody = JSONObject()
@@ -260,7 +260,7 @@ private fun syncToPeer(
         .put("host", target.host)
         .put("name", resolvedName)
         .put("ok", false)
-        .put("message", "同步传输中断，请稍后重试")
+        .put("message", "Quá trình truyền đồng bộ bị gián đoạn, vui lòng thử lại sau")
 
     if (restoreResp.first !in 200..299) {
         val remoteMsg = try { JSONObject(restoreResp.second).optString("message") } catch (_: Exception) { "" }
@@ -268,7 +268,7 @@ private fun syncToPeer(
             .put("host", target.host)
             .put("name", resolvedName)
             .put("ok", false)
-            .put("message", remoteMsg.ifBlank { "目标设备同步失败（HTTP ${restoreResp.first}）" })
+            .put("message", remoteMsg.ifBlank { "Đồng bộ thiết bị đích thất bại (HTTP ${restoreResp.first})" })
     }
     val restoredJson = try { JSONObject(restoreResp.second) } catch (_: Exception) { JSONObject() }
     val syncedQ = restoredJson.optInt("syncedQuestions", restoredJson.optInt("questions", 0))

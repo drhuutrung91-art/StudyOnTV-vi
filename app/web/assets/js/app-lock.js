@@ -11,69 +11,69 @@
     app.show('lock'); state.round = null; app.clearRound();
     if (reason === 'feedback') { app.start(); return; }
     if (reason === 'rest') {
-      app.icon($('lockIcon'), 'clock'); $('lockTitle').textContent = '休息一下';
-      $('lockDesc').textContent = '还需休息 ' + Math.ceil((state.learning.restSeconds || 0) / 60) + ' 分钟';
-      $('lockNote').textContent = '休息结束后继续原有学习计划，余额和每日额度不会重置'; $('lockActions').innerHTML = ''; app.focusDefault(); return;
+      app.icon($('lockIcon'), 'clock'); $('lockTitle').textContent = 'Nghỉ ngơi một chút';
+      $('lockDesc').textContent = 'Cần nghỉ thêm ' + Math.ceil((state.learning.restSeconds || 0) / 60) + ' phút';
+      $('lockNote').textContent = 'Sau khi nghỉ xong sẽ tiếp tục kế hoạch học, số dư và hạn mức ngày không bị đặt lại'; $('lockActions').innerHTML = ''; app.focusDefault(); return;
     }
     if (reason === 'settings') {
       app.icon($('lockIcon'), 'hourglass');
-      $('lockTitle').textContent = '管控期间暂不能打开系统设置';
-      $('lockDesc').textContent = '家长验证管理密码后可临时进入设置 2 分钟，或返回继续。';
+      $('lockTitle').textContent = 'Không thể mở cài đặt hệ thống khi đang kiểm soát';
+      $('lockDesc').textContent = 'Phụ huynh xác nhận mật khẩu quản lý để vào cài đặt tạm trong 2 phút, hoặc quay lại học tiếp.';
       $('lockNote').textContent = '';
-      $('lockActions').innerHTML = '<button class="btn btn-primary focusable" data-action="return-learning">返回学习页</button>' +
-        (app.canUnlockSettings() ? '<button class="btn btn-ghost focusable" data-action="settings-unlock">家长验证进入设置</button>' : '');
+      $('lockActions').innerHTML = '<button class="btn btn-primary focusable" data-action="return-learning">Quay lại trang học</button>' +
+        (app.canUnlockSettings() ? '<button class="btn btn-ghost focusable" data-action="settings-unlock">Phụ huynh xác nhận vào cài đặt</button>' : '');
       appendUnlockButton();
       app.focusDefault(); return;
     }
     if (reason === 'locked') {
       var ov = state.learning.override || {};
       app.icon($('lockIcon'), 'lock');
-      $('lockTitle').textContent = '家长已暂停使用';
-      $('lockDesc').textContent = ov.remainingSeconds > 0 ? app.left2(ov.remainingSeconds) + '后自动恢复' : '需要使用时，请找家长解锁';
+      $('lockTitle').textContent = 'Phụ huynh đã tạm dừng sử dụng';
+      $('lockDesc').textContent = ov.remainingSeconds > 0 ? 'Tự động khôi phục sau ' + app.left2(ov.remainingSeconds) : 'Khi cần sử dụng, vui lòng nhờ phụ huynh mở khóa';
       $('lockNote').textContent = '';
       $('lockActions').innerHTML = '';
       appendUnlockButton();
       app.focusDefault(); return;
     }
     app.icon($('lockIcon'), reason === 'schedule' ? 'clock' : 'hourglass');
-    $('lockTitle').textContent = reason === 'schedule' ? '还没到可用时间' : reason === 'rounds' ? '今天的任务已全部完成' : reason === 'quota' ? '今天的使用时间已用完' : '使用时间到了';
+    $('lockTitle').textContent = reason === 'schedule' ? 'Chưa đến giờ được phép dùng' : reason === 'rounds' ? 'Đã hoàn thành toàn bộ nhiệm vụ hôm nay' : reason === 'quota' ? 'Đã dùng hết thời gian hôm nay' : 'Đã hết thời gian sử dụng';
     var when = '';
     if (state.learning.nextAvailableAt) {
-      // 服务端按家长设置的时区算好文案，设备时区不对时也能和规则对得上
+      // Server formats the text in the parent's timezone when available.
       when = state.learning.nextAtText || '';
       if (!when) {
-        // 和服务端同一个口径：今明两天说「今天 / 明天」，再远显示日期（Issue #147）
+        // Fallback formatting: Today / Tomorrow / Day/Month HH:mm.
         var date = new Date(state.learning.nextAvailableAt);
         var hm = ('0' + date.getHours()).slice(-2) + ':' + ('0' + date.getMinutes()).slice(-2);
         var today = new Date(); today.setHours(0, 0, 0, 0);
         var days = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - today) / 86400000);
-        when = days === 0 ? '今天 ' + hm : days === 1 ? '明天 ' + hm : (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日 ' + hm;
+        when = days === 0 ? 'Hôm nay ' + hm : days === 1 ? 'Ngày mai ' + hm : date.getDate() + '/' + (date.getMonth() + 1) + ' ' + hm;
       }
     }
-    $('lockDesc').textContent = when ? '下次可用：' + when : reason === 'timeup' ? '完成学习任务后才能使用设备' : '现在暂不可用';
-    $('lockNote').textContent = state.config.allDay ? '' : (app.scheduleText() ? '可用时段 ' + app.scheduleText() : '');
+    $('lockDesc').textContent = when ? 'Lần mở tiếp theo: ' + when : reason === 'timeup' ? 'Hoàn thành nhiệm vụ học tập rồi mới dùng tiếp thiết bị' : 'Hiện chưa thể sử dụng';
+    $('lockNote').textContent = state.config.allDay ? '' : (app.scheduleText() ? 'Khung giờ cho phép: ' + app.scheduleText() : '');
     if (reason === 'timeup' && (state.children || []).length > 1) {
-      // 多个孩子时用「开始学习 · 名字」代替「开始答题」：谁开始就记在谁头上
+      // With multiple children, show child chooser buttons so progress tracks per child.
       $('lockActions').innerHTML = '';
       app.appendChildChooser(true);
-      $('lockNote').textContent = '选择自己的名字开始，进度和使用时间按人分开记录';
+      $('lockNote').textContent = 'Chọn tên của mình để bắt đầu, tiến độ và thời gian được tính riêng từng bé';
     } else {
-      $('lockActions').innerHTML = reason === 'timeup' ? '<button class="btn btn-primary focusable" data-action="start-quiz">开始答题</button>' : '';
+      $('lockActions').innerHTML = reason === 'timeup' ? '<button class="btn btn-primary focusable" data-action="start-quiz">Bắt đầu làm bài</button>' : '';
     }
     appendUnlockButton();
     app.focusDefault();
   }
 
   /**
-   * 锁定页的「家长验证解锁」（Issue #201）：家长直接用遥控器输密码临时解锁 30 分钟，
-   * 不必再切到手机面板。只有家长在设置里打开 allowQuizUnlock 才显示，默认关闭。
+   * Parent verification unlock on the lock screen (temporary 30-min unlock via TV remote).
+   * Shown only when allowQuizUnlock is enabled in settings.
    */
   function appendUnlockButton() {
     if (!state.config.allowQuizUnlock || !app.canUnlock()) return;
     var button = document.createElement('button');
     button.className = 'btn btn-ghost focusable';
     button.setAttribute('data-action', 'parent-unlock');
-    button.textContent = '家长验证解锁';
+    button.textContent = 'Phụ huynh xác nhận mở khóa';
     $('lockActions').appendChild(button);
   }
 
@@ -94,7 +94,7 @@
       if (urlEl.tagName === 'A') urlEl.setAttribute('href', localUrl);
     }
     if (!lanUrl) {
-      $('pairQr').textContent = '未连接 WiFi，可在本机直接打开管理面板';
+      $('pairQr').textContent = 'Chưa kết nối Wi-Fi, bạn có thể mở trực tiếp trang quản lý trên máy này';
     } else {
       var qr = window.qrcode(0, 'M'); qr.addData(lanUrl); qr.make(); $('pairQr').innerHTML = qr.createImgTag(8, 8);
     }
@@ -107,18 +107,18 @@
 
   function copyPairUrl() {
     var copyTarget = state.pairUrl || state.pairLocalUrl || '';
-    if (!copyTarget) { app.toast('暂无可复制的地址'); return; }
+    if (!copyTarget) { app.toast('Chưa có địa chỉ để sao chép'); return; }
     var copied = app.nativeCall('copyText', [copyTarget]);
-    if (copied === true) app.toast('已复制地址：' + copyTarget);
-    else app.toast('复制失败，请手动输入地址');
+    if (copied === true) app.toast('Đã sao chép địa chỉ: ' + copyTarget);
+    else app.toast('Sao chép thất bại, vui lòng tự nhập địa chỉ');
   }
 
   function requestParentUnlock() {
-    if (!app.canUnlock()) { app.toast('当前设备不支持密码解锁'); return; }
+    if (!app.canUnlock()) { app.toast('Thiết bị hiện tại chưa hỗ trợ mở khóa bằng mật khẩu'); return; }
     state.unlockPending = true;
     state.unlockPendingAt = Date.now();
     var pendingAt = state.unlockPendingAt;
-    // 原生页没打开 / 用户一直没提交时不能让标记一直挂着，否则下一次答题输入会被当成密码
+    // Timeout guard so cancelled/abandoned native prompts do not treat later answers as passwords.
     window.setTimeout(function () {
       if (state.unlockPendingAt === pendingAt) { state.unlockPending = false; state.unlockPendingAt = 0; }
     }, 180000);
@@ -126,7 +126,7 @@
   }
 
   function requestSettingsUnlock() {
-    if (!app.canUnlockSettings()) { app.toast('当前设备不支持密码验证'); return; }
+    if (!app.canUnlockSettings()) { app.toast('Thiết bị hiện tại chưa hỗ trợ xác nhận mật khẩu'); return; }
     state.settingsUnlockPending = true;
     state.settingsUnlockPendingAt = Date.now();
     var settingsPendingAt = state.settingsUnlockPendingAt;
@@ -141,36 +141,36 @@
       state.settingsUnlockPending = false;
       state.settingsUnlockPendingAt = 0;
       var sPass = (result && result.text) || '';
-      if (!sPass) { app.toast('已取消验证'); return true; }
+      if (!sPass) { app.toast('Đã hủy xác nhận'); return true; }
       var sReply = null;
       try { sReply = JSON.parse(app.nativeCall('settingsUnlock', [sPass]) || 'null'); } catch (e) {}
       if (sReply && sReply.ok) {
         state.settingsGate = false;
         state.lockReason = '';
-        app.toast('验证通过，已临时放行系统设置 2 分钟');
+        app.toast('Xác nhận thành công, đã mở tạm cài đặt hệ thống trong 2 phút');
         return true;
       }
-      app.toast(sReply && sReply.error === 'wrong' ? '密码错误，连续错误 5 次后需等待一分钟' : '验证失败，请重试');
+      app.toast(sReply && sReply.error === 'wrong' ? 'Sai mật khẩu, sai liên tiếp 5 lần sẽ cần chờ 1 phút' : 'Xác nhận thất bại, vui lòng thử lại');
       app.focusDefault();
       return true;
     }
-    // 家长解锁：回传的是密码，不能写进答题草稿
+    // Parent unlock returns a password; never save it into the quiz draft.
     if (state.unlockPending) {
       state.unlockPending = false;
       state.unlockPendingAt = 0;
       var pass = (result && result.text) || '';
-      if (!pass) { app.toast('已取消解锁'); return true; }
+      if (!pass) { app.toast('Đã hủy mở khóa'); return true; }
       var reply = null;
       try { reply = JSON.parse(app.nativeCall('quizUnlock', [pass]) || 'null'); } catch (e) {}
       if (reply && reply.ok) {
         if (reply.status) state.learning = reply.status;
         state.lockReason = '';
-        app.toast('已临时解锁 30 分钟');
+        app.toast('Đã mở khóa tạm thời 30 phút');
         app.nativeCall('resumePrevious');
         app.route();
         return true;
       }
-      app.toast(reply && reply.error === 'wrong' ? '密码错误，连续错误 5 次后需等待一分钟' : '解锁失败，请确认家长已在设置里开启');
+      app.toast(reply && reply.error === 'wrong' ? 'Sai mật khẩu, sai liên tiếp 5 lần sẽ cần chờ 1 phút' : 'Mở khóa thất bại, vui lòng kiểm tra phụ huynh đã bật tính năng trong cài đặt chưa');
       app.focusDefault();
       return true;
     }

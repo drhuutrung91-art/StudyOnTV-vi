@@ -64,7 +64,7 @@ internal fun sanitizeBackupQuestionMedia(item: JSONObject, mediaDir: File): Pair
             val normalized = if (v.isEmpty()) "" else normalizeOrStrip(v)
             cleaned.put(normalized)
             if (v.isNotEmpty() && normalized.isEmpty() && optTexts != null && i < optTexts.length() && optTexts.optString(i).isBlank()) {
-                optTexts.put(i, "（配图已失效）")
+                optTexts.put(i, "(Hình minh họa không còn hiệu lực)")
             }
         }
         copy.put("optionImages", cleaned)
@@ -82,10 +82,10 @@ internal fun sanitizeBackupQuestionMedia(item: JSONObject, mediaDir: File): Pair
 }
 
 internal fun LocalStore.applyScopedSyncImpl(payload: JSONObject, scopes: Set<String>, mode: String): JSONObject {
-    require(payload.optString("format") == "studyontv-backup") { "不是有效的题了个题同步数据包" }
-    require(mode in listOf("replace", "merge")) { "同步模式仅支持 replace 或 merge" }
+    require(payload.optString("format") == "studyontv-backup") { "Không phải gói dữ liệu đồng bộ Học Trước Xem Sau hợp lệ" }
+    require(mode in listOf("replace", "merge")) { "Chế độ đồng bộ chỉ hỗ trợ replace hoặc merge" }
     val validScopes = LocalStore.normalizeSyncScopes(scopes)
-    require(validScopes.isNotEmpty()) { "请至少选择一项需要同步的内容" }
+    require(validScopes.isNotEmpty()) { "Vui lòng chọn ít nhất một mục cần đồng bộ" }
 
     val replaceQuestions = mode == "replace"
     val db = writableDatabase
@@ -104,7 +104,7 @@ internal fun LocalStore.applyScopedSyncImpl(payload: JSONObject, scopes: Set<Str
                         val c = arr.optJSONObject(i) ?: continue
                         val id = c.optString("id")
                         if (!LocalStore.isValidChildId(id)) continue
-                        val name = c.optString("name").trim().ifEmpty { "孩子${i + 1}" }.take(12)
+                        val name = c.optString("name").trim().ifEmpty { "Bé ${i + 1}" }.take(12)
                         db.insertWithOnConflict("children", null, ContentValues().apply {
                             put("id", id)
                             put("name", name)
@@ -198,8 +198,8 @@ internal fun LocalStore.applyScopedSyncImpl(payload: JSONObject, scopes: Set<Str
 
 internal fun LocalStore.restoreBackupImpl(backup: JSONObject, mode: String, scopes: Set<String>?): JSONObject {
     if (scopes != null) return applyScopedSync(backup, scopes, mode)
-    require(backup.optString("format") == "studyontv-backup") { "不是有效的题了个题备份文件" }
-    require(mode in listOf("replace", "merge")) { "恢复模式仅支持 replace 或 merge" }
+    require(backup.optString("format") == "studyontv-backup") { "Không phải tệp sao lưu Học Trước Xem Sau hợp lệ" }
+    require(mode in listOf("replace", "merge")) { "Chế độ khôi phục chỉ hỗ trợ replace hoặc merge" }
     val replace = mode == "replace"
     val db = writableDatabase
 
@@ -230,7 +230,7 @@ internal fun LocalStore.restoreBackupImpl(backup: JSONObject, mode: String, scop
                     val c = arr.optJSONObject(i) ?: continue
                     val id = c.optString("id")
                     if (!LocalStore.isValidChildId(id)) continue
-                    val name = c.optString("name").trim().ifEmpty { "孩子${i + 1}" }.take(12)
+                    val name = c.optString("name").trim().ifEmpty { "Bé ${i + 1}" }.take(12)
                     db.insertWithOnConflict("children", null, ContentValues().apply {
                         put("id", id)
                         put("name", name)

@@ -44,10 +44,10 @@ export function ClearExtraPoolButton({
       client.invalidateQueries({ queryKey: ['wrong-questions', sessionId] });
       setOpen(false);
       const cleared = Number(res?.cleared ?? count) || 0;
-      toast.success(cleared > 0 ? `已清空加练池（移除 ${cleared} 题）` : '加练池已清空');
+      toast.success(cleared > 0 ? `Đã xóa danh sách luyện thêm (gỡ ${cleared} câu)` : 'Đã xóa danh sách luyện thêm');
       onCleared?.();
     },
-    onError: (error: any) => toast.error(error?.message || '清空加练池失败'),
+    onError: (error: any) => toast.error(error?.message || 'Xóa danh sách luyện thêm thất bại'),
   });
 
   if (count <= 0) {
@@ -60,7 +60,7 @@ export function ClearExtraPoolButton({
         className={className}
       >
         <Trash2 />
-        加练池已空
+        Danh sách luyện thêm trống
       </Button>
     );
   }
@@ -76,14 +76,14 @@ export function ClearExtraPoolButton({
           className={className}
         >
           {clear.isPending ? <LoaderCircle className="animate-spin" /> : <Trash2 />}
-          清空加练池
+          Xóa danh sách luyện thêm
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>确认清空加练池？</DialogTitle>
+          <DialogTitle>Xác nhận xóa danh sách luyện thêm?</DialogTitle>
           <DialogDescription>
-            当前加练池共有 {count} 道待加练题。清空后将归零待加练题数与加练队列，不会删除原题库或错题记录。
+            Hiện có {count} câu đang chờ luyện thêm. Sau khi xóa, số câu chờ và hàng đợi luyện thêm sẽ về 0, nhưng bộ đề gốc và lịch sử câu sai sẽ không bị xóa.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -93,7 +93,7 @@ export function ClearExtraPoolButton({
             disabled={clear.isPending}
             onClick={() => setOpen(false)}
           >
-            取消
+            Hủy
           </Button>
           <Button
             type="button"
@@ -102,7 +102,7 @@ export function ClearExtraPoolButton({
             onClick={() => clear.mutate()}
           >
             {clear.isPending ? <LoaderCircle className="animate-spin" /> : null}
-            确认清空
+            Xác nhận xóa
           </Button>
         </DialogFooter>
       </DialogContent>

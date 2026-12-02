@@ -83,7 +83,7 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
   };
   const saveToken = () => {
     const next = token.trim();
-    // 令牌只写不读：留空表示不改动已保存的值
+    // Mã chỉ ghi không đọc: để trống nghĩa là giữ nguyên giá trị đã lưu
     if (!next || crash.isPending) return;
     crash.mutate({ token: next }, { onSuccess: () => setToken('') });
   };
@@ -109,11 +109,11 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
 
   return (
     <SettingsCard
-      title="设备"
+      title="Thiết bị"
       icon={MonitorSmartphone}
       description={
         deviceData
-          ? `${deviceData.flavor === 'tv' ? '电视版' : '手机 / 平板版'}${deviceData.desktop?.supported ? ' · 内测版' : ''} v${deviceData.version} · ${deviceData.ip || '未连接 WiFi'}:${deviceData.port}`
+          ? `${deviceData.flavor === 'tv' ? 'Bản TV' : 'Bản Điện thoại / Máy tính bảng'}${deviceData.desktop?.supported ? ' · Bản thử nghiệm' : ''} v${deviceData.version} · ${deviceData.ip || 'Chưa kết nối Wi-Fi'}:${deviceData.port}`
           : undefined
       }
     >
@@ -122,11 +122,11 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
       {!localOnly && (
         <>
           <SettingItem
-            title="参与软件体验提升计划"
-            description="帮助我们持续优化设备兼容性与使用体验，可随时关闭。"
+            title="Tham gia chương trình cải thiện trải nghiệm"
+            description="Giúp chúng tôi liên tục tối ưu độ tương thích thiết bị và trải nghiệm sử dụng, có thể tắt bất kỳ lúc nào."
           >
             <Switch
-              aria-label="参与软件体验提升计划"
+              aria-label="Tham gia chương trình cải thiện trải nghiệm"
               checked={!!deviceData?.crashUpload?.consent}
               disabled={crash.isPending || !deviceData}
               onCheckedChange={value => crash.mutate({ consent: value })}
@@ -135,22 +135,22 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
           <details className="group py-2">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
               <ChevronDown className="size-3 transition-transform group-open:rotate-180" />
-              自定义日志服务器（开发者用）
+              Máy chủ nhật ký tùy chỉnh (dành cho nhà phát triển)
             </summary>
             <div className="divide-y divide-border/60">
               <SettingItem
-                title="上报地址"
+                title="Địa chỉ gửi nhật ký"
                 description={
                   deviceData?.crashUpload?.pending
-                    ? '有待上传日志，下次启动会自动补传。'
+                    ? 'Có nhật ký đang chờ tải lên, lần khởi động sau sẽ tự động gửi bù.'
                     : deviceData?.crashUpload?.builtInEndpoint
-                      ? '不填就用内置地址；填了会覆盖内置值。支持自定义接收端。'
-                      : '自定义接收端地址，留空表示仅本地保留。'
+                      ? 'Để trống sẽ dùng địa chỉ tích hợp sẵn; nếu nhập sẽ ghi đè. Hỗ trợ máy chủ nhận tùy chỉnh.'
+                      : 'Địa chỉ máy chủ nhận tùy chỉnh, để trống nghĩa là chỉ lưu cục bộ.'
                 }
                 wideControl
               >
                 <Input
-                  aria-label="日志上报地址"
+                  aria-label="Địa chỉ gửi nhật ký"
                   className="h-9 w-full sm:w-80"
                   placeholder={deviceData?.crashUpload?.builtInEndpoint || 'https://example.com/crash'}
                   autoComplete="off"
@@ -164,21 +164,21 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
                 />
               </SettingItem>
               <SettingItem
-                title="访问令牌"
+                title="Mã truy cập"
                 description={
                   deviceData?.crashUpload?.builtInToken
-                    ? '已内置令牌，留空不改；填了会覆盖它。'
+                    ? 'Đã tích hợp sẵn mã, để trống nếu không đổi; nhập mới sẽ ghi đè.'
                     : deviceData?.crashUpload?.hasToken
-                      ? '已保存令牌。留空表示不修改。'
-                      : '用于校验自定义上报接口权限，可留空。'
+                      ? 'Đã lưu mã. Để trống nếu không thay đổi.'
+                      : 'Dùng để xác thực quyền API gửi nhật ký tùy chỉnh, có thể để trống.'
                 }
                 wideControl
               >
                 <Input
-                  aria-label="崩溃上报令牌"
+                  aria-label="Mã gửi nhật ký lỗi"
                   type="password"
                   className="h-9 w-full sm:w-80"
-                  placeholder={deviceData?.crashUpload?.hasToken ? '已保存，留空不修改' : '输入访问令牌（可选）'}
+                  placeholder={deviceData?.crashUpload?.hasToken ? 'Đã lưu, để trống nếu không đổi' : 'Nhập mã truy cập (tùy chọn)'}
                   autoComplete="off"
                   spellCheck={false}
                   value={token}
@@ -194,10 +194,10 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
         </>
       )}
 
-      <SettingItem title="设备名称" wideControl>
+      <SettingItem title="Tên thiết bị" wideControl>
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <Input
-            aria-label="设备名称"
+            aria-label="Tên thiết bị"
             aria-invalid={!name.trim()}
             className="h-9 w-full sm:w-56"
             maxLength={32}
@@ -216,17 +216,17 @@ export default function DeviceOverviewSection({ sessionId, deviceData, onOpenKee
             {rename.isPending ? (
               <>
                 <LoaderCircle className="animate-spin" />
-                保存中
+                Đang lưu
               </>
             ) : !name.trim() ? (
-              '不能为空'
+              'Không được trống'
             ) : name.trim() === (deviceData?.name || '').trim() ? (
               <>
                 <Check />
-                已保存
+                Đã lưu
               </>
             ) : (
-              '自动保存'
+              'Tự động lưu'
             )}
           </span>
         </div>

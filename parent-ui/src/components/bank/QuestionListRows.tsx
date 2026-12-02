@@ -42,19 +42,19 @@ export default function QuestionListRows(props: Props) {
             <TableRow className="hover:bg-transparent">
               <TableHead className="w-10 px-3">
                 <Checkbox
-                  aria-label="全选当前页"
+                  aria-label="Chọn tất cả trang này"
                   checked={allSelected}
                   onCheckedChange={checked => props.onSelectAll(checked === true)}
                 />
               </TableHead>
-              <TableHead className="px-3">题目</TableHead>
-              <TableHead className="w-20 px-3">题型</TableHead>
-              <TableHead className="w-20 px-3">科目</TableHead>
-              <TableHead className="w-20 px-3">年级</TableHead>
-              <TableHead className="w-28 px-3">题库</TableHead>
-              <TableHead className="w-24 px-3">难度</TableHead>
-              <TableHead className="w-[18%] px-3">答案</TableHead>
-              <TableHead className="w-40 px-3 text-right">操作</TableHead>
+              <TableHead className="px-3">Câu hỏi</TableHead>
+              <TableHead className="w-20 px-3">Loại</TableHead>
+              <TableHead className="w-20 px-3">Môn học</TableHead>
+              <TableHead className="w-20 px-3">Lớp</TableHead>
+              <TableHead className="w-28 px-3">Bộ đề</TableHead>
+              <TableHead className="w-24 px-3">Độ khó</TableHead>
+              <TableHead className="w-[18%] px-3">Đáp án</TableHead>
+              <TableHead className="w-40 px-3 text-right">Thao tác</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -68,7 +68,7 @@ export default function QuestionListRows(props: Props) {
                 >
                   <TableCell className="px-3" onClick={e => e.stopPropagation()}>
                     <Checkbox
-                      aria-label="选择题目"
+                      aria-label="Chọn câu hỏi"
                       checked={selected.includes(q.id)}
                       onCheckedChange={() => props.onToggle(q.id)}
                     />
@@ -79,30 +79,30 @@ export default function QuestionListRows(props: Props) {
                       <MathText text={q.q} className="truncate" />
                       {q.enabled === false && (
                         <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px]">
-                          暂停
+                          Tạm dừng
                         </Badge>
                       )}
                       {thumb && (
-                        <span className="inline-flex shrink-0 items-center gap-1" title="含配图">
+                        <span className="inline-flex shrink-0 items-center gap-1" title="Có ảnh minh họa">
                           <img
                             src={resolveMediaUrl(thumb)}
                             alt=""
                             loading="lazy"
                             className="size-5 rounded border bg-muted/20 object-cover"
                           />
-                          <ImageIcon className="size-3.5 text-muted-foreground sr-only" aria-label="含配图" />
+                          <ImageIcon className="size-3.5 text-muted-foreground sr-only" aria-label="Có ảnh minh họa" />
                         </span>
                       )}
                     </div>
                   </TableCell>
                   <TableCell className="px-3">
-                    <Badge variant="secondary">{labels[q.type] || '单选'}</Badge>
+                    <Badge variant="secondary">{labels[q.type] || 'Chọn 1'}</Badge>
                   </TableCell>
                   <TableCell className="px-3 text-muted-foreground">{q.subject || '—'}</TableCell>
                   <TableCell className="px-3 text-muted-foreground">{q.level || '—'}</TableCell>
                   <TableCell className="px-3 text-muted-foreground">
-                    <span className="block max-w-24 truncate" title={q.bank || '默认题库'}>
-                      {q.bank || '默认题库'}
+                    <span className="block max-w-24 truncate" title={q.bank || 'Bộ đề mặc định'}>
+                      {q.bank || 'Bộ đề mặc định'}
                     </span>
                   </TableCell>
                   <TableCell className="px-3">
@@ -122,14 +122,14 @@ export default function QuestionListRows(props: Props) {
                           onClick={() => props.onToggleEnabled(q.id, true)}
                         >
                           <Play className="size-3.5" />
-                          恢复
+                          Khôi phục
                         </Button>
                       )}
                       <Button
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        aria-label="编辑题目"
+                        aria-label="Sửa câu hỏi"
                         onClick={() => props.onEdit(q)}
                       >
                         <Pencil />
@@ -138,7 +138,7 @@ export default function QuestionListRows(props: Props) {
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        aria-label="复制为新题"
+                        aria-label="Sao chép thành câu mới"
                         onClick={() => props.onEdit(q, true)}
                       >
                         <Copy />
@@ -147,7 +147,7 @@ export default function QuestionListRows(props: Props) {
                         size="icon"
                         variant="ghost"
                         className="size-8"
-                        aria-label="删除题目"
+                        aria-label="Xóa câu hỏi"
                         onClick={() => props.onRemove(q)}
                       >
                         <Trash2 className="text-destructive/60" />
@@ -169,20 +169,20 @@ export default function QuestionListRows(props: Props) {
               <Toolbar className="gap-2">
                 <ToolbarGroup className="min-w-0">
                   <Checkbox
-                    aria-label="选择题目"
+                    aria-label="Chọn câu hỏi"
                     checked={selected.includes(q.id)}
                     onCheckedChange={() => props.onToggle(q.id)}
                   />
-                  <Badge variant="secondary">{labels[q.type] || '单选'}</Badge>
+                  <Badge variant="secondary">{labels[q.type] || 'Chọn 1'}</Badge>
                   <Stars n={q.difficulty || 2} />
                   {q.enabled === false && (
                     <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
-                      已暂停
+                      Đã tạm dừng
                     </Badge>
                   )}
                 </ToolbarGroup>
                 <ToolbarGroup className="ms-auto">
-                  <Button size="icon" variant="ghost" aria-label="查看题目" onClick={() => props.onOpen(q.id)}>
+                  <Button size="icon" variant="ghost" aria-label="Xem câu hỏi" onClick={() => props.onOpen(q.id)}>
                     <ChevronRight />
                   </Button>
                 </ToolbarGroup>
@@ -192,19 +192,19 @@ export default function QuestionListRows(props: Props) {
                 {thumb && (
                   <img
                     src={resolveMediaUrl(thumb)}
-                    alt="题目配图"
+                    alt="Ảnh minh họa câu hỏi"
                     loading="lazy"
                     className="size-12 shrink-0 rounded border bg-muted/20 object-contain"
                   />
                 )}
               </div>
-              <MathText text={'答案：' + answerOf(q)} className="truncate text-xs text-muted-foreground" />
+              <MathText text={'Đáp án: ' + answerOf(q)} className="truncate text-xs text-muted-foreground" />
               <Toolbar className="gap-1">
                 <ToolbarGroup>
                   <span className="truncate text-xs text-muted-foreground">
-                    {q.subject || '未分类'}
+                    {q.subject || 'Chưa phân loại'}
                     {q.level ? ' · ' + q.level : ''}
-                    {' · ' + (q.bank || '默认题库')}
+                    {' · ' + (q.bank || 'Bộ đề mặc định')}
                   </span>
                 </ToolbarGroup>
                 <ToolbarGroup className="ms-auto">
@@ -216,20 +216,20 @@ export default function QuestionListRows(props: Props) {
                       onClick={() => props.onToggleEnabled(q.id, true)}
                     >
                       <Play />
-                      恢复
+                      Khôi phục
                     </Button>
                   )}
                   <Button size="sm" variant="ghost" onClick={() => props.onEdit(q)}>
                     <Pencil />
-                    编辑
+                    Sửa
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => props.onEdit(q, true)}>
                     <Copy />
-                    复制
+                    Sao chép
                   </Button>
                   <Button size="sm" variant="ghost" className="text-destructive" onClick={() => props.onRemove(q)}>
                     <Trash2 />
-                    删除
+                    Xóa
                   </Button>
                 </ToolbarGroup>
               </Toolbar>

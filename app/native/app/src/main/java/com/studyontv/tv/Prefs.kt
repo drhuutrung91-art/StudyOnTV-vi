@@ -22,7 +22,7 @@ object Prefs {
     
 
     fun deviceName(c: Context): String =
-        sp(c).getString("device_name", android.os.Build.MODEL ?: "客厅电视") ?: "客厅电视"
+        sp(c).getString("device_name", android.os.Build.MODEL ?: "TV phòng khách") ?: "TV phòng khách"
     fun setDeviceName(c: Context, v: String) = sp(c).edit().putString("device_name", v).apply()
 
     @Synchronized

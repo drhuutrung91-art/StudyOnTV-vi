@@ -44,7 +44,7 @@ internal class GateOverlayInput(private val context: Context) {
             setPadding((64 * dp).toInt(), (24 * dp).toInt(), (64 * dp).toInt(), (24 * dp).toInt())
         }
         content.addView(TextView(context).apply {
-            text = if (passwordMode) "家长验证" else "填写答案"
+            text = if (passwordMode) "Xác thực phụ huynh" else "Nhập câu trả lời"
             textSize = 26f
             setTextColor(TvUi.foreground(context))
         })
@@ -77,7 +77,7 @@ internal class GateOverlayInput(private val context: Context) {
             }
         }
         edit = EditText(context).apply {
-            hint = if (passwordMode) "输入家长管理密码" else "用遥控器或输入法填写答案，完成后选“确定”"
+            hint = if (passwordMode) "Nhập mật khẩu quản trị của phụ huynh" else "Dùng điều khiển hoặc bàn phím để nhập câu trả lời, xong nhấn «Xác nhận»"
             inputType = if (passwordMode) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
@@ -112,9 +112,9 @@ internal class GateOverlayInput(private val context: Context) {
                 leftMargin = (8 * dp).toInt(); rightMargin = (8 * dp).toInt()
             })
         }
-        addBtn(if (passwordMode) "验证解锁" else "确定", true) { commit(true) }
-        addBtn("清空") { edit.setText("") }
-        addBtn("取消") { commit(false) }
+        addBtn(if (passwordMode) "Xác thực mở khóa" else "Xác nhận", true) { commit(true) }
+        addBtn("Xóa") { edit.setText("") }
+        addBtn("Hủy") { commit(false) }
         content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (20 * dp).toInt() })
         scroll.addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         host.addView(scroll, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

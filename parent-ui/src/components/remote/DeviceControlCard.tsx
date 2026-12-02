@@ -30,8 +30,8 @@ export default function DeviceControlCard({
   return (
     <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle className="text-sm">设备控制</CardTitle>
-        <CardDescription>{supervisionEnabled ? '临时调整会自动恢复' : '快捷进入学习管理'}</CardDescription>
+        <CardTitle className="text-sm">Điều khiển thiết bị</CardTitle>
+        <CardDescription>{supervisionEnabled ? 'Điều chỉnh tạm thời sẽ tự động khôi phục' : 'Truy cập nhanh quản lý học tập'}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-1 px-3">
         {supervisionEnabled ? (
@@ -46,8 +46,8 @@ export default function DeviceControlCard({
                 <Play className="size-4" />
               </span>
               <span className="text-start">
-                <span className="block text-sm font-medium">临时解锁</span>
-                <span className="block text-xs font-normal text-muted-foreground">到时自动恢复学习规则</span>
+                <span className="block text-sm font-medium">Mở khóa tạm thời</span>
+                <span className="block text-xs font-normal text-muted-foreground">Hết giờ tự động khôi phục quy tắc học</span>
               </span>
               <ChevronRight className="ms-auto" />
             </Button>
@@ -61,8 +61,8 @@ export default function DeviceControlCard({
                 <Pause className="size-4" />
               </span>
               <span className="text-start">
-                <span className="block text-sm font-medium">暂停使用</span>
-                <span className="block text-xs font-normal text-muted-foreground">设置设备暂停时长</span>
+                <span className="block text-sm font-medium">Tạm dừng sử dụng</span>
+                <span className="block text-xs font-normal text-muted-foreground">Đặt thời lượng tạm khóa thiết bị</span>
               </span>
               <ChevronRight className="ms-auto" />
             </Button>
@@ -76,8 +76,8 @@ export default function DeviceControlCard({
                 <Clock3 className="size-4" />
               </span>
               <span className="text-start">
-                <span className="block text-sm font-medium">调整剩余时间</span>
-                <span className="block text-xs font-normal text-muted-foreground">临时奖励或扣减今日时长</span>
+                <span className="block text-sm font-medium">Điều chỉnh thời gian còn lại</span>
+                <span className="block text-xs font-normal text-muted-foreground">Thưởng thêm hoặc trừ bớt thời gian hôm nay</span>
               </span>
               <ChevronRight className="ms-auto" />
             </Button>
@@ -93,8 +93,8 @@ export default function DeviceControlCard({
                 <Sparkles className="size-4" />
               </span>
               <span className="text-start">
-                <span className="block text-sm font-medium">AI 错题举一反三出题</span>
-                <span className="block text-xs font-normal text-muted-foreground">针对薄弱考点一键生成巩固练习</span>
+                <span className="block text-sm font-medium">AI tạo đề củng cố câu sai</span>
+                <span className="block text-xs font-normal text-muted-foreground">Tạo nhanh bài luyện tập nhắm vào điểm yếu</span>
               </span>
               <ChevronRight className="ms-auto" />
             </Button>
@@ -107,9 +107,9 @@ export default function DeviceControlCard({
                 <BookX className="size-4" />
               </span>
               <span className="text-start">
-                <span className="block text-sm font-medium">查看错题库</span>
+                <span className="block text-sm font-medium">Xem sổ câu sai</span>
                 <span className="block text-xs font-normal text-muted-foreground">
-                  当前 {study.wrongCount || 0} 道错题，可一键加入加练池
+                  Hiện có {study.wrongCount || 0} câu sai, có thể thêm nhanh vào danh sách luyện thêm
                 </span>
               </span>
               <ChevronRight className="ms-auto" />
@@ -123,8 +123,8 @@ export default function DeviceControlCard({
                 <ChartColumn className="size-4" />
               </span>
               <span className="text-start">
-                <span className="block text-sm font-medium">查看学情与记忆曲线</span>
-                <span className="block text-xs font-normal text-muted-foreground">掌握度分布、顽固错题与复习预测</span>
+                <span className="block text-sm font-medium">Xem tình hình học & đường cong ghi nhớ</span>
+                <span className="block text-xs font-normal text-muted-foreground">Phân bố mức nắm vững, câu sai lặp lại và dự báo ôn tập</span>
               </span>
               <ChevronRight className="ms-auto" />
             </Button>
@@ -134,24 +134,24 @@ export default function DeviceControlCard({
       <Separator />
       <CardContent className="space-y-2 py-4 text-sm">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-muted-foreground">每组题量</span>
-          <span>{config?.questionsPerRound || 0} 题</span>
+          <span className="text-muted-foreground">Số câu mỗi lượt</span>
+          <span>{config?.questionsPerRound || 0} câu</span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="text-muted-foreground">{supervisionEnabled ? '过关奖励' : '自动复习范围'}</span>
+          <span className="text-muted-foreground">{supervisionEnabled ? 'Thưởng hoàn thành' : 'Phạm vi tự ôn tập'}</span>
           <span>
             {!supervisionEnabled
               ? config?.spacedScope === 'wrong_only'
-                ? '只复习错题'
-                : '全部题目'
+                ? 'Chỉ ôn câu sai'
+                : 'Tất cả câu hỏi'
               : config?.difficultyRewardEnabled
-                ? '按难度奖励'
-                : `${config?.sessionMinutes || 0} 分钟`}
+                ? 'Thưởng theo độ khó'
+                : `${config?.sessionMinutes || 0} phút`}
           </span>
         </div>
         <div className="flex items-center justify-between gap-2 pt-1">
           <span className="text-muted-foreground">
-            待加练：<strong className="font-medium text-foreground tabular-nums">{learning.extraPool || 0}</strong> 题
+            Chờ luyện thêm: <strong className="font-medium text-foreground tabular-nums">{learning.extraPool || 0}</strong> câu
           </span>
           <ClearExtraPoolButton
             sessionId={sessionId}
@@ -163,7 +163,7 @@ export default function DeviceControlCard({
       </CardContent>
       <CardFooter className="border-t pt-4">
         <Button variant="ghost" size="sm" onClick={() => (location.hash = '/rules')}>
-          调整学习计划
+          Điều chỉnh kế hoạch học
           <ChevronRight />
         </Button>
       </CardFooter>

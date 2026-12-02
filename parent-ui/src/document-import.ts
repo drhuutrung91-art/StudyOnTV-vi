@@ -1,16 +1,17 @@
 export function parseQuestionText(text:string):any[]{
  const normalized=text.replace(/\r/g,'').replace(/^\uFEFF/,'').trim();
- if(!normalized)throw new Error('文档没有可提取的文字；扫描版 PDF 请先转为文字。');
+ if(!normalized)throw new Error('Tài liệu không có chữ để trích xuất; với PDF dạng quét vui lòng chuyển sang văn bản trước.');
  const chunks=normalized.split(/\n(?=\s*(?:\d+[.、．)]|【\d+】)\s*)/).filter(Boolean);
  const questions:any[]=[];const failures:number[]=[];
  chunks.forEach((chunk,index)=>{
-  const answer=chunk.match(/(?:^|\n)\s*(?:参考答案|正确答案|答案)\s*[:：]\s*([^\n]+)/);
+  const answer=chunk.match(/(?:^|\n)\s*(?:Đáp án tham khảo|Đáp án đúng|Đáp án|参考答案|正确答案|答案)\s*[:：]\s*([^\n]+)/i);
   if(!answer){failures.push(index+1);return;}
   const body=chunk.slice(0,answer.index).replace(/^\s*(?:\d+[.、．)]|【\d+】)\s*/,'').trim();
-  const tip=chunk.match(/(?:^|\n)\s*(?:解析|解答)\s*[:：]\s*([\s\S]*)/);
+  const tip=chunk.match(/(?:^|\n)\s*(?:Giải thích|Lời giải|解析|解答)\s*[:：]\s*([\s\S]*)/i);
   const pattern=/(?:^|\n|\s{1,})([A-H])[.、．:：)]\s*/g;
   const matches=[...body.matchAll(pattern)];
   const raw=answer[1].trim();
+  const rawLower=raw.toLowerCase();
   const q:any={q:body,difficulty:2,tip:tip?.[1].trim()||''};
   if(matches.length>=2){
    q.q=body.slice(0,matches[0].index).trim();
@@ -21,23 +22,23 @@ export function parseQuestionText(text:string):any[]{
    if(indices.some(i=>i<0)){failures.push(index+1);return;}
    q.type=indices.length>1?'multiple':'single';
    if(q.type==='multiple')q.correctIndices=indices;else q.k=indices[0];
-  }else if(['正确','错误','对','错','√','×'].includes(raw)){
-   q.type='boolean';q.a=['正确','错误'];q.k=['正确','对','√'].includes(raw)?0:1;
+  }else if(['đúng','sai','đ','s','true','false','正确','错误','对','错','√','×'].includes(rawLower)){
+   q.type='boolean';q.a=['Đúng','Sai'];q.k=['đúng','đ','true','正确','对','√'].includes(rawLower)?0:1;
   }else {q.type='text';q.answers=raw.split(/[|｜]/).map(s=>s.trim()).filter(Boolean);}
   if(!q.q){failures.push(index+1);return;}questions.push(q);
  });
- if(failures.length)throw new Error(`第 ${failures.slice(0,5).join('、')} 段无法识别。每题请用“1. 题干”、A./B. 选项、“答案：A”（多选 AB，填空直接写答案）、“解析：…”的格式。可编辑后重新解析。`);
- if(!questions.length)throw new Error('没有识别到题目，请检查文档格式。');
+ if(failures.length)throw new Error(`Đoạn số ${failures.slice(0,5).join(', ')} không thể nhận diện. Mỗi câu vui lòng dùng định dạng "1. Đề bài", lựa chọn A./B., "Đáp án: A" (nhiều đáp án ghi AB, điền khuyết ghi trực tiếp đáp án), "Giải thích: …". Bạn có thể chỉnh sửa rồi phân tích lại.`);
+ if(!questions.length)throw new Error('Không nhận diện được câu hỏi nào, vui lòng kiểm tra định dạng tài liệu.');
  return questions;
 }
 
-/** 兼容老版本 Android WebView（Chrome < 76 缺少 Blob.text / arrayBuffer） */
+/** Tương thích Android WebView phiên bản cũ (Chrome < 76 thiếu Blob.text / arrayBuffer) */
 export function readFileText(file:File):Promise<string>{
  if(typeof file.text==='function')return file.text();
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
   reader.onload=()=>resolve(typeof reader.result==='string'?reader.result:'');
-  reader.onerror=()=>reject(new Error('文件读取失败，请重试'));
+  reader.onerror=()=>reject(new Error('Đọc tệp thất bại, vui lòng thử lại'));
   reader.readAsText(file);
  });
 }
@@ -47,7 +48,7 @@ export function readFileArrayBuffer(file:File):Promise<ArrayBuffer>{
  return new Promise((resolve,reject)=>{
   const reader=new FileReader();
   reader.onload=()=>resolve(reader.result instanceof ArrayBuffer?reader.result:new ArrayBuffer(0));
-  reader.onerror=()=>reject(new Error('文件读取失败，请重试'));
+  reader.onerror=()=>reject(new Error('Đọc tệp thất bại, vui lòng thử lại'));
   reader.readAsArrayBuffer(file);
  });
 }
@@ -55,7 +56,7 @@ export function readFileArrayBuffer(file:File):Promise<ArrayBuffer>{
 export async function extractDocument(file:File):Promise<string>{
  const extension=file.name.split('.').pop()?.toLowerCase();
  if(extension==='doc'){
-  throw new Error('暂不支持旧版 .doc 格式，请先在 Word / WPS 中另存为 .docx 或 PDF，或直接复制题目文字粘贴。');
+  throw new Error('Chưa hỗ trợ định dạng .doc cũ, vui lòng lưu thành .docx hoặc PDF trong Word / WPS, hoặc sao chép trực tiếp văn bản câu hỏi để dán.');
  }
  if(extension==='docx'){
   const mammoth=await import('mammoth/mammoth.browser');
@@ -68,7 +69,7 @@ export async function extractDocument(file:File):Promise<string>{
   pdf.GlobalWorkerOptions.workerSrc=worker.default;
   const document=await pdf.getDocument({data:new Uint8Array(await readFileArrayBuffer(file)),isEvalSupported:false}).promise;
   try{
-   if(document.numPages>150)throw new Error('文档超过 150 页，请拆分导入。');
+   if(document.numPages>150)throw new Error('Tài liệu vượt quá 150 trang, vui lòng tách nhỏ để nhập.');
    const pages:string[]=[];
    for(let page=1;page<=document.numPages;page++){
     const content=await(await document.getPage(page)).getTextContent();

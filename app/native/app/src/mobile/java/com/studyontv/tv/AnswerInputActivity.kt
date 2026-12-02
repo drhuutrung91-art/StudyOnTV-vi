@@ -43,7 +43,7 @@ class AnswerInputActivity : Activity() {
             setPadding(dp(20), dp(24), dp(20), dp(24))
             setBackgroundColor(TvUi.background(this@AnswerInputActivity))
         }
-        root.addView(TvUi.text(this, if (passwordMode) "家长验证" else "填写答案", 26f, bold = true).apply { paint.isFakeBoldText = true })
+        root.addView(TvUi.text(this, if (passwordMode) "Xác minh phụ huynh" else "Nhập đáp án", 26f, bold = true).apply { paint.isFakeBoldText = true })
         // 手机版与电视版对齐（#81）：把题干带过来并显示，长题干截断
         val prompt = intent.getStringExtra("prompt").orEmpty()
         if (prompt.isNotBlank()) root.addView(TextView(this).apply {
@@ -52,7 +52,7 @@ class AnswerInputActivity : Activity() {
             setPadding(0, dp(8), 0, 0)
         }, LinearLayout.LayoutParams(-1, -2))
         text = EditText(this).apply {
-            hint = if (passwordMode) "输入家长管理密码" else "键盘、输入法手写，或语音转文字"
+            hint = if (passwordMode) "Nhập mật khẩu quản lý của phụ huynh" else "Gõ phím, viết tay hoặc nhập bằng giọng nói"
             minLines = if (passwordMode) 1 else 3; TvUi.field(this)
             inputType = if (passwordMode) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
                 else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -65,18 +65,18 @@ class AnswerInputActivity : Activity() {
         ink = InkView(this)
         if (!passwordMode) {
             val row = LinearLayout(this)
-            voiceButton = TvUi.button(this, "语音输入") { voice() }
+            voiceButton = TvUi.button(this, "Nhập giọng nói") { voice() }
             row.addView(voiceButton, LinearLayout.LayoutParams(0, dp(48), 1f))
-            row.addView(TvUi.button(this, "清空手写") { ink.clear() }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(10) })
+            row.addView(TvUi.button(this, "Xóa chữ viết") { ink.clear() }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(10) })
             root.addView(row)
-            root.addView(TvUi.text(this, "手写作答（含公式、图形）", 15f, TvUi.muted(this)).apply { setPadding(0, dp(18), 0, dp(8)) })
+            root.addView(TvUi.text(this, "Viết tay đáp án (hỗ trợ công thức, hình vẽ)", 15f, TvUi.muted(this)).apply { setPadding(0, dp(18), 0, dp(8)) })
             root.addView(ink, LinearLayout.LayoutParams(-1, dp(300)))
         }
         lateinit var use: Button
-        use = TvUi.button(this, if (passwordMode) "验证解锁" else "使用此答案", true) {
+        use = TvUi.button(this, if (passwordMode) "Xác minh mở khóa" else "Dùng đáp án này", true) {
             run {
                 if (this@AnswerInputActivity.text.text.isBlank() && !ink.hasInk) {
-                    status.text = if (passwordMode) "请输入家长管理密码" else "请先填写或手写答案"; return@run
+                    status.text = if (passwordMode) "Vui lòng nhập mật khẩu quản lý của phụ huynh" else "Vui lòng nhập hoặc viết tay đáp án"; return@run
                 }
                 val draft = this@AnswerInputActivity.text.text.toString()
                 val bitmap = ink.snapshot()
@@ -98,7 +98,7 @@ class AnswerInputActivity : Activity() {
             }
         }
         root.addView(use, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(18) })
-        root.addView(TvUi.button(this, "取消") { finish() }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+        root.addView(TvUi.button(this, "Hủy") { finish() }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
         setContentView(ScrollView(this).apply { isFillViewport = true; setBackgroundColor(TvUi.background(this@AnswerInputActivity)); addView(root) })
         if (intent.getBooleanExtra("voice", false) && savedInstanceState == null) voice()
     }
@@ -115,23 +115,23 @@ class AnswerInputActivity : Activity() {
             requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 11); return
         }
         capture?.let { session ->
-            if (session.active) { session.stop(); voiceButton.text = "正在识别…"; status.text = ""; return }
+            if (session.active) { session.stop(); voiceButton.text = "Đang nhận diện…"; status.text = ""; return }
         }
         val session = VoiceCapture.Session(key,
             onState = { state ->
-                voiceButton.text = if (state == "recording") "停止并识别" else "正在识别…"
-                status.text = if (state == "recording") "正在录音，说完再按一次" else "正在识别…"
+                voiceButton.text = if (state == "recording") "Dừng & nhận diện" else "Đang nhận diện…"
+                status.text = if (state == "recording") "Đang ghi âm, nói xong hãy bấm lại" else "Đang nhận diện…"
             },
             onResult = { value ->
-                capture = null; voiceButton.text = "语音输入"; status.text = ""
+                capture = null; voiceButton.text = "Nhập giọng nói"; status.text = ""
                 text.setText(value); text.setSelection(text.text.length)
             },
             onError = { message ->
-                capture = null; voiceButton.text = "语音输入"; status.text = message
+                capture = null; voiceButton.text = "Nhập giọng nói"; status.text = message
             })
         if (!session.start()) {
-            voiceButton.text = "语音输入"
-            status.text = "没有可用的麦克风，改用系统语音识别"
+            voiceButton.text = "Nhập giọng nói"
+            status.text = "Không có micro khả dụng, chuyển sang nhận diện giọng nói hệ thống"
             systemVoice(); return
         }
         capture = session
@@ -142,13 +142,13 @@ class AnswerInputActivity : Activity() {
             voicePending = true
             startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, intent.getStringExtra("language") ?: "zh-CN")
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, intent.getStringExtra("language") ?: "vi-VN")
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                .putExtra(RecognizerIntent.EXTRA_PROMPT, "请说出答案"), 42)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, "Hãy nói đáp án"), 42)
             handler.postDelayed(voiceTimeout, 120000)
         } catch (e: Exception) {
             voicePending = false
-            status.text = "此设备没有语音识别服务，可使用输入法的语音按钮"
+            status.text = "Thiết bị này chưa có dịch vụ nhận diện giọng nói, hãy dùng nút mic trên bàn phím"
         }
     }
 
@@ -156,7 +156,7 @@ class AnswerInputActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode != 11) return
         if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) voice()
-        else { status.text = "没有麦克风权限，改用系统语音识别"; systemVoice() }
+        else { status.text = "Chưa có quyền micro, chuyển sang nhận diện giọng nói hệ thống"; systemVoice() }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

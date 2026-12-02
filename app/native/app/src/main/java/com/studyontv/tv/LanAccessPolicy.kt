@@ -20,10 +20,10 @@ internal object LanAccessPolicy {
         while (i < raw.length) {
             val ch = raw[i]
             if (ch == '%') {
-                require(i + 2 < raw.length) { "路径参数编码无效" }
+                require(i + 2 < raw.length) { "Mã hóa tham số đường dẫn không hợp lệ" }
                 val hi = Character.digit(raw[i + 1], 16)
                 val lo = Character.digit(raw[i + 2], 16)
-                require(hi in 0..15 && lo in 0..15) { "路径参数编码无效" }
+                require(hi in 0..15 && lo in 0..15) { "Mã hóa tham số đường dẫn không hợp lệ" }
                 out.write((hi shl 4) or lo)
                 i += 3
             } else {
@@ -41,7 +41,7 @@ internal object LanAccessPolicy {
         var read = 0
         while (read < length) {
             val n = input.read(buf, read, length - read)
-            if (n < 0) throw EOFException("请求体未接收完整（已读 $read / $length 字节）")
+            if (n < 0) throw EOFException("Nội dung yêu cầu chưa nhận đủ (đã đọc $read / $length byte)")
             read += n
         }
         return String(buf, 0, read, Charsets.UTF_8)
@@ -129,7 +129,7 @@ internal object LanAccessPolicy {
             return LanServer.Companion.ChildSwitchDecision(
                 allowed = false,
                 errorCode = "child_pin_required",
-                message = "请输入该孩子的切换密码"
+                message = "Vui lòng nhập mật khẩu chuyển đổi của bé này"
             )
         }
         if (verifyChildPin(candidate) || verifyParentPassword(candidate)) {
@@ -138,7 +138,7 @@ internal object LanAccessPolicy {
         return LanServer.Companion.ChildSwitchDecision(
             allowed = false,
             errorCode = "child_pin_invalid",
-            message = "切换密码错误，请重试"
+            message = "Mật khẩu chuyển đổi không đúng, vui lòng thử lại"
         )
     }
 
@@ -161,9 +161,9 @@ internal object LanAccessPolicy {
                 path == "/api/analytics" && method == "GET" -> "read"
                 path == "/api/remote" && method == "POST" -> "control"
                 else -> null
-            } ?: return 403 to "这个接口需要家长登录"
+            } ?: return 403 to "Giao diện này yêu cầu phụ huynh đăng nhập"
             if ((scope == "read" && !integration.read) || (scope == "control" && !integration.control)) {
-                return 403 to "集成令牌没有这个权限"
+                return 403 to "Mã thông báo tích hợp không có quyền này"
             }
         }
         if (deviceAccess && !parent && integration == null && !isDeviceRouteAllowed(method, path)) {
@@ -179,14 +179,14 @@ internal object LanAccessPolicy {
         totalQuestions: Int
     ): String {
         val parts = mutableListOf<String>()
-        if ("config" in scopes) parts.add("学习计划")
+        if ("config" in scopes) parts.add("kế hoạch học tập")
         if ("questions" in scopes) {
-            val modeLabel = if (mode == "replace") "覆盖" else "合并"
+            val modeLabel = if (mode == "replace") "ghi đè" else "gộp"
             val count = if (mode == "replace") totalQuestions else syncedQuestions
-            parts.add("题库（$modeLabel ${count} 题）")
+            parts.add("bộ đề ($modeLabel $count câu)")
         }
-        if ("speech" in scopes) parts.add("朗读设置")
-        if ("grading" in scopes) parts.add("AI 模型配置")
-        return if (parts.isEmpty()) "同步完成" else "已同步" + parts.joinToString("、")
+        if ("speech" in scopes) parts.add("cài đặt đọc giọng nói")
+        if ("grading" in scopes) parts.add("cấu hình mô hình AI")
+        return if (parts.isEmpty()) "Đồng bộ hoàn tất" else "Đã đồng bộ " + parts.joinToString(", ")
     }
 }

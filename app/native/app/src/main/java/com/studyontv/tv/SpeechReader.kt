@@ -115,11 +115,11 @@ object SpeechReader {
     fun playAudio(context: Context, url: String, notice: ((JSONObject) -> Unit)? = null) {
         val app = context.applicationContext
         if (!(url.startsWith("https://") || url.startsWith("http://"))) {
-            recordFailure("audio", "unsupported-url", "", "", false, "音频地址不正确，无法播放", notice)
+            recordFailure("audio", "unsupported-url", "", "", false, "Địa chỉ âm thanh không hợp lệ, không thể phát", notice)
             return
         }
         if (LocalOnlyGuard.enabled && !LocalOnlyGuard.isLocalUrl(url)) {
-            recordFailure("audio", "local-only-blocked", "", "", false, "仅本地隐私版仅允许播放本机或局域网内的音频", notice)
+            recordFailure("audio", "local-only-blocked", "", "", false, "Phiên bản riêng tư cục bộ chỉ cho phép phát âm thanh trên máy này hoặc trong mạng LAN", notice)
             return
         }
         main.post {
@@ -243,7 +243,7 @@ object SpeechReader {
         if (request != generation) return
         markSpeaking(false)
         notify(false, "audio", reason, "", "", false, message)
-        try { Toast.makeText(context, "音频无法播放，请检查网络或改用朗读", Toast.LENGTH_SHORT).show() } catch (_: Exception) { }
+        try { Toast.makeText(context, "Không thể phát âm thanh, vui lòng kiểm tra mạng hoặc chuyển sang đọc thành tiếng", Toast.LENGTH_SHORT).show() } catch (_: Exception) { }
     }
 
     private fun stopNow(stopSystem: Boolean = true) {
@@ -276,7 +276,7 @@ object SpeechReader {
                 return
             }
             notify(false, "system", "utterance-error", currentLanguage, currentLanguage, true,
-                "系统语音播放失败（code=$errorCode），可以换一种语言或改用云端语音")
+                "Phát giọng nói hệ thống thất bại (code=$errorCode), bạn có thể đổi ngôn ngữ khác hoặc dùng giọng nói đám mây")
         }
     }
 
@@ -306,9 +306,9 @@ object SpeechReader {
         val engine = system
         if (engine == null) {
             val msg = if (cloudError.isNotEmpty()) {
-                "$cloudError（且本机无内置系统语音）"
+                "$cloudError (và thiết bị này không có giọng nói hệ thống tích hợp)"
             } else {
-                "这台电视没有内置的系统语音，读不出来；家长可以在面板「模型 API」填写 DeepSeek Key 后自动使用云端语音"
+                "TV này không có giọng nói hệ thống tích hợp nên không thể đọc; phụ huynh có thể nhập DeepSeek Key trong mục «API mô hình» ở bảng quản trị để tự động dùng giọng nói đám mây"
             }
             notify(false, mode, if (cloudError.isNotEmpty()) "cloud-unavailable" else "engine-unavailable", language, "", cloudError.isNotEmpty(), msg)
             return
@@ -317,15 +317,15 @@ object SpeechReader {
             resolveLanguage(language) { tag -> try { engine.setLanguage(Locale.forLanguageTag(tag)) } catch (_: Exception) { null } }
         } catch (e: Exception) {
             Diag.warn("Speech", "setLanguage failed ${e.javaClass.simpleName}: ${e.message.orEmpty().take(120)}")
-            notify(false, mode, "language-check-failed", language, "", false, cloudError.ifEmpty { "系统语音不可用（${e.javaClass.simpleName}）" })
+            notify(false, mode, "language-check-failed", language, "", false, cloudError.ifEmpty { "Giọng nói hệ thống không khả dụng (${e.javaClass.simpleName})" })
             return
         }
         if (plan.reason == "fallback") Diag.info("Speech", "language ${plan.requested} unavailable, fell back to ${plan.language}")
         if (!plan.accepted) {
             val msg = if (cloudError.isNotEmpty()) {
-                "$cloudError（且系统语音不支持 ${plan.requested}）"
+                "$cloudError (và giọng nói hệ thống không hỗ trợ ${plan.requested})"
             } else {
-                "这台设备的系统语音不支持 ${plan.requested}，装个语音包或配置 DeepSeek 语音再试"
+                "Giọng nói hệ thống của thiết bị này không hỗ trợ ${plan.requested}, hãy cài thêm gói giọng nói hoặc cấu hình giọng nói DeepSeek rồi thử lại"
             }
             notify(false, mode, if (cloudError.isNotEmpty()) "cloud-unavailable" else "language-unavailable", plan.requested, plan.language, true, msg)
             return
@@ -353,7 +353,7 @@ object SpeechReader {
                     systemRead(context, text, language, request, mode, cloudError)
                 } else {
                     notify(false, mode, "speak-error", plan.requested, plan.language, plan.degraded,
-                        "系统语音引擎无响应，请重试或改用云端语音")
+                        "Trình đọc giọng nói hệ thống không phản hồi, vui lòng thử lại hoặc chuyển sang giọng nói đám mây")
                 }
                 return
             }

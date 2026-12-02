@@ -18,7 +18,7 @@ import {
 
 function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div className="divide-y divide-border/70" aria-label="正在读取记录">
+    <div className="divide-y divide-border/70" aria-label="Đang tải dữ liệu">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
           <Skeleton className="size-7 shrink-0 rounded-full" />
@@ -74,17 +74,17 @@ export default function UsageDetailsSection({
         <CardHeader className="border-b border-border/70 px-4 py-3 sm:px-5">
           <CardTitle className="flex items-center gap-2 text-sm">
             <Clock3 className="size-4 text-muted-foreground" />
-            近 7 天屏幕使用趋势
+            Xu hướng sử dụng màn hình 7 ngày gần đây
           </CardTitle>
           <CardDescription className="col-span-full text-xs">
-            累计使用 {duration.value} {duration.unit}（单位：分钟）
+            Tổng thời gian sử dụng {duration.value} {duration.unit} (đơn vị: phút)
           </CardDescription>
           <CardAction>
             {pending ? (
               <Skeleton className="h-5 w-24" />
             ) : (
               <span className="inline-flex items-baseline gap-1 text-xs text-muted-foreground">
-                日均<b className="font-medium tabular-nums">{Math.round(averageWatch)}</b>分钟
+                TB/ngày <b className="font-medium tabular-nums">{Math.round(averageWatch)}</b> phút
               </span>
             )}
           </CardAction>
@@ -104,7 +104,7 @@ export default function UsageDetailsSection({
             <div
               className="grid h-64 grid-cols-[30px_minmax(0,1fr)] gap-2 sm:h-72"
               role="img"
-              aria-label="最近 7 天每日使用时长柱状图"
+              aria-label="Biểu đồ cột thời lượng sử dụng hằng ngày trong 7 ngày gần đây"
             >
               <div className="flex flex-col justify-between pb-7 pt-1 text-right text-xs tabular-nums text-muted-foreground">
                 {chartTicks.map(tick => (
@@ -122,7 +122,7 @@ export default function UsageDetailsSection({
                     <div
                       key={`${day.label}-${index}`}
                       className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-                      title={`${day.label}：${day.watch.toFixed(1)} 分钟，${day.answered} 题，正确率 ${day.accuracy}%`}
+                      title={`${day.label}: ${day.watch.toFixed(1)} phút, ${day.answered} câu, đúng ${day.accuracy}%`}
                     >
                       <div className="relative flex w-full max-w-9 flex-1 items-end overflow-hidden rounded-t-md bg-muted/65">
                         <span
@@ -144,12 +144,12 @@ export default function UsageDetailsSection({
           ) : historyError ? (
             <div className="flex flex-col items-center gap-2 py-14 text-center">
               <ChartColumn className="size-5 text-destructive/70" />
-              <FieldDescription className="text-destructive">无法读取使用趋势</FieldDescription>
+              <FieldDescription className="text-destructive">Không thể tải xu hướng sử dụng</FieldDescription>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 py-14 text-center">
               <ChartColumn className="size-5 text-muted-foreground/70" />
-              <FieldDescription>暂无使用趋势</FieldDescription>
+              <FieldDescription>Chưa có dữ liệu xu hướng sử dụng</FieldDescription>
             </div>
           )}
         </CardContent>
@@ -160,17 +160,17 @@ export default function UsageDetailsSection({
           <CardHeader className="gap-2 border-b border-border/70 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
             <CardTitle className="flex items-center gap-2 text-sm">
               <History className="size-4 text-muted-foreground" />
-              学习明细
+              Chi tiết học tập
             </CardTitle>
             <CardAction className="col-span-full col-start-1 row-start-3 w-full justify-self-stretch sm:col-span-1 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-auto sm:justify-self-end">
               <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto">
                 <TabsTrigger value="answers">
                   <ListChecks />
-                  答题记录
+                  Lịch sử làm bài
                 </TabsTrigger>
                 <TabsTrigger value="activity">
                   <History />
-                  近期动态
+                  Hoạt động gần đây
                 </TabsTrigger>
               </TabsList>
             </CardAction>
@@ -180,13 +180,13 @@ export default function UsageDetailsSection({
               {historyPending ? (
                 <ListSkeleton rows={5} />
               ) : days.length ? (
-                <Table aria-label="近 7 天答题记录">
+                <Table aria-label="Lịch sử làm bài 7 ngày gần đây">
                   <TableHeader className="bg-muted/35">
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="ps-4 sm:ps-5">日期</TableHead>
-                      <TableHead className="text-end">作答</TableHead>
-                      <TableHead className="text-end">正确率</TableHead>
-                      <TableHead className="pe-4 text-end sm:pe-5">解锁</TableHead>
+                      <TableHead className="ps-4 sm:ps-5">Ngày</TableHead>
+                      <TableHead className="text-end">Đã làm</TableHead>
+                      <TableHead className="text-end">Tỷ lệ đúng</TableHead>
+                      <TableHead className="pe-4 text-end sm:pe-5">Mở khóa</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -199,7 +199,7 @@ export default function UsageDetailsSection({
                       return (
                         <TableRow key={label}>
                           <TableCell className="ps-4 font-medium sm:ps-5">{label}</TableCell>
-                          <TableCell className="text-end tabular-nums text-muted-foreground">{answered} 题</TableCell>
+                          <TableCell className="text-end tabular-nums text-muted-foreground">{answered} câu</TableCell>
                           <TableCell className="text-end">
                             <span className="inline-flex items-center justify-end gap-1.5 tabular-nums">
                               <span aria-hidden="true" className={`size-1.5 rounded-full ${tone.dot}`} />
@@ -207,7 +207,7 @@ export default function UsageDetailsSection({
                             </span>
                           </TableCell>
                           <TableCell className="pe-4 text-end tabular-nums text-muted-foreground sm:pe-5">
-                            {rounds} 组
+                            {rounds} lượt
                           </TableCell>
                         </TableRow>
                       );
@@ -217,12 +217,12 @@ export default function UsageDetailsSection({
               ) : historyError ? (
                 <div className="flex flex-col items-center gap-2 px-4 py-14 text-center">
                   <ListChecks className="size-5 text-destructive/70" />
-                  <FieldDescription className="text-destructive">无法读取答题记录</FieldDescription>
+                  <FieldDescription className="text-destructive">Không thể tải lịch sử làm bài</FieldDescription>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 px-4 py-14 text-center">
                   <ListChecks className="size-5 text-muted-foreground/70" />
-                  <FieldDescription>还没有答题记录</FieldDescription>
+                  <FieldDescription>Chưa có lịch sử làm bài</FieldDescription>
                 </div>
               )}
             </TabsContent>
@@ -253,12 +253,12 @@ export default function UsageDetailsSection({
               ) : eventsError ? (
                 <div className="flex flex-col items-center gap-2 px-4 py-14 text-center">
                   <History className="size-5 text-destructive/70" />
-                  <FieldDescription className="text-destructive">无法读取学习动态</FieldDescription>
+                  <FieldDescription className="text-destructive">Không thể tải hoạt động học tập</FieldDescription>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 px-4 py-14 text-center">
                   <History className="size-5 text-muted-foreground/70" />
-                  <FieldDescription>还没有学习动态</FieldDescription>
+                  <FieldDescription>Chưa có hoạt động học tập</FieldDescription>
                 </div>
               )}
             </TabsContent>

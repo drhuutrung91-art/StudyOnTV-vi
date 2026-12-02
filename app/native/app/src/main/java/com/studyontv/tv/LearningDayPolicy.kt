@@ -78,7 +78,7 @@ internal fun LearningEngine.day() {
         } finally {
             db.endTransaction()
         }
-        Diag.warn("Day", "网络时间校正未来记账日，保留额度 previous=$previousUsageDay current=$current")
+        Diag.warn("Day", "Thời gian mạng đã hiệu chỉnh ngày ghi sổ tương lai, giữ nguyên hạn mức previous=$previousUsageDay current=$current")
     } else if (previousUsageDay == null || (current > previousUsageDay && !rejectedFallback)) {
         db.beginTransaction()
         try {
@@ -108,7 +108,7 @@ internal fun LearningEngine.day() {
         // 部分设备冷启动会先使用出厂日期，校时后才恢复。回拨时保留原来的用量日期和余额。
         if (current < previousUsageDay && lastLoggedRollbackDay != previousUsageDay) {
             lastLoggedRollbackDay = previousUsageDay
-            Diag.warn("Day", "检测到日期回拨，保留记账日和额度 previous=$previousUsageDay current=$current")
+            Diag.warn("Day", "Phát hiện ngày bị lùi lại, giữ nguyên ngày ghi sổ và hạn mức previous=$previousUsageDay current=$current")
         }
         if (networkTime && current == previousUsageDay && previousSource != clock.source.id) {
             store.set("usage_day_source", clock.source.id)

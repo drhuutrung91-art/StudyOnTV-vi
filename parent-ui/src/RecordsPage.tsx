@@ -53,7 +53,7 @@ export default function RecordsPage({ sessionId }: { sessionId: number }) {
   const hardQuestions: any[] = Array.isArray(aData.hardQuestions) ? aData.hardQuestions : [];
   const forecast: any[] = Array.isArray(aData.forecast) ? aData.forecast : [];
 
-  // 归一化近 14 天每日数据（从远到近排序展示）
+  // Chuẩn hóa dữ liệu hằng ngày trong 14 ngày gần nhất (sắp xếp từ cũ đến mới)
   const daily14: DailyPracticePoint[] = (dailyRaw.length ? dailyRaw : days.slice().reverse()).map((d: any) => ({
     label: String(d?.label || d?.date || '—').replace(/^\d{4}-/, ''),
     answered: Math.max(0, toNumber(d?.answered)),
@@ -63,7 +63,7 @@ export default function RecordsPage({ sessionId }: { sessionId: number }) {
     ),
   }));
 
-  // 计算近 7 天 vs 前 7 天正确率变化趋势（优先使用后端值，否则按 daily14 兜底推算）
+  // Tính xu hướng thay đổi tỷ lệ đúng 7 ngày gần nhất so với 7 ngày trước (ưu tiên giá trị từ backend, nếu không tính dự phòng theo daily14)
   const computeDeltaFallback = (): number | null => {
     if (overview.accuracyDelta !== undefined && overview.accuracyDelta !== null) {
       return Math.round(toNumber(overview.accuracyDelta));
@@ -137,11 +137,11 @@ export default function RecordsPage({ sessionId }: { sessionId: number }) {
         <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-flex">
           <TabsTrigger value="learning">
             <Brain />
-            学情诊断与记忆报告
+            Chẩn đoán học tập & trí nhớ
           </TabsTrigger>
           <TabsTrigger value="usage">
             <Clock3 />
-            屏幕时长与答题明细
+            Thời lượng màn hình & chi tiết bài làm
           </TabsTrigger>
         </TabsList>
 

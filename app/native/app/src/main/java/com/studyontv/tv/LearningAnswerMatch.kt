@@ -10,7 +10,7 @@ internal fun formatAnswerDisplayImpl(question: JSONObject): String = when (quest
     "boolean" -> {
         val opts = question.optJSONArray("a")
         val k = question.optInt("k", 0)
-        opts?.optString(k).orEmpty().ifEmpty { if (k == 0) "正确" else "错误" }
+        opts?.optString(k).orEmpty().ifEmpty { if (k == 0) "Đúng" else "Sai" }
     }
     "multiple" -> {
         val opts = question.optJSONArray("a")

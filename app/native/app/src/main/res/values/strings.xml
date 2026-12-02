@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="navigation_unavailable">现在暂不可用</string>
-    <string name="app_name">题了个题</string>
-    <string name="accessibility_label">StudyOnTV 屏幕时间守护</string>
-    <string name="notification_listener_label">题了个题 · 后台恢复（不读取通知）</string>
-    <string name="accessibility_desc">用于管理电视、手机和平板的使用时间，到时显示学习任务，并在受限学习页面过滤遥控器主页键和多任务键。读取应用切换和按键事件，不会读取屏幕内容。</string>
+    <string name="navigation_unavailable">Hiện tạm thời không khả dụng</string>
+    <string name="app_name">Học Trước Xem Sau</string>
+    <string name="accessibility_label">Học Trước Xem Sau · Bảo vệ thời gian màn hình</string>
+    <string name="notification_listener_label">Học Trước Xem Sau · Khôi phục nền (không đọc thông báo)</string>
+    <string name="accessibility_desc">Dùng để quản lý thời gian sử dụng TV, điện thoại và máy tính bảng, hiển thị nhiệm vụ học tập khi hết giờ và lọc phím Trang chủ / Đa nhiệm trên trang học tập bị giới hạn. Chỉ đọc sự kiện chuyển ứng dụng và phím bấm, không đọc nội dung màn hình.</string>
 </resources>

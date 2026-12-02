@@ -9,12 +9,12 @@ export function MiniWatchBars({ days }: { days: any[] }) {
   const max = Math.max(10, ...ordered.map(d => d.watch));
   if (!ordered.length) return null;
   return (
-    <div className="flex h-full items-end gap-1.5" role="img" aria-label="近 7 天使用时长缩略柱状图">
+    <div className="flex h-full items-end gap-1.5" role="img" aria-label="Biểu đồ thu nhỏ thời lượng sử dụng 7 ngày gần đây">
       {ordered.map((d, i) => (
         <div
           key={`${d.label}-${i}`}
           className="group relative flex h-full min-w-0 flex-1 items-end justify-center"
-          title={`${d.label}：${d.watch.toFixed(1)} 分钟`}
+          title={`${d.label}: ${d.watch.toFixed(1)} phút`}
         >
           <span
             className="block w-full max-w-4 rounded-t-[5px] rounded-b-[2px] bg-[var(--chart-3)] transition-opacity group-hover:opacity-80"
@@ -50,7 +50,7 @@ export function SevenDayWatchChart({ days }: { days: any[] }) {
     <div
       className="grid h-64 grid-cols-[30px_minmax(0,1fr)] gap-2"
       role="img"
-      aria-label="最近 7 天每日使用时长柱状图"
+      aria-label="Biểu đồ cột thời lượng sử dụng hằng ngày 7 ngày gần đây"
     >
       <div className="flex flex-col justify-between pb-7 pt-1 text-right text-xs tabular-nums text-muted-foreground">
         {ticks.map(t => (
@@ -68,10 +68,10 @@ export function SevenDayWatchChart({ days }: { days: any[] }) {
             <div
               key={`${day.label}-${index}`}
               className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-              title={`${day.label}：使用 ${day.watch.toFixed(1)} 分钟，答题 ${day.answered} 题`}
+              title={`${day.label}: Đã dùng ${day.watch.toFixed(1)} phút, làm ${day.answered} câu`}
             >
               <div className="pointer-events-none absolute -top-7 z-20 hidden whitespace-nowrap rounded-md border bg-popover px-2 py-0.5 text-[11px] text-popover-foreground shadow-sm group-hover:block">
-                {day.watch.toFixed(1)} 分钟
+                {day.watch.toFixed(1)} phút
               </div>
               <div className="relative flex w-full max-w-7 flex-1 items-end overflow-hidden rounded-t-md bg-muted/55">
                 <span

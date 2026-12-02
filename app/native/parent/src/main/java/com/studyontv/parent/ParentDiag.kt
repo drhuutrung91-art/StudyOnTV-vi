@@ -324,18 +324,18 @@ object ParentDiag {
 
     fun uploadRuntimeLogsIfDue(context: Context, force: Boolean = false, onDone: ((Boolean, String) -> Unit)? = null) {
         if (BuildConfig.LOCAL_ONLY) {
-            onDone?.invoke(false, "仅本地版已关闭上报")
+            onDone?.invoke(false, "Phiên bản chỉ cục bộ đã tắt gửi báo cáo")
             return
         }
         if (!force && !telemetryEnabled(context)) return
         val endpoint = BuildConfig.CRASH_ENDPOINT.trim()
         if (endpoint.isBlank()) {
-            onDone?.invoke(false, "未配置上报地址")
+            onDone?.invoke(false, "Chưa cấu hình địa chỉ gửi báo cáo")
             return
         }
         if (!force && System.currentTimeMillis() - lastUploadAt(context) < RUNTIME_UPLOAD_INTERVAL_MS) return
         if (!runtimeUploading.compareAndSet(false, true)) {
-            onDone?.invoke(false, "正在上报…")
+            onDone?.invoke(false, "Đang gửi báo cáo…")
             return
         }
         val app = context.applicationContext
@@ -350,14 +350,14 @@ object ParentDiag {
                     setLastUploadAt(app, System.currentTimeMillis())
                     info("Telemetry", "parent runtime log upload ok (${zipBytes.size} bytes, HTTP $code)")
                     ok = true
-                    msg = "日志已上报"
+                    msg = "Đã gửi nhật ký"
                 } else {
                     warn("Telemetry", "parent runtime log upload failed: HTTP $code")
-                    msg = "上报失败（HTTP $code）"
+                    msg = "Gửi thất bại (HTTP $code)"
                 }
             } catch (e: Exception) {
                 warn("Telemetry", "parent runtime log upload error: ${e.javaClass.simpleName}: ${e.message}")
-                msg = "上报失败：${e.message ?: e.javaClass.simpleName}"
+                msg = "Gửi thất bại: ${e.message ?: e.javaClass.simpleName}"
             } finally {
                 runtimeUploading.set(false)
             }
@@ -369,32 +369,32 @@ object ParentDiag {
         val enabled = telemetryEnabled(activity)
         val items = ArrayList<String>()
         if (!BuildConfig.LOCAL_ONLY) {
-            items.add("检查更新")
-            items.add("上报日志")
-            items.add(if (enabled) "自动上报日志：开" else "自动上报日志：关")
+            items.add("Kiểm tra cập nhật")
+            items.add("Gửi nhật ký")
+            items.add(if (enabled) "Tự động gửi nhật ký: Bật" else "Tự động gửi nhật ký: Tắt")
         } else {
-            items.add("仅本地版（已关闭联网）")
+            items.add("Phiên bản chỉ cục bộ (đã tắt kết nối mạng)")
         }
         AlertDialog.Builder(activity)
-            .setTitle("家长端 v${BuildConfig.VERSION_NAME}")
+            .setTitle("Bản Phụ Huynh v${BuildConfig.VERSION_NAME}")
             .setItems(items.toTypedArray()) { _, which ->
                 if (BuildConfig.LOCAL_ONLY) return@setItems
                 when (which) {
                     0 -> {
-                        Toast.makeText(activity, "检查中…", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, "Đang kiểm tra…", Toast.LENGTH_SHORT).show()
                         ParentUpdater.check(activity, forceRefresh = true) { info, err ->
                             activity.runOnUiThread {
                                 if (activity.isFinishing) return@runOnUiThread
                                 when {
                                     info != null -> ParentUpdater.showUpdateDialog(activity, info)
-                                    !err.isNullOrBlank() -> Toast.makeText(activity, "检查失败：$err", Toast.LENGTH_LONG).show()
-                                    else -> Toast.makeText(activity, "已是最新版", Toast.LENGTH_SHORT).show()
+                                    !err.isNullOrBlank() -> Toast.makeText(activity, "Kiểm tra thất bại: $err", Toast.LENGTH_LONG).show()
+                                    else -> Toast.makeText(activity, "Đã là phiên bản mới nhất", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
                     }
                     1 -> {
-                        Toast.makeText(activity, "正在上报日志…", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, "Đang gửi nhật ký…", Toast.LENGTH_SHORT).show()
                         uploadRuntimeLogsIfDue(activity, force = true) { _, message ->
                             activity.runOnUiThread { Toast.makeText(activity, message, Toast.LENGTH_SHORT).show() }
                         }
@@ -403,13 +403,13 @@ object ParentDiag {
                         setTelemetryEnabled(activity, !enabled)
                         Toast.makeText(
                             activity,
-                            if (!enabled) "已开启自动上报" else "已关闭自动上报",
+                            if (!enabled) "Đã bật tự động gửi nhật ký" else "Đã tắt tự động gửi nhật ký",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
             }
-            .setNegativeButton("关闭", null)
+            .setNegativeButton("Đóng", null)
             .show()
     }
 }

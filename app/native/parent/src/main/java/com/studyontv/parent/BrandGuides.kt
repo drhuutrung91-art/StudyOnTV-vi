@@ -14,64 +14,64 @@ object BrandGuides {
     val ALL: List<Guide> = listOf(
         Guide(
             id = "xiaomi",
-            brand = "小米 / 红米",
+            brand = "Xiaomi / Redmi",
             steps = listOf(
-                "设置 → 关于 → 连按 7 次版本号",
-                "账号与安全 → 开「未知来源」与「ADB 调试」"
+                "Cài đặt → Giới thiệu → Nhấn liên tiếp 7 lần vào Số phiên bản",
+                "Tài khoản & Bảo mật → Bật «Nguồn không xác định» và «Gỡ lỗi ADB»"
             ),
             tip = ""
         ),
         Guide(
             id = "tcl",
-            brand = "TCL / 雷鸟",
+            brand = "TCL / Thunderbird",
             steps = listOf(
-                "设置 → 关于 → 连按版本号开开发者选项",
-                "开发者选项 → 开「网络 ADB 调试」"
+                "Cài đặt → Giới thiệu → Nhấn liên tiếp vào Số phiên bản để mở Tùy chọn nhà phát triển",
+                "Tùy chọn nhà phát triển → Bật «Gỡ lỗi ADB qua mạng»"
             ),
             tip = ""
         ),
         Guide(
             id = "hisense",
-            brand = "海信 / Vidda",
+            brand = "Hisense / Vidda",
             steps = listOf(
-                "设置 → 关于本机 → 连按确认键",
-                "开发者选项 → 开「ADB 调试」"
+                "Cài đặt → Giới thiệu thiết bị → Nhấn liên tiếp phím OK/Xác nhận",
+                "Tùy chọn nhà phát triển → Bật «Gỡ lỗi ADB»"
             ),
             tip = ""
         ),
         Guide(
             id = "skyworth",
-            brand = "创维 / 酷开",
+            brand = "Skyworth / Coocaa",
             steps = listOf(
-                "设置 → 系统信息 → 连按 7 次确认键",
-                "开启「ADB 调试」"
+                "Cài đặt → Thông tin hệ thống → Nhấn liên tiếp 7 lần phím OK/Xác nhận",
+                "Bật «Gỡ lỗi ADB»"
             ),
             tip = ""
         ),
         Guide(
             id = "sony",
-            brand = "索尼",
+            brand = "Sony",
             steps = listOf(
-                "设置 → 关于 → 连按 7 次系统版本",
-                "开发者选项 → 开「USB 调试」"
+                "Cài đặt → Giới thiệu → Nhấn liên tiếp 7 lần vào Phiên bản hệ thống",
+                "Tùy chọn nhà phát triển → Bật «Gỡ lỗi USB»"
             ),
             tip = ""
         ),
         Guide(
             id = "box",
-            brand = "盒子 / 投影",
+            brand = "TV Box / Máy chiếu",
             steps = listOf(
-                "设置 → 关于 → 连按版本号",
-                "开发者选项 → 开「ADB / 网络调试」"
+                "Cài đặt → Giới thiệu → Nhấn liên tiếp vào Số phiên bản",
+                "Tùy chọn nhà phát triển → Bật «Gỡ lỗi ADB / Gỡ lỗi mạng»"
             ),
             tip = ""
         ),
         Guide(
             id = "phone",
-            brand = "手机 / 平板",
+            brand = "Điện thoại / Máy tính bảng",
             steps = listOf(
-                "开发者选项 → 开「无线调试」看 IP:端口",
-                "下方填 IP:端口（5555 端口直接填 IP）"
+                "Tùy chọn nhà phát triển → Bật «Gỡ lỗi không dây» để xem IP:Cổng",
+                "Điền IP:Cổng ở bên dưới (nếu cổng 5555 chỉ cần điền IP)"
             ),
             tip = ""
         )

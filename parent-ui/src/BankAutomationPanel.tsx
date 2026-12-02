@@ -13,7 +13,7 @@ import {Separator} from '@/components/ui/separator';
 import {Textarea} from '@/components/ui/textarea';
 import {Switch} from '@/components/ui/switch';
 
-const typeOptions:[string,string][]=[['single','单选'],['multiple','多选'],['boolean','判断'],['text','填空'],['subjective','主观题']];
+const typeOptions:[string,string][]=[['single','Chọn 1 đáp án'],['multiple','Nhiều đáp án'],['boolean','Đúng / Sai'],['text','Điền khuyết'],['subjective','Tự luận']];
 const inIntRange=(v:unknown,min:number,max:number)=>{const n=Number(v);return v!==''&&v!==null&&v!==undefined&&Number.isInteger(n)&&n>=min&&n<=max;};
 
 export default function BankAutomationPanel({sessionId}:{sessionId:number}){
@@ -38,7 +38,7 @@ export default function BankAutomationPanel({sessionId}:{sessionId:number}){
    }
   },
   onError:(e:any,body)=>{
-   setSaveError(e?.message||'自动保存失败，请重试');
+   setSaveError(e?.message||'Tự động lưu thất bại, vui lòng thử lại');
    setFailedSignature(JSON.stringify(body));
    toast.error(e.message);
   },
@@ -61,7 +61,7 @@ export default function BankAutomationPanel({sessionId}:{sessionId:number}){
    client.invalidateQueries({queryKey:['bankAutomation',sessionId]});
    client.invalidateQueries({queryKey:['bank']});
    client.invalidateQueries({queryKey:['bank-meta']});
-   toast.message('已开始同步，完成后可刷新题库');
+   toast.message('Đã bắt đầu đồng bộ, sau khi xong có thể làm mới ngân hàng câu hỏi');
   },
   onError:(e:any)=>toast.error(e.message),
  });
@@ -71,50 +71,50 @@ export default function BankAutomationPanel({sessionId}:{sessionId:number}){
   <Accordion type="single" collapsible>
    <AccordionItem value="automation" className="border-0">
    <AccordionTrigger className="px-5 py-4 hover:no-underline">
-    <span className="me-auto text-start text-sm font-semibold">远程题库与自动补题</span>
+    <span className="me-auto text-start text-sm font-semibold">Ngân hàng từ xa & tự động bổ sung câu hỏi</span>
     <SaveStatus state={saveState}/>
    </AccordionTrigger>
    <AccordionContent className="border-t p-0">
    <CardContent className="p-4 sm:p-5">
     <FieldGroup className="gap-5">
     <FieldSet>
-     <FieldLegend>远程 JSON 题库</FieldLegend>
-     <FieldDescription>每 15 分钟同步；只替换该来源，失败保留本地。</FieldDescription>
+     <FieldLegend>Ngân hàng JSON từ xa</FieldLegend>
+     <FieldDescription>Đồng bộ mỗi 15 phút; chỉ thay thế nguồn đó, nếu lỗi sẽ giữ nguyên dữ liệu cục bộ.</FieldDescription>
      <div className="space-y-2">
       {form.sources.map((source:any,i:number)=><div key={i} className="grid gap-2 rounded-xl border border-border/60 bg-muted/20 p-3 lg:grid-cols-[9rem_minmax(0,1fr)_auto_auto] lg:items-center">
-       <Input aria-label="远程题库名称" placeholder="名称" value={source.name} onChange={e=>field('sources',form.sources.map((s:any,j:number)=>i===j?{...s,name:e.target.value}:s))}/>
-       <Input aria-label="远程 JSON 地址" placeholder="https://…/questions.json" value={source.url} onChange={e=>field('sources',form.sources.map((s:any,j:number)=>i===j?{...s,url:e.target.value}:s))}/>
-       <Field orientation="horizontal" className="w-auto gap-2"><Checkbox id={`source-enabled-${i}`} checked={source.enabled!==false} onCheckedChange={checked=>field('sources',form.sources.map((s:any,j:number)=>i===j?{...s,enabled:checked===true}:s))}/><FieldLabel htmlFor={`source-enabled-${i}`} className="font-normal">启用</FieldLabel></Field>
-       <Button type="button" variant="ghost" size="sm" onClick={()=>field('sources',form.sources.filter((_:any,j:number)=>i!==j))}>移除来源</Button>
+       <Input aria-label="Tên ngân hàng từ xa" placeholder="Tên" value={source.name} onChange={e=>field('sources',form.sources.map((s:any,j:number)=>i===j?{...s,name:e.target.value}:s))}/>
+       <Input aria-label="Địa chỉ JSON từ xa" placeholder="https://…/questions.json" value={source.url} onChange={e=>field('sources',form.sources.map((s:any,j:number)=>i===j?{...s,url:e.target.value}:s))}/>
+       <Field orientation="horizontal" className="w-auto gap-2"><Checkbox id={`source-enabled-${i}`} checked={source.enabled!==false} onCheckedChange={checked=>field('sources',form.sources.map((s:any,j:number)=>i===j?{...s,enabled:checked===true}:s))}/><FieldLabel htmlFor={`source-enabled-${i}`} className="font-normal">Bật</FieldLabel></Field>
+       <Button type="button" variant="ghost" size="sm" onClick={()=>field('sources',form.sources.filter((_:any,j:number)=>i!==j))}>Xóa nguồn</Button>
       </div>)}
      </div>
      <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" variant="outline" size="sm" disabled={form.sources.length>=20} onClick={()=>field('sources',[...form.sources,{name:'',url:'',enabled:true}])}>添加来源</Button>
-      <FieldDescription className="text-xs">移除后停止同步；已下载的题库需单独删除。</FieldDescription>
+      <Button type="button" variant="outline" size="sm" disabled={form.sources.length>=20} onClick={()=>field('sources',[...form.sources,{name:'',url:'',enabled:true}])}>Thêm nguồn</Button>
+      <FieldDescription className="text-xs">Sau khi xóa sẽ ngừng đồng bộ; câu hỏi đã tải cần xóa riêng.</FieldDescription>
      </div>
-     {hasDraftSource&&<FieldDescription className="text-xs text-amber-600 dark:text-amber-400">请填写完整的远程题库名称（1–40 字）和 http/https 地址，填完后会自动保存。</FieldDescription>}
-     {sourceNameTooLong&&<FieldError>远程题库名称不能超过 40 个字</FieldError>}
-     {sourceInvalidUrl&&<FieldError>远程地址须以 http:// 或 https:// 开头</FieldError>}
-     {sourceDupName&&<FieldError>远程题库名称不能重复</FieldError>}
-     {sourceDupUrl&&<FieldError>同一远程地址只能配置一次</FieldError>}
+     {hasDraftSource&&<FieldDescription className="text-xs text-amber-600 dark:text-amber-400">Vui lòng nhập đầy đủ tên ngân hàng từ xa (1–40 ký tự) và địa chỉ http/https, nhập xong sẽ tự động lưu.</FieldDescription>}
+     {sourceNameTooLong&&<FieldError>Tên ngân hàng từ xa không được quá 40 ký tự</FieldError>}
+     {sourceInvalidUrl&&<FieldError>Địa chỉ từ xa phải bắt đầu bằng http:// hoặc https://</FieldError>}
+     {sourceDupName&&<FieldError>Tên ngân hàng từ xa không được trùng nhau</FieldError>}
+     {sourceDupUrl&&<FieldError>Mỗi địa chỉ từ xa chỉ được cấu hình một lần</FieldError>}
     </FieldSet>
 
     <Separator/>
 
     <FieldSet>
-     <FieldLegend>题目掌握后自动补题</FieldLegend>
-     <FieldDescription>可能消耗 AI 额度；掌握题暂停保留，题量不足自动补题。</FieldDescription>
+     <FieldLegend>Tự động bổ sung câu hỏi sau khi thành thạo</FieldLegend>
+     <FieldDescription>Có thể tiêu tốn hạn mức AI; câu đã thành thạo sẽ tạm dừng giữ lại, thiếu câu sẽ tự động bổ sung.</FieldDescription>
      <Field orientation="responsive" className="border-b border-border/60 py-4">
-      <FieldContent><FieldTitle>启用 AI 自动补题</FieldTitle></FieldContent>
-      <div><Switch aria-label="启用 AI 自动补题" checked={!!form.autoAi} onCheckedChange={v=>field('autoAi',v)}/></div>
+      <FieldContent><FieldTitle>Bật tự động bổ sung câu hỏi bằng AI</FieldTitle></FieldContent>
+      <div><Switch aria-label="Bật tự động bổ sung câu hỏi bằng AI" checked={!!form.autoAi} onCheckedChange={v=>field('autoAi',v)}/></div>
      </Field>
      {form.autoAi&&<>
-      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>最少启用题数</FieldTitle></FieldContent><Input aria-label="最少启用题数" type="number" min={1} max={500} className="w-24" value={form.minimum} onChange={e=>field('minimum',Number(e.target.value))}/></Field>
-      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>每批补充题数</FieldTitle></FieldContent><Input aria-label="每批补充题数" type="number" min={1} max={20} className="w-24" value={form.batch} onChange={e=>field('batch',Number(e.target.value))}/></Field>
-      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>至少作答次数</FieldTitle></FieldContent><Input aria-label="至少作答次数" type="number" min={1} max={100} className="w-24" value={form.masteryAttempts} onChange={e=>field('masteryAttempts',Number(e.target.value))}/></Field>
-      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>掌握正确率 · %</FieldTitle></FieldContent><Input aria-label="掌握正确率" type="number" min={50} max={100} className="w-24" value={form.masteryAccuracy} onChange={e=>field('masteryAccuracy',Number(e.target.value))}/></Field>
+      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>Số câu đang bật tối thiểu</FieldTitle></FieldContent><Input aria-label="Số câu đang bật tối thiểu" type="number" min={1} max={500} className="w-24" value={form.minimum} onChange={e=>field('minimum',Number(e.target.value))}/></Field>
+      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>Số câu bổ sung mỗi đợt</FieldTitle></FieldContent><Input aria-label="Số câu bổ sung mỗi đợt" type="number" min={1} max={20} className="w-24" value={form.batch} onChange={e=>field('batch',Number(e.target.value))}/></Field>
+      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>Số lần làm tối thiểu</FieldTitle></FieldContent><Input aria-label="Số lần làm tối thiểu" type="number" min={1} max={100} className="w-24" value={form.masteryAttempts} onChange={e=>field('masteryAttempts',Number(e.target.value))}/></Field>
+      <Field orientation="responsive" className="border-b border-border/60 py-4"><FieldContent><FieldTitle>Tỷ lệ đúng thành thạo · %</FieldTitle></FieldContent><Input aria-label="Tỷ lệ đúng thành thạo" type="number" min={50} max={100} className="w-24" value={form.masteryAccuracy} onChange={e=>field('masteryAccuracy',Number(e.target.value))}/></Field>
       <Field orientation="responsive" className="border-b border-border/60 py-4">
-       <FieldContent><FieldTitle>补题题型</FieldTitle><FieldDescription className="text-xs">至少选一种题型。</FieldDescription>{form.autoAi&&types.length===0&&<FieldError>请至少选择一种题型</FieldError>}</FieldContent>
+       <FieldContent><FieldTitle>Dạng câu hỏi bổ sung</FieldTitle><FieldDescription className="text-xs">Chọn ít nhất một dạng câu hỏi.</FieldDescription>{form.autoAi&&types.length===0&&<FieldError>Vui lòng chọn ít nhất một dạng câu hỏi</FieldError>}</FieldContent>
        <div className="flex flex-wrap gap-x-4 gap-y-2">
         {typeOptions.map(([value,label])=><Field key={value} orientation="horizontal" className="w-auto gap-2">
          <Checkbox id={`auto-type-${value}`} checked={types.includes(value)} onCheckedChange={checked=>field('types',checked?[...types,value]:types.filter((t:string)=>t!==value))}/>
@@ -123,15 +123,15 @@ export default function BankAutomationPanel({sessionId}:{sessionId:number}){
        </div>
       </Field>
       <div className="space-y-1.5 pt-3">
-       <Textarea aria-label="自动补题范围" placeholder="例如：四年级上册数学，分数基础，附解析" value={form.topic} onChange={e=>field('topic',e.target.value)}/>
-       {missingTopic&&<FieldDescription className="text-xs text-amber-600 dark:text-amber-400">请先填写出题范围，填完后会自动保存并开启自动补题。</FieldDescription>}
-       {topicTooLong&&<FieldError>出题范围不能超过 2000 个字</FieldError>}
+       <Textarea aria-label="Phạm vi tự động bổ sung" placeholder="Ví dụ: Toán lớp 4 học kỳ 1, phân số cơ bản, kèm giải thích" value={form.topic} onChange={e=>field('topic',e.target.value)}/>
+       {missingTopic&&<FieldDescription className="text-xs text-amber-600 dark:text-amber-400">Vui lòng nhập phạm vi ra đề trước, nhập xong sẽ tự động lưu và bật tự động bổ sung.</FieldDescription>}
+       {topicTooLong&&<FieldError>Phạm vi ra đề không được quá 2000 ký tự</FieldError>}
       </div>
      </>}
     </FieldSet>
 
-    {status?.at&&<FieldDescription className="space-y-1 rounded-xl bg-muted/40 p-3 text-xs"><p>上次执行：{new Date(status.at).toLocaleString()} {status.message||''}</p>{(status.sources||[]).map((s:any)=><p key={s.name}>{s.name}：{s.ok?`同步 ${s.imported} 题`:s.message}</p>)}{status.generated!==undefined&&<p>自动补题 {status.generated} 题；暂停已掌握 {status.pausedMastered||0} 题</p>}</FieldDescription>}
-    <div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" variant="outline" onClick={()=>{client.invalidateQueries({queryKey:['bank']});client.invalidateQueries({queryKey:['bank-meta']});}}>刷新题库</Button><Button type="button" variant="outline" disabled={dirty||sync.isPending||query.data?.running} onClick={()=>sync.mutate()}>{query.data?.running?'同步中…':'立即同步 / 补题'}</Button></div>
+    {status?.at&&<FieldDescription className="space-y-1 rounded-xl bg-muted/40 p-3 text-xs"><p>Lần chạy trước: {new Date(status.at).toLocaleString()} {status.message||''}</p>{(status.sources||[]).map((s:any)=><p key={s.name}>{s.name}: {s.ok?`đồng bộ ${s.imported} câu`:s.message}</p>)}{status.generated!==undefined&&<p>Tự động bổ sung {status.generated} câu; tạm dừng đã thành thạo {status.pausedMastered||0} câu</p>}</FieldDescription>}
+    <div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" variant="outline" onClick={()=>{client.invalidateQueries({queryKey:['bank']});client.invalidateQueries({queryKey:['bank-meta']});}}>Làm mới ngân hàng</Button><Button type="button" variant="outline" disabled={dirty||sync.isPending||query.data?.running} onClick={()=>sync.mutate()}>{query.data?.running?'Đang đồng bộ…':'Đồng bộ / bổ sung ngay'}</Button></div>
     </FieldGroup>
    </CardContent>
    </AccordionContent>

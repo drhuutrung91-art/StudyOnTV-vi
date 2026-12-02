@@ -73,7 +73,7 @@ object TtsProbe {
             return ProbeOutcome(
                 STATUS_INIT_FAILED,
                 false,
-                "系统语音引擎没启动起来（status=$initStatus）。到电视的 设置 → 无障碍 → 文字转语音 里检查一下引擎，或改用 DeepSeek 语音"
+                "Trình đọc giọng nói hệ thống không khởi động được (status=$initStatus). Hãy kiểm tra trong Cài đặt → Trợ năng → Chuyển văn bản thành giọng nói trên TV, hoặc chuyển sang dùng giọng nói DeepSeek"
             )
         }
         val langStatus = try { checkLanguage() } catch (_: Exception) { STATUS_INIT_FAILED }
@@ -81,22 +81,22 @@ object TtsProbe {
             langStatus >= TextToSpeech.LANG_AVAILABLE -> ProbeOutcome(
                 langStatus,
                 true,
-                if (engine.isEmpty()) "本地语音可用" else "本地语音可用（$engine）"
+                if (engine.isEmpty()) "Giọng nói cục bộ khả dụng" else "Giọng nói cục bộ khả dụng ($engine)"
             )
             langStatus == TextToSpeech.LANG_MISSING_DATA -> ProbeOutcome(
                 langStatus,
                 false,
-                "引擎已安装（$engine），但缺少 $tag 语言包。可以点「去安装语言包」，或改用 DeepSeek 语音"
+                "Đã cài trình đọc ($engine), nhưng thiếu gói ngôn ngữ $tag. Bạn có thể nhấn «Cài gói ngôn ngữ» hoặc chuyển sang giọng nói DeepSeek"
             )
             langStatus == TextToSpeech.LANG_NOT_SUPPORTED -> ProbeOutcome(
                 langStatus,
                 false,
-                "引擎（$engine）不支持 $tag。可以换一个语音引擎，或改用 DeepSeek 语音"
+                "Trình đọc ($engine) không hỗ trợ $tag. Bạn có thể đổi trình đọc khác hoặc chuyển sang giọng nói DeepSeek"
             )
             else -> ProbeOutcome(
                 langStatus,
                 false,
-                "本地语音不可用（langStatus=$langStatus），可以改用 DeepSeek 语音"
+                "Giọng nói cục bộ không khả dụng (langStatus=$langStatus), bạn có thể chuyển sang giọng nói DeepSeek"
             )
         }
     }
@@ -203,7 +203,7 @@ object TtsProbe {
         }
 
         fun onCreateFailed() {
-            complete(STATUS_INIT_FAILED, false, "这台设备没有可用的系统语音引擎，可以改用 DeepSeek 语音")
+            complete(STATUS_INIT_FAILED, false, "Thiết bị này không có trình đọc giọng nói hệ thống khả dụng, bạn có thể chuyển sang giọng nói DeepSeek")
             shutdownIfPresent()
         }
 
@@ -215,7 +215,7 @@ object TtsProbe {
                 false
             }
             val timedOut = if (!finished) {
-                val wonTimeout = complete(STATUS_INIT_FAILED, false, "检测超时：语音引擎没有响应，可以改用 DeepSeek 语音")
+                val wonTimeout = complete(STATUS_INIT_FAILED, false, "Kiểm tra quá thời gian: trình đọc giọng nói không phản hồi, bạn có thể chuyển sang giọng nói DeepSeek")
                 if (wonTimeout) {
                     postCleanup { shutdownIfPresent() }
                 }

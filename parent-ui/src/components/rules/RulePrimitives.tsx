@@ -9,58 +9,58 @@ export const FIELD_GROUP_CLASS =
   'gap-0 [&>[data-slot=field]+[data-slot=field]]:border-t [&>[data-slot=field]+[data-slot=field]]:border-border/60';
 
 export const fieldLabels: Record<string, string> = {
-  supervisionEnabled: '启用屏幕时间管控',
-  memorizeFirst: '先背再测',
-  spacedScope: '哪些题需要自动复习',
-  videoMinutes: '每次视频学习分钟',
-  dailyFreeMinutes: '每天免费看多久',
-  bootFreeMinutes: '每次开机免费看多久',
-  bootFreeIntervalMinutes: '开机免费冷却时间',
-  dailyMinutes: '每天最多看多久',
-  questionsPerRound: '题量',
-  roundsPerDay: '每天最多过关次数',
-  wrongReviewSeconds: '答错后停顿看解析秒数',
-  wrongAnswerNext: '答错后自动换新题',
-  fontScale: '学习页字号',
-  restWatchMinutes: '累计观看分钟',
-  restMinutes: '强制休息分钟',
-  sessionMinutes: '过关奖励时长',
-  wrongThreshold: '每累计答错题数',
-  extraQuestions: '自动多加练题数',
-  dailyLimitEnabled: '启用每天观看上限',
-  shuffleOptions: '打乱选项顺序',
-  showCountdown: '显示剩余时间角标',
-  countdownPosition: '倒计时角标位置',
-  roundsLimitEnabled: '启用每天过关次数上限',
-  restEnabled: '连续看太久强制休息',
-  trafficAssistEnabled: '结合网速判断是否在看视频',
-  backgroundAnchorEnabled: '后台防休眠保活',
-  blockSettingsDuringControl: '防孩子进系统设置卸载或改时间',
-  allDay: '全天管控',
-  childSelectLevel: '允许孩子自己选年级',
-  difficultyRewardEnabled: '按题目难度给不同奖励',
-  extraEnabled: '答错自动加练',
-  spacedRepetitionEnabled: '到点自动复习旧题',
-  newFirst: '先做没见过的新题',
-  wrongFirst: '先重做答错的题',
-  coverageFirst: '先把没做对的题刷一遍',
-  allowQuizUnlock: '锁屏页支持输密码临时解锁',
+  supervisionEnabled: 'Bật quản lý thời gian màn hình',
+  memorizeFirst: 'Học thuộc trước khi làm',
+  spacedScope: 'Những câu nào cần tự động ôn tập',
+  videoMinutes: 'Số phút xem video mỗi lần',
+  dailyFreeMinutes: 'Thời gian xem miễn phí mỗi ngày',
+  bootFreeMinutes: 'Thời gian xem miễn phí mỗi lần bật máy',
+  bootFreeIntervalMinutes: 'Thời gian chờ nhận miễn phí khi bật máy',
+  dailyMinutes: 'Thời gian xem tối đa mỗi ngày',
+  questionsPerRound: 'Số câu hỏi',
+  roundsPerDay: 'Số lượt hoàn thành tối đa mỗi ngày',
+  wrongReviewSeconds: 'Số giây dừng xem giải thích khi sai',
+  wrongAnswerNext: 'Tự động đổi câu mới khi trả lời sai',
+  fontScale: 'Cỡ chữ trang học tập',
+  restWatchMinutes: 'Thời gian xem liên tục',
+  restMinutes: 'Thời gian nghỉ bắt buộc',
+  sessionMinutes: 'Thời lượng thưởng khi hoàn thành',
+  wrongThreshold: 'Số câu sai cộng dồn',
+  extraQuestions: 'Số câu luyện thêm tự động',
+  dailyLimitEnabled: 'Bật giới hạn xem hằng ngày',
+  shuffleOptions: 'Xáo trộn thứ tự lựa chọn',
+  showCountdown: 'Hiện đồng hồ đếm ngược ở góc màn hình',
+  countdownPosition: 'Vị trí đồng hồ đếm ngược',
+  roundsLimitEnabled: 'Bật giới hạn số lượt hoàn thành mỗi ngày',
+  restEnabled: 'Nghỉ bắt buộc khi xem liên tục quá lâu',
+  trafficAssistEnabled: 'Kết hợp tốc độ mạng để nhận diện đang xem video',
+  backgroundAnchorEnabled: 'Giữ chạy nền chống ngủ đông',
+  blockSettingsDuringControl: 'Chặn trẻ vào Cài đặt hệ thống để gỡ hoặc đổi giờ',
+  allDay: 'Quản lý cả ngày',
+  childSelectLevel: 'Cho phép trẻ tự chọn lớp',
+  difficultyRewardEnabled: 'Thưởng khác nhau theo độ khó câu hỏi',
+  extraEnabled: 'Tự động thêm câu luyện khi làm sai',
+  spacedRepetitionEnabled: 'Tự động ôn tập câu cũ đúng hạn',
+  newFirst: 'Làm câu mới chưa gặp trước',
+  wrongFirst: 'Làm lại câu sai trước',
+  coverageFirst: 'Ưu tiên làm hết câu chưa trả lời đúng',
+  allowQuizUnlock: 'Cho phép nhập mật khẩu mở khóa tạm trên màn hình khóa',
 };
 
 const errorNames: Record<string, string> = {
-  timePoints: '网课时段',
-  exemptWindows: '大人豁免',
-  watchWhitelist: '不计时应用',
+  timePoints: 'Khung giờ học trực tuyến',
+  exemptWindows: 'Khung giờ miễn cho người lớn',
+  watchWhitelist: 'Ứng dụng không tính giờ',
 };
 
 const localizeMessage = (message: string) =>
   message
-    .replace(/^Number must be greater than or equal to (.+)$/, '不能小于 $1')
-    .replace(/^Number must be less than or equal to (.+)$/, '不能大于 $1')
-    .replace(/^Number must be greater than (.+)$/, '必须大于 $1')
-    .replace(/^Expected number, received nan$/, '请输入有效数字');
+    .replace(/^Number must be greater than or equal to (.+)$/, 'Không được nhỏ hơn $1')
+    .replace(/^Number must be less than or equal to (.+)$/, 'Không được lớn hơn $1')
+    .replace(/^Number must be greater than (.+)$/, 'Phải lớn hơn $1')
+    .replace(/^Expected number, received nan$/, 'Vui lòng nhập số hợp lệ');
 
-/** 把 zod 的嵌套错误拍平成「位置：中文提示」，供页面底部列表和自动保存失败提示共用。 */
+/** Làm phẳng lỗi lồng nhau của zod thành «Vị trí: Thông báo tiếng Việt» để hiển thị ở cuối trang và thông báo lưu thất bại. */
 export function collectErrorMessages(errors: any) {
   const out: { key: string; text: string }[] = [];
   const walk = (path: (string | number)[], error: any) => {
@@ -68,13 +68,13 @@ export function collectErrorMessages(errors: any) {
     if (typeof error.message === 'string' && error.message) {
       const label = path
         .map((part, index) => {
-          if (path[0] === 'difficultyRewards' && index === 1) return `${Number(part)} 星奖励`;
-          return typeof part === 'number' ? `第 ${part + 1} 条` : errorNames[part] || '';
+          if (path[0] === 'difficultyRewards' && index === 1) return `Thưởng ${Number(part)} sao`;
+          return typeof part === 'number' ? `Mục ${part + 1}` : errorNames[part] || '';
         })
         .filter(Boolean)
         .join(' ');
       const message = localizeMessage(error.message);
-      out.push({ key: path.join('.'), text: label ? label + '：' + message : message });
+      out.push({ key: path.join('.'), text: label ? label + ': ' + message : message });
       return;
     }
     if (Array.isArray(error)) {
@@ -84,20 +84,19 @@ export function collectErrorMessages(errors: any) {
     if (typeof error === 'object') {
       const entries = Object.entries(error);
       if (!entries.length) {
-        out.push({ key: path.join('.'), text: '请检查 ' + (path.join('.') || '设置') });
+        out.push({ key: path.join('.'), text: 'Vui lòng kiểm tra ' + (path.join('.') || 'cài đặt') });
         return;
       }
       entries.forEach(([key, value]) => walk([...path, key], value));
       return;
     }
-    out.push({ key: path.join('.'), text: '请检查 ' + path.join('.') });
+    out.push({ key: path.join('.'), text: 'Vui lòng kiểm tra ' + path.join('.') });
   };
   Object.entries(errors || {}).forEach(([key, error]) => walk([key], error));
   return out;
 }
 
-/** 数字步进器：输入过程中先保留原始文本，失焦时再夹到 min–max。
- *  直接在 onChange 里夹紧会把「8」立刻改成 75，再输入「0」就变成 750 → 200。 */
+/** Bộ đếm số: giữ nguyên văn bản khi đang nhập, khi rời ô mới kẹp về khoảng min–max. */
 export function NumberStepper({
   value,
   onChange,
@@ -135,7 +134,7 @@ export function NumberStepper({
         variant="outline"
         size="icon"
         className="size-8"
-        aria-label={'减少' + label}
+        aria-label={'Giảm ' + label}
         onClick={() => bump(-1)}
       >
         −
@@ -171,7 +170,7 @@ export function NumberStepper({
         variant="outline"
         size="icon"
         className="size-8"
-        aria-label={'增加' + label}
+        aria-label={'Tăng ' + label}
         onClick={() => bump(1)}
       >
         +
@@ -194,7 +193,7 @@ export function Choice({
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} className="min-w-32">
-        <SelectValue>{options.find(([v]) => v === value)?.[1] || '请选择'}</SelectValue>
+        <SelectValue>{options.find(([v]) => v === value)?.[1] || 'Vui lòng chọn'}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map(([v, t]) => (
@@ -207,7 +206,7 @@ export function Choice({
   );
 }
 
-/** 后台保活等旧面板使用的行布局；保留与上游相同的 title/note/children 接口。 */
+/** Bố cục hàng dùng cho các bảng cũ như giữ chạy nền; giữ nguyên giao diện title/note/children. */
 export function Row({
   title,
   note,

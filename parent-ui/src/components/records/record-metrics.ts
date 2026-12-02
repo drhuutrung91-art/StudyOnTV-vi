@@ -26,30 +26,30 @@ export function formatDuration(minutes: number) {
     const hours = minutes / 60;
     return {
       value: String(hours >= 10 ? Math.round(hours) : Math.round(hours * 10) / 10),
-      unit: '小时',
+      unit: 'giờ',
     };
   }
-  return { value: String(Math.round(minutes)), unit: '分钟' };
+  return { value: String(Math.round(minutes)), unit: 'phút' };
 }
 
 export function eventLabel(event: EventItem) {
   const payload = event.payload || {};
-  if (event.type === 'answer') return payload.correct ? '答题正确' : '答题错误';
+  if (event.type === 'answer') return payload.correct ? 'Trả lời đúng' : 'Trả lời sai';
   const labels: Record<string, string> = {
-    quiz: '完成任务',
-    quiz_pass: `解锁 ${payload.minutes || 0} 分钟`,
-    extra_added: `加练池增加 ${payload.count || 0} 题`,
-    review_submitted: '提交作答，等待批改',
-    review_graded: `作答评分 ${payload.score || 0} 分`,
-    question_added: '新增题目',
+    quiz: 'Hoàn thành nhiệm vụ',
+    quiz_pass: `Mở khóa ${payload.minutes || 0} phút`,
+    extra_added: `Danh sách luyện thêm tăng ${payload.count || 0} câu`,
+    review_submitted: 'Đã nộp bài làm, chờ chấm',
+    review_graded: `Chấm điểm bài làm ${payload.score || 0} điểm`,
+    question_added: 'Thêm câu hỏi mới',
   };
-  return labels[event.type || ''] || event.type || '学习动态';
+  return labels[event.type || ''] || event.type || 'Hoạt động học tập';
 }
 
 export function formatEventTime(value: unknown) {
   const timestamp = Number(value);
-  if (!Number.isFinite(timestamp) || timestamp <= 0) return '时间未知';
-  return new Date(timestamp).toLocaleString('zh-CN', {
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return 'Không rõ thời gian';
+  return new Date(timestamp).toLocaleString('vi-VN', {
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',

@@ -17,17 +17,25 @@ object SeedAssets {
             val normalized = JSONArray()
             for (i in 0 until arr.length()) {
                 val src = arr.getJSONObject(i)
-                normalized.put(
-                    JSONObject()
-                        .put("id", src.optString("id"))
-                        .put("subject", src.optString("subject", "常识"))
-                        .put("level", src.optString("level", src.optString("grade", "三年级")))
-                        .put("difficulty", src.optInt("difficulty", 2))
-                        .put("q", src.optString("q", src.optString("stem")))
-                        .put("a", src.optJSONArray("a") ?: src.optJSONArray("options"))
-                        .put("k", if (src.has("k")) src.optInt("k") else src.optInt("answerIndex", 0))
-                        .put("tip", src.optString("tip", ""))
-                )
+                val obj = JSONObject()
+                    .put("id", src.optString("id"))
+                    .put("subject", src.optString("subject", "Kiến thức chung"))
+                    .put("level", src.optString("level", src.optString("grade", "Lớp 2")))
+                    .put("difficulty", src.optInt("difficulty", 2))
+                    .put("q", src.optString("q", src.optString("stem")))
+                    .put("a", src.optJSONArray("a") ?: src.optJSONArray("options"))
+                    .put("k", if (src.has("k")) src.optInt("k") else src.optInt("answerIndex", 0))
+                    .put("tip", src.optString("tip", ""))
+                if (src.has("type") && !src.isNull("type")) obj.put("type", src.optString("type"))
+                if (src.has("correctIndices") && !src.isNull("correctIndices")) {
+                    obj.put("correctIndices", src.optJSONArray("correctIndices"))
+                }
+                if (src.has("answers") && !src.isNull("answers")) {
+                    obj.put("answers", src.optJSONArray("answers"))
+                }
+                if (src.has("bank") && !src.isNull("bank")) obj.put("bank", src.optString("bank"))
+                if (src.has("language") && !src.isNull("language")) obj.put("language", src.optString("language"))
+                normalized.put(obj)
             }
             store.importQuestions(normalized)
         } catch (e: Exception) {

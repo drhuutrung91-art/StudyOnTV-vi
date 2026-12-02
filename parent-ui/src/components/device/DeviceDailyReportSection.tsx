@@ -12,13 +12,13 @@ import { Switch } from '@/components/ui/switch';
 import { SettingItem, SettingsCard } from './DeviceSettingsFrame';
 
 const CHANNEL_OPTIONS = [
-  ['auto', '自动识别（推荐）'],
-  ['wecom', '企业微信群机器人'],
-  ['feishu', '飞书群机器人'],
-  ['dingtalk', '钉钉群机器人'],
-  ['bark', 'Bark（iPhone 推送）'],
-  ['serverchan', 'Server酱（微信推送）'],
-  ['custom', '自定义 JSON Webhook'],
+  ['auto', 'Tự động nhận diện (khuyên dùng)'],
+  ['wecom', 'Bot nhóm WeCom'],
+  ['feishu', 'Bot nhóm Feishu / Lark'],
+  ['dingtalk', 'Bot nhóm DingTalk'],
+  ['bark', 'Bark (thông báo iPhone)'],
+  ['serverchan', 'ServerChan (thông báo WeChat)'],
+  ['custom', 'Webhook JSON tùy chỉnh'],
 ] as const;
 
 const CHANNEL_LABELS: Record<string, string> = Object.fromEntries(CHANNEL_OPTIONS);
@@ -33,11 +33,11 @@ function placeholderFor(channel: string, localOnly: boolean) {
     case 'dingtalk':
       return 'https://oapi.dingtalk.com/robot/send?access_token=...';
     case 'bark':
-      return 'https://api.day.app/你的设备Key';
+      return 'https://api.day.app/DeviceKeyCuaBan';
     case 'serverchan':
       return 'https://sctapi.ftqq.com/SCTxxx.send';
     default:
-      return '粘贴企业微信 / 飞书 / 钉钉 / Bark / Server酱地址';
+      return 'Dán địa chỉ WeCom / Feishu / DingTalk / Bark / ServerChan';
   }
 }
 
@@ -117,9 +117,9 @@ export default function DeviceDailyReportSection({
       setSecret('');
       setClearSecret(false);
       setDirty(false);
-      toast.success('每日学习日报推送已保存');
+      toast.success('Đã lưu cài đặt gửi báo cáo học tập hằng ngày');
     },
-    onError: (err: any) => toast.error(err?.message || '保存失败'),
+    onError: (err: any) => toast.error(err?.message || 'Lưu thất bại'),
   });
 
   const test = useMutation({
@@ -133,13 +133,13 @@ export default function DeviceDailyReportSection({
       }),
     onSuccess: (result: any) => {
       if (result?.ok) {
-        toast.success(result.message || '已推送今日学习日报');
+        toast.success(result.message || 'Đã gửi báo cáo học tập hôm nay');
         if (result.preview) setPreview(result.preview);
       } else {
-        toast.error(result?.message || '测试推送失败');
+        toast.error(result?.message || 'Gửi thử thất bại');
       }
     },
-    onError: (err: any) => toast.error(err?.message || '测试推送失败'),
+    onError: (err: any) => toast.error(err?.message || 'Gửi thử thất bại'),
   });
 
   const lastStatus = data?.status;
@@ -147,12 +147,12 @@ export default function DeviceDailyReportSection({
 
   return (
     <SettingsCard
-      title="每日学习日报推送"
+      title="Gửi báo cáo học tập hằng ngày"
       icon={Bell}
       description={
         localOnly
-          ? '仅本地隐私版只支持推送到本机或局域网内的 Webhook（如本地 Home Assistant / Gotify）。'
-          : '每天定时把今日答题、正确率和观看时长推送到微信、飞书、钉钉或 iPhone，不在家也能看到。'
+          ? 'Bản riêng tư nội bộ chỉ hỗ trợ gửi đến Webhook trên máy hoặc trong mạng LAN (như Home Assistant / Gotify nội bộ).'
+          : 'Hằng ngày tự động gửi số câu đã làm, tỷ lệ đúng và thời gian xem về WeChat, Feishu, DingTalk hoặc iPhone để theo dõi từ xa.'
       }
       footer={
         <>
@@ -163,34 +163,34 @@ export default function DeviceDailyReportSection({
             onClick={() => test.mutate()}
           >
             <Send />
-            {test.isPending ? '推送中…' : '立即推送今日日报'}
+            {test.isPending ? 'Đang gửi…' : 'Gửi ngay báo cáo hôm nay'}
           </Button>
           <Button type="button" disabled={save.isPending} onClick={() => save.mutate()}>
-            {save.isPending ? '保存中…' : '保存设置'}
+            {save.isPending ? 'Đang lưu…' : 'Lưu cài đặt'}
           </Button>
         </>
       }
     >
       <SettingItem
-        title="开启每日定时推送"
+        title="Bật gửi định kỳ hằng ngày"
         description={
           lastStatus?.lastAttemptAt ? (
             <span className="inline-flex flex-wrap items-center gap-1.5">
               <Badge variant={lastStatus.ok ? 'secondary' : 'destructive'}>
-                {lastStatus.ok ? '上次成功' : '上次失败'}
+                {lastStatus.ok ? 'Lần trước thành công' : 'Lần trước thất bại'}
               </Badge>
               <span>
-                {new Date(lastStatus.lastAttemptAt).toLocaleString('zh-CN', { hour12: false })} ·{' '}
+                {new Date(lastStatus.lastAttemptAt).toLocaleString('vi-VN', { hour12: false })} ·{' '}
                 {lastStatus.message}
               </span>
             </span>
           ) : (
-            '电视通电联网时，每天到达设定时间自动推送一次（不会重复发）。'
+            'Khi TV bật và có mạng, đến giờ hẹn hằng ngày sẽ tự động gửi một lần (không gửi trùng).'
           )
         }
       >
         <Switch
-          aria-label="开启每日学习日报推送"
+          aria-label="Bật gửi báo cáo học tập hằng ngày"
           checked={enabled}
           onCheckedChange={checked => {
             setEnabled(checked);
@@ -199,7 +199,7 @@ export default function DeviceDailyReportSection({
         />
       </SettingItem>
 
-      <SettingItem title="推送渠道" description="直接粘贴地址通常选「自动识别」即可。">
+      <SettingItem title="Kênh gửi thông báo" description="Khi dán trực tiếp địa chỉ, thường chỉ cần chọn «Tự động nhận diện».">
         <Select
           value={channel}
           onValueChange={value => {
@@ -207,7 +207,7 @@ export default function DeviceDailyReportSection({
             setDirty(true);
           }}
         >
-          <SelectTrigger aria-label="推送渠道" className="w-48">
+          <SelectTrigger aria-label="Kênh gửi thông báo" className="w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -222,16 +222,16 @@ export default function DeviceDailyReportSection({
 
       <SettingItem
         wideControl
-        title="Webhook 地址"
+        title="Địa chỉ Webhook"
         description={
           data?.hasUrl && !clearUrl
-            ? `已保存：${data.urlHint}${detectedLabel ? `（${detectedLabel}）` : ''}；留空保存将保留原地址，地址不会明文回显。`
-            : '地址仅保存在电视本地，不随备份文件明文导出。'
+            ? `Đã lưu: ${data.urlHint}${detectedLabel ? ` (${detectedLabel})` : ''}; để trống khi lưu sẽ giữ nguyên địa chỉ cũ, địa chỉ không hiển thị dạng văn bản thuần.`
+            : 'Địa chỉ chỉ lưu cục bộ trên TV, không xuất dạng văn bản thuần trong tệp sao lưu.'
         }
       >
         <div className="flex w-full items-center gap-2 sm:w-80">
           <Input
-            aria-label="Webhook 地址"
+            aria-label="Địa chỉ Webhook"
             type="url"
             autoComplete="off"
             spellCheck={false}
@@ -242,7 +242,7 @@ export default function DeviceDailyReportSection({
               setDirty(true);
             }}
             placeholder={
-              data?.hasUrl && !clearUrl ? '已保存（输入新地址可替换）' : placeholderFor(channel, localOnly)
+              data?.hasUrl && !clearUrl ? 'Đã lưu (nhập địa chỉ mới để thay thế)' : placeholderFor(channel, localOnly)
             }
           />
           {data?.hasUrl && !clearUrl && !url && (
@@ -256,7 +256,7 @@ export default function DeviceDailyReportSection({
                 setDirty(true);
               }}
             >
-              清空
+              Xóa
             </Button>
           )}
         </div>
@@ -265,16 +265,16 @@ export default function DeviceDailyReportSection({
       {showDingTalkSecret && (
         <SettingItem
           wideControl
-          title="钉钉加签密钥（可选）"
+          title="Khóa ký DingTalk (tùy chọn)"
           description={
             data?.hasSecret && !clearSecret
-              ? '已保存加签密钥；若机器人只设置了关键词（如「学习」或「日报」），无需填写。'
-              : '钉钉机器人安全设置勾选「加签」时填写 SEC 开头的密钥；勾选「自定义关键词」填「学习」即可留空。'
+              ? 'Đã lưu khóa ký; nếu bot chỉ đặt từ khóa (như «Học tập» hoặc «Báo cáo») thì không cần điền.'
+              : 'Nhập khóa bắt đầu bằng SEC nếu bật bảo mật «Ký tên» trên bot DingTalk; nếu chọn «Từ khóa tùy chỉnh» có thể để trống.'
           }
         >
           <div className="flex w-full items-center gap-2 sm:w-80">
             <Input
-              aria-label="钉钉加签密钥"
+              aria-label="Khóa ký DingTalk"
               type="password"
               autoComplete="off"
               value={secret}
@@ -283,7 +283,7 @@ export default function DeviceDailyReportSection({
                 if (e.target.value) setClearSecret(false);
                 setDirty(true);
               }}
-              placeholder={data?.hasSecret && !clearSecret ? '已保存（输入新密钥可替换）' : 'SEC...（可选）'}
+              placeholder={data?.hasSecret && !clearSecret ? 'Đã lưu (nhập khóa mới để thay thế)' : 'SEC... (tùy chọn)'}
             />
             {data?.hasSecret && !clearSecret && !secret && (
               <Button
@@ -295,16 +295,16 @@ export default function DeviceDailyReportSection({
                   setDirty(true);
                 }}
               >
-                清空
+                Xóa
               </Button>
             )}
           </div>
         </SettingItem>
       )}
 
-      <SettingItem title="每日推送时间" description="按设备时区计算；若当时关机，当天稍后开机也会补发一次。">
+      <SettingItem title="Giờ gửi hằng ngày" description="Tính theo múi giờ thiết bị; nếu lúc đó đang tắt máy, khi bật lại trong ngày sẽ tự gửi bù một lần.">
         <Input
-          aria-label="每日推送时间"
+          aria-label="Giờ gửi hằng ngày"
           type="time"
           className="w-32"
           value={timeValue}
@@ -317,9 +317,9 @@ export default function DeviceDailyReportSection({
         />
       </SettingItem>
 
-      <SettingItem title="无记录时跳过" description="当天既没有答题也没有观看记录时，不发送空日报。">
+      <SettingItem title="Bỏ qua nếu không có hoạt động" description="Không gửi báo cáo trống nếu trong ngày trẻ không trả lời câu hỏi cũng không xem TV.">
         <Switch
-          aria-label="无记录时跳过推送"
+          aria-label="Bỏ qua khi không có dữ liệu"
           checked={skipIfIdle}
           onCheckedChange={checked => {
             setSkipIfIdle(checked);
@@ -330,7 +330,7 @@ export default function DeviceDailyReportSection({
 
       {preview && (
         <div className="py-3.5">
-          <p className="mb-1.5 text-xs font-medium text-muted-foreground">本次推送内容预览</p>
+          <p className="mb-1.5 text-xs font-medium text-muted-foreground">Xem trước nội dung báo cáo vừa gửi</p>
           <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-muted/45 p-3 text-xs leading-5">
             {preview}
           </pre>
@@ -340,19 +340,19 @@ export default function DeviceDailyReportSection({
       <div className="py-3.5">
         <Accordion type="single" collapsible>
           <AccordionItem value="howto">
-            <AccordionTrigger>如何获取推送地址</AccordionTrigger>
+            <AccordionTrigger>Cách lấy địa chỉ gửi thông báo</AccordionTrigger>
             <AccordionContent className="space-y-1.5 text-xs leading-5 text-muted-foreground">
               <p>
-                <strong>企业微信</strong>：在家庭群右上角「添加群机器人」→ 复制 Webhook 地址（微信里可直接收到）。
+                <strong>WeCom</strong>: Ở góc trên bên phải nhóm gia đình chọn «Thêm bot nhóm» → sao chép địa chỉ Webhook (nhận trực tiếp trong WeChat).
               </p>
               <p>
-                <strong>飞书 / 钉钉</strong>：群设置 → 群机器人 → 添加自定义机器人；钉钉关键词可填「学习」或填加签密钥。
+                <strong>Feishu / DingTalk</strong>: Cài đặt nhóm → Bot nhóm → Thêm bot tùy chỉnh; DingTalk có thể đặt từ khóa hoặc khóa ký.
               </p>
               <p>
-                <strong>iPhone（Bark）</strong>：安装免费开源 App Bark，复制形如 <code>https://api.day.app/xxx</code> 的链接。
+                <strong>iPhone (Bark)</strong>: Cài đặt ứng dụng mã nguồn mở miễn phí Bark, sao chép liên kết dạng <code>https://api.day.app/xxx</code>.
               </p>
               <p>
-                <strong>Server酱</strong>：微信扫码登录 Server酱，复制 SendKey 对应的推送地址即可直达微信服务号。
+                <strong>ServerChan</strong>: Quét mã WeChat đăng nhập ServerChan và sao chép địa chỉ SendKey tương ứng.
               </p>
             </AccordionContent>
           </AccordionItem>

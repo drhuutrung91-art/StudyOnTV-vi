@@ -148,9 +148,9 @@ internal fun LearningEngine.allowedAt(config: JSONObject, cal: Calendar): Boolea
 internal fun LearningEngine.inWindow(config: JSONObject): Boolean = allowedAt(config, now())
 
 internal fun LearningEngine.scheduleText(config: JSONObject): String {
-    if (config.optBoolean("allDay")) return "全天可用"
+    if (config.optBoolean("allDay")) return "Khả dụng cả ngày"
     val slots = weekSlots(config) ?: return ""
-    val labels = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+    val labels = listOf("Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN")
     val parts = mutableListOf<String>()
     var start = 0
     while (start < 7) {
@@ -158,14 +158,14 @@ internal fun LearningEngine.scheduleText(config: JSONObject): String {
         while (end + 1 < 7 && slots[end + 1] == slots[start]) end++
         val label = when (end - start) {
             0 -> labels[start]
-            1 -> labels[start] + "、" + labels[end]
-            else -> labels[start] + "至" + labels[end]
+            1 -> labels[start] + ", " + labels[end]
+            else -> labels[start] + "–" + labels[end]
         }
         val ranges = slotRanges(slots[start])
-        parts += if (ranges.isEmpty()) "$label 不可用" else label + " " + ranges.joinToString("、")
+        parts += if (ranges.isEmpty()) "$label không khả dụng" else label + " " + ranges.joinToString(", ")
         start = end + 1
     }
-    val text = parts.joinToString("，")
+    val text = parts.joinToString("; ")
     return if (text.length <= 80) text else text.take(78) + "…"
 }
 

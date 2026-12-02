@@ -23,16 +23,16 @@
       }
       if (fromGate && !state.settingsGate && !state.learning.reason && state.learning.freeQuotaSeconds > 0 &&
           state.config.playMode !== 'practice') return app.start(null, true);
-      // 答题途中被系统清掉再打开：服务端还停在同一题、当前也确实该答题时，恢复原来那组
+      // Restore active round after process kill when the server still expects quiz answers.
       if (!state.settingsGate && hash.indexOf('#/lock') !== 0 && !state.learning.reason && !state.learning.free &&
           !state.learning.awaitingReview && !state.learning.autoFeedbackPending && !((state.children || []).length > 1 && !state.chosen)) {
         var restored = app.savedRound();
         if (restored) {
-          // 同一会话里切走再回来（SOTV_RESUME）不提示；只有真的重启后恢复才提示
+          // Only notify when restoring after an app restart.
           var freshStart = !state.round || state.round.nonce !== restored.nonce;
           state.round = restored;
           app.show('quiz'); app.renderQuestion();
-          if (freshStart) app.toast('已恢复到刚才的题目');
+          if (freshStart) app.toast('Đã khôi phục câu hỏi đang làm dở');
           return;
         }
       }
@@ -152,9 +152,9 @@
       if (info && JSON.parse(info).platform === 'android-tv') document.documentElement.classList.add('tv-device');
     } catch (e) {}
     app.applyFont();
-    // 先用上次的主题，避免加载配置前闪一下默认配色
+    // Apply cached theme before loading config to avoid a flash.
     try { app.applyTheme(window.localStorage.getItem('sotv_mode')); } catch (e) { app.applyTheme('dark'); }
-    // 启动时显示已缓存的更新信息（原生层在页面加载前拿到结果时，回调会丢失）
+    // Show cached update info on startup if native resolved it before page load.
     try { var cached = app.nativeCall('updateInfo'); if (cached) window.SOTV_UPDATE(JSON.parse(cached)); } catch (e) {}
     route();
     window.setInterval(pollTick, 2000);
@@ -170,14 +170,14 @@
     state.settingsUnlockPendingAt = 0;
   };
   window.SOTV_INPUT = function (result, token) {
-    // 原生侧靠这个标记确认注入成功，失败会重试（部分电视 WebView 切回来时 JS 尚未就绪）
+    // Native uses this ack token to confirm injection succeeded.
     if (token) window.__sotvAck = token;
     if (app.handleUnlockInput(result)) return;
     if (!state.round || !state.round.question) { window._pendingInput = result; return; }
     state.draft = { nonce: state.round.nonce, text: result.text || '', drawing: result.drawing || '' };
     window._pendingInput = null;
     app.renderQuestion();
-    // 遥控器输入完成后直接把焦点放到“提交答案”
+    // Move focus to Submit after TV remote text input completes.
     if (app.isTv() && state.draft.text) {
       var list = app.focusables();
       for (var i = 0; i < list.length; i++) if (list[i].getAttribute('data-action') === 'submit') { app.setFocus(i); break; }
@@ -187,11 +187,11 @@
     if (!info || !info.latest) return;
     window.currentUpdate = info;
     try { if (!info.force && window.localStorage.setItem && window.localStorage.getItem('sotv_update_dismissed') === info.latest) return; } catch (e) {}
-    $('updateText').textContent = info.apkReady ? ('新版本 v' + info.latest + ' 已下载好') : ('发现新版本 v' + info.latest);
-    if ($('updateGo')) $('updateGo').textContent = info.apkReady ? '立即安装' : '更新';
+    $('updateText').textContent = info.apkReady ? ('Phiên bản mới v' + info.latest + ' đã tải xong') : ('Phát hiện phiên bản mới v' + info.latest);
+    if ($('updateGo')) $('updateGo').textContent = info.apkReady ? 'Cài đặt ngay' : 'Cập nhật';
     $('updateTip').className = 'update-tip show';
   };
-  // 朗读失败（没有系统语音、云端 Key 不对、语言不支持…）直接显示在电视上，不能再「点了没声音」
+  // Display speech synthesis errors on TV so silent failures are visible.
   window.SOTV_SPEECH_NOTICE = function (info) {
     if (!info || info.ok !== false) return;
     if (rt.lastListenAttempt) {
@@ -199,9 +199,9 @@
       rt.lastListenAttempt = null;
       app.refundListen(attempt.key, attempt.item);
     }
-    app.toast(String(info.message || '朗读失败，请重试'));
+    app.toast(String(info.message || 'Đọc to thất bại, vui lòng thử lại'));
   };
-  window.SOTV_NAVIGATION_BLOCKED = function (message) { app.toast(message || '现在暂不可用'); return true; };
+  window.SOTV_NAVIGATION_BLOCKED = function (message) { app.toast(message || 'Hiện chưa thể sử dụng'); return true; };
   window.TV = {
     move: app.move,
     select: function () { app.activate(); },

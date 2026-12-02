@@ -132,7 +132,7 @@ object SystemSettingsGuard {
             config.optBoolean("blockSettingsDuringControl", true) &&
             !active() && !AdminAuth.recentlyVerified()
         ) {
-            Diag.warn("Guard", "检测到尝试关闭防卸载或卸载本应用，触发设置拦截锁")
+            Diag.warn("Guard", "Phát hiện thao tác tắt chống gỡ cài đặt hoặc gỡ cài đặt ứng dụng này, kích hoạt khóa chặn cài đặt")
             flagTamperAttempt()
             GateService.ensureRunning(context, "tamper_guard")
             GateService.refreshNow()

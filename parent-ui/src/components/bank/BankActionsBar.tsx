@@ -32,38 +32,38 @@ export default function BankActionsBar(props: Props) {
     <>
       <Button size="sm" onClick={props.onCreate}>
         <Plus />
-        新增题目
+        Thêm câu hỏi
       </Button>
       <Button variant="outline" size="sm" onClick={props.onOpenMarket}>
         <Globe />
-        在线题库市场
+        Kho bộ đề trực tuyến
       </Button>
       <Button variant="outline" size="sm" onClick={props.onOpenImport}>
         <Upload />
-        导入 Word/PDF/JSON
+        Nhập Word/PDF/JSON
       </Button>
       <Button variant="outline" size="sm" onClick={props.onOpenAi}>
         <Sparkles />
-        AI 出题
+        Tạo câu hỏi AI
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="size-8" aria-label="更多题库操作">
+          <Button variant="outline" size="icon" className="size-8" aria-label="Thêm thao tác bộ đề">
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-44">
-          <DropdownMenuLabel>导出</DropdownMenuLabel>
+          <DropdownMenuLabel>Xuất dữ liệu</DropdownMenuLabel>
           <DropdownMenuItem disabled={props.exporting} onSelect={props.onExport}>
             <Download />
-            {props.exporting ? '正在导出…' : '导出全部题目'}
+            {props.exporting ? 'Đang xuất…' : 'Xuất toàn bộ câu hỏi'}
           </DropdownMenuItem>
           {props.selectedCount > 0 && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuLabel>已选 {props.selectedCount} 题</DropdownMenuLabel>
+              <DropdownMenuLabel>Đã chọn {props.selectedCount} câu</DropdownMenuLabel>
               <DropdownMenuItem disabled={props.bulkPausePending} onSelect={props.onPauseSelected}>
-                暂停选中
+                Tạm dừng mục đã chọn
               </DropdownMenuItem>
               <DropdownMenuItem
                 variant="destructive"
@@ -71,7 +71,7 @@ export default function BankActionsBar(props: Props) {
                 onSelect={props.onDeleteSelected}
               >
                 <Trash2 />
-                删除选中
+                Xóa mục đã chọn
               </DropdownMenuItem>
             </>
           )}
@@ -80,13 +80,13 @@ export default function BankActionsBar(props: Props) {
             variant="destructive"
             disabled={props.loading || props.clearBankPending || !props.totalCount}
             onSelect={() => {
-              if (window.confirm('确定清空全部题库（包括已暂停的题目）？此操作无法撤销，建议先导出备份。')) {
+              if (window.confirm('Xác nhận xóa toàn bộ bộ đề (bao gồm cả câu đang tạm dừng)? Thao tác này không thể hoàn tác, bạn nên xuất sao lưu trước.')) {
                 props.onClearBank();
               }
             }}
           >
             <Trash2 />
-            清空题库
+            Xóa toàn bộ bộ đề
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

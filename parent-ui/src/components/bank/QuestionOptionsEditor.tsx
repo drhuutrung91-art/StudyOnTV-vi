@@ -31,11 +31,11 @@ export default function QuestionOptionsEditor({
   const optTargetRef = useRef<number>(0);
 
   return (
-    <Field label="选项">
+    <Field label="Lựa chọn">
       <FieldDescription>
         {type === 'multiple'
-          ? '点击字母标记全部正确答案，支持为选项单独上传或粘贴配图。'
-          : '点击字母标记正确答案，支持为选项单独上传或粘贴配图。'}
+          ? 'Nhấn vào chữ cái để đánh dấu tất cả đáp án đúng; có thể tải hoặc dán ảnh riêng cho từng lựa chọn.'
+          : 'Nhấn vào chữ cái để đánh dấu đáp án đúng; có thể tải hoặc dán ảnh riêng cho từng lựa chọn.'}
       </FieldDescription>
       <input
         ref={optFileRef}
@@ -50,7 +50,7 @@ export default function QuestionOptionsEditor({
         }}
       />
       <FieldGroup className="gap-2">
-        {(type === 'boolean' ? ['正确', '错误'] : opts).map((o: string, i: number) => {
+        {(type === 'boolean' ? ['Đúng', 'Sai'] : opts).map((o: string, i: number) => {
           const on = correct.includes(i);
           const optImg = type === 'boolean' ? '' : (optionImages[i] || '');
           return (
@@ -61,7 +61,7 @@ export default function QuestionOptionsEditor({
                   size="icon"
                   variant={on ? 'default' : 'outline'}
                   className="shrink-0 rounded-full text-xs font-semibold"
-                  aria-label={`标记选项 ${String.fromCharCode(65 + i)} 为正确答案`}
+                  aria-label={`Đánh dấu lựa chọn ${String.fromCharCode(65 + i)} là đáp án đúng`}
                   aria-pressed={on}
                   onClick={() =>
                     onChangeField(
@@ -81,9 +81,9 @@ export default function QuestionOptionsEditor({
                 ) : (
                   <>
                     <Input
-                      aria-label={`选项 ${String.fromCharCode(65 + i)}`}
+                      aria-label={`Lựa chọn ${String.fromCharCode(65 + i)}`}
                       value={o}
-                      placeholder={`选项 ${String.fromCharCode(65 + i)}（可直接粘贴截图）`}
+                      placeholder={`Lựa chọn ${String.fromCharCode(65 + i)} (có thể dán ảnh chụp trực tiếp)`}
                       onChange={e =>
                         onChangeField(
                           'opts',
@@ -107,8 +107,8 @@ export default function QuestionOptionsEditor({
                       type="button"
                       size="icon"
                       variant="ghost"
-                      title={`上传选项 ${String.fromCharCode(65 + i)} 配图`}
-                      aria-label={`上传选项 ${String.fromCharCode(65 + i)} 配图`}
+                      title={`Tải ảnh cho lựa chọn ${String.fromCharCode(65 + i)}`}
+                      aria-label={`Tải ảnh cho lựa chọn ${String.fromCharCode(65 + i)}`}
                       disabled={uploading}
                       onClick={() => {
                         optTargetRef.current = i;
@@ -122,7 +122,7 @@ export default function QuestionOptionsEditor({
                         type="button"
                         size="icon"
                         variant="ghost"
-                        aria-label="删除此选项"
+                        aria-label="Xóa lựa chọn này"
                         onClick={() => {
                           onChangeField('opts', opts.filter((_, j) => j !== i));
                           onChangeField('optionImages', optionImages.filter((_, j) => j !== i));
@@ -142,7 +142,7 @@ export default function QuestionOptionsEditor({
                 <div className="ms-11 flex items-center gap-2">
                   <img
                     src={resolveMediaUrl(optImg)}
-                    alt={`选项 ${String.fromCharCode(65 + i)} 配图`}
+                    alt={`Ảnh lựa chọn ${String.fromCharCode(65 + i)}`}
                     className="h-16 rounded border bg-muted/20 object-contain p-0.5"
                   />
                   <Button
@@ -153,7 +153,7 @@ export default function QuestionOptionsEditor({
                     onClick={() => onClearOptionImage(i)}
                   >
                     <X className="size-3.5" />
-                    移除配图
+                    Gỡ ảnh
                   </Button>
                 </div>
               )}
@@ -172,7 +172,7 @@ export default function QuestionOptionsEditor({
           }}
         >
           <Plus />
-          添加选项
+          Thêm lựa chọn
         </Button>
       )}
     </Field>

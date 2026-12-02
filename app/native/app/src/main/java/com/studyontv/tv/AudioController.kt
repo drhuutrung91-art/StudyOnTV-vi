@@ -45,7 +45,7 @@ object AudioController {
         if (now - lastMuteMismatchLogAt > 5000) {
             lastMuteMismatchLogAt = now
             val age = if (MediaPause.lastPauseAt > 0) (now - MediaPause.lastPauseAt) / 1000 else 0
-            Diag.warn("Audio", "mute-without-gate($source): 已静音${age}s owners=${MediaPause.ownerCount} gate=$gate " +
+            Diag.warn("Audio", "mute-without-gate($source): đã tắt tiếng ${age}s owners=${MediaPause.ownerCount} gate=$gate " +
                 "visible=$visible failures=$gateFailures reason=$lastGateError → release")
         }
         MediaPause.releaseAll(service)

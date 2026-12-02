@@ -107,9 +107,9 @@ internal class AdbWizardViews(
         }
         val content = col { setPadding(dp(16), dp(14), dp(16), dp(32)) }
         content.addView(buildBrandGuideCard())
-        content.addView(ParentUi.sectionTitle(activity, p, "目标设备"))
+        content.addView(ParentUi.sectionTitle(activity, p, "Thiết bị đích"))
         content.addView(buildTargetCard(prefillIp))
-        content.addView(ParentUi.sectionTitle(activity, p, "操作"))
+        content.addView(ParentUi.sectionTitle(activity, p, "Thao tác"))
         content.addView(buildModeCard())
         content.addView(buildProgressCard())
         mainScroll.addView(content)
@@ -127,14 +127,14 @@ internal class AdbWizardViews(
             isFocusable = true
             setOnClickListener { callbacks.onBack() }
         })
-        addView(label("无线安装 / 修权限", 16.5f, p.textPrimary, bold = true).apply {
+        addView(label("Cài đặt không dây / Sửa quyền", 16.5f, p.textPrimary, bold = true).apply {
             setPadding(dp(4), 0, 0, 0)
         })
     }
 
     private fun buildBrandGuideCard(): LinearLayout {
         val guideCard = ParentUi.card(activity, p, paddingDp = 12)
-        guideToggleView = label("▸ 如何开启设备调试？", 13.5f, p.textSecondary, bold = true).apply {
+        guideToggleView = label("▸ Cách bật gỡ lỗi trên thiết bị?", 13.5f, p.textSecondary, bold = true).apply {
             isClickable = true
             isFocusable = true
             setPadding(dp(2), dp(2), dp(2), dp(2))
@@ -164,13 +164,13 @@ internal class AdbWizardViews(
     }
 
     private fun renderGuideVisibility() {
-        guideToggleView.text = if (guideExpanded) "▾ 如何开启设备调试？" else "▸ 如何开启设备调试？"
+        guideToggleView.text = if (guideExpanded) "▾ Cách bật gỡ lỗi trên thiết bị?" else "▸ Cách bật gỡ lỗi trên thiết bị?"
         guideBody.visibility = if (guideExpanded) View.VISIBLE else View.GONE
     }
 
     private fun buildTargetCard(prefillIp: String): LinearLayout {
         val targetCard = ParentUi.card(activity, p, paddingDp = 14)
-        scanAdbBtn = ParentUi.tintedButton(activity, p.accentSoft, p.accentText, "扫描设备") {
+        scanAdbBtn = ParentUi.tintedButton(activity, p.accentSoft, p.accentText, "Quét thiết bị") {
             callbacks.onScanAdb()
         }
         scanAdbStatus = label(sizeSp = 12f, color = p.textMuted).apply {
@@ -183,11 +183,11 @@ internal class AdbWizardViews(
         })
         candidatesContainer = col { setPadding(0, dp(8), 0, 0) }
         targetCard.addView(candidatesContainer)
-        targetCard.addView(label("设备 IP", 12f, p.textMuted).apply {
+        targetCard.addView(label("IP thiết bị", 12f, p.textMuted).apply {
             setPadding(0, dp(8), 0, dp(4))
         })
         ipInput = EditText(activity).apply {
-            hint = "如 192.168.31.66"
+            hint = "VD: 192.168.31.66"
             setText(prefillIp)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
             isSingleLine = true
@@ -203,10 +203,10 @@ internal class AdbWizardViews(
 
     private fun buildModeCard(): LinearLayout {
         val modeCard = ParentUi.card(activity, p, paddingDp = 14)
-        modeInstallBtn = makeModeButton("安装并配权限") {
+        modeInstallBtn = makeModeButton("Cài đặt & cấp quyền") {
             callbacks.onSelectMode(TvProvisioner.Mode.INSTALL_AND_CONFIGURE)
         }
-        modeFixBtn = makeModeButton("仅修权限") {
+        modeFixBtn = makeModeButton("Chỉ sửa quyền") {
             callbacks.onSelectMode(TvProvisioner.Mode.FIX_PERMISSIONS_ONLY)
         }
         modeCard.addView(row {
@@ -216,12 +216,12 @@ internal class AdbWizardViews(
         })
 
         apkSourceBox = col { setPadding(0, dp(12), 0, 0) }
-        apkSourceBox.addView(label("版本", 12f, p.textMuted).apply {
+        apkSourceBox.addView(label("Phiên bản", 12f, p.textMuted).apply {
             setPadding(0, 0, 0, dp(8))
         })
-        srcTvBtn = makeChoiceRow("电视 / 盒子版") { callbacks.onSelectApkSource(ApkSource.AUTO_TV) }
-        srcMobileBtn = makeChoiceRow("手机 / 平板版") { callbacks.onSelectApkSource(ApkSource.AUTO_MOBILE) }
-        srcLocalBtn = makeChoiceRow("本地安装包…") { callbacks.onSelectApkSource(ApkSource.LOCAL_FILE) }
+        srcTvBtn = makeChoiceRow("Bản TV / TV Box") { callbacks.onSelectApkSource(ApkSource.AUTO_TV) }
+        srcMobileBtn = makeChoiceRow("Bản Điện thoại / Máy tính bảng") { callbacks.onSelectApkSource(ApkSource.AUTO_MOBILE) }
+        srcLocalBtn = makeChoiceRow("Gói cài đặt cục bộ…") { callbacks.onSelectApkSource(ApkSource.LOCAL_FILE) }
         apkSourceBox.addView(srcTvBtn)
         apkSourceBox.addView(ParentUi.spacer(activity, 6))
         apkSourceBox.addView(srcMobileBtn)
@@ -235,7 +235,7 @@ internal class AdbWizardViews(
         apkSourceBox.addView(localApkInfoView)
         modeCard.addView(apkSourceBox)
         modeCard.addView(ParentUi.spacer(activity, 14))
-        startBtn = ParentUi.primaryButton(activity, p, "开始安装") {
+        startBtn = ParentUi.primaryButton(activity, p, "Bắt đầu cài đặt") {
             callbacks.onStartProvisioning()
         }
         modeCard.addView(startBtn)
@@ -247,9 +247,9 @@ internal class AdbWizardViews(
             visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) }
         }
-        progressCard.addView(label("进度", 15f, p.textPrimary, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
+        progressCard.addView(label("Tiến độ", 15f, p.textPrimary, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
         approvalBanner = label(
-            "请在设备上点「一律允许」",
+            "Vui lòng nhấn «Luôn cho phép» trên thiết bị",
             13.5f, p.amber, bold = true
         ).apply {
             val pad = dp(12)
@@ -271,7 +271,7 @@ internal class AdbWizardViews(
         summaryText = label(sizeSp = 13f, color = p.textPrimary, lineMult = 1.3f)
         summaryBox.addView(summaryText)
         summaryBox.addView(ParentUi.spacer(activity, 10))
-        openConsoleBtn = ParentUi.primaryButton(activity, p, "进入后台") {
+        openConsoleBtn = ParentUi.primaryButton(activity, p, "Vào trang quản trị") {
             callbacks.onOpenConsole()
         }.apply { visibility = View.GONE }
         summaryBox.addView(openConsoleBtn)
@@ -332,12 +332,12 @@ internal class AdbWizardViews(
         applyChoiceStyle(srcMobileBtn, apkSource == ApkSource.AUTO_MOBILE)
         applyChoiceStyle(srcLocalBtn, apkSource == ApkSource.LOCAL_FILE)
         localApkInfoView.visibility = if (apkSource == ApkSource.LOCAL_FILE && hasLocalApk) {
-            localApkInfoView.text = "已选：$localApkLabel"
+            localApkInfoView.text = "Đã chọn: $localApkLabel"
             View.VISIBLE
         } else View.GONE
         if (!isRunning) {
             startBtn.isEnabled = true
-            startBtn.text = if (isInstall) "开始安装" else "开始修复"
+            startBtn.text = if (isInstall) "Bắt đầu cài đặt" else "Bắt đầu sửa"
         }
     }
 
@@ -365,10 +365,10 @@ internal class AdbWizardViews(
         for ((idx, item) in list.withIndex()) {
             if (idx > 0) candidatesContainer.addView(ParentUi.spacer(activity, 6))
             val addr = if (item.port == LanNet.DEFAULT_ADB_PORT) item.ip else item.host
-            val tag = if (item.studyOnTvName.isNotBlank()) " · ${item.studyOnTvName}" else " · 未安装"
+            val tag = if (item.studyOnTvName.isNotBlank()) " · ${item.studyOnTvName}" else " · Chưa cài đặt"
             candidatesContainer.addView(ParentUi.tintedButton(activity, p.greenSoft, p.green, "$addr$tag") {
                 ipInput.setText(addr)
-                Toast.makeText(activity, "已填入 $addr", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "Đã điền $addr", Toast.LENGTH_SHORT).show()
             })
         }
     }
@@ -380,7 +380,7 @@ internal class AdbWizardViews(
         openConsoleBtn.visibility = View.GONE
         stepsContainer.removeAllViews()
         startBtn.isEnabled = false
-        startBtn.text = "执行中…"
+        startBtn.text = "Đang thực hiện…"
         scrollToBottom()
     }
 

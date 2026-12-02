@@ -139,7 +139,7 @@ class HomeActivity : Activity() {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
         }
         val parent = TextView(this).apply {
-            text = "家长"
+            text = "Phụ huynh"
             setTextColor(Color.parseColor("#8FB6FF"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(dp(16), dp(8), dp(8), dp(8))
@@ -180,16 +180,16 @@ class HomeActivity : Activity() {
         val minutes = ((seconds + 59) / 60).toInt()
         statusText?.text = when {
             status == null -> ""
-            free -> "今天不限时"
+            free -> "Hôm nay không giới hạn"
             reason.isNotEmpty() -> when (reason) {
-                "rest" -> "休息中，休息完才能继续看"
-                "schedule" -> "现在不在可以看的时段"
-                "locked" -> "电视已被家长锁定"
-                "feedback" -> "等家长批改作业"
-                "rounds" -> "今天的组数用完了"
-                else -> "今天的时间用完了，答对题目可以继续看"
+                "rest" -> "Đang giờ nghỉ, nghỉ xong mới được xem tiếp"
+                "schedule" -> "Hiện chưa đến khung giờ được phép xem"
+                "locked" -> "TV đang bị phụ huynh khóa"
+                "feedback" -> "Đang chờ phụ huynh chấm bài"
+                "rounds" -> "Đã hết số lượt học hôm nay"
+                else -> "Hết giờ xem hôm nay rồi, trả lời đúng để xem tiếp"
             }
-            else -> "今天还可以看 $minutes 分钟"
+            else -> "Hôm nay còn xem được $minutes phút"
         }
     }
 
@@ -231,7 +231,7 @@ class HomeActivity : Activity() {
         val pm = packageManager
         val out = ArrayList<Item>()
         val own = applicationInfo.loadIcon(pm)
-        out.add(Item(KIND_LEARN, null, "学习", own))
+        out.add(Item(KIND_LEARN, null, "Học bài", own))
         val seen = HashSet<String>()
         for (category in listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)) {
             val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
@@ -296,12 +296,12 @@ class HomeActivity : Activity() {
         val pm = packageManager
         val intent = pm.getLeanbackLaunchIntentForPackage(pkg) ?: pm.getLaunchIntentForPackage(pkg)
         if (intent == null) {
-            Toast.makeText(this, "打不开 ${item.label}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Không thể mở ${item.label}", Toast.LENGTH_SHORT).show()
             return
         }
         try { startActivity(intent) } catch (e: Exception) {
             Diag.warn("Desktop", "launch $pkg failed: ${e.javaClass.simpleName}")
-            Toast.makeText(this, "打不开 ${item.label}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Không thể mở ${item.label}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -313,7 +313,7 @@ class HomeActivity : Activity() {
         Diag.error("Desktop", "home activity failed ($failures)", error)
         if (failures >= MAX_FAILURES) {
             DesktopMode.failToSystemHome(this, error.javaClass.simpleName)
-            Toast.makeText(this, "电视桌面启动失败，已切回系统桌面", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Không khởi động được màn hình chính TV, đã chuyển về màn hình hệ thống", Toast.LENGTH_LONG).show()
         } else {
             DesktopMode.openChooser(this)
         }

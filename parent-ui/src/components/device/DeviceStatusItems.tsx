@@ -9,34 +9,34 @@ import { keepAliveSummary } from '@/keepalive';
 import { SettingItem } from './DeviceSettingsFrame';
 
 const VIA: Record<string, string> = {
-  boot: '开机广播',
-  accessibility: '无障碍服务',
-  job: '系统定时任务',
-  update: '应用更新',
-  app: '打开应用',
+  boot: 'Tín hiệu khởi động',
+  accessibility: 'Dịch vụ Trợ năng',
+  job: 'Tác vụ định kỳ hệ thống',
+  update: 'Cập nhật ứng dụng',
+  app: 'Mở ứng dụng',
 };
 
 function autostartNote(status: any) {
-  if (status.pending) return '刚安装或更新，重启一次设备后可以判断是否生效。';
-  if (!status.known) return '这台设备不提供开机次数，建议开启无障碍服务。';
+  if (status.pending) return 'Vừa cài đặt hoặc cập nhật, hãy khởi động lại thiết bị một lần để kiểm tra hiệu lực.';
+  if (!status.known) return 'Thiết bị này không cung cấp số lần khởi động, nên bật Dịch vụ Trợ năng.';
   const via = status.via
-    ? `本次开机后${status.startedAfterSeconds >= 0 ? ` ${Math.round(status.startedAfterSeconds / 60)} 分钟` : ''}由${VIA[status.via] || status.via}启动`
-    : '本次开机后尚未记录';
+    ? `Lần khởi động này${status.startedAfterSeconds >= 0 ? ` sau ${Math.round(status.startedAfterSeconds / 60)} phút` : ''} được kích hoạt bởi ${VIA[status.via] || status.via}`
+    : 'Chưa ghi nhận sau lần khởi động này';
   return status.ok
-    ? `${via}${status.accessibility ? ' · 无障碍服务已开启' : ''}`
-    : `${via}。请在系统自启动管理里允许本应用，并开启无障碍服务。`;
+    ? `${via}${status.accessibility ? ' · Đã bật Dịch vụ Trợ năng' : ''}`
+    : `${via}. Vui lòng cho phép ứng dụng tự khởi chạy trong cài đặt hệ thống và bật Dịch vụ Trợ năng.`;
 }
 
 function monitorNote(monitor: any) {
-  if (!monitor?.service) return '管控服务未运行，请检查自启动和后台运行权限。';
-  if (monitor.accessibilityLost) return '无障碍服务已关闭，计时或拦截可能受影响。';
+  if (!monitor?.service) return 'Dịch vụ quản lý chưa chạy, vui lòng kiểm tra quyền tự khởi chạy và chạy nền.';
+  if (monitor.accessibilityLost) return 'Dịch vụ Trợ năng đã tắt, việc tính giờ hoặc chặn ứng dụng có thể bị ảnh hưởng.';
   if (monitor.accessibilityEnabled && !monitor.accessibility) {
-    return '无障碍已授权但尚未连接，请重新开启服务。';
+    return 'Trợ năng đã cấp quyền nhưng chưa kết nối, vui lòng bật lại dịch vụ.';
   }
   const missing: string[] = [];
-  if (!monitor.overlay) missing.push('悬浮窗');
-  if (!monitor.usage && !monitor.accessibility) missing.push('使用情况访问或无障碍');
-  return missing.length ? `缺少${missing.join('、')}。` : '计时和拦截工作正常。';
+  if (!monitor.overlay) missing.push('Cửa sổ nổi');
+  if (!monitor.usage && !monitor.accessibility) missing.push('Quyền truy cập sử dụng hoặc Trợ năng');
+  return missing.length ? `Thiếu ${missing.join(', ')}.` : 'Tính giờ và chặn ứng dụng hoạt động bình thường.';
 }
 
 type Props = {
@@ -53,7 +53,7 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
     mutationFn: () => api('/api/device/uninstall-guard', 'PUT', {}),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ['device', sessionId] });
-      toast.success('防卸载保护已恢复');
+      toast.success('Đã khôi phục bảo vệ chống gỡ cài đặt');
     },
     onError: (error: any) => toast.error(error.message),
   });
@@ -61,7 +61,7 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
     mutationFn: () => api('/api/device/uninstall-guard', 'DELETE'),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ['device', sessionId] });
-      toast.success('防卸载已关闭');
+      toast.success('Đã tắt bảo vệ chống gỡ cài đặt');
     },
     onError: (error: any) => toast.error(error.message),
   });
@@ -69,7 +69,7 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
     mutationFn: (hidden: boolean) => api('/api/device/launcher', 'PUT', { hidden }),
     onSuccess: (result: any) => {
       client.invalidateQueries({ queryKey: ['device', sessionId] });
-      toast.success(result.launcherHidden ? '桌面图标已隐藏，应用仍在后台运行' : '桌面图标已恢复');
+      toast.success(result.launcherHidden ? 'Đã ẩn biểu tượng màn hình chính, ứng dụng vẫn chạy nền' : 'Đã khôi phục biểu tượng màn hình chính');
     },
     onError: (error: any) => toast.error(error.message),
   });
@@ -80,9 +80,9 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
       toast.success(
         result.enabled
           ? result.isDefault
-            ? '已设为电视桌面'
-            : '已启用，请在电视上选择「题了个题」为桌面'
-          : '已关闭，电视回到原来的桌面',
+            ? 'Đã đặt làm màn hình chính TV'
+            : 'Đã bật, vui lòng chọn «Học Trước Xem Sau» làm màn hình chính trên TV'
+          : 'Đã tắt, TV trở về màn hình chính ban đầu',
       );
     },
     onError: (error: any) => toast.error(error.message),
@@ -91,7 +91,7 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
     mutationFn: () => api('/api/device/desktop/choose', 'POST', {}),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ['device', sessionId] });
-      toast.success('电视上已弹出桌面选择，用遥控器选「题了个题」');
+      toast.success('TV đã hiện hộp chọn màn hình chính, hãy dùng điều khiển chọn «Học Trước Xem Sau»');
     },
     onError: (error: any) => toast.error(error.message),
   });
@@ -99,7 +99,7 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
   return (
     <>
       {deviceData?.autostart && (
-        <SettingItem title="开机自启" description={autostartNote(deviceData.autostart)}>
+        <SettingItem title="Tự khởi chạy khi bật máy" description={autostartNote(deviceData.autostart)}>
           <span
             className={
               deviceData.autostart.ok
@@ -110,16 +110,16 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
             }
           >
             {!deviceData.autostart.known
-              ? '无法判断'
+              ? 'Không xác định được'
               : deviceData.autostart.ok
-                ? '正常'
+                ? 'Bình thường'
                 : deviceData.autostart.pending
-                  ? '待重启确认'
-                  : '可能被拦截'}
+                  ? 'Chờ khởi động lại để xác nhận'
+                  : 'Có thể bị chặn'}
           </span>
         </SettingItem>
       )}
-      <SettingItem title="后台保活" description="逐项检查服务和权限" wideControl>
+      <SettingItem title="Giữ chạy nền" description="Kiểm tra từng mục dịch vụ và quyền hạn" wideControl>
         <div className="flex items-center gap-2">
           {keepalive && (
             <span
@@ -136,19 +136,19 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
           )}
           {onOpenKeepAlive && (
             <Button size="sm" variant="outline" onClick={onOpenKeepAlive}>
-              查看自检
+              Xem tự kiểm tra
             </Button>
           )}
         </div>
       </SettingItem>
       {deviceData?.monitor && (
-        <SettingItem title="权限状态" description={monitorNote(deviceData.monitor)} wideControl>
+        <SettingItem title="Trạng thái quyền" description={monitorNote(deviceData.monitor)} wideControl>
           <div className="flex flex-wrap gap-1.5 sm:justify-end">
             {[
-              ['服务', deviceData.monitor.service],
-              ['悬浮窗', deviceData.monitor.overlay],
-              ['使用情况', deviceData.monitor.usage],
-              ['无障碍', deviceData.monitor.accessibility],
+              ['Dịch vụ', deviceData.monitor.service],
+              ['Cửa sổ nổi', deviceData.monitor.overlay],
+              ['Truy cập sử dụng', deviceData.monitor.usage],
+              ['Trợ năng', deviceData.monitor.accessibility],
             ].map(([label, available]: any) => (
               <Badge
                 key={label}
@@ -167,16 +167,16 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
         </SettingItem>
       )}
       {!!deviceData?.monitor?.lastError && (
-        <SettingItem title="最近一次弹窗失败" description={deviceData.monitor.lastError}>
-          <span className="text-xs text-muted-foreground">可反馈给开发者</span>
+        <SettingItem title="Lỗi bật cửa sổ gần nhất" description={deviceData.monitor.lastError}>
+          <span className="text-xs text-muted-foreground">Có thể gửi cho nhà phát triển</span>
         </SettingItem>
       )}
       <SettingItem
-        title="防卸载"
+        title="Chống gỡ cài đặt"
         description={
           deviceData?.deviceOwner
-            ? '已开启系统级防卸载保护。'
-            : '防从桌面直接卸载；配合无障碍和「防孩子进系统设置」可同时防止从设置卸载。'
+            ? 'Đã bật bảo vệ chống gỡ cài đặt cấp hệ thống.'
+            : 'Chống gỡ trực tiếp từ màn hình chính; kết hợp với Trợ năng và «Chống trẻ vào Cài đặt hệ thống» để chặn gỡ từ Cài đặt.'
         }
       >
         {deviceData?.uninstallProtected ? (
@@ -185,22 +185,22 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
             variant="outline"
             className="border-destructive/40 text-destructive hover:bg-destructive/10"
             onClick={() => {
-              if (confirm('关闭后孩子可以直接卸载应用，确认吗？')) disableGuard.mutate();
+              if (confirm('Sau khi tắt, trẻ có thể tự gỡ cài đặt ứng dụng. Xác nhận tắt?')) disableGuard.mutate();
             }}
           >
-            关闭防卸载
+            Tắt chống gỡ
           </Button>
         ) : deviceData?.deviceOwner ? (
           <Button size="sm" variant="outline" disabled={enableGuard.isPending} onClick={() => enableGuard.mutate()}>
-            恢复防卸载
+            Khôi phục chống gỡ
           </Button>
         ) : (
-          <span className="text-sm text-muted-foreground">未开启</span>
+          <span className="text-sm text-muted-foreground">Chưa bật</span>
         )}
       </SettingItem>
       <SettingItem
-        title="隐藏桌面图标"
-        description="桌面和电视应用列表不再显示图标，孩子看不到也点不到；管控、后台服务照常运行。要恢复：点通知栏的「使用时间管理」通知打开应用，或在这里关闭。"
+        title="Ẩn biểu tượng màn hình chính"
+        description="Màn hình chính và danh sách ứng dụng TV sẽ không hiện biểu tượng, trẻ không thấy và không bấm được; quản lý và dịch vụ nền vẫn chạy bình thường. Để khôi phục: nhấn thông báo «Quản lý thời gian sử dụng» trên thanh thông báo hoặc tắt ở đây."
         wideControl
       >
         <Switch
@@ -210,32 +210,32 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
             if (
               hidden &&
               !confirm(
-                '隐藏后桌面不再显示图标。恢复方法：点通知栏的「使用时间管理」通知，或在家长面板这里关闭。确认隐藏吗？',
+                'Sau khi ẩn, biểu tượng sẽ không hiện trên màn hình chính. Cách khôi phục: nhấn thông báo «Quản lý thời gian sử dụng» trên thanh thông báo hoặc tắt trong bảng điều khiển phụ huynh. Xác nhận ẩn?',
               )
             )
               return;
             launcher.mutate(hidden);
           }}
-          aria-label="隐藏桌面图标"
+          aria-label="Ẩn biểu tượng màn hình chính"
         />
       </SettingItem>
-      {/* 默认发的包不带电视桌面，设备会报 supported: false，这时整项隐藏 */}
+      {/* Bản mặc định không kèm màn hình chính TV, thiết bị báo supported: false nên ẩn mục này */}
       {deviceData?.desktop?.supported !== false && (
         <SettingItem
-          title="把题了个题设为电视桌面"
+          title="Đặt Học Trước Xem Sau làm màn hình chính TV"
           description={
             deviceData?.desktop?.isDefault
-              ? '当前就是电视桌面：开机和按 Home 都回到「题了个题」。想换回去，把开关关掉即可。'
+              ? 'Hiện đang là màn hình chính TV: bật máy và nhấn Home đều quay về «Học Trước Xem Sau». Muốn đổi lại chỉ cần tắt công tắc.'
               : deviceData?.desktop?.enabled
-                ? `已启用，但系统默认桌面还是「${deviceData.desktop.homeLabel || '原桌面'}」。电视上没有弹出选择框的话，请到系统设置 → 应用 → 默认应用里把桌面改成「题了个题」。`
-                : '开启后，电视开机和按 Home 都回到「题了个题」，孩子不能再从系统桌面点开任意应用；时间用完时桌面直接显示锁屏和答题。部分电视需要手动改默认桌面，随时可以关掉。'
+                ? `Đã bật, nhưng màn hình chính mặc định của hệ thống vẫn là «${deviceData.desktop.homeLabel || 'Màn hình cũ'}». Nếu TV chưa hiện hộp chọn, hãy vào Cài đặt hệ thống → Ứng dụng → Ứng dụng mặc định để đổi màn hình chính sang «Học Trước Xem Sau».`
+                : 'Khi bật, bật TV và nhấn Home đều quay về «Học Trước Xem Sau», trẻ không thể mở tùy ý ứng dụng từ màn hình hệ thống; hết giờ sẽ hiện thẳng màn hình khóa và câu hỏi. Một số TV cần chỉnh thủ công màn hình chính mặc định, có thể tắt bất kỳ lúc nào.'
           }
           wideControl
         >
           <div className="flex flex-wrap items-center justify-end gap-2">
             {deviceData?.desktop?.enabled && !deviceData?.desktop?.isDefault && (
               <Button size="sm" variant="outline" disabled={chooseDesktop.isPending} onClick={() => chooseDesktop.mutate()}>
-                去选择桌面
+                Chọn màn hình chính
               </Button>
             )}
             <Switch
@@ -244,26 +244,26 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
               onCheckedChange={enabled => {
                 if (
                   enabled &&
-                  !confirm('开启后，孩子按 Home 也回不到系统桌面，只能从「题了个题」的应用列表进入。确认开启吗？')
+                  !confirm('Khi bật, trẻ nhấn Home cũng không quay lại được màn hình hệ thống, chỉ có thể vào ứng dụng từ danh sách trong «Học Trước Xem Sau». Xác nhận bật?')
                 )
                   return;
-                if (!enabled && !confirm('关闭后电视会回到原来的桌面，孩子可以按 Home 回到系统桌面。确认关闭吗？'))
+                if (!enabled && !confirm('Sau khi tắt, TV sẽ trở về màn hình chính cũ và trẻ có thể nhấn Home để quay lại màn hình hệ thống. Xác nhận tắt?'))
                   return;
                 desktop.mutate(enabled);
               }}
-              aria-label="设为电视桌面"
+              aria-label="Đặt làm màn hình chính TV"
             />
           </div>
         </SettingItem>
       )}
-      <SettingItem title="浏览器练习" description="供 iPad 或旧设备使用，题库独立。">
+      <SettingItem title="Luyện tập trên trình duyệt" description="Dùng cho iPad hoặc thiết bị cũ, bộ đề độc lập.">
         <Button variant="link" className="h-auto p-0" asChild>
           <a
             target="_blank"
             rel="noreferrer"
             href={`http://${deviceData?.ip || location.hostname}:${deviceData?.port || 8099}/practice`}
           >
-            打开练习页
+            Mở trang luyện tập
           </a>
         </Button>
       </SettingItem>

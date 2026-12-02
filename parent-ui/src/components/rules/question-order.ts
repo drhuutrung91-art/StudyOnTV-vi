@@ -13,27 +13,27 @@ export const QUESTION_ORDER_OPTIONS: {
 }[] = [
   {
     value: 'coverage',
-    label: '先把没做对的题刷一遍（推荐）',
-    preview: '没答对过的题优先出，整本题库轮流练到，避免总抽到同一批旧题',
+    label: 'Ưu tiên làm hết các câu chưa trả lời đúng (khuyên dùng)',
+    preview: 'Các câu chưa từng làm đúng sẽ được ưu tiên ra trước, lần lượt luyện hết bộ đề để tránh lặp lại mãi một nhóm câu cũ',
   },
   {
     value: 'wrong_first',
-    label: '先重做答错的题',
-    preview: '刚答错的题最先回来重练，答对后再练其余没做对的新题',
+    label: 'Làm lại các câu vừa sai trước',
+    preview: 'Những câu mới làm sai sẽ xuất hiện lại đầu tiên, sau khi làm đúng mới đến các câu chưa làm đúng khác',
   },
   {
     value: 'new_first',
-    label: '先做没见过的新题',
-    preview: '一次都没见过的全新题目排最前，新题刷完后再练旧题和错题',
+    label: 'Làm câu mới chưa gặp bao giờ trước',
+    preview: 'Câu hỏi hoàn toàn mới chưa từng gặp được xếp đầu, hết câu mới mới luyện lại câu cũ và câu sai',
   },
   {
     value: 'random',
-    label: '完全随机抽题',
-    preview: '每次从范围内随机抽取，不区分新题、旧题和错题',
+    label: 'Chọn ngẫu nhiên hoàn toàn',
+    preview: 'Mỗi lần chọn ngẫu nhiên trong phạm vi, không phân biệt câu mới, câu cũ hay câu sai',
   },
 ];
 
-/** 将底层 3 个兼容布尔位映射为家长一眼能懂的单一出题顺序模式。 */
+/** Ánh xạ 3 cờ boolean tương thích bên dưới thành một chế độ thứ tự ra đề duy nhất dễ hiểu cho phụ huynh. */
 export function resolveQuestionOrderMode(flags: Partial<QuestionOrderFlags>): QuestionOrderMode {
   if (flags.wrongFirst) return 'wrong_first';
   if (flags.newFirst) return 'new_first';

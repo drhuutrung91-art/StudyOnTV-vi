@@ -33,15 +33,14 @@
       questionInputTime() < rt.questionInputAllowedAt;
   }
   function markQuestionRendered(nonce) {
-    // 新题刚显示时丢弃残留连点；同一题的输入回填 / 重绘不重新计时。
+    // Drop lingering clicks right after a new question renders; re-renders of the same question do not reset the guard.
     if (rt.renderedQuestionNonce !== nonce) {
       rt.renderedQuestionNonce = nonce;
       rt.questionInputAllowedAt = questionInputTime() + QUESTION_INPUT_GUARD_MS;
     }
   }
 
-  // 断电 / 被系统清后台后恢复当前这组题。用 localStorage 而不是 sessionStorage：
-  // 进程被杀后 WebView 是新的会话，sessionStorage 活不下来。
+  // Persist current round in localStorage so it survives process kills / WebView recreation.
   function saveRound(targetRound) {
     var r = targetRound || state.round;
     if (!r || r.studyPhase === 'memorize') return clearRound();
@@ -59,7 +58,7 @@
   function savedRound() {
     try {
       var saved = JSON.parse(window.localStorage.getItem(ROUND_KEY) || 'null');
-      // nonce、roundId 与 quizGeneration 全部和服务端对得上才恢复，防止恢复已答完的旧 nonce 导致死循环
+      // Only restore if nonce, roundId, and quizGeneration all match the server state.
       if (saved && saved.round && saved.round.nonce && saved.round.question &&
           saved.quizGeneration === (state.learning.quizGeneration || 0) &&
           (!state.learning.activeNonce || saved.round.nonce === state.learning.activeNonce) &&
@@ -80,18 +79,17 @@
   function overrideKey(learning) {
     return learning && learning.override ? (learning.override.mode + ':' + learning.override.at) : '';
   }
-  // 可用时段文案由设备按周计划算好（state.learning.scheduleText），页面不再自己拼旧版的 windowStart/windowEnd
+  // Schedule text is formatted by the device based on weekly schedule settings.
   function scheduleText() { return (state.learning && state.learning.scheduleText) || ''; }
-  // 朗读内容由家长在「设置 → 朗读」里定：只读题干、题干加选项、再加答案（答案在作答后才读）
+  // Read scope is configured by parent settings: question, questionOptions, or questionOptionsAnswer.
   function readScope() { return (state.speech && state.speech.readScope) || 'question'; }
-  // 公式里的 $ 符号和富文本标记 TTS 会念出来，朗读前去掉
+  // Strip math delimiters and rich text markers before sending to TTS.
   function speakable(text) {
     if (window.SOTV_PLAIN) return window.SOTV_PLAIN(text);
     return String(text == null ? '' : text).replace(/\$\$?/g, '').trim();
   }
 
-  // 听力题：listen 只交给朗读，屏幕上不显示；listenTimes 限制本组最多播几次（默认 5 次）
-  // 闪卡（memorize）与测验（quiz）阶段分开计数；朗读失败时自动退回本次计数
+  // Listening questions: only speak listen text (max listenTimes, default 5), tracked separately per phase.
   function listenKey(item) {
     var phase = (state.round && state.round.studyPhase === 'memorize') ? 'memorize' : 'quiz';
     return phase + ':' + String((item && (item.id || item.q)) || '');
@@ -107,7 +105,7 @@
       refreshListenBtn(item);
     }
   }
-  // 没有原生桥（电脑浏览器打开家长面板同款页面）时用 Web Speech API 兜底
+  // Fallback to Web Speech API when native bridge is unavailable (browser mode).
   function webSpeak(text, lang, onError) {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
     var utterance = new window.SpeechSynthesisUtterance(String(text || ''));
@@ -135,7 +133,7 @@
         refundListen(key, item);
       });
       if (!ok) {
-        toast('当前设备暂不支持朗读听力');
+        toast('Thiết bị hiện tại chưa hỗ trợ đọc phần nghe');
         return false;
       }
     }
@@ -144,15 +142,14 @@
     refreshListenBtn(item);
     return true;
   }
-  // 只改按钮文案，不重渲染整页：重渲染会再触发一次自动朗读
+  // Update only button text without re-rendering the page so auto-read does not re-trigger.
   function refreshListenBtn(item) {
     var button = $('listenBtn');
     if (!button || !item) return;
     var left = listenLeft(item);
-    button.textContent = left > 0 ? '▶ 播放听力（还可播 ' + left + ' 次）' : '听力已播放完';
+    button.textContent = left > 0 ? '▶ Nghe bài (còn ' + left + ' lần)' : 'Đã hết lượt nghe';
     button.disabled = left <= 0;
-    // 播完置灰后不能让遥控器焦点停在禁用按钮上，否则按 OK 只弹提示、选不了选项
-    // 使用 ES5 兼容的 add/remove 代替二参 classList.toggle，兼容旧版电视 WebView
+    // Remove focusable when disabled so TV remote focus does not stay trapped.
     if (left <= 0) {
       button.classList.add('answered');
       button.classList.remove('focusable');
@@ -164,7 +161,7 @@
   }
   function formatOptionAnswer(item, i) {
     var raw = (item && item.a ? item.a : [])[i];
-    if (!raw || !String(raw).trim()) return '选项 ' + String.fromCharCode(65 + i);
+    if (!raw || !String(raw).trim()) return 'Đáp án ' + String.fromCharCode(65 + i);
     return String.fromCharCode(65 + i) + '. ' + raw;
   }
   function isEnglishQuestion(item) {
@@ -174,8 +171,8 @@
     var english = isEnglishQuestion(item);
     return parts.filter(Boolean).reduce(function (spoken, part) {
       if (!spoken) return part;
-      if (/[.!?。！？]["'”’）)]*$/.test(spoken)) return spoken + ' ' + part;
-      return spoken + (english ? '. ' : '。') + part;
+      if (/[.!?]["'”’)\u3002\uff01\uff1f\uff09]*$/.test(spoken)) return spoken + ' ' + part;
+      return spoken + (english ? '. ' : '. ') + part;
     }, '');
   }
   function formatSpokenOption(item, i) {
@@ -183,7 +180,7 @@
     var text = speakable(raw);
     var letter = String.fromCharCode(65 + i);
     if (isEnglishQuestion(item)) return text ? letter + ', ' + text : 'Option ' + letter;
-    return text ? letter + '、' + text : '选项 ' + letter;
+    return text ? letter + ', ' + text : 'Đáp án ' + letter;
   }
   function readText(item) {
     if (!item) return '';
@@ -195,7 +192,7 @@
     return joinSpokenParts(parts, item);
   }
 
-  // 答题 / 锁定页的家长解锁入口（默认关闭，家长在「时间计划」里打开）
+  // Parent unlock entry on quiz/lock screen (enabled via schedule settings).
   function canUnlock() { return !!(window.SOTVNative && typeof window.SOTVNative.askParentPassword === 'function' && typeof window.SOTVNative.quizUnlock === 'function'); }
   function canUnlockSettings() { return !!(window.SOTVNative && typeof window.SOTVNative.askSettingsPassword === 'function' && typeof window.SOTVNative.settingsUnlock === 'function'); }
   function isSettingsLockActive() {
@@ -222,12 +219,12 @@
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
       var data;
-      try { data = JSON.parse(xhr.responseText); } catch (e) { return done('连接设备失败'); }
-      if (xhr.status < 200 || xhr.status >= 300 || data.error) return done(data.message || '请求失败，请重试', data);
+      try { data = JSON.parse(xhr.responseText); } catch (e) { return done('Kết nối thiết bị thất bại'); }
+      if (xhr.status < 200 || xhr.status >= 300 || data.error) return done(data.message || 'Yêu cầu thất bại, vui lòng thử lại', data);
       done(null, data);
     };
-    xhr.onerror = function () { done('连接设备失败'); };
-    xhr.ontimeout = function () { done('连接超时，请重试'); };
+    xhr.onerror = function () { done('Kết nối thiết bị thất bại'); };
+    xhr.ontimeout = function () { done('Hết thời gian kết nối, vui lòng thử lại'); };
     if (body) { rt.pendingPosts++; rt.pollGeneration++; }
     xhr.send(body ? JSON.stringify(body) : null);
   }
@@ -249,10 +246,10 @@
   }
   function left2(seconds) {
     var m = Math.ceil(seconds / 60);
-    return m >= 60 ? '还剩 ' + Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + (m % 60) + ' 分' : '') : '还剩 ' + m + ' 分钟';
+    return m >= 60 ? 'còn ' + Math.floor(m / 60) + ' giờ' + (m % 60 ? ' ' + (m % 60) + ' phút' : '') : 'còn ' + m + ' phút';
   }
   function unlockExpiry(override) {
-    return override.untilShutdown ? '到本次关机' : left2(override.remainingSeconds);
+    return override.untilShutdown ? 'đến khi tắt máy' : left2(override.remainingSeconds);
   }
   function childName(id) {
     var list = state.children || [];
@@ -268,23 +265,23 @@
     var c = state.config || {}, st = state.learning || {}, study = state.study || {};
     var who = (state.children && state.children.length > 1) ? (childName() + ' · ') : '';
     if (c.supervisionEnabled === false) {
-      var streak = study.streakDays > 0 ? ' · 🔥 连续 ' + study.streakDays + ' 天' : '';
-      $('topPill').textContent = who + '纯粹学习模式' + streak;
+      var streak = study.streakDays > 0 ? ' · 🔥 ' + study.streakDays + ' ngày liên tiếp' : '';
+      $('topPill').textContent = who + 'Chế độ tự học' + streak;
       return;
     }
     var left = Math.max(0, (c.roundsPerDay || 3) - (st.roundsDoneToday || 0));
-    if (st.override && st.override.mode === 'unlock') { $('topPill').textContent = who + '家长已解锁 · ' + unlockExpiry(st.override); return; }
-    if (st.override && st.override.mode === 'indefinite') { $('topPill').textContent = who + '管控已关闭'; return; }
+    if (st.override && st.override.mode === 'unlock') { $('topPill').textContent = who + 'Phụ huynh đã mở khóa · ' + unlockExpiry(st.override); return; }
+    if (st.override && st.override.mode === 'indefinite') { $('topPill').textContent = who + 'Đã tắt kiểm soát'; return; }
     var point = st.activePoint;
     var pointName = point && point.name ? point.name : '';
     if (st.free) {
-      if (!pointName) { $('topPill').textContent = who + '自由时段'; return; }
-      $('topPill').textContent = who + (point.mode === 'exempt' ? '大人豁免 · ' : '网课时间 · ') + pointName + (point.until ? ' 至 ' + point.until : '');
+      if (!pointName) { $('topPill').textContent = who + 'Giờ tự do'; return; }
+      $('topPill').textContent = who + (point.mode === 'exempt' ? 'Miễn kiểm soát · ' : 'Giờ học online · ') + pointName + (point.until ? ' đến ' + point.until : '');
       return;
     }
     var remSec = (st.remainingSeconds || 0) + (st.freeQuotaSeconds || 0);
-    var remStr = remSec > 0 ? (remSec < 3600 ? '剩 ' + Math.ceil(remSec / 60) + ' 分钟' : '剩 ' + Math.floor(remSec / 3600) + ' 小时 ' + Math.ceil((remSec % 3600) / 60) + ' 分') + ' · ' : '';
-    $('topPill').textContent = who + (pointName ? '网课时间 · ' + pointName + ' 至 ' + (point.until || '') + ' · ' : '') + remStr + '还剩 ' + left + ' 组' + (st.extraPool > 0 ? ' · 加练池 ' + st.extraPool + ' 题' : '');
+    var remStr = remSec > 0 ? (remSec < 3600 ? 'Còn ' + Math.ceil(remSec / 60) + ' phút' : 'Còn ' + Math.floor(remSec / 3600) + ' giờ ' + Math.ceil((remSec % 3600) / 60) + ' phút') + ' · ' : '';
+    $('topPill').textContent = who + (pointName ? 'Giờ học online · ' + pointName + ' đến ' + (point.until || '') + ' · ' : '') + remStr + 'Còn ' + left + ' lượt' + (st.extraPool > 0 ? ' · Luyện thêm ' + st.extraPool + ' câu' : '');
   }
   function pollAllowed() {
     return !rt.pagePaused && !document.hidden && state.screen !== 'pair' && state.loaded &&
@@ -297,14 +294,14 @@
     rt.stateLoads++;
     request(path, null, function (error, result) {
       rt.stateLoads--;
-      // 后台读请求不能覆盖切孩子、答题、页面恢复等显式操作的状态。
+      // Do not let background polling overwrite explicit actions (child switch, answer, resume).
       if (polling && (generation !== rt.pollGeneration || !pollAllowed())) return;
       if (!error) {
         state.config = result.config || {};
         state.learning = result.learning || {};
         state.speech = result.speech || {};
         if (result.study || !polling) state.study = result.study || {};
-        // 多孩子（#132）：孩子列表和当前是谁由设备端算好，页面只负责显示 / 切换
+        // Multi-child state is computed on the device; UI only displays and switches.
         state.children = result.children || [];
         state.activeChild = result.activeChild || '';
         state.loaded = true;
@@ -313,9 +310,7 @@
       if (callback) callback(error, result);
     });
   }
-  // TV 统一按 128rem × 72rem（16:9）逻辑画布双轴等比缩放：
-  // 无论电视是 720p/1080p/4K、density 1.0~4.0，还是 4:3/16:10/21:9 投影，
-  // 都能与老版 960×540（8px）一样占满画面，同时避免高密度或非 16:9 下竖向裁切。
+  // Scale TV UI proportionally on a 128rem x 72rem (16:9) logical canvas.
   function tvBaseFontSize(w, h) {
     if (w <= 0 || h <= 0) return 7.5;
     return Math.max(4, Math.min(w / 128, h / 72));
@@ -339,7 +334,7 @@
     state.fontScale = scale;
     state.fontKey = key;
   }
-  // 深色 / 浅色 / 跟随系统（电视系统的深色模式设置）
+  // Theme: dark / light / system.
   function applyTheme(name) {
     if (name === 'light' || name === 'daylight') name = 'light';
     else if (name === 'system') { var info = {}; try { info = JSON.parse(nativeCall('deviceInfo') || '{}'); } catch (e) {} name = info.night === false ? 'light' : 'dark'; }
@@ -348,7 +343,7 @@
     document.documentElement.setAttribute('data-mode', name);
     try { window.localStorage.setItem('sotv_mode', name); } catch (e) {}
   }
-  // 用内联 SVG 代替 ⌛ 等字符：很多电视的字体里没有这些符号，会显示成空白
+  // Use inline SVG icons instead of Unicode symbols that older TV fonts miss.
   var ICONS = {
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     hourglass: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>',

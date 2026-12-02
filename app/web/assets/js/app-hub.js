@@ -11,8 +11,8 @@
   function openPinModal(kid, afterMode, errorMsg) {
     var modal = $('pinModal'), input = $('pinInput'), err = $('pinError');
     if (!modal || !input) return;
-    state.pinTarget = { id: kid.id, name: kid.name || app.childName(kid.id) || '该孩子', afterMode: afterMode || 'hub' };
-    if ($('pinTitle')) $('pinTitle').textContent = '切换到「' + state.pinTarget.name + '」';
+    state.pinTarget = { id: kid.id, name: kid.name || app.childName(kid.id) || 'Bé này', afterMode: afterMode || 'hub' };
+    if ($('pinTitle')) $('pinTitle').textContent = 'Chuyển sang "' + state.pinTarget.name + '"';
     if (err) err.textContent = errorMsg || '';
     input.value = '';
     input.readOnly = true;
@@ -38,9 +38,9 @@
       if (error) {
         var code = result && result.error;
         if (code === 'child_pin_required' || code === 'child_pin_invalid') {
-          var msg = (result && result.message) || (code === 'child_pin_invalid' ? '密码错误，请重试' : '请输入切换密码');
+          var msg = (result && result.message) || (code === 'child_pin_invalid' ? 'Mật khẩu không đúng, vui lòng thử lại' : 'Vui lòng nhập mật khẩu chuyển đổi');
           if (!isPinModalOpen()) {
-            var targetKid = app.findChild(kidId) || { id: kidId, name: app.childName(kidId) || '该孩子' };
+            var targetKid = app.findChild(kidId) || { id: kidId, name: app.childName(kidId) || 'Bé này' };
             openPinModal(targetKid, afterMode, msg);
           } else {
             if ($('pinError')) $('pinError').textContent = msg;
@@ -78,29 +78,29 @@
     var due = study.dueCount || 0;
     var wrong = study.wrongCount || 0;
     var totalQ = study.totalQuestions || 0;
-    if ($('hubStreak')) $('hubStreak').textContent = '🔥 连续学习 ' + streak + ' 天';
-    if ($('hubToday')) $('hubToday').textContent = todayAns > 0 ? ('今日已练 ' + todayAns + ' 题（正确率 ' + acc + '%）') : '今日尚未开始练习';
-    if ($('hubMastered')) $('hubMastered').textContent = '已掌握 ' + mastered + ' 题';
+    if ($('hubStreak')) $('hubStreak').textContent = '🔥 Học liên tiếp ' + streak + ' ngày';
+    if ($('hubToday')) $('hubToday').textContent = todayAns > 0 ? ('Hôm nay đã luyện ' + todayAns + ' câu (tỉ lệ đúng ' + acc + '%)') : 'Hôm nay chưa bắt đầu luyện tập';
+    if ($('hubMastered')) $('hubMastered').textContent = 'Đã thành thạo ' + mastered + ' câu';
     if ($('hubDueBadge')) {
-      $('hubDueBadge').textContent = due > 0 ? (due + ' 道到期') : '今日已清';
+      $('hubDueBadge').textContent = due > 0 ? (due + ' câu đến hạn') : 'Hôm nay đã xong';
       $('hubDueBadge').className = 'hub-card-badge' + (due > 0 ? '' : ' hub-badge-ok');
     }
     if ($('hubWrongBadge')) {
-      $('hubWrongBadge').textContent = wrong > 0 ? (wrong + ' 道错题') : '已清零 🎉';
+      $('hubWrongBadge').textContent = wrong > 0 ? (wrong + ' câu sai') : 'Đã xóa hết 🎉';
       $('hubWrongBadge').className = 'hub-card-badge ' + (wrong > 0 ? 'hub-badge-warn' : 'hub-badge-ok');
     }
-    if ($('hubCardBadge')) $('hubCardBadge').textContent = totalQ > 0 ? ('共 ' + totalQ + ' 题') : '闪卡速记';
+    if ($('hubCardBadge')) $('hubCardBadge').textContent = totalQ > 0 ? ('Tổng ' + totalQ + ' câu') : 'Thẻ ghi nhớ';
     if ($('hubTitle')) {
       var ov = state.learning && state.learning.override;
-      $('hubTitle').textContent = app.isPureStudyMode() ? '自主学习中心' : (ov && ov.mode === 'unlock' ? '家长已临时解锁 · 自主练习' : '自由学习时间');
+      $('hubTitle').textContent = app.isPureStudyMode() ? 'Trung tâm tự học' : (ov && ov.mode === 'unlock' ? 'Phụ huynh đã mở khóa tạm · Tự luyện tập' : 'Giờ học tự do');
     }
     if ($('hubSubtitle')) {
       var ov2 = state.learning && state.learning.override;
       $('hubSubtitle').textContent = app.isPureStudyMode()
-        ? '先背再测、定时复习与错题清零，每天进步一点点'
+        ? 'Học trước rồi thi, ôn tập định kỳ và xóa hết câu sai, mỗi ngày tiến bộ một chút'
         : (ov2 && ov2.mode === 'unlock'
-          ? app.unlockExpiry(ov2) + '，随时挑个模式巩固知识'
-          : (app.scheduleText() ? app.scheduleText() + ' 为学习时段，现在可自由练习或返回桌面' : '随时开始背诵与刷题，也可以返回桌面'));
+          ? app.unlockExpiry(ov2) + ', chọn một chế độ bất kỳ để củng cố kiến thức'
+          : (app.scheduleText() ? 'Khung giờ học: ' + app.scheduleText() + ', hiện có thể tự do luyện tập hoặc về màn hình chính' : 'Bắt đầu ôn tập và luyện đề bất cứ lúc nào, hoặc về màn hình chính'));
     }
   }
 
@@ -137,7 +137,7 @@
         var homeBtn = document.createElement('button');
         homeBtn.className = 'btn btn-ghost focusable';
         homeBtn.setAttribute('data-action', 'home');
-        homeBtn.textContent = '退出回桌面';
+        homeBtn.textContent = 'Thoát về màn hình chính';
         actionsBox.appendChild(homeBtn);
       }
     }
@@ -146,8 +146,8 @@
   }
 
   /**
-   * 有多个孩子时，先问一句「是谁在学」再开始：每个人的进度、额度、历史都是分开的。
-   * 只在每次打开学习页时问一次，同一轮答题不会反复打断。
+   * When multiple children are configured, ask who is studying once on entry;
+   * each child has separate progress, quota, and history.
    */
   function appendChildChooser(isStart) {
     (state.children || []).forEach(function (kid) {
@@ -156,20 +156,20 @@
       button.setAttribute('data-action', 'start-as-child');
       button.setAttribute('data-child', kid.id);
       var label = (kid.hasPin ? '🔒 ' : '') + kid.name;
-      button.textContent = isStart ? '开始学习 · ' + label : label;
+      button.textContent = isStart ? 'Bắt đầu học · ' + label : label;
       $('lockActions').appendChild(button);
     });
   }
 
   function chooseChild() {
-    state.lockReason = state.learning.reason || 'timeup'; // 让 2 秒轮询不要把它冲掉
+    state.lockReason = state.learning.reason || 'timeup'; // Prevent the 2-second poll from overwriting this screen.
     state.wasFree = !!state.learning.free;
     app.show('lock'); app.icon($('lockIcon'), 'pencil');
-    $('lockTitle').textContent = '是谁在学？';
-    $('lockDesc').textContent = '每个孩子单独记录学习进度和使用时间';
+    $('lockTitle').textContent = 'Ai đang học vậy?';
+    $('lockDesc').textContent = 'Mỗi bé được ghi nhận tiến độ học và thời gian sử dụng riêng';
     $('lockActions').innerHTML = '';
     appendChildChooser(false);
-    $('lockNote').textContent = '选自己的名字开始；家长可以在「设置 → 孩子」里添加或改名';
+    $('lockNote').textContent = 'Chọn tên của mình để bắt đầu; phụ huynh có thể thêm hoặc đổi tên trong "Cài đặt → Bé"';
     app.focusDefault();
   }
 
@@ -199,7 +199,7 @@
     if (action === 'pin-confirm' && state.pinTarget) {
       var pVal = $('pinInput') ? $('pinInput').value : '';
       if (!pVal) {
-        if ($('pinError')) $('pinError').textContent = '请输入切换密码';
+        if ($('pinError')) $('pinError').textContent = 'Vui lòng nhập mật khẩu chuyển đổi';
         return true;
       }
       performChildSwitch(state.pinTarget.id, pVal, state.pinTarget.afterMode, true);

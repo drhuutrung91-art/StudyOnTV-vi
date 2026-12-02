@@ -12,23 +12,23 @@
     }
     var screen = document.querySelector('.screen.active');
     var list = screen ? Array.prototype.slice.call(screen.querySelectorAll('.focusable')) : [];
-    // 答题反馈面板弹出时遮挡了底部页脚，排除 .quiz-foot 里的按钮，防止遥控器焦点落到面板背后消失
+    // Exclude footer buttons while feedback overlay is shown so remote focus cannot go behind it.
     var fb = $('qFeedback');
     if (fb && fb.className.indexOf('show') >= 0 && screen) {
       var foot = screen.querySelector('.quiz-foot');
       if (foot) list = list.filter(function (el) { return !foot.contains(el); });
     }
-    // 右上角更新提示也要能用遥控器选中
+    // Include update banner buttons when visible.
     if ($('updateTip').className.indexOf('show') >= 0) list = list.concat(all('#updateTip .focusable'));
-    // 禁用的按钮不进焦点链：听力播完的「播放听力」不能把遥控器焦点吸住
+    // Skip disabled buttons (e.g., exhausted listen button) in focus chain.
     return list.filter(function (el) { return !el.disabled && (el.offsetWidth > 0 || el.offsetHeight > 0); });
   }
 
   function reveal(el) {
-    // 旧版电视 WebView 不支持 scrollIntoView({block}) 参数，手动滚动到可见
+    // Older TV WebViews do not support scrollIntoView({block}); scroll manually into view.
     var r = el.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
     var stage = $('stage');
-    // #141：电视上 body 不滚动，放不下时滚动的是 #stage
+    // On TV, #stage scrolls when content overflows.
     if (stage && stage.scrollHeight > stage.clientHeight + 1) {
       var s = stage.getBoundingClientRect();
       if (r.top < s.top + 12) stage.scrollTop += r.top - s.top - 12;
@@ -57,13 +57,13 @@
 
   function focusDefault() { if (app.isTv()) setFocus(0); }
 
-  // 返回 true 表示焦点移动了；false 表示已到边缘（原生层据此判断“在最上方连按 ↑”打开家长入口）
+  // Returns true if focus moved; false at edge (native uses repeated Up presses at top to open parent entry).
   function move(dir) {
     var list = focusables(), index = -1, best = -1, score = 1e12, bestAligned = false;
     list.forEach(function (el, i) { if (el.classList.contains('focused')) index = i; });
     if (index < 0) { if (!list.length) return false; setFocus(0); return true; }
     var current = list[index];
-    // 多选最后一行按下固定到提交；offsetTop 不受焦点放大和页面滚动影响。
+    // From the last row of multiple-choice options, pressing Down moves directly to Submit.
     if (dir === 'down' && state.screen === 'quiz' && state.round && state.round.question && state.round.question.type === 'multiple' && current.hasAttribute('data-opt')) {
       var lastRow = true, submitIndex = -1;
       list.forEach(function (el, i) {
@@ -78,7 +78,7 @@
       var r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - rect.left - rect.width / 2, dy = r.top + r.height / 2 - rect.top - rect.height / 2;
       var primary = dir === 'left' ? -dx : dir === 'right' ? dx : dir === 'up' ? -dy : dy;
       var secondary = dir === 'left' || dir === 'right' ? Math.abs(dy) : Math.abs(dx);
-      // 优先同一行 / 列的控件，避免下方横跨两列的提交按钮抢走左右导航。
+      // Prefer controls aligned on the same row/column.
       var aligned = dir === 'left' || dir === 'right' ? r.top < rect.bottom && r.bottom > rect.top : r.left < rect.right && r.right > rect.left;
       var distance = primary + secondary * 1.8;
       if (primary > 8 && ((aligned && !bestAligned) || (aligned === bestAligned && distance < score))) {
@@ -128,13 +128,13 @@
     }
     if (action === 'play-listen' && state.round) {
       var listenTarget = state.round.studyPhase === 'memorize' && state.round.studyCards ? state.round.studyCards[state.cardIndex || 0] : state.round.question;
-      if (listenTarget && !app.playListen(listenTarget)) app.toast('这道题的听力已经播放完 ' + app.listenCap(listenTarget) + ' 次');
+      if (listenTarget && !app.playListen(listenTarget)) app.toast('Phần nghe của câu này đã phát đủ ' + app.listenCap(listenTarget) + ' lần');
     }
     if (action === 'read-aloud') {
       if (app.readCardAloud()) return;
       app.readQuizAloud();
     }
-    // retry 用于错误 / 空题库的重试，start-quiz 用于「时间到了」页的「开始答题」；两者都重新取题
+    // retry re-fetches on error/empty bank; start-quiz starts from timeup lock screen.
     if (action === 'retry') app.start(state.lastStartOpts);
     if (action === 'start-quiz') app.start();
     if (action === 'start-as-child') app.handleStartAsChild(el);
@@ -157,7 +157,7 @@
         el = el.parentNode;
       }
     });
-    // 只有家长页 / 实体键盘会走到这里（学习页的遥控器按键由原生层转发给 window.TV）
+    // Hardware keyboard / parent view navigation (TV remote keys are forwarded via window.TV).
     document.addEventListener('keydown', function (event) {
       if (app.isPinModalOpen() && app.handlePinKeydown(event)) return;
       if (event.target.tagName === 'INPUT' || (event.target.tagName === 'TEXTAREA' && !event.target.readOnly)) return;

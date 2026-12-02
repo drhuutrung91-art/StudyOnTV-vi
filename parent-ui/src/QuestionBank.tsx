@@ -31,12 +31,12 @@ const BankMarketDialog = lazy(() => import('./components/bank/BankMarketDialog')
 const AiGenerateDialog = lazy(() => import('./components/bank/AiGenerateDialog'));
 import { answerOf, blank, download, MathText, questionImages } from './components/bank/shared';
 
-// GradingPage 等页面仍在从这里取这两个工具
+// GradingPage và các trang khác vẫn lấy 2 hàm tiện ích này từ đây
 export { answerOf, MathText };
 
 /**
- * 题库管理页。题目多的时候（几千到几万道）不再一次性拉全量：
- * 搜索、筛选、排序、分页都交给设备端 SQL，一次只取一页，浏览器里不再对全库做 filter。
+ * Trang quản lý ngân hàng câu hỏi. Khi có nhiều câu hỏi (vài nghìn đến vài vạn câu) sẽ không tải toàn bộ một lần:
+ * tìm kiếm, lọc, sắp xếp và phân trang đều do SQL phía thiết bị xử lý, mỗi lần chỉ lấy một trang, trình duyệt không lọc trên toàn bộ kho nữa.
  */
 export default function QuestionBank({ sessionId }: { sessionId: number }) {
   const client = useQueryClient();
@@ -52,7 +52,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
   const [remove, setRemove] = useState<any>(null);
   const [exporting, setExporting] = useState(false);
 
-  // 输入框即时响应，请求防抖 300ms：每敲一个字就扫一遍设备端 SQL 会卡输入
+  // Phản hồi tức thì ở ô nhập, debounce 300ms khi gửi request: gõ mỗi chữ mà quét SQL thiết bị sẽ bị giật
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(filter.search.trim());
@@ -78,11 +78,11 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = drawer ? items.find((q: any) => q.id === drawer) || null : null;
 
-  // 删到最后一页空了（或者筛选后页数变少）要退回上一页，别停在空白页
+  // Khi xóa hết trang cuối (hoặc sau khi lọc số trang giảm) thì lùi về trang trước, tránh dừng ở trang trống
   useEffect(() => {
     if (page > 0 && page >= pages) setPage(pages - 1);
   }, [page, pages]);
-  // 题目被删掉 / 当前页刷新后不在列表里，详情抽屉要自己关掉
+  // Nếu câu hỏi bị xóa / sau khi làm mới trang hiện tại không còn trong danh sách, tự đóng ngăn chi tiết
   useEffect(() => {
     if (drawer && !items.some((q: any) => q.id === drawer)) setDrawer(null);
   }, [items, drawer]);
@@ -108,7 +108,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
             id: copy ? '' : q.id,
             type: q.type || 'single',
             q: q.q,
-            opts: q.type === 'boolean' ? ['正确', '错误'] : [...(q.a || [])],
+            opts: q.type === 'boolean' ? ['Đúng', 'Sai'] : [...(q.a || [])],
             optionImages: q.type === 'boolean' ? [] : (q.a || []).map((_: any, i: number) => (Array.isArray(q.optionImages) ? q.optionImages[i] || '' : '')),
             correct: q.type === 'multiple' ? [...(q.correctIndices || [])] : [q.k || 0],
             accepted: (q.answers || []).join('\n'),
@@ -118,7 +118,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
             rubric: q.rubric || '',
             subject: q.subject || '',
             level: q.level || '',
-            bank: q.bank || '默认题库',
+            bank: q.bank || 'Ngân hàng mặc định',
             image: q.image || '',
             images: questionImages(q),
             audio: q.audio || '',
@@ -126,10 +126,10 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
             listenTimes: q.listenTimes != null ? String(q.listenTimes) : '5',
             listenRequired: !!q.listenRequired,
             listenRate: q.listenRate != null ? String(q.listenRate) : '',
-            language: q.language ?? 'zh-CN',
+            language: q.language ?? '',
             enabled: copy ? true : q.enabled,
           }
-        // 新建时默认落到当前选中的题库，避免把题误放到「默认题库」
+        // Khi tạo mới mặc định đưa vào ngân hàng đang chọn, tránh đưa nhầm vào "Ngân hàng mặc định"
         : { ...blank, bank: filter.bank === 'all' ? blank.bank : filter.bank },
     );
   }
@@ -141,7 +141,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
     onSuccess: (r: any) => {
       setSelected([]);
       invalidate();
-      toast.success(`已删除 ${r.deleted} 题`);
+      toast.success(`Đã xóa ${r.deleted} câu hỏi`);
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -151,7 +151,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
     onSuccess: (r: any, { enabled }) => {
       setSelected([]);
       invalidate();
-      toast.success(enabled ? `已恢复 ${r.updated} 题` : `已暂停 ${r.updated} 题`);
+      toast.success(enabled ? `Đã khôi phục ${r.updated} câu hỏi` : `Đã tạm dừng ${r.updated} câu hỏi`);
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -161,7 +161,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
       setRemove(null);
       setDrawer(null);
       invalidate();
-      toast.success('已删除');
+      toast.success('Đã xóa');
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -173,7 +173,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
       dispatch({ type: 'set', key: 'bank', value: 'all' });
       setPage(0);
       invalidate();
-      toast.success(`已删除题库，共 ${r.deleted} 题`);
+      toast.success(`Đã xóa ngân hàng câu hỏi, tổng cộng ${r.deleted} câu`);
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -183,12 +183,12 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
       setSelected([]);
       setDrawer(null);
       invalidate();
-      toast.success(`已清空题库，共删除 ${r.deleted} 题`);
+      toast.success(`Đã xóa sạch ngân hàng câu hỏi, đã xóa ${r.deleted} câu`);
     },
     onError: (e: any) => toast.error(e.message),
   });
 
-  // 导出要的就是整份题库（含暂停题与内联本地配图）：单独请求全量，日常翻页仍然只取一页
+  // Khi xuất sẽ lấy toàn bộ ngân hàng (gồm cả câu tạm dừng và ảnh nội tuyến cục bộ): gọi riêng toàn bộ, lật trang hằng ngày vẫn chỉ lấy 1 trang
   async function exportBank() {
     if (exporting) return;
     setExporting(true);
@@ -214,7 +214,7 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
       });
       download({ version: 2, items: exported }, 'studyontv-bank.json');
     } catch (e: any) {
-      toast.error(e.message || '导出失败');
+      toast.error(e.message || 'Xuất thất bại');
     } finally {
       setExporting(false);
     }
@@ -350,15 +350,15 @@ export default function QuestionBank({ sessionId }: { sessionId: number }) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>删除这道题？</DialogTitle>
+            <DialogTitle>Xóa câu hỏi này?</DialogTitle>
             <DialogDescription>{remove?.q}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRemove(null)}>
-              取消
+              Hủy
             </Button>
             <Button variant="destructive" disabled={deleting.isPending} onClick={() => deleting.mutate(remove.id)}>
-              删除
+              Xóa
             </Button>
           </DialogFooter>
         </DialogContent>

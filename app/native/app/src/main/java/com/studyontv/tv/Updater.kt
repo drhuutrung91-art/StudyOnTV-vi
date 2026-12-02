@@ -34,7 +34,7 @@ object Updater {
 
     /** 可用的 APK 下载地址 */
     fun downloadCandidates(ctx: Context, url: String): List<Pair<String, String>> =
-        listOf("蒲公英" to url)
+        listOf("Pgyer" to url)
 
     fun check(ctx: Context, forceRefresh: Boolean = false, onResult: (Info?) -> Unit) {
         if (LocalOnlyGuard.enabled) {
@@ -148,7 +148,7 @@ object Updater {
     internal fun tryBeginInstall(
         version: String,
         nowMs: Long = System.currentTimeMillis(),
-        message: String = "正在准备下载 v$version…"
+        message: String = "Đang chuẩn bị tải xuống v$version…"
     ): Boolean = UpdateDownload.tryBeginInstall(version, nowMs, message)
     fun preDownloadIfNeeded(ctx: Context, info: Info?, forceRetry: Boolean = false) =
         UpdateDownload.preDownloadIfNeeded(ctx, info, forceRetry)
@@ -169,7 +169,7 @@ object Updater {
         val log = JSONArray()
         if (LocalOnlyGuard.enabled) {
             log.put(JSONObject().put("source", "LocalOnly").put("ok", false).put("ms", 0)
-                .put("message", "仅本地隐私版（EU Local-Only）已禁用在线更新"))
+                .put("message", "Phiên bản riêng tư cục bộ (EU Local-Only) đã tắt cập nhật trực tuyến"))
             Prefs.setUpdateInfo(ctx, "")
             Prefs.setUpdateCheckedAt(ctx, System.currentTimeMillis())
             Prefs.setUpdateLog(ctx, JSONObject().put("at", System.currentTimeMillis()).put("items", log).toString())
@@ -181,11 +181,11 @@ object Updater {
         var info: Info? = null
         try {
             info = Pgyer.info(ctx, current, currentVersionCode(ctx))
-            log.put(JSONObject().put("source", "蒲公英").put("ok", true).put("ms", System.currentTimeMillis() - started)
-                .put("message", if (info == null) "当前已是最新版本" else "v" + info.latest))
+            log.put(JSONObject().put("source", "Pgyer").put("ok", true).put("ms", System.currentTimeMillis() - started)
+                .put("message", if (info == null) "Hiện đang là phiên bản mới nhất" else "v" + info.latest))
         } catch (e: Exception) {
             Diag.error("Update", "Pgyer check failed", e)
-            log.put(JSONObject().put("source", "蒲公英").put("ok", false).put("ms", System.currentTimeMillis() - started)
+            log.put(JSONObject().put("source", "Pgyer").put("ok", false).put("ms", System.currentTimeMillis() - started)
                 .put("message", e.message?.take(160) ?: e.javaClass.simpleName))
         }
         Prefs.setUpdateInfo(ctx, info?.let { toJson(it).toString() } ?: "")
@@ -300,15 +300,15 @@ object Updater {
     fun saveSettings(ctx: Context, input: JSONObject): JSONObject {
         if (input.has("api")) {
             val api = input.optString("api").trim()
-            require(api.isEmpty() || api.startsWith("https://")) { "自定义更新地址需要以 https:// 开头" }
+            require(api.isEmpty() || api.startsWith("https://")) { "Địa chỉ cập nhật tùy chỉnh phải bắt đầu bằng https://" }
             Prefs.setUpdateApi(ctx, api)
         }
         if (input.has("mirrors")) {
             val raw = input.get("mirrors")
             val list = if (raw is JSONArray) (0 until raw.length()).map { raw.optString(it) } else raw.toString().split('\n', ',')
             val clean = list.map { it.trim() }.filter { it.isNotEmpty() }
-            clean.forEach { require(it.startsWith("https://")) { "镜像地址需要以 https:// 开头：$it" } }
-            require(clean.size <= 10) { "最多填写 10 个镜像" }
+            clean.forEach { require(it.startsWith("https://")) { "Địa chỉ máy chủ nhân bản phải bắt đầu bằng https://: $it" } }
+            require(clean.size <= 10) { "Tối đa 10 máy chủ nhân bản" }
             Prefs.setUpdateMirrors(ctx, if (input.optBoolean("resetMirrors")) null else clean.joinToString("\n"))
         }
         if (input.has("autoDownload")) {

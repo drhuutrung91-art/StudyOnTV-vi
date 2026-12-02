@@ -22,7 +22,7 @@ type Props = {
 export default function CurrentHostCard({ selfInfo, scanning, onRescan, onOpenAdd }: Props) {
   return (
     <section className="space-y-2.5">
-      <SectionHeading icon={Tv} title="当前设备" />
+      <SectionHeading icon={Tv} title="Thiết bị hiện tại" />
       <Card className="border-primary/25 bg-primary/[0.03] shadow-xs">
         <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -32,24 +32,24 @@ export default function CurrentHostCard({ selfInfo, scanning, onRescan, onOpenAd
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="truncate text-sm font-semibold">{selfInfo.name}</span>
-                <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">当前</Badge>
-                <Badge variant="outline">{selfInfo.isTv ? '电视版' : '手机 / 平板版'}</Badge>
+                <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">Hiện tại</Badge>
+                <Badge variant="outline">{selfInfo.isTv ? 'Bản TV' : 'Bản Điện thoại / Máy tính bảng'}</Badge>
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                 <span className="font-mono">{selfInfo.host}</span>
                 {selfInfo.version && <span>v{selfInfo.version}</span>}
-                {typeof selfInfo.questions === 'number' && <span>{selfInfo.questions} 题</span>}
+                {typeof selfInfo.questions === 'number' && <span>{selfInfo.questions} câu</span>}
               </div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={onRescan} disabled={scanning}>
               {scanning ? <LoaderCircle className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-              重新扫描
+              Quét lại
             </Button>
             <Button size="sm" onClick={onOpenAdd}>
               <Plus className="size-4" />
-              添加设备
+              Thêm thiết bị
             </Button>
           </div>
         </CardContent>

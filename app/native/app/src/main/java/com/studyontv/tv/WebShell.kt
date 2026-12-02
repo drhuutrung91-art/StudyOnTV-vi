@@ -102,7 +102,7 @@ class WebShell(private val context: Context) {
         create(url)
     } catch (t: Throwable) {
         if (!isWebViewUnavailable(t)) throw t
-        Diag.error("WebView", "系统缺少 WebView 组件，已降级原生提示", t)
+        Diag.error("WebView", "Hệ thống thiếu thành phần WebView, đã chuyển sang thông báo gốc", t)
         null
     }
 
@@ -178,7 +178,7 @@ class WebShell(private val context: Context) {
                 ) {
                     try {
                         WebView.setDataDirectorySuffix("p_${Process.myPid()}")
-                        Diag.warn("WebView", "检测到旧进程占用默认 WebView 数据目录，已自动隔离至 p_${Process.myPid()}")
+                        Diag.warn("WebView", "Phát hiện tiến trình cũ chiếm thư mục dữ liệu WebView mặc định, đã tự động tách sang p_${Process.myPid()}")
                         WebView(context)
                     } catch (_: Throwable) {
                         throw e
@@ -259,17 +259,17 @@ class WebShell(private val context: Context) {
                 }
             col.addView(label(title, if (tv) 28f else 24f, bold = true))
             col.addView(label(
-                "当前设备的精简系统缺少 Android System WebView 组件，无法加载内置页面。\n\n" +
-                    "解决方法：\n" +
-                    "1. 在电视应用商店或通过 U 盘安装「Android System WebView」后点击重试；\n" +
-                    "2. 家长管理后台不受影响，可直接用手机浏览器访问局域网地址。" +
-                    if (lanUrl.isNotEmpty()) "\n\n家长后台地址：$lanUrl/admin" else "",
+                "Hệ thống rút gọn của thiết bị này thiếu thành phần Android System WebView nên không thể tải trang tích hợp.\n\n" +
+                    "Cách khắc phục:\n" +
+                    "1. Cài đặt «Android System WebView» từ kho ứng dụng TV hoặc qua USB rồi nhấn Thử lại;\n" +
+                    "2. Trang quản trị phụ huynh không bị ảnh hưởng, bạn có thể mở trực tiếp bằng trình duyệt điện thoại theo địa chỉ mạng LAN." +
+                    if (lanUrl.isNotEmpty()) "\n\nĐịa chỉ trang quản trị phụ huynh: $lanUrl/admin" else "",
                 15f,
                 TvUi.muted(context)
             ))
-            val retryBtn = TvUi.button(context, "重新尝试加载", true) { onRetry() }
+            val retryBtn = TvUi.button(context, "Thử tải lại", true) { onRetry() }
             col.addView(retryBtn, android.widget.LinearLayout.LayoutParams(-1, px(54)).apply { topMargin = px(16) })
-            col.addView(TvUi.button(context, "返回") { onExit() },
+            col.addView(TvUi.button(context, "Quay lại") { onExit() },
                 android.widget.LinearLayout.LayoutParams(-1, px(50)).apply { topMargin = px(12) })
             retryBtn.requestFocus()
             return android.widget.ScrollView(context).apply {

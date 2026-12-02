@@ -50,15 +50,15 @@ class EducationalVideoActivity : Activity() {
             val progress = DeviceRuntime.learning.videoProgress(id, video.isPlaying)
             if (progress.optBoolean("expired")) {
                 // 任务跨天或已被重新生成：退出播放页回到学习页，别让孩子卡在一个不会再涨的任务上
-                status.text = "观看任务已更新，请重新开始"
+                status.text = "Nhiệm vụ xem video đã được cập nhật, vui lòng bắt đầu lại"
                 Diag.info("Video", "lesson expired, leaving player id=$id")
                 finish()
                 return false
             }
             val seconds = progress.optLong("remainingSeconds")
-            status.text = if (seconds > 0) "公益视频学习 · 还需观看 $seconds 秒" else "观看完成，可以领取使用时间"
+            status.text = if (seconds > 0) "Video giáo dục · Cần xem thêm $seconds giây" else "Đã xem xong, có thể nhận thời gian sử dụng"
             complete.isEnabled = seconds == 0L
-        } catch (e: Exception) { fail(e.message ?: "视频任务出错") ; return false }
+        } catch (e: Exception) { fail(e.message ?: "Nhiệm vụ video bị lỗi") ; return false }
         return true
     }
     /** true = 还在正常播；false = 已经报错并停住（不要继续循环） */
@@ -67,11 +67,11 @@ class EducationalVideoActivity : Activity() {
         val playing = ::video.isInitialized && video.isPlaying
         val message = when {
             preparedAt > 0 && !renderStarted && playing && now - preparedAt > RENDER_TIMEOUT_MS ->
-                "视频有声音但没有画面：这台电视可能不支持这个编码，请换一个 H.264 编码的 MP4 直链，或请家长切换为答题模式"
+                "Video có tiếng nhưng không có hình: TV này có thể không hỗ trợ định dạng mã hóa này, vui lòng đổi sang liên kết trực tiếp MP4 mã hóa H.264 hoặc nhờ phụ huynh chuyển sang chế độ làm bài"
             preparedAt > 0 && !renderStarted && now - preparedAt > LOAD_TIMEOUT_MS ->
-                "视频一直没有开始播放，请确认地址是可以直接下载的 mp4 文件，且电视能访问它"
+                "Video mãi không bắt đầu phát, vui lòng xác nhận địa chỉ là tệp mp4 có thể tải trực tiếp và TV có thể truy cập"
             preparedAt == 0L && now - openedAt > LOAD_TIMEOUT_MS ->
-                "视频加载超时，请检查公益视频直链（需要 mp4 等媒体文件，不是网页地址）与网络"
+                "Tải video quá thời gian, vui lòng kiểm tra liên kết trực tiếp video giáo dục (cần tệp phương tiện như mp4, không phải địa chỉ trang web) và kết nối mạng"
             else -> ""
         }
         if (message.isEmpty()) return true
@@ -91,7 +91,7 @@ class EducationalVideoActivity : Activity() {
         openedAt = SystemClock.elapsedRealtime()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL;setPadding(20,20,20,20);setBackgroundColor(TvUi.background(this@EducationalVideoActivity)) }
-        status = TvUi.text(this, "加载公益视频…", 20f)
+        status = TvUi.text(this, "Đang tải video giáo dục…", 20f)
         root.addView(status)
         video = VideoView(this).apply {
             // 公益视频是普通媒体内容，用 USAGE_MEDIA 才能走电视的主音频输出；
@@ -115,27 +115,27 @@ class EducationalVideoActivity : Activity() {
                 when {
                     // 画面正常、时长不够：继续播下一条，这是「看满 N 分钟」的应有行为
                     resumed && renderStarted && failure.isEmpty() && !complete.isEnabled -> start()
-                    failure.isEmpty() && !renderStarted -> fail("视频没有画面，已停止重播；请换一个 H.264 编码的 MP4 直链，或请家长切换为答题模式")
+                    failure.isEmpty() && !renderStarted -> fail("Video không có hình, đã dừng phát lại; vui lòng đổi sang liên kết trực tiếp MP4 mã hóa H.264 hoặc nhờ phụ huynh chuyển sang chế độ làm bài")
                 }
             }
             setOnErrorListener { _, what, extra ->
-                fail("视频无法播放（错误码 $what/$extra）：请检查公益视频直链能否直接播放，或请家长切换为答题模式")
+                fail("Không thể phát video (mã lỗi $what/$extra): vui lòng kiểm tra liên kết trực tiếp video giáo dục có phát được không hoặc nhờ phụ huynh chuyển sang chế độ làm bài")
                 true
             }
         }
         root.addView(video, LinearLayout.LayoutParams(-1,0,1f))
         val buttons = LinearLayout(this).apply { gravity=Gravity.CENTER }
-        complete = TvUi.button(this, "完成学习，领取使用时间", true) {
+        complete = TvUi.button(this, "Hoàn thành học tập, nhận thời gian sử dụng", true) {
             try { DeviceRuntime.learning.completeVideo(id);GateService.refreshNow();finish() }
             catch (e: Exception) { status.text = e.message }
         }.apply { isEnabled=false }
         buttons.addView(complete)
-        buttons.addView(TvUi.button(this, "返回") { finish() })
+        buttons.addView(TvUi.button(this, "Quay lại") { finish() })
         root.addView(buttons)
         setContentView(root)
         val videoUrl = intent.getStringExtra("url").orEmpty()
         if (LocalOnlyGuard.enabled && !LocalOnlyGuard.isLocalUrl(videoUrl)) {
-            fail("仅本地隐私版（EU Local-Only）仅允许播放本机或局域网内的公益视频")
+            fail("Phiên bản riêng tư cục bộ (EU Local-Only) chỉ cho phép phát video giáo dục trên máy này hoặc trong mạng LAN")
         } else {
             video.setVideoPath(videoUrl)
         }

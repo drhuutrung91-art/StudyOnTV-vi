@@ -18,7 +18,7 @@ class UninstallGuard : DeviceAdminReceiver() {
 
     override fun onDisableRequested(context: Context, intent: Intent): CharSequence {
         SystemSettingsGuard.onPotentialTamper(context)
-        return "关闭后“题了个题”可以被卸载，使用时间管理也会失效。请确认是家长在操作。"
+        return "Sau khi tắt, \"Học Trước Xem Sau\" có thể bị gỡ cài đặt và quản lý thời gian sử dụng cũng sẽ hết hiệu lực. Vui lòng xác nhận phụ huynh đang thao tác."
     }
 
     companion object {
@@ -37,7 +37,7 @@ class UninstallGuard : DeviceAdminReceiver() {
             val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
             if (owner(context)) manager.setUninstallBlocked(component(context), context.packageName, enabled)
             else {
-                require(!enabled) { "请在被控设备上授权设备管理员" }
+                require(!enabled) { "Vui lòng cấp quyền quản trị thiết bị trên thiết bị được quản lý" }
                 manager.removeActiveAdmin(component(context))
             }
             context.getSharedPreferences("sotv", Context.MODE_PRIVATE).edit().putBoolean("uninstall_guard_enabled", enabled).apply()
@@ -49,6 +49,6 @@ class UninstallGuard : DeviceAdminReceiver() {
         } catch (_: Exception) { false }
         fun requestIntent(context: Context): Intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
             .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(context))
-            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "开启后，孩子无法直接卸载“题了个题”。家长需要先在这里关闭，才能卸载。")
+            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Sau khi bật, trẻ sẽ không thể gỡ cài đặt trực tiếp \"Học Trước Xem Sau\". Phụ huynh cần tắt tại đây trước khi gỡ cài đặt.")
     }
 }

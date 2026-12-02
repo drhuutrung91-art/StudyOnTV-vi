@@ -68,11 +68,11 @@ internal object EdgeTtsProtocol {
     fun validateHandshakeResponse(statusLine: String, headers: Map<String, String>, wsKey: String) {
         val code = parseHttpStatusCode(statusLine)
         if (code == 403) {
-            throw Handshake403Exception("Edge 语音握手失败：$statusLine", parseHttpDate(headers["date"]))
+            throw Handshake403Exception("Bắt tay giọng nói Edge thất bại: $statusLine", parseHttpDate(headers["date"]))
         }
-        require(code == 101) { "Edge 语音握手失败：$statusLine" }
+        require(code == 101) { "Bắt tay giọng nói Edge thất bại: $statusLine" }
         val accept = headers["sec-websocket-accept"].orEmpty().trim()
-        require(accept == expectedAccept(wsKey)) { "Edge 语音握手校验失败（Sec-WebSocket-Accept 不匹配）" }
+        require(accept == expectedAccept(wsKey)) { "Xác thực bắt tay giọng nói Edge thất bại (Sec-WebSocket-Accept không khớp)" }
     }
 
     fun handshake(input: BufferedInputStream, out: OutputStream, path: String, muid: String) {
@@ -109,14 +109,14 @@ internal object EdgeTtsProtocol {
         val buf = ByteArrayOutputStream()
         while (true) {
             val b = input.read()
-            if (b == -1) throw EOFException("Edge 语音连接意外关闭")
+            if (b == -1) throw EOFException("Kết nối giọng nói Edge bị đóng đột ngột")
             if (b == '\n'.code) {
                 val arr = buf.toByteArray()
                 val len = if (arr.isNotEmpty() && arr[arr.size - 1] == '\r'.code.toByte()) arr.size - 1 else arr.size
                 return String(arr, 0, len, Charsets.UTF_8)
             }
             buf.write(b)
-            require(buf.size() <= 8192) { "Edge 响应头过长" }
+            require(buf.size() <= 8192) { "Tiêu đề phản hồi Edge quá dài" }
         }
     }
 
@@ -138,14 +138,14 @@ internal object EdgeTtsProtocol {
                 continue
             }
             if (frame.opcode != 0x0) {
-                require(fragOpcode == -1) { "Edge WebSocket 分片未结束又收到新消息帧" }
+                require(fragOpcode == -1) { "Phân mảnh Edge WebSocket chưa kết thúc đã nhận khung tin nhắn mới" }
                 if (frame.fin) return frame
                 fragOpcode = frame.opcode
                 fragBuffer.reset()
                 fragBuffer.write(frame.payload)
             } else {
-                require(fragOpcode != -1) { "Edge WebSocket 收到孤立的连续分片帧" }
-                require(fragBuffer.size() + frame.payload.size <= MAX_AUDIO_BYTES) { "Edge 帧过大" }
+                require(fragOpcode != -1) { "Edge WebSocket nhận được khung phân mảnh liên tiếp rời rạc" }
+                require(fragBuffer.size() + frame.payload.size <= MAX_AUDIO_BYTES) { "Khung Edge quá lớn" }
                 fragBuffer.write(frame.payload)
                 if (frame.fin) {
                     return EdgeTts.Frame(true, fragOpcode, fragBuffer.toByteArray())
@@ -175,7 +175,7 @@ internal object EdgeTtsProtocol {
             }
             len = v
         }
-        require(len in 0..MAX_AUDIO_BYTES) { "Edge 帧过大" }
+        require(len in 0..MAX_AUDIO_BYTES) { "Khung Edge quá lớn" }
         val mask = if (masked) readExact(input, 4) else null
         val payload = readExact(input, len.toInt())
         if (mask != null) {

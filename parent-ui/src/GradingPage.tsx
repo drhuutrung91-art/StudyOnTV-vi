@@ -29,7 +29,7 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
     queryFn: () => api('/api/reviews'),
     refetchInterval: 5000,
   });
-  // 批改完的作答从待批列表消失了，家长要能回看分数和批改意见；列表用 summary 模式，手写图按需再取
+  // Bài đã chấm sẽ biến mất khỏi danh sách chờ chấm, phụ huynh cần xem lại điểm và nhận xét; danh sách dùng chế độ summary, ảnh viết tay tải khi cần
   const graded = useQuery({
     queryKey: ['reviews-graded', sessionId],
     queryFn: () => api('/api/reviews?state=all&view=summary'),
@@ -83,7 +83,7 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
       }
     },
     onError: (error: any, body) => {
-      setSaveError(error?.message || '自动保存失败，请重试');
+      setSaveError(error?.message || 'Tự động lưu thất bại, vui lòng thử lại');
       setFailedSignature(JSON.stringify(body));
       toast.error(error.message);
     },
@@ -130,7 +130,7 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
       <section className="space-y-2">
         <SectionHeading
           icon={Bot}
-          title="批改设置"
+          title="Cài đặt chấm bài"
           action={
             <SaveStatus
               state={
@@ -152,56 +152,56 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
             <ItemGroup className="divide-y divide-border/60">
               <Item size="sm" className="rounded-none px-0 py-4">
                 <ItemContent>
-                  <ItemTitle>批改方式</ItemTitle>
+                  <ItemTitle>Cách chấm bài</ItemTitle>
                 </ItemContent>
                 <Select value={config.mode || 'manual'} onValueChange={value => change('mode', value)}>
-                  <SelectTrigger aria-label="批改方式" className="w-full sm:w-44">
+                  <SelectTrigger aria-label="Cách chấm bài" className="w-full sm:w-48">
                     <SelectValue>
-                      {config.mode === 'ai' ? 'AI 自动批改' : '家长手动批改'}
+                      {config.mode === 'ai' ? 'AI chấm tự động' : 'Phụ huynh chấm thủ công'}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="manual">家长手动批改</SelectItem>
-                    <SelectItem value="ai">AI 自动批改</SelectItem>
+                    <SelectItem value="manual">Phụ huynh chấm thủ công</SelectItem>
+                    <SelectItem value="ai">AI chấm tự động</SelectItem>
                   </SelectContent>
                 </Select>
               </Item>
               <Item size="sm" className="rounded-none px-0 py-4">
                 <ItemContent>
-                  <ItemTitle>及格分</ItemTitle>
+                  <ItemTitle>Điểm đạt</ItemTitle>
                 </ItemContent>
                 <div className="flex items-center gap-2">
                   <Input
                     className="w-24 text-center"
-                    aria-label="及格分"
+                    aria-label="Điểm đạt"
                     type="number"
                     min={1}
                     max={100}
                     value={config.passScore}
                     onChange={event => change('passScore', event.target.value)}
                   />
-                  <span className="text-sm text-muted-foreground">分</span>
+                  <span className="text-sm text-muted-foreground">điểm</span>
                 </div>
               </Item>
               {config.mode === 'ai' && (
                 <Item size="sm" className="rounded-none px-0 py-4">
                   <ItemContent>
-                    <ItemTitle>AI 服务</ItemTitle>
+                    <ItemTitle>Dịch vụ AI</ItemTitle>
                     <ItemDescription className="text-xs">
-                      失败时孩子可以先跳过，家长也可以手动批改。
+                      Khi lỗi, bé có thể bỏ qua trước, phụ huynh cũng có thể chấm thủ công.
                     </ItemDescription>
                     {!aiConfigured && (
                       <p className="mt-1.5 text-xs leading-5 text-amber-600 dark:text-amber-400">
-                        尚未配置模型 API，请先点右侧「去设置」。
+                        Chưa cấu hình API mô hình, vui lòng bấm "Đi tới cài đặt" bên phải.
                       </p>
                     )}
                   </ItemContent>
                   <div className="flex flex-wrap items-center justify-end gap-2 max-sm:basis-full">
                     <Badge variant={aiConfigured ? 'secondary' : 'outline'}>
-                      {aiConfigured ? '已配置' : '未配置'}
+                      {aiConfigured ? 'Đã cấu hình' : 'Chưa cấu hình'}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
-                      {settings.data?.model || '未选择模型'}
+                      {settings.data?.model || 'Chưa chọn mô hình'}
                     </span>
                     <Button
                       variant="outline"
@@ -210,7 +210,7 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
                         location.hash = '/settings/ai';
                       }}
                     >
-                      去设置
+                      Đi tới cài đặt
                     </Button>
                   </div>
                 </Item>
@@ -223,16 +223,16 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
       <section className="space-y-2">
         <SectionHeading
           icon={ClipboardCheck}
-          title="待批作答"
+          title="Bài chờ chấm"
           action={
-            <Toolbar aria-label="待批作答工具栏" className="justify-end">
+            <Toolbar aria-label="Thanh công cụ bài chờ chấm" className="justify-end">
               <ToolbarGroup>
                 <span className="inline-flex items-baseline gap-1 text-xs text-muted-foreground">
-                  <b className="font-medium tabular-nums">{pending.data?.items?.length || 0}</b>份
+                  <b className="font-medium tabular-nums">{pending.data?.items?.length || 0}</b> bài
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => pending.refetch()}>
                   <RefreshCw />
-                  刷新
+                  Làm mới
                 </Button>
               </ToolbarGroup>
             </Toolbar>
@@ -243,7 +243,7 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
             {pending.isLoading ? (
               <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
                 <LoaderCircle className="animate-spin" />
-                正在读取作答
+                Đang tải bài làm
               </div>
             ) : !pending.data?.items?.length ? (
               <Empty className="rounded-none border-0 py-12">
@@ -251,8 +251,8 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
                   <EmptyMedia variant="icon">
                     <ClipboardCheck />
                   </EmptyMedia>
-                  <EmptyTitle>暂无待批作答</EmptyTitle>
-                  <EmptyDescription>仅主观题与手写题需批改，客观题自动判分。</EmptyDescription>
+                  <EmptyTitle>Chưa có bài chờ chấm</EmptyTitle>
+                  <EmptyDescription>Chỉ câu tự luận và viết tay cần chấm, câu trắc nghiệm được chấm tự động.</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -272,17 +272,17 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
       <section className="space-y-2">
         <SectionHeading
           icon={History}
-          title="已批改"
-          description="最近 200 条"
+          title="Đã chấm"
+          description="200 mục gần nhất"
           action={
-            <Toolbar aria-label="已批改工具栏" className="justify-end">
+            <Toolbar aria-label="Thanh công cụ bài đã chấm" className="justify-end">
               <ToolbarGroup>
                 <span className="inline-flex items-baseline gap-1 text-xs text-muted-foreground">
-                  <b className="font-medium tabular-nums">{gradedItems.length}</b>份
+                  <b className="font-medium tabular-nums">{gradedItems.length}</b> bài
                 </span>
                 <Button variant="ghost" size="sm" onClick={() => graded.refetch()}>
                   <RefreshCw />
-                  刷新
+                  Làm mới
                 </Button>
               </ToolbarGroup>
             </Toolbar>
@@ -293,7 +293,7 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
             {graded.isLoading ? (
               <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
                 <LoaderCircle className="animate-spin" />
-                正在读取批改记录
+                Đang tải lịch sử chấm bài
               </div>
             ) : !gradedItems.length ? (
               <Empty className="rounded-none border-0 py-12">
@@ -301,8 +301,8 @@ export default function GradingPage({ sessionId }: { sessionId: number }) {
                   <EmptyMedia variant="icon">
                     <History />
                   </EmptyMedia>
-                  <EmptyTitle>还没有已批改的作答</EmptyTitle>
-                  <EmptyDescription>批改完成后会保留在这里，可以随时回看。</EmptyDescription>
+                  <EmptyTitle>Chưa có bài làm đã chấm</EmptyTitle>
+                  <EmptyDescription>Sau khi chấm xong bài sẽ được lưu tại đây để xem lại bất cứ lúc nào.</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (

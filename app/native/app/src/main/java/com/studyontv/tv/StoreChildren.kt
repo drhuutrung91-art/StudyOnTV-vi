@@ -21,7 +21,7 @@ internal fun normalizeChildPinImpl(raw: String?): String? {
     if (raw == null) return null
     val trimmed = raw.trim()
     if (trimmed.isEmpty()) return ""
-    require(trimmed.length in 1..16) { "切换密码需要 1–16 位" }
+    require(trimmed.length in 1..16) { "Mã PIN chuyển đổi cần dài 1–16 ký tự" }
     return trimmed
 }
 
@@ -104,15 +104,15 @@ internal fun LocalStore.childrenImpl(): JSONArray {
 internal fun LocalStore.ensureDefaultChild() {
     val exists = readableDatabase.rawQuery("SELECT 1 FROM children WHERE id=? LIMIT 1", arrayOf(LocalStore.DEFAULT_CHILD)).use { it.moveToFirst() }
     if (!exists) writableDatabase.insertWithOnConflict("children", null, ContentValues().apply {
-        put("id", LocalStore.DEFAULT_CHILD); put("name", "孩子1"); put("created_at", System.currentTimeMillis())
+        put("id", LocalStore.DEFAULT_CHILD); put("name", "Bé 1"); put("created_at", System.currentTimeMillis())
     }, SQLiteDatabase.CONFLICT_IGNORE)
 }
 
 private fun LocalStore.validChildName(raw: String, except: String? = null): String {
     val name = raw.trim()
-    require(name.length in 1..12) { "孩子名字需要 1–12 个字" }
+    require(name.length in 1..12) { "Tên bé cần dài 1–12 ký tự" }
     val taken = readableDatabase.rawQuery("SELECT id FROM children WHERE name=?", arrayOf(name)).use { c -> if (c.moveToFirst()) c.getString(0) else null }
-    require(taken == null || taken == except) { "已经有同名的孩子" }
+    require(taken == null || taken == except) { "Đã có bé trùng tên" }
     return name
 }
 
@@ -121,7 +121,7 @@ internal fun LocalStore.createChildImpl(raw: String, pin: String?): JSONObject {
     val name = validChildName(raw)
     val normalizedPin = LocalStore.normalizeChildPin(pin)
     val count = readableDatabase.rawQuery("SELECT COUNT(*) FROM children", null).use { if (it.moveToFirst()) it.getInt(0) else 0 }
-    require(count < LocalStore.MAX_CHILDREN) { "最多只能添加 ${LocalStore.MAX_CHILDREN} 个孩子" }
+    require(count < LocalStore.MAX_CHILDREN) { "Chỉ có thể thêm tối đa ${LocalStore.MAX_CHILDREN} bé" }
     val id = "c" + UUID.randomUUID().toString().replace("-", "").take(8)
     val salt = if (!normalizedPin.isNullOrEmpty()) LocalStore.generatePinSalt() else ""
     val hash = if (!normalizedPin.isNullOrEmpty()) LocalStore.hashChildPin(normalizedPin, salt) else ""
@@ -155,7 +155,7 @@ internal fun LocalStore.updateChildImpl(id: String, raw: String, pin: String?): 
         }
     }
     val updated = writableDatabase.update("children", cv, "id=?", arrayOf(id))
-    require(updated > 0) { "孩子档案不存在" }
+    require(updated > 0) { "Hồ sơ bé không tồn tại" }
     return JSONObject().put("id", id).put("name", name).put("hasPin", childHasPin(id))
 }
 
@@ -178,7 +178,7 @@ internal fun LocalStore.verifyChildPinImpl(childId: String, pin: String): Boolea
 
 /** 删除孩子档案：连同他的学习记录、错题统计、复习进度、主观题批改和孤儿手写图一起清掉，题目本身保留 */
 internal fun LocalStore.deleteChildImpl(id: String): Boolean {
-    require(id != LocalStore.DEFAULT_CHILD) { "第一个孩子不能删除，可以改名" }
+    require(id != LocalStore.DEFAULT_CHILD) { "Không thể xóa bé đầu tiên, bạn có thể đổi tên" }
     val db = writableDatabase
     // 统一锁顺序：永远先 childLock、再 SQLite 写事务，避免与 switchChild()/activeChild() 产生 AB-BA 死锁
     synchronized(childLock) {
@@ -215,7 +215,7 @@ internal fun LocalStore.switchChildImpl(id: String) {
     synchronized(childLock) {
         ensureDefaultChild()
         val exists = readableDatabase.rawQuery("SELECT 1 FROM children WHERE id=? LIMIT 1", arrayOf(id)).use { it.moveToFirst() }
-        require(exists) { "孩子档案不存在" }
+        require(exists) { "Hồ sơ bé không tồn tại" }
         rawSet("active_child", id)
         cachedChild = id
     }

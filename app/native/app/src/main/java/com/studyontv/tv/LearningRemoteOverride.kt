@@ -104,8 +104,8 @@ internal fun LearningEngine.overrideImpl(): JSONObject? {
 }
 
 internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: String, untilShutdown: Boolean): JSONObject {
-    require(!untilShutdown || action == "unlock") { "只有临时解锁支持到本次关机" }
-    require(!untilShutdown || minutes == 0) { "到本次关机不能同时指定解锁分钟数" }
+    require(!untilShutdown || action == "unlock") { "Chỉ mở khóa tạm thời mới hỗ trợ đến lần tắt máy này" }
+    require(!untilShutdown || minutes == 0) { "Chế độ đến lần tắt máy này không thể chỉ định thêm số phút mở khóa" }
     when (action) {
         "credit" -> { day(); time.adjust(minutes, store.config()) }
         "cancel" -> store.set("remote_override", "")
@@ -115,10 +115,10 @@ internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: Str
                 .put("until", 0L).put("untilElapsed", 0L).toString())
         }
         "unlock", "lock" -> {
-            require(action == "lock" || untilShutdown || minutes in 1..24 * 60) { "解锁时长需要 1 分钟到 24 小时" }
-            require(minutes in 0..7 * 24 * 60) { "锁定时长不正确" }
+            require(action == "lock" || untilShutdown || minutes in 1..24 * 60) { "Thời lượng mở khóa cần từ 1 phút đến 24 giờ" }
+            require(minutes in 0..7 * 24 * 60) { "Thời lượng khóa không hợp lệ" }
             val boot = store.bootCount()
-            require(!untilShutdown || boot >= 0) { "当前设备无法可靠识别开机状态，请使用定时解锁" }
+            require(!untilShutdown || boot >= 0) { "Thiết bị hiện tại không thể nhận diện chính xác trạng thái bật máy, vui lòng dùng mở khóa hẹn giờ" }
             val ms = minutes * 60000L
             val wall = System.currentTimeMillis()
             val elapsed = elapsedRealtime()
@@ -140,7 +140,7 @@ internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: Str
             store.logEvent("remote", JSONObject().put("action", action).put("cleared", cleared).put("source", source))
             return status()
         }
-        else -> throw IllegalArgumentException("未知操作")
+        else -> throw IllegalArgumentException("Thao tác không xác định")
     }
     flushUsage()
     store.logEvent("remote", JSONObject().put("action", action).put("minutes", minutes).put("source", source).put("untilShutdown", untilShutdown))

@@ -64,7 +64,7 @@ object ParentUpdater {
 
     fun check(context: Context, forceRefresh: Boolean = false, onResult: (UpdateInfo?, String?) -> Unit) {
         if (BuildConfig.LOCAL_ONLY) {
-            onResult(null, "仅本地版不支持在线更新")
+            onResult(null, "Phiên bản chỉ cục bộ không hỗ trợ cập nhật trực tuyến")
             return
         }
         val app = context.applicationContext
@@ -97,7 +97,7 @@ object ParentUpdater {
                     return pgyerRes to null
                 }
             } catch (e: Exception) {
-                errors.add("蒲公英：${e.message}")
+                errors.add("Pgyer: ${e.message}")
                 ParentDiag.warn("Update", "pgyer check failed: ${e.message}")
             }
         }
@@ -112,17 +112,17 @@ object ParentUpdater {
                 ParentDiag.info("Update", "manifest ok host=${URL(url).host} newer=${parsed?.version ?: "none"}")
                 return parsed to null
             } catch (e: Exception) {
-                errors.add("${URL(url).host}：${e.message}")
+                errors.add("${URL(url).host}: ${e.message}")
                 ParentDiag.warn("Update", "manifest failed url=$url err=${e.message}")
             }
         }
 
         // 若蒲公英接口已明确返回「无新版」且未抛错，则无需报失败
-        if (savedKey.isNotEmpty() && errors.none { it.startsWith("蒲公英：") }) {
+        if (savedKey.isNotEmpty() && errors.none { it.startsWith("Pgyer:") }) {
             saveCheckResult(context, null)
             return null to null
         }
-        return null to errors.firstOrNull().orEmpty().ifBlank { "检查失败，请检查网络" }
+        return null to errors.firstOrNull().orEmpty().ifBlank { "Kiểm tra thất bại, vui lòng kiểm tra mạng" }
     }
 
     private fun fetchFromPgyer(
@@ -155,7 +155,7 @@ object ParentUpdater {
                 ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
             require(code in 200..299) { "HTTP $code" }
             val root = JSONObject(body)
-            require(root.optInt("code", -1) == 0) { root.optString("message").ifEmpty { "接口返回失败" } }
+            require(root.optInt("code", -1) == 0) { root.optString("message").ifEmpty { "API trả về thất bại" } }
             val data = root.optJSONObject("data") ?: return null
             if (!data.optBoolean("haveNewVersion", false)) return null
             val ver = data.optString("version").trim().removePrefix("v")
@@ -169,7 +169,7 @@ object ParentUpdater {
                 pageUrl = page,
                 fallbackUrl = RELEASES_FALLBACK_URL,
                 pgyerKey = appKey,
-                source = "蒲公英"
+                source = "Pgyer"
             )
         } finally {
             conn.disconnect()
@@ -271,7 +271,7 @@ object ParentUpdater {
             pageUrl = primary,
             fallbackUrl = fallback,
             pgyerKey = pgyerKey,
-            source = if (primary.startsWith("https://www.pgyer.com/")) "蒲公英" else "GitHub Release"
+            source = if (primary.startsWith("https://www.pgyer.com/")) "Pgyer" else "GitHub Release"
         )
     }
 
@@ -324,20 +324,20 @@ object ParentUpdater {
             }
         }
         val copyUrl = targets.firstOrNull() ?: RELEASES_FALLBACK_URL
-        ParentUi.copyToClipboard(activity, "StudyOnTV Parent Update", copyUrl, "未找到浏览器，已复制下载链接")
+        ParentUi.copyToClipboard(activity, "StudyOnTV Parent Update", copyUrl, "Không tìm thấy trình duyệt, đã sao chép liên kết tải xuống")
     }
 
     fun showUpdateDialog(activity: Activity, info: UpdateInfo) {
         val cleanNotes = info.notes.lineSequence()
             .filter { !it.contains("[force]", true) && it.isNotBlank() }
             .joinToString("\n")
-            .ifBlank { "体验优化与问题修复" }
-        val actionLabel = if (info.isPgyerPage) "去蒲公英下载" else "去下载"
+            .ifBlank { "Tối ưu trải nghiệm và sửa lỗi" }
+        val actionLabel = if (info.isPgyerPage) "Tải từ Pgyer" else "Đi tới tải xuống"
         AlertDialog.Builder(activity)
-            .setTitle("新版本 v${info.version}")
-            .setMessage("当前 v${BuildConfig.VERSION_NAME}\n\n$cleanNotes\n\n下载后直接覆盖安装，已存设备不会丢失。")
+            .setTitle("Phiên bản mới v${info.version}")
+            .setMessage("Hiện tại v${BuildConfig.VERSION_NAME}\n\n$cleanNotes\n\nSau khi tải về hãy cài đè trực tiếp, các thiết bị đã lưu sẽ không bị mất.")
             .setPositiveButton(actionLabel) { _, _ -> openDownloadPage(activity, info) }
-            .setNegativeButton("稍后", null)
+            .setNegativeButton("Để sau", null)
             .show()
     }
 
@@ -348,19 +348,19 @@ object ParentUpdater {
             gravity = Gravity.CENTER_VERTICAL
         }
         top.addView(TextView(activity).apply {
-            text = "新版本 v${info.version}"
+            text = "Phiên bản mới v${info.version}"
             textSize = 15f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(p.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
-        top.addView(ParentUi.badge(activity, info.source.ifBlank { "可更新" }, p.accentSoft, p.accentText))
+        top.addView(ParentUi.badge(activity, info.source.ifBlank { "Có bản cập nhật" }, p.accentSoft, p.accentText))
         card.addView(top)
 
         val firstLine = info.notes.lineSequence()
             .map { it.trim().removePrefix("-").removePrefix("•").trim() }
             .firstOrNull { it.isNotBlank() && !it.startsWith("#") && !it.equals("v${info.version}", true) }
-            ?: "覆盖安装不丢已存设备"
+            ?: "Cài đè không làm mất các thiết bị đã lưu"
         card.addView(TextView(activity).apply {
             text = firstLine
             textSize = 12.5f
@@ -370,17 +370,17 @@ object ParentUpdater {
         })
 
         val actions = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-        actions.addView(ParentUi.primaryButton(activity, p, "去下载") {
+        actions.addView(ParentUi.primaryButton(activity, p, "Tải xuống") {
             openDownloadPage(activity, info)
         }.apply {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f)
         })
         actions.addView(ParentUi.spacer(activity, 1, 8))
-        actions.addView(ParentUi.secondaryButton(activity, p, "详情") {
+        actions.addView(ParentUi.secondaryButton(activity, p, "Chi tiết") {
             showUpdateDialog(activity, info)
         })
         actions.addView(ParentUi.spacer(activity, 1, 8))
-        actions.addView(ParentUi.secondaryButton(activity, p, "忽略") {
+        actions.addView(ParentUi.secondaryButton(activity, p, "Bỏ qua") {
             dismiss(activity, info.version)
             onDismiss()
         })

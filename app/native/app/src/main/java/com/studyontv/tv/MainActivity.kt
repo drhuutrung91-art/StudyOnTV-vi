@@ -73,14 +73,14 @@ open class MainActivity : Activity() {
         val summary = CrashDetector.readAndClear(this)
         crashDialog?.dismiss()
         crashDialog = AlertDialog.Builder(this)
-            .setTitle("🚨 上次运行时发生了崩溃")
+            .setTitle("🚨 Đã xảy ra sự cố ở lần chạy trước")
             .setMessage(
-                "是否允许上传崩溃日志帮助修复问题？\n\n" +
-                "包含：崩溃调用堆栈、设备型号、Android 版本、应用版本号\n" +
-                "不含：题库内容、管理密码、答题记录、局域网 IP\n\n" +
-                "日志将上传至开发者自建服务器，可随时在「设置 → 崩溃报告」关闭。"
+                "Bạn có cho phép tải lên nhật ký lỗi để giúp khắc phục sự cố không?\n\n" +
+                "Bao gồm: dấu vết ngăn xếp lỗi, kiểu thiết bị, phiên bản Android, số phiên bản ứng dụng\n" +
+                "Không bao gồm: nội dung ngân hàng câu hỏi, mật khẩu quản lý, lịch sử trả lời, IP mạng LAN\n\n" +
+                "Nhật ký sẽ được tải lên máy chủ do nhà phát triển tự lưu trữ và có thể tắt bất cứ lúc nào trong «Cài đặt → Báo cáo sự cố»."
             )
-            .setPositiveButton("同意并上传") { _, _ ->
+            .setPositiveButton("Đồng ý và tải lên") { _, _ ->
                 Prefs.setCrashUploadConsent(this, true)
                 Prefs.setCrashUploadConsentAsked(this, true)
                 val endpoint = Prefs.crashEndpoint(this)
@@ -89,12 +89,12 @@ open class MainActivity : Activity() {
                 CrashDetector.writePending(this, summary)
                 if (endpoint.isNotBlank()) {
                     Diag.uploadPendingCrash(this, endpoint, token)
-                    android.widget.Toast.makeText(this, "正在上传崩溃日志，感谢反馈！", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(this, "Đang tải lên nhật ký lỗi, cảm ơn phản hồi của bạn!", android.widget.Toast.LENGTH_SHORT).show()
                 } else {
-                    android.widget.Toast.makeText(this, "已记录同意，请在设置页填写上传地址后生效。", android.widget.Toast.LENGTH_LONG).show()
+                    android.widget.Toast.makeText(this, "Đã ghi nhận sự đồng ý, vui lòng điền địa chỉ tải lên trong trang cài đặt để có hiệu lực.", android.widget.Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("不了") { _, _ ->
+            .setNegativeButton("Không") { _, _ ->
                 Prefs.setCrashUploadConsentAsked(this, true)
             }
             .setCancelable(false)
@@ -142,7 +142,7 @@ open class MainActivity : Activity() {
             webReleased = true
             setContentView(WebShell.buildUnavailableView(
                 context = this,
-                title = "当前设备缺少系统 WebView",
+                title = "Thiết bị này thiếu WebView hệ thống",
                 onRetry = { createWeb() },
                 onExit = { finish() }
             ))
@@ -216,7 +216,7 @@ open class MainActivity : Activity() {
         // 电源 / 休眠键任何页面都不处理，原样交还系统；全屏学习页自己先退出，给固件让出正常关机路径。
         if (isPowerKey(event.keyCode)) {
             if (event.action == KeyEvent.ACTION_DOWN && this is GateActivity) {
-                Diag.info("Gate", "遥控器电源键：退出全屏学习页，交给系统处理")
+                Diag.info("Gate", "Phím nguồn điều khiển: thoát trang học toàn màn hình, giao lại cho hệ thống xử lý")
                 GateService.onPowerKeyExit()
                 finish()
             }

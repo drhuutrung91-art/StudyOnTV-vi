@@ -35,38 +35,38 @@ export default function AiSettings({ sessionId }: { sessionId: number }) {
       <section className="space-y-2">
         <SectionHeading
           icon={Bot}
-          title="模型 API"
-          description="批改与出题共用"
-          action={<Badge variant={ready ? 'secondary' : 'outline'}>{ready ? '已配置' : '未配置'}</Badge>}
+          title="API mô hình"
+          description="Dùng chung cho chấm bài và tạo đề"
+          action={<Badge variant={ready ? 'secondary' : 'outline'}>{ready ? 'Đã cấu hình' : 'Chưa cấu hình'}</Badge>}
         />
       <Card className="gap-0 overflow-hidden py-0 shadow-xs">
         <CardContent className="px-4 sm:px-5">
           <ItemGroup className="divide-y divide-border/60">
             <Item size="sm" className="rounded-none px-0 py-4">
               <ItemContent>
-                <ItemTitle>当前状态</ItemTitle>
+                <ItemTitle>Trạng thái hiện tại</ItemTitle>
                 <ItemDescription className="text-xs">
                   {data?.hasKey
-                    ? 'API Key 已保存在本机。'
+                    ? 'API Key đã được lưu trên thiết bị này.'
                     : data?.provider === 'ollama'
-                      ? '本地局域网模型（无需 API Key）。'
-                      : '还没有保存 API Key。'}
+                      ? 'Mô hình mạng LAN cục bộ (không cần API Key).'
+                      : 'Chưa lưu API Key.'}
                 </ItemDescription>
               </ItemContent>
             </Item>
             <Item size="sm" className="rounded-none px-0 py-4">
               <ItemContent>
-                <ItemTitle>服务商 / 模型</ItemTitle>
+                <ItemTitle>Nhà cung cấp / Mô hình</ItemTitle>
                 <ItemDescription className="line-clamp-none text-xs">
                   {data?.model
-                    ? `${builtinProviders.find(p => p.id === data.provider)?.name || data.provider || '自定义'} · ${data.model}${data.vision ? ' · 支持手写图像' : ''}`
-                    : 'DeepSeek、通义千问、智谱、Kimi、豆包或 Ollama'}
+                    ? `${builtinProviders.find(p => p.id === data.provider)?.name || data.provider || 'Tùy chỉnh'} · ${data.model}${data.vision ? ' · Hỗ trợ ảnh viết tay' : ''}`
+                    : 'DeepSeek, Qwen, Zhipu, Kimi, Doubao hoặc Ollama'}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <Button variant="outline" onClick={() => setOpen(true)}>
                   <Settings2 />
-                  配置
+                  Cấu hình
                 </Button>
               </ItemActions>
             </Item>

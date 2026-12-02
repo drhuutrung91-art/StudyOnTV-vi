@@ -104,7 +104,7 @@ internal fun LocalStore.exportBackupImpl(includeQuestions: Boolean): JSONObject 
 
 internal fun LocalStore.exportScopedSyncImpl(scopes: Set<String>): JSONObject {
     val validScopes = LocalStore.normalizeSyncScopes(scopes)
-    require(validScopes.isNotEmpty()) { "请至少选择一项需要同步的内容" }
+    require(validScopes.isNotEmpty()) { "Vui lòng chọn ít nhất một mục cần đồng bộ" }
     ensureDefaultChild()
     val source = JSONObject()
         .put("format", "studyontv-backup")

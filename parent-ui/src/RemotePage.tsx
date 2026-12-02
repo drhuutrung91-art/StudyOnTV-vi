@@ -27,19 +27,19 @@ import { Toolbar } from '@/components/ui/toolbar';
 const fmt = (seconds: number) => {
   const minutes = Math.ceil(seconds / 60);
   if (minutes >= 60) {
-    return `${Math.floor(minutes / 60)} 小时${minutes % 60 ? ` ${minutes % 60} 分` : ''}`;
+    return `${Math.floor(minutes / 60)} giờ${minutes % 60 ? ` ${minutes % 60} phút` : ''}`;
   }
-  return `${minutes} 分钟`;
+  return `${minutes} phút`;
 };
 
 const reasonText: Record<string, string> = {
-  quota: '今天的使用时间已用完',
-  rounds: '今天的任务已全部完成',
-  schedule: '不在可用时段',
-  timeup: '需要先完成学习任务',
-  rest: '强制休息中',
-  feedback: '请先查看答题解析',
-  '': '可以使用',
+  quota: 'Đã dùng hết thời gian hôm nay',
+  rounds: 'Đã hoàn thành toàn bộ nhiệm vụ hôm nay',
+  schedule: 'Ngoài khung giờ được phép dùng',
+  timeup: 'Cần hoàn thành nhiệm vụ học tập trước',
+  rest: 'Đang trong thời gian nghỉ bắt buộc',
+  feedback: 'Vui lòng xem giải thích đáp án trước',
+  '': 'Có thể sử dụng',
 };
 
 export default function RemotePage({ state, sessionId }: { state: any; sessionId: number }) {
@@ -82,11 +82,11 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
       if ('supervisionEnabled' in patch) {
         toast.success(
           patch.supervisionEnabled
-            ? '已切换为「先答题，再看电视」'
-            : '已切换为「只学习，不锁屏」',
+            ? 'Đã chuyển sang "Làm bài trước, xem TV sau"'
+            : 'Đã chuyển sang "Chỉ học, không khóa màn hình"',
         );
       } else {
-        toast.success('学习配置已更新');
+        toast.success('Đã cập nhật cấu hình học tập');
       }
     },
     onError: (error: any) => toast.error(error.message),
@@ -113,18 +113,18 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
   const mode = override?.mode as 'unlock' | 'lock' | 'indefinite' | undefined;
   const untilShutdown = mode === 'unlock' && override?.untilShutdown === true;
   const title = !supervisionEnabled
-    ? '只学习，不锁屏'
+    ? 'Chỉ học, không khóa màn hình'
     : mode === 'indefinite'
-      ? '管控已关闭（无限时）'
+      ? 'Đã tắt quản lý (không giới hạn giờ)'
       : mode === 'unlock'
-        ? '已临时解锁'
+        ? 'Đã mở khóa tạm thời'
         : mode === 'lock'
-          ? '已锁定'
+          ? 'Đã khóa'
           : learning?.free
-            ? '自由时段'
+            ? 'Khung giờ tự do'
             : learning?.reason
-              ? `管控中 · ${reasonText[learning.reason] || '暂不可用'}`
-              : '管控中 · 可以使用';
+              ? `Đang quản lý · ${reasonText[learning.reason] || 'Tạm thời chưa thể dùng'}`
+              : 'Đang quản lý · Có thể sử dụng';
 
   const [adjustSign, setAdjustSign] = useState(1);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -135,18 +135,18 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
     const minutes = Number(custom?.minutes);
     if (!custom) return;
     if (custom.mode === 'unlock' && custom.untilShutdown) {
-      run.mutate({ action: 'unlock', minutes: 0, untilShutdown: true, label: '已临时解锁到本次关机' });
+      run.mutate({ action: 'unlock', minutes: 0, untilShutdown: true, label: 'Đã mở khóa tạm thời đến khi tắt máy lần này' });
       setCustom(null);
       return;
     }
     if (custom.mode === 'credit') {
       if (!Number.isInteger(minutes) || minutes < 1 || minutes > 480) {
-        return toast.error('请输入 1–480 分钟');
+        return toast.error('Vui lòng nhập 1–480 phút');
       }
       go(
         'credit',
         minutes * adjustSign,
-        adjustSign > 0 ? `已加时 ${minutes} 分钟` : `已收走 ${minutes} 分钟`,
+        adjustSign > 0 ? `Đã thêm ${minutes} phút` : `Đã trừ ${minutes} phút`,
       );
       setCustom(null);
       return;
@@ -158,18 +158,18 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
         minutes > (custom.mode === 'unlock' ? 1440 : 10080))
     ) {
       return toast.error(
-        custom.mode === 'unlock' ? '请输入 1–1440 分钟' : '请输入 1–10080 分钟',
+        custom.mode === 'unlock' ? 'Vui lòng nhập 1–1440 phút' : 'Vui lòng nhập 1–10080 phút',
       );
     }
     go(
       custom.mode,
       minutes,
-      custom.mode === 'unlock' ? `已解锁 ${fmt(minutes * 60)}` : `已锁定 ${fmt(minutes * 60)}`,
+      custom.mode === 'unlock' ? `Đã mở khóa ${fmt(minutes * 60)}` : `Đã khóa ${fmt(minutes * 60)}`,
     );
     setCustom(null);
   }
 
-  if (!learning) return <FieldDescription className="py-16 text-center">正在连接设备…</FieldDescription>;
+  if (!learning) return <FieldDescription className="py-16 text-center">Đang kết nối thiết bị…</FieldDescription>;
   const used = Number(learning.usedMinutes || 0);
   const limit =
     learning.todayLimitMinutes === null
@@ -184,10 +184,10 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
 
   return (
     <div className="space-y-4 pb-6">
-      <Toolbar aria-label="首页工具栏" className="flex-wrap items-center justify-between gap-3 px-0 py-1">
+      <Toolbar aria-label="Thanh công cụ trang chủ" className="flex-wrap items-center justify-between gap-3 px-0 py-1">
         <div className="min-w-0">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground">设备管理</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">今日概览</h1>
+          <p className="text-xs font-medium tracking-wide text-muted-foreground">Quản lý thiết bị</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Tổng quan hôm nay</h1>
         </div>
         {supervisionEnabled && (
           <div className="flex flex-wrap items-center gap-2">
@@ -200,45 +200,45 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
                 setCustom({ mode: 'credit', minutes: '15' });
               }}
             >
-              调整剩余时间
+              Điều chỉnh thời gian còn lại
             </Button>
             {!mode && (
               <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
                 <DialogTrigger asChild>
                   <Button variant="destructive" size="sm" disabled={run.isPending}>
                     <LockKeyholeOpen />
-                    关闭管控
+                    Tắt quản lý
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md">
                   <DialogHeader>
-                    <DialogTitle>确认关闭管控？</DialogTitle>
+                    <DialogTitle>Xác nhận tắt quản lý?</DialogTitle>
                     <DialogDescription>
-                      关闭后孩子可以无限使用，直到您手动恢复。如果只想当刷题背诵软件用，建议直接切换上方的「只学习，不锁屏」。
+                      Sau khi tắt, bé có thể sử dụng không giới hạn cho đến khi bạn bật lại thủ công. Nếu chỉ muốn dùng như phần mềm luyện đề và ghi nhớ, hãy chuyển ngay sang chế độ "Chỉ học, không khóa màn hình" ở phía trên.
                     </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-                      取消
+                      Hủy
                     </Button>
                     <Button
                       variant="destructive"
                       disabled={run.isPending}
                       onClick={() => {
-                        go('indefinite', 0, '管控已关闭');
+                        go('indefinite', 0, 'Đã tắt quản lý');
                         setConfirmOpen(false);
                       }}
                     >
-                      确认关闭
+                      Xác nhận tắt
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             )}
             {mode === 'indefinite' && (
-              <Button size="sm" disabled={run.isPending} onClick={() => go('cancel', 0, '管控已恢复')}>
+              <Button size="sm" disabled={run.isPending} onClick={() => go('cancel', 0, 'Đã khôi phục quản lý')}>
                 <LockKeyhole />
-                恢复管控
+                Khôi phục quản lý
               </Button>
             )}
           </div>
@@ -270,18 +270,18 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
         unlimited={unlimited}
         remaining={remaining}
         pending={run.isPending}
-        onCancelOverride={() => go('cancel', 0, '已恢复学习规则')}
+        onCancelOverride={() => go('cancel', 0, 'Đã khôi phục quy tắc học')}
         onOpenLock={() => open('lock')}
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="shadow-sm lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-sm">使用时间</CardTitle>
+            <CardTitle className="text-sm">Thời gian sử dụng</CardTitle>
             <CardAction>
               <Button variant="ghost" size="sm" aria-expanded={showChart} onClick={() => setShowChart(v => !v)}>
                 <ChevronDown className={`transition-transform ${showChart ? 'rotate-180' : ''}`} />
-                {showChart ? '收起' : '查看 7 天记录'}
+                {showChart ? 'Thu gọn' : 'Xem lịch sử 7 ngày'}
               </Button>
             </CardAction>
           </CardHeader>
@@ -291,7 +291,7 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
                 {days.length ? (
                   <SevenDayWatchChart days={days} />
                 ) : (
-                  <FieldDescription className="py-16 text-center">暂无使用记录</FieldDescription>
+                  <FieldDescription className="py-16 text-center">Chưa có lịch sử sử dụng</FieldDescription>
                 )}
               </div>
             </CardContent>
@@ -316,10 +316,10 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
 
       <Card className="gap-0 overflow-hidden shadow-sm">
         <CardHeader>
-          <CardTitle className="text-sm">学习记录</CardTitle>
+          <CardTitle className="text-sm">Lịch sử học tập</CardTitle>
           <CardAction>
             <Button variant="ghost" size="sm" onClick={() => (location.hash = '/records')}>
-              查看全部
+              Xem tất cả
               <ChevronRight />
             </Button>
           </CardAction>
@@ -329,18 +329,18 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="ps-6">日期</TableHead>
-                  <TableHead>答题数量</TableHead>
-                  <TableHead>正确率</TableHead>
-                  <TableHead>完成任务</TableHead>
-                  <TableHead className="pe-6 text-end">使用时间</TableHead>
+                  <TableHead className="ps-6">Ngày</TableHead>
+                  <TableHead>Số câu đã làm</TableHead>
+                  <TableHead>Tỷ lệ đúng</TableHead>
+                  <TableHead>Nhiệm vụ hoàn thành</TableHead>
+                  <TableHead className="pe-6 text-end">Thời gian sử dụng</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {days.slice(0, 5).map((day: any) => (
                   <TableRow key={day.label}>
                     <TableCell className="ps-6">{day.label}</TableCell>
-                    <TableCell className="text-muted-foreground">{day.answered} 题</TableCell>
+                    <TableCell className="text-muted-foreground">{day.answered} câu</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <span className="text-xs tabular-nums text-muted-foreground">
@@ -351,16 +351,16 @@ export default function RemotePage({ state, sessionId }: { state: any; sessionId
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{day.rounds} 组</TableCell>
+                    <TableCell className="text-muted-foreground">{day.rounds} lượt</TableCell>
                     <TableCell className="pe-6 text-end text-muted-foreground">
-                      {Number(day.watch).toFixed(1)} 分钟
+                      {Number(day.watch).toFixed(1)} phút
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           ) : (
-            <FieldDescription className="py-10 text-center">暂无学习记录</FieldDescription>
+            <FieldDescription className="py-10 text-center">Chưa có lịch sử học tập</FieldDescription>
           )}
         </CardContent>
       </Card>

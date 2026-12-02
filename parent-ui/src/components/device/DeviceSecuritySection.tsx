@@ -18,9 +18,9 @@ export default function DeviceSecuritySection({ onPasswordChanged }: { onPasswor
       setPassword({ current: '', next: '', confirm: '' });
       if (res?.token) {
         setSessionToken(res.token);
-        toast.success('管理密码已修改，当前设备登录状态已自动续期');
+        toast.success('Đã đổi mật khẩu quản trị, phiên đăng nhập trên thiết bị này đã được tự động gia hạn');
       } else {
-        toast.success('管理密码已修改，请用新密码重新登录');
+        toast.success('Đã đổi mật khẩu quản trị, vui lòng đăng nhập lại bằng mật khẩu mới');
         onPasswordChanged();
       }
     },
@@ -29,30 +29,30 @@ export default function DeviceSecuritySection({ onPasswordChanged }: { onPasswor
 
   function submitPassword() {
     if (password.next.length < 6 || password.next.length > 64) {
-      return toast.error('新密码需要 6–64 位');
+      return toast.error('Mật khẩu mới phải từ 6–64 ký tự');
     }
-    if (password.next !== password.confirm) return toast.error('两次输入的新密码不一致');
+    if (password.next !== password.confirm) return toast.error('Mật khẩu mới nhập lại không khớp');
     changePassword.mutate();
   }
 
   return (
     <SettingsCard
-      title="管理密码"
+      title="Mật khẩu quản trị"
       icon={KeyRound}
-      description="修改后其他设备需重新登录。"
+      description="Sau khi đổi, các thiết bị khác cần đăng nhập lại."
       footer={
         <Button
           disabled={changePassword.isPending || !password.current || !password.next || !password.confirm}
           onClick={submitPassword}
         >
           {changePassword.isPending ? <LoaderCircle className="animate-spin" /> : null}
-          修改密码
+          Đổi mật khẩu
         </Button>
       }
     >
       <FieldGroup className="grid gap-4 py-4 sm:grid-cols-3">
         <Field>
-          <FieldLabel htmlFor="current-password">当前密码</FieldLabel>
+          <FieldLabel htmlFor="current-password">Mật khẩu hiện tại</FieldLabel>
           <Input
             id="current-password"
             type="password"
@@ -62,18 +62,18 @@ export default function DeviceSecuritySection({ onPasswordChanged }: { onPasswor
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="new-password">新密码</FieldLabel>
+          <FieldLabel htmlFor="new-password">Mật khẩu mới</FieldLabel>
           <Input
             id="new-password"
             type="password"
             autoComplete="new-password"
-            placeholder="6–64 位"
+            placeholder="6–64 ký tự"
             value={password.next}
             onChange={event => setPassword({ ...password, next: event.target.value })}
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="confirm-password">确认新密码</FieldLabel>
+          <FieldLabel htmlFor="confirm-password">Xác nhận mật khẩu mới</FieldLabel>
           <Input
             id="confirm-password"
             type="password"

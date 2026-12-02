@@ -16,7 +16,7 @@ internal fun LearningEngine.healPendingReview(round: JSONObject?) {
     store.set("active_round", round.toString())
     if (state == "graded") store.set("review_feedback", id)
     store.logEvent("review_healed", JSONObject().put("id", id).put("state", state))
-    Diag.warn("Quiz", "pendingReview 已失效（$state），自动恢复 id=$id")
+    Diag.warn("Quiz", "pendingReview đã hết hiệu lực ($state), tự động khôi phục id=$id")
 }
 
 /** 家长删题或暂停题目后修补进行中的一轮：孩子手上的题失效时立刻换成可用题目并升高 quiz_generation。 */
@@ -32,7 +32,7 @@ internal fun LearningEngine.repairActiveRound(removed: Set<String>, allCleared: 
     if (pendingId.isNotEmpty()) {
         store.review(pendingId)?.let { review ->
             if (review.optString("state") == "pending") {
-                review.put("state", "skipped").put("feedback", "家长删除了这道题")
+                review.put("state", "skipped").put("feedback", "Phụ huynh đã xóa câu hỏi này")
                 store.saveReview(review)
             }
         }
@@ -61,7 +61,7 @@ internal fun LearningEngine.repairActiveRound(removed: Set<String>, allCleared: 
         }
     }
     val replaced = try { nextQuestion(round); true } catch (e: Exception) {
-        Diag.warn("Quiz", "题目删空或已全部暂停，作废进行中的一轮: ${e.message}")
+        Diag.warn("Quiz", "Câu hỏi đã bị xóa hết hoặc tạm dừng toàn bộ, hủy lượt đang diễn ra: ${e.message}")
         false
     }
     if (replaced) {
@@ -190,7 +190,7 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
             present(question)
             return
         }
-        throw IllegalArgumentException("当前答题范围没有题目，请由家长添加题目或调整答题范围")
+        throw IllegalArgumentException("Phạm vi làm bài hiện tại không có câu hỏi nào, vui lòng nhờ phụ huynh thêm câu hỏi hoặc điều chỉnh phạm vi")
     }
 
     // 「先背再测」进入小测阶段后，按刚背过的卡组逐题考查；只有触发错题加练后才回到题库随机补题
@@ -244,8 +244,8 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
         else -> query(last) ?: query(null)
     } ?: throw IllegalArgumentException(
         if (subjects.isNotEmpty() || levels.isNotEmpty() || banks.isNotEmpty() || gradeSubjects.isNotEmpty())
-            "当前答题范围没有题目，请检查题库的科目 / 年级或调整答题范围"
-        else "题库为空，请由家长添加题目"
+            "Phạm vi làm bài hiện tại không có câu hỏi nào, vui lòng kiểm tra môn học / khối lớp của bộ đề hoặc điều chỉnh phạm vi"
+        else "Bộ đề trống, vui lòng nhờ phụ huynh thêm câu hỏi"
     )
 
     present(question)

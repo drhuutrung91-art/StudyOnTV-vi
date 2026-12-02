@@ -69,14 +69,14 @@ class UpdateActivity : Activity() {
             setPadding(dp(if (tv) 32 else 20), dp(if (tv) 44 else 28), dp(if (tv) 32 else 20), dp(30))
         }
         val preReady = preDownloadedApkPath.isNotEmpty()
-        content.addView(TvUi.text(this, if (tv) "题了个题 · TV" else "题了个题", 14f, palette.text3))
-        content.addView(TvUi.text(this, if (preReady) "新版本已下载好" else "发现新版本", 15f, palette.text2).apply {
+        content.addView(TvUi.text(this, if (tv) "Học Trước Xem Sau · TV" else "Học Trước Xem Sau", 14f, palette.text3))
+        content.addView(TvUi.text(this, if (preReady) "Phiên bản mới đã tải xong" else "Phát hiện phiên bản mới", 15f, palette.text2).apply {
             setPadding(0, dp(18), 0, 0)
         })
         content.addView(TvUi.text(this, "v$latest", if (tv) 46f else 38f, palette.text, true).apply {
             setPadding(0, dp(2), 0, 0)
         })
-        content.addView(TvUi.text(this, "当前 v$current" + if (force) " · 需要更新后才能继续" else "", 14f, palette.text3).apply {
+        content.addView(TvUi.text(this, "Hiện tại v$current" + if (force) " · Cần cập nhật để tiếp tục" else "", 14f, palette.text3).apply {
             setPadding(0, dp(6), 0, dp(22))
         })
 
@@ -85,7 +85,7 @@ class UpdateActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(22), dp(18), dp(22), dp(18))
                 background = solid(palette.surface, 20)
-                addView(TvUi.text(context, "更新内容", 12f, palette.text3))
+                addView(TvUi.text(context, "Nội dung cập nhật", 12f, palette.text3))
                 val note = TvUi.text(context, notes, if (tv) 17f else 15f, palette.text).apply {
                     setLineSpacing(dp(7).toFloat(), 1.12f)
                     setPadding(0, dp(8), 0, 0)
@@ -108,7 +108,7 @@ class UpdateActivity : Activity() {
 
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         lateinit var go: android.widget.Button
-        go = TvUi.button(this, "立即更新", true) {
+        go = TvUi.button(this, "Cập nhật ngay", true) {
             autoRetried = false   // 用户主动重试时，重新给一次自动补装的机会
             startUpdate(url, go, progress)
         }
@@ -119,14 +119,14 @@ class UpdateActivity : Activity() {
 
         val secondary = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         if (!force) {
-            secondary.addView(TvUi.button(this, "以后再说") { finish() },
+            secondary.addView(TvUi.button(this, "Để sau") { finish() },
                 LinearLayout.LayoutParams(0, dp(if (tv) 52 else 48), 1f))
         }
-        secondary.addView(TvUi.button(this, "手动下载") {
+        secondary.addView(TvUi.button(this, "Tải thủ công") {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Pgyer.pageUrl)))
             } catch (e: Exception) {
-                status.text = "这台设备没有可用浏览器，请用手机或电脑访问 " + Pgyer.pageUrl
+                status.text = "Thiết bị này không có trình duyệt khả dụng, vui lòng dùng điện thoại hoặc máy tính truy cập " + Pgyer.pageUrl
                 Diag.error("Update", "cannot open manual download page", e)
             }
         }, LinearLayout.LayoutParams(0, dp(if (tv) 52 else 48), 1f).apply {
@@ -137,7 +137,7 @@ class UpdateActivity : Activity() {
 
         status = TvUi.text(
             this,
-            if (preReady) "安装包已下载完成，覆盖安装不会丢失题库和设置" else "下载后覆盖安装，题库和设置不会丢",
+            if (preReady) "Gói cài đặt đã tải xong, cài đè sẽ không làm mất ngân hàng câu hỏi và cài đặt" else "Tải về và cài đè, ngân hàng câu hỏi và cài đặt sẽ không bị mất",
             12f,
             palette.text3
         ).apply {
@@ -167,12 +167,12 @@ class UpdateActivity : Activity() {
             installHandedOff = false
             Prefs.setUpdateInProgress(this, false)
             Updater.updateInstallState("error", 100, error, targetVersion)
-            status.text = "$error。可以点「立即更新」再试一次，或用「手动下载」装。"
+            status.text = "$error. Bạn có thể nhấn «Cập nhật ngay» để thử lại, hoặc dùng «Tải thủ công» để cài."
             goButton?.isEnabled = true
-            goButton?.text = "重试安装"
+            goButton?.text = "Thử cài lại"
         } else if (!ApkInstaller.canInstall(this)) {
-            goButton?.text = "去允许安装应用"
-            status.text = "这套电视系统默认禁止应用自己安装更新，需要先允许「题了个题」安装应用"
+            goButton?.text = "Đi tới cho phép cài đặt"
+            status.text = "Hệ thống TV này mặc định chặn ứng dụng tự cài bản cập nhật, cần cho phép «Học Trước Xem Sau» cài đặt ứng dụng trước"
         } else if (installHandedOff) {
             // 交接后回到前台：安装成功时系统会先替换并停掉本进程，能执行到这里基本等于
             // 「用户取消了确认页」或「系统丢了这次安装」。这里不再立刻把按钮点回来
@@ -180,10 +180,10 @@ class UpdateActivity : Activity() {
             // 统一交给 onHandoffTimeout 决定是重试还是提示手动安装。
             val target = System.currentTimeMillis() + HANDOFF_RESUME_GRACE_MS
             if (probeDeadline <= 0L || target < probeDeadline) probeDeadline = target
-            status.text = "等待系统完成安装…"
-        } else if (goButton?.text?.toString() == "去允许安装应用") {
+            status.text = "Đang chờ hệ thống hoàn tất cài đặt…"
+        } else if (goButton?.text?.toString() == "Đi tới cho phép cài đặt") {
             goButton?.let { refreshPrimaryButtonLabel(it) }
-            status.text = "下载后覆盖安装，题库和设置不会丢"
+            status.text = "Tải về và cài đè, ngân hàng câu hỏi và cài đặt sẽ không bị mất"
         }
     }
 
@@ -218,8 +218,8 @@ class UpdateActivity : Activity() {
         Thread {
             val downloaded = try { hasValidCachedApk() } catch (_: Exception) { false }
             runOnUiThread {
-                if (!isFinishing && button.isEnabled && (button.text == "立即更新" || button.text == "去允许安装应用" || button.text == "正在安装…")) {
-                    button.text = if (downloaded) "立即安装" else "立即更新"
+                if (!isFinishing && button.isEnabled && (button.text == "Cập nhật ngay" || button.text == "Đi tới cho phép cài đặt" || button.text == "Đang cài đặt…")) {
+                    button.text = if (downloaded) "Cài đặt ngay" else "Cập nhật ngay"
                 }
             }
         }.apply { isDaemon = true }.start()
@@ -270,11 +270,11 @@ class UpdateActivity : Activity() {
             // 实测这台电视上经常是第一次被系统抢杀、第二次就好，自动补一次比让家长自己猜便宜
             autoRetried = true
             Diag.warn("Install", "handoff finished without a new version, retrying once")
-            Updater.updateInstallState("installing", 100, "第一次交接未完成，正在自动重试", targetVersion)
-            status.text = "系统没有完成安装，正在自动重试一次…"
+            Updater.updateInstallState("installing", 100, "Lần chuyển giao đầu tiên chưa hoàn tất, đang tự động thử lại", targetVersion)
+            status.text = "Hệ thống chưa hoàn tất cài đặt, đang tự động thử lại một lần nữa…"
             progressBar?.visibility = View.GONE
             button.isEnabled = true
-            button.text = "正在重试安装…"
+            button.text = "Đang thử cài lại…"
             startUpdate(downloadUrl, button, progressBar)
             return
         }
@@ -282,30 +282,30 @@ class UpdateActivity : Activity() {
         // 两次都没成：可能是用户连着取消了确认页，也可能是这个 ROM 不认 media URI。
         // 包已经落在公共「下载」目录，给出能立刻执行的手动路径，别让人对着「正在安装…」干等。
         val hint = if (ApkInstaller.lastPublicUri != null)
-            "安装包已保存到「下载」，可以用文件管理找到它手动安装。"
+            "Gói cài đặt đã lưu vào mục «Tải xuống», bạn có thể dùng trình quản lý tệp tìm và cài đặt thủ công."
         else
-            "可以点「重试安装」再试一次。"
-        Updater.updateInstallState("error", 100, "安装未完成：系统没有返回安装结果", targetVersion)
-        status.text = "安装没有完成。$hint"
+            "Bạn có thể nhấn «Thử cài lại» để thử một lần nữa."
+        Updater.updateInstallState("error", 100, "Cài đặt chưa hoàn tất: hệ thống không trả về kết quả cài đặt", targetVersion)
+        status.text = "Cài đặt chưa hoàn tất. $hint"
         button.isEnabled = true
-        button.text = "重试安装"
+        button.text = "Thử cài lại"
         button.requestFocus()
     }
 
     private fun startUpdate(url: String, button: TextView, progress: android.widget.ProgressBar? = null) {
         if (!button.isEnabled) return
         val preDownloaded = resolvePreDownloadedApk()
-        if (url.isEmpty() && preDownloaded == null) { button.text = "没有下载地址"; return }
+        if (url.isEmpty() && preDownloaded == null) { button.text = "Không có địa chỉ tải xuống"; return }
 
         if (!ApkInstaller.canInstall(this)) {
             // Android 8+ 是按应用授权的：没开之前调起安装器只会失败，先去设置里打开
-            Updater.updateInstallState("error", 100, "系统尚未允许「题了个题」安装未知应用，请在设备上授权后重试", targetVersion)
-            status.text = "先允许「题了个题」安装应用，允许后返回这里再点一次"
+            Updater.updateInstallState("error", 100, "Hệ thống chưa cho phép «Học Trước Xem Sau» cài đặt ứng dụng không rõ nguồn gốc, vui lòng cấp quyền trên thiết bị rồi thử lại", targetVersion)
+            status.text = "Hãy cho phép «Học Trước Xem Sau» cài đặt ứng dụng trước, sau đó quay lại đây và nhấn lại"
             try {
                 GateService.openingSystemPage(parentAuthorized = true)
                 startActivity(ApkInstaller.permissionIntent(this))
             } catch (e: Exception) {
-                status.text = "这台电视找不到「安装未知应用」设置页，请到 设置 → 应用 里允许「题了个题」安装应用"
+                status.text = "TV này không tìm thấy trang cài đặt «Cài đặt ứng dụng không rõ nguồn gốc», vui lòng vào Cài đặt → Ứng dụng để cho phép «Học Trước Xem Sau» cài đặt ứng dụng"
                 Diag.warn("Install", "cannot open unknown-sources settings: ${e.javaClass.simpleName}")
             }
             return
@@ -314,7 +314,7 @@ class UpdateActivity : Activity() {
         installHandedOff = false
         Prefs.setUpdateInProgress(this, true)
         button.isEnabled = false
-        button.text = "准备安装…"
+        button.text = "Đang chuẩn bị cài đặt…"
         Thread {
             try {
                 val ready = resolvePreDownloadedApk() ?: if (hasValidCachedApk()) ApkInstaller.apkFile(this) else null
@@ -324,16 +324,16 @@ class UpdateActivity : Activity() {
                         installHandedOff = true
                     } else {
                         Prefs.setUpdateInProgress(this, false)
-                        Updater.updateInstallState("error", 100, ApkInstaller.lastError.ifEmpty { "系统没有接受这次安装" }, targetVersion)
+                        Updater.updateInstallState("error", 100, ApkInstaller.lastError.ifEmpty { "Hệ thống không chấp nhận lần cài đặt này" }, targetVersion)
                     }
                     runOnUiThread {
                         if (installed) {
-                            button.text = "正在安装…"
+                            button.text = "Đang cài đặt…"
                             armInstallProbe(button)
                         } else {
                             button.isEnabled = true
-                            button.text = "安装失败，重试"
-                            status.text = ApkInstaller.lastError.ifEmpty { "系统没有接受这次安装" }
+                            button.text = "Cài đặt thất bại, thử lại"
+                            status.text = ApkInstaller.lastError.ifEmpty { "Hệ thống không chấp nhận lần cài đặt này" }
                             button.requestFocus()
                         }
                     }
@@ -341,12 +341,12 @@ class UpdateActivity : Activity() {
                 }
 
                 runOnUiThread {
-                    button.text = "下载中 0%"
+                    button.text = "Đang tải 0%"
                     progress?.visibility = View.VISIBLE
                 }
-                val file = ApkInstaller.download(this, url, sha256, { source -> runOnUiThread { status.text = "下载线路：$source" } }) { percent ->
+                val file = ApkInstaller.download(this, url, sha256, { source -> runOnUiThread { status.text = "Nguồn tải: $source" } }) { percent ->
                     runOnUiThread {
-                        button.text = if (percent < 0) "下载中…" else if (percent < 100) "下载中 $percent%" else "正在准备安装…"
+                        button.text = if (percent < 0) "Đang tải…" else if (percent < 100) "Đang tải $percent%" else "Đang chuẩn bị cài đặt…"
                         if (percent >= 0) progress?.progress = percent.coerceIn(0, 100)
                     }
                 }
@@ -358,25 +358,25 @@ class UpdateActivity : Activity() {
                 }
                 runOnUiThread {
                     if (installed) {
-                        button.text = "正在安装…"
+                        button.text = "Đang cài đặt…"
                         armInstallProbe(button)
                     } else {
                         button.isEnabled = true
-                        button.text = if (file == null) "下载失败，重试" else "安装失败，重试"
-                        status.text = (ApkInstaller.lastError.ifEmpty { if (file == null) "下载失败，请检查网络" else "系统没有接受这次安装" }) +
-                            "。也可以点「手动下载」到蒲公英安装。"
+                        button.text = if (file == null) "Tải thất bại, thử lại" else "Cài đặt thất bại, thử lại"
+                        status.text = (ApkInstaller.lastError.ifEmpty { if (file == null) "Tải xuống thất bại, vui lòng kiểm tra mạng" else "Hệ thống không chấp nhận lần cài đặt này" }) +
+                            ". Bạn cũng có thể nhấn «Tải thủ công» để tải từ Pgyer và cài đặt."
                         progress?.visibility = View.GONE
                     }
                     button.requestFocus()
                 }
             } catch (e: Exception) {
                 Prefs.setUpdateInProgress(this, false)
-                Updater.updateInstallState("error", 0, "更新准备失败：${e.message ?: e.javaClass.simpleName}", targetVersion)
+                Updater.updateInstallState("error", 0, "Chuẩn bị cập nhật thất bại: ${e.message ?: e.javaClass.simpleName}", targetVersion)
                 Diag.error("Update", "update task failed", e)
                 runOnUiThread {
                     button.isEnabled = true
-                    button.text = "安装失败，重试"
-                    status.text = "更新准备失败：${e.message ?: e.javaClass.simpleName}"
+                    button.text = "Cài đặt thất bại, thử lại"
+                    status.text = "Chuẩn bị cập nhật thất bại: ${e.message ?: e.javaClass.simpleName}"
                     progress?.visibility = View.GONE
                     button.requestFocus()
                 }

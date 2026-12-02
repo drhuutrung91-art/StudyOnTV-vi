@@ -66,7 +66,7 @@ export default function PeerDeviceCard({
             checked={checked}
             onCheckedChange={() => onToggleSelect(peer.host)}
             className="mt-1"
-            aria-label={`勾选同步目标 ${peer.name}`}
+            aria-label={`Chọn đích đồng bộ ${peer.name}`}
           />
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -78,12 +78,12 @@ export default function PeerDeviceCard({
                   {peer.isTv ? (
                     <>
                       <Tv className="mr-1 size-3" />
-                      电视
+                      TV
                     </>
                   ) : (
                     <>
                       <Smartphone className="mr-1 size-3" />
-                      手机/平板
+                      Điện thoại/Máy tính bảng
                     </>
                   )}
                 </Badge>
@@ -94,24 +94,24 @@ export default function PeerDeviceCard({
                   className="bg-emerald-50 text-[11px] text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"
                 >
                   <Wifi className="mr-1 size-3" />
-                  在线
+                  Trực tuyến
                 </Badge>
               ) : (
                 <Badge variant="secondary" className="text-[11px] text-muted-foreground">
                   <WifiOff className="mr-1 size-3" />
-                  未探测到
+                  Chưa tìm thấy
                 </Badge>
               )}
               {peer.saved && (
                 <Badge variant="outline" className="text-[11px] text-muted-foreground">
-                  已收藏
+                  Đã lưu
                 </Badge>
               )}
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               <span className="font-mono">{peer.host}</span>
               {peer.version && <span>v{peer.version}</span>}
-              {typeof peer.questions === 'number' && <span>{peer.questions} 道题</span>}
+              {typeof peer.questions === 'number' && <span>{peer.questions} câu</span>}
             </div>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function PeerDeviceCard({
           <div className="rounded-md border bg-muted/30 p-2.5">
             <Field>
               <FieldLabel htmlFor={`pwd-${peer.host}`} className="text-xs">
-                该台设备单独管理密码（可选，优先于统一密码）
+                Mật khẩu quản trị riêng cho thiết bị này (tùy chọn, ưu tiên hơn mật khẩu chung)
               </FieldLabel>
               <InputGroup className="h-8 bg-background">
                 <InputGroupAddon>
@@ -130,14 +130,14 @@ export default function PeerDeviceCard({
                   id={`pwd-${peer.host}`}
                   type={pwdVisible ? 'text' : 'password'}
                   autoComplete="off"
-                  placeholder="留空则使用下方统一密码"
+                  placeholder="Để trống sẽ dùng mật khẩu chung bên dưới"
                   value={password}
                   onChange={e => onPasswordChange(peer.host, e.target.value)}
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupButton
                     size="icon-xs"
-                    aria-label={pwdVisible ? '隐藏密码' : '显示密码'}
+                    aria-label={pwdVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                     onClick={() => onTogglePwdVisible(peer.host)}
                   >
                     {pwdVisible ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
@@ -151,17 +151,17 @@ export default function PeerDeviceCard({
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           <Button size="sm" variant="default" className="h-8" onClick={() => onSwitchHost(peer.host, peer.name)}>
             <ArrowLeftRight className="size-3.5" />
-            切换管理
+            Chuyển quản lý
           </Button>
           <Button
             size="sm"
             variant="outline"
             className="h-8"
-            title="在新标签页打开该设备后台"
+            title="Mở trang quản trị thiết bị này trong tab mới"
             onClick={() => onOpenInNewTab(peer)}
           >
             <ExternalLink className="size-3.5" />
-            新窗口
+            Cửa sổ mới
           </Button>
           {checked && !customPwdExpanded && (
             <Button
@@ -171,7 +171,7 @@ export default function PeerDeviceCard({
               onClick={() => onExpandCustomPwd(peer.host)}
             >
               <KeyRound className="size-3.5" />
-              单独密码
+              Mật khẩu riêng
             </Button>
           )}
           {!peer.online && (
@@ -183,7 +183,7 @@ export default function PeerDeviceCard({
               onClick={() => onReprobe(peer)}
             >
               {probing ? <LoaderCircle className="size-3.5 animate-spin" /> : <Radar className="size-3.5" />}
-              探测
+              Dò tìm
             </Button>
           )}
           <div className="ms-auto flex items-center gap-1">
@@ -192,8 +192,8 @@ export default function PeerDeviceCard({
                 size="icon"
                 variant="ghost"
                 className="size-8 text-muted-foreground"
-                title={peer.saved ? '取消收藏' : '收藏此设备'}
-                aria-label={peer.saved ? '取消收藏' : '收藏此设备'}
+                title={peer.saved ? 'Bỏ lưu' : 'Lưu thiết bị này'}
+                aria-label={peer.saved ? 'Bỏ lưu' : 'Lưu thiết bị này'}
                 onClick={() => onToggleSave(peer)}
               >
                 {peer.saved ? <BookmarkCheck className="size-4 text-primary" /> : <Bookmark className="size-4" />}
@@ -203,8 +203,8 @@ export default function PeerDeviceCard({
                 size="icon"
                 variant="ghost"
                 className="size-8 text-muted-foreground hover:text-destructive"
-                title="移除收藏"
-                aria-label="移除收藏"
+                title="Gỡ khỏi danh sách đã lưu"
+                aria-label="Gỡ khỏi danh sách đã lưu"
                 onClick={() => onRemoveSaved(peer)}
               >
                 <Trash2 className="size-4" />

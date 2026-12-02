@@ -14,7 +14,7 @@ import {normalizeBank,parseBankJson} from '@/question-import';
 import {Field} from './shared';
 import type {BankMeta} from './QuestionFilters';
 
-/** 导入题库：JSON / Word / PDF / 纯文本，导入成功后刷新题库页 */
+/** Nhập bộ đề: JSON / Word / PDF / văn bản thuần, làm mới trang bộ đề sau khi nhập thành công */
 export default function QuestionImportDialog({open,onOpenChange,meta,onImported}:{
  open:boolean;
  onOpenChange:(open:boolean)=>void;
@@ -22,7 +22,7 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
  onImported:(message:string)=>void;
 }){
  const client=useQueryClient();
- const [importBank,setImportBank]=useState('默认题库');
+ const [importBank,setImportBank]=useState('Bộ đề mặc định');
  const [importSubject,setImportSubject]=useState('');
  const [importLevel,setImportLevel]=useState('');
  const [text,setText]=useState('');
@@ -30,12 +30,12 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
  const [documentBusy,setDocumentBusy]=useState(false);
  const [parsedCount,setParsedCount]=useState<number|null>(null);
  const file=useRef<HTMLInputElement>(null);
- // 每次打开都从空白开始，避免上次粘的 JSON 被重复导入
+ // Mỗi lần mở đều bắt đầu trống để tránh nhập trùng JSON đã dán lần trước
  useEffect(()=>{if(open){setText('');setFileName('');setParsedCount(null);}},[open]);
  const trimmed=text.replace(/^\uFEFF/,'').trim();
  const isJson=trimmed.startsWith('{')||trimmed.startsWith('[');
  const needsParse=!!trimmed&&!isJson;
- // 导入成功后补一句「跳过了哪几题」，所以跳过原因要跨一次请求保留
+ // Giữ lý do bỏ qua qua một lần gọi API để thông báo sau khi nhập thành công
  const pendingIssues=useRef<{index:number,reason:string}[]>([]);
  const importing=useMutation({
   mutationFn:(items:any[])=>api('/api/questions','POST',{items},60000),
@@ -44,11 +44,11 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
    client.invalidateQueries({queryKey:['bank-meta']});
    client.invalidateQueries({queryKey:['analytics']});
    onOpenChange(false);
-   onImported(`已导入 ${r.added} 题`);
+   onImported(`Đã nhập ${r.added} câu`);
    const skipped=pendingIssues.current;pendingIssues.current=[];
    if(skipped.length){
-    const shown=skipped.slice(0,3).map(i=>`第 ${i.index} 题：${i.reason}`).join('；');
-    toast.warning(`跳过 ${skipped.length} 题（${shown}${skipped.length>3?' 等':''}）`,{duration:8000});
+    const shown=skipped.slice(0,3).map(i=>`Câu ${i.index}: ${i.reason}`).join('; ');
+    toast.warning(`Đã bỏ qua ${skipped.length} câu (${shown}${skipped.length>3?' v.v.':''})`,{duration:8000});
    }
   },
   onError:(e:any)=>{pendingIssues.current=[];toast.error(e.message);},
@@ -57,32 +57,32 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
  async function pick(e:any){
   const f=e.target.files?.[0];
   if(!f)return;
-  if(f.size>20000000)return toast.error('文件超过 20 MB，请拆分导入');
+  if(f.size>20000000)return toast.error('Tệp vượt quá 20 MB, vui lòng tách nhỏ để nhập');
   setDocumentBusy(true);setFileName(f.name);setParsedCount(null);
   try{setText(await extractDocument(f));}
-  catch(error:any){toast.error(error.message||'文档读取失败');}
+  catch(error:any){toast.error(error.message||'Đọc tài liệu thất bại');}
   finally{setDocumentBusy(false);if(file.current)file.current.value='';}
  }
  function importNow(){
   try{
    const raw=text.replace(/^\uFEFF/,'').trim();
-   if(!raw)return toast.error('请先粘贴题库内容或选择文件');
+   if(!raw)return toast.error('Vui lòng dán nội dung bộ đề hoặc chọn tệp trước');
    if(!raw.startsWith('{')&&!raw.startsWith('[')){
     const items=parseQuestionText(raw);
     setText(JSON.stringify({items},null,2));
     setParsedCount(items.length);
-    toast.success(`已解析出 ${items.length} 道题，请点击下方「确认导入题库」完成入库`);
+    toast.success(`Đã phân tích được ${items.length} câu hỏi, vui lòng nhấn «Xác nhận nhập bộ đề» bên dưới để hoàn tất`);
     return;
    }
    const result=normalizeBank(parseBankJson(raw));
    if(!result.items.length){
     const first=result.issues[0];
-    return toast.error(first?`没有可导入的题目：第 ${first.index} 题：${first.reason}`:'题库不能为空');
+    return toast.error(first?`Không có câu hỏi hợp lệ để nhập: Câu ${first.index}: ${first.reason}`:'Bộ đề không được để trống');
    }
    pendingIssues.current=result.issues;
-   const bank=importBank.trim()||'默认题库',subject=importSubject.trim(),level=importLevel.trim();
+   const bank=importBank.trim()||'Bộ đề mặc định',subject=importSubject.trim(),level=importLevel.trim();
    importing.mutate(result.items.map((q:any)=>({...q,bank:q.bank||bank,subject:q.subject||subject,level:q.level||level})));
-  }catch(error:any){toast.error(error.message||'题库格式有误');}
+  }catch(error:any){toast.error(error.message||'Định dạng bộ đề không hợp lệ');}
  }
  return <Dialog open={open} onOpenChange={next=>{if(!next&&busy)return;onOpenChange(next);}}>
   <DialogContent
@@ -91,42 +91,42 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
    onEscapeKeyDown={e=>{if(busy)e.preventDefault();}}
   >
    <DialogHeader className="border-b px-5 py-4">
-    <DialogTitle>导入题库</DialogTitle>
-    <DialogDescription>支持 Word（.docx）、PDF、纯文本或 JSON 文件；选好文档后按两步解析并确认入库。</DialogDescription>
+    <DialogTitle>Nhập bộ đề</DialogTitle>
+    <DialogDescription>Hỗ trợ tệp Word (.docx), PDF, văn bản thuần hoặc JSON; chọn tài liệu rồi làm theo 2 bước để phân tích và xác nhận nhập.</DialogDescription>
    </DialogHeader>
    <div className="min-h-0 overflow-y-auto px-5 py-4">
     <FieldGroup className="gap-4">
-     <Field label="导入到题库"><Input value={importBank} onChange={e=>setImportBank(e.target.value)} placeholder="默认题库"/></Field>
+     <Field label="Nhập vào bộ đề"><Input value={importBank} onChange={e=>setImportBank(e.target.value)} placeholder="Bộ đề mặc định"/></Field>
      <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Field label="默认科目（可选）"><Input list="bank-subjects" value={importSubject} onChange={e=>setImportSubject(e.target.value)} placeholder="例如 数学"/></Field>
-      <Field label="默认年级（可选）"><Input list="bank-levels" value={importLevel} onChange={e=>setImportLevel(e.target.value)} placeholder="例如 五年级"/></Field>
+      <Field label="Môn học mặc định (tùy chọn)"><Input list="bank-subjects" value={importSubject} onChange={e=>setImportSubject(e.target.value)} placeholder="Ví dụ: Toán"/></Field>
+      <Field label="Lớp mặc định (tùy chọn)"><Input list="bank-levels" value={importLevel} onChange={e=>setImportLevel(e.target.value)} placeholder="Ví dụ: Lớp 5"/></Field>
      </FieldGroup>
      <input className="sr-only" tabIndex={-1} type="file" ref={file} accept=".json,.docx,.pdf,.txt,application/json,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={pick}/>
      <div className="space-y-2 rounded-lg border border-border/70 bg-muted/25 p-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-       <span className={!parsedCount?'font-medium text-foreground':''}>1. 选择 Word / PDF / JSON 或粘贴文本</span>
+       <span className={!parsedCount?'font-medium text-foreground':''}>1. Chọn Word / PDF / JSON hoặc dán văn bản</span>
        <span>→</span>
-       <span className={parsedCount!==null?'font-medium text-primary':''}>2. 预览并确认导入</span>
+       <span className={parsedCount!==null?'font-medium text-primary':''}>2. Xem trước và xác nhận nhập</span>
       </div>
       <Toolbar className="flex-wrap gap-2">
-       <ToolbarGroup><Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>{if(file.current){file.current.value='';file.current.click();}}}><Upload/>{documentBusy?'读取文档中…':'选择 Word / PDF / JSON 文件'}</Button><span className="max-w-64 truncate text-xs text-muted-foreground">{fileName||'未选择文件'}</span></ToolbarGroup>
+       <ToolbarGroup><Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>{if(file.current){file.current.value='';file.current.click();}}}><Upload/>{documentBusy?'Đang đọc tài liệu…':'Chọn tệp Word / PDF / JSON'}</Button><span className="max-w-64 truncate text-xs text-muted-foreground">{fileName||'Chưa chọn tệp'}</span></ToolbarGroup>
       </Toolbar>
      </div>
      {parsedCount!==null&&isJson&&(
       <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3 py-2 text-xs leading-5 text-emerald-700 dark:text-emerald-400">
-       ✓ 已成功解析出 <b>{parsedCount}</b> 道题并转换为标准题库格式，确认无误后点击下方「确认导入题库」即可入库。
+       ✓ Đã phân tích thành công <b>{parsedCount}</b> câu hỏi và chuyển sang định dạng chuẩn. Sau khi kiểm tra xong, nhấn «Xác nhận nhập» bên dưới để lưu.
       </div>
      )}
-     <Field label={isJson?'标准题库 JSON（已就绪，可直接导入）':'文档原文 / 题目文本（支持粘贴 Word/PDF 文字或 JSON）'}>
+     <Field label={isJson?'JSON bộ đề chuẩn (đã sẵn sàng nhập)':'Nội dung tài liệu / câu hỏi (hỗ trợ dán chữ Word/PDF hoặc JSON)'}>
       <FieldDescription>
        {needsParse
-        ?'当前为文档纯文本，点击底部「解析文档题目」会自动识别题干、选项与答案，再确认导入。'
-        :'只给没有 subject / level 的题目补上默认分类，已有分类会保留。'}
+        ?'Hiện đang là văn bản thuần, nhấn «Phân tích câu hỏi từ tài liệu» ở dưới để tự động nhận diện đề bài, lựa chọn và đáp án trước khi xác nhận nhập.'
+        :'Chỉ bổ sung phân loại mặc định cho các câu chưa có môn học / lớp, các câu đã có sẽ giữ nguyên.'}
       </FieldDescription>
       <Textarea
-       aria-label="题库 JSON"
+       aria-label="JSON bộ đề"
        className="min-h-52 font-mono text-xs"
-       placeholder="点上方选择 Word / PDF / JSON 文件，或直接粘贴题目文本 / 题库 JSON…"
+       placeholder="Chọn tệp Word / PDF / JSON ở trên, hoặc dán trực tiếp văn bản câu hỏi / JSON bộ đề…"
        value={text}
        onChange={e=>{setText(e.target.value);if(parsedCount!==null)setParsedCount(null);}}
       />
@@ -136,15 +136,15 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
     </FieldGroup>
    </div>
    <DialogFooter className="border-t px-5 py-3">
-    <Button variant="outline" disabled={busy} onClick={()=>onOpenChange(false)}>取消</Button>
+    <Button variant="outline" disabled={busy} onClick={()=>onOpenChange(false)}>Hủy</Button>
     <Button onClick={importNow} disabled={busy}>
      {importing.isPending
-      ?'正在导入…'
+      ?'Đang nhập…'
       :needsParse
-       ?'解析文档题目（第 1 步）'
+       ?'Phân tích câu hỏi (Bước 1)'
        :parsedCount!==null
-        ?`确认导入 ${parsedCount} 题`
-        :'导入题库'}
+        ?`Xác nhận nhập ${parsedCount} câu`
+        :'Nhập bộ đề'}
     </Button>
    </DialogFooter>
   </DialogContent>

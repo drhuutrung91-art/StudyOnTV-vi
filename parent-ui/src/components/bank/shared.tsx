@@ -6,7 +6,7 @@ import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/compo
 
 const VALID_MEDIA_RE=/^(\/api\/media\/|https?:\/\/|data:image\/)/;
 
-/** 题干 / 答案里的富文本与 $...$ 公式交给共享渲染器处理 */
+/** Văn bản đa dạng và công thức $...$ trong đề bài / đáp án sẽ do trình kết xuất dùng chung xử lý */
 export function MathText({text,className='',plain=false}:{text:string,className?:string,plain?:boolean}){
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{
@@ -22,7 +22,7 @@ export function MathText({text,className='',plain=false}:{text:string,className?
  return <div ref={ref} className={className}/>;
 }
 
-/** 提取题目全部有效配图（兼容单图 image、多图 images 与设备端 /api/media/ 本地路径） */
+/** Trích xuất toàn bộ ảnh minh họa hợp lệ của câu hỏi (hỗ trợ ảnh đơn image, nhiều ảnh images và đường dẫn nội bộ /api/media/) */
 export function questionImages(q:any):string[]{
  if(!q)return [];
  const out:string[]=[];
@@ -36,19 +36,19 @@ export function questionImages(q:any):string[]{
  return out;
 }
 
-/** 题目详情、题库列表共用的答案文本（支持纯图片选项显示「选项 X」） */
+/** Văn bản đáp án dùng chung cho chi tiết và danh sách câu hỏi (hiển thị «Lựa chọn X» nếu chỉ có ảnh) */
 export function answerOf(q:any){
  if(!q)return '';
- if(q.type==='subjective')return q.modelAnswer||'由家长批改';
+ if(q.type==='subjective')return q.modelAnswer||'Phụ huynh chấm bài';
  if(q.type==='text')return(q.answers||[]).join(' / ');
- const a=q.type==='boolean'?['正确','错误']:(q.a||[]);
+ const a=q.type==='boolean'?['Đúng','Sai']:(q.a||[]);
  const fmtOpt=(i:number)=>{
   const text=String(a[i]??'').trim();
   if(text)return text;
-  if(Array.isArray(q.optionImages)&&q.optionImages[i])return `选项 ${String.fromCharCode(65+i)}（配图）`;
-  return `选项 ${String.fromCharCode(65+i)}`;
+  if(Array.isArray(q.optionImages)&&q.optionImages[i])return `Lựa chọn ${String.fromCharCode(65+i)} (có ảnh)`;
+  return `Lựa chọn ${String.fromCharCode(65+i)}`;
  };
- if(q.type==='multiple')return(q.correctIndices||[]).map((i:number)=>fmtOpt(i)).join('、');
+ if(q.type==='multiple')return(q.correctIndices||[]).map((i:number)=>fmtOpt(i)).join(', ');
  return typeof q.k==='number'&&q.k>=0&&q.k<a.length?fmtOpt(q.k):(a[q.k]||'');
 }
 
@@ -58,15 +58,15 @@ export function download(data:any,name:string){
  setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
 
-export const labels:{[key:string]:string}={single:'单选',multiple:'多选',boolean:'判断',text:'填空',subjective:'主观题'};
+export const labels:{[key:string]:string}={single:'Chọn 1',multiple:'Chọn nhiều',boolean:'Đúng/Sai',text:'Điền đáp án',subjective:'Tự luận'};
 export const dot:{[key:string]:string}={single:'bg-teal-600 dark:bg-teal-400',multiple:'bg-blue-600 dark:bg-blue-400',boolean:'bg-amber-600 dark:bg-amber-400',text:'bg-violet-600 dark:bg-violet-400',subjective:'bg-rose-600 dark:bg-rose-400'};
 
-/** 新增题目的空表单（编辑时用题目字段覆盖） */
-export const blank={id:'',type:'single',q:'',opts:['','','',''],optionImages:['','','',''],correct:[0],accepted:'',difficulty:2,tip:'',modelAnswer:'',rubric:'',subject:'',level:'',bank:'默认题库',image:'',images:[] as string[],audio:'',listen:'',listenTimes:'5',listenRequired:false,listenRate:'',language:'zh-CN'};
+/** Biểu mẫu trống khi thêm câu hỏi mới (ghi đè bằng trường câu hỏi khi chỉnh sửa) */
+export const blank={id:'',type:'single',q:'',opts:['','','',''],optionImages:['','','',''],correct:[0],accepted:'',difficulty:2,tip:'',modelAnswer:'',rubric:'',subject:'',level:'',bank:'Bộ đề mặc định',image:'',images:[] as string[],audio:'',listen:'',listenTimes:'5',listenRequired:false,listenRate:'',language:'zh-CN'};
 
 export function Stars({n}:{n:number}){
  const level=Math.min(5,Math.max(0,Math.round(Number(n)||0)));
- return <span className="whitespace-nowrap text-xs tracking-wide" title={level+' 星'}><span className="text-amber-600 dark:text-amber-400">{'★'.repeat(level)}</span><span className="text-muted-foreground/40">{'☆'.repeat(5-level)}</span></span>;
+ return <span className="whitespace-nowrap text-xs tracking-wide" title={level+' sao'}><span className="text-amber-600 dark:text-amber-400">{'★'.repeat(level)}</span><span className="text-muted-foreground/40">{'☆'.repeat(5-level)}</span></span>;
 }
 
 export function Count({value,suffix,className=''}:{value:number|string,suffix:string,className?:string}){
@@ -74,14 +74,14 @@ export function Count({value,suffix,className=''}:{value:number|string,suffix:st
 }
 
 export function FilterSelect({label,value,onChange,options}:{label:string,value:string,onChange:(value:string)=>void,options:[string,string][]}){
- return <Select value={value} onValueChange={onChange}><SelectTrigger size="sm" aria-label={label} className="w-full min-w-0 px-1.5"><SelectValue>{options.find(([optionValue])=>optionValue===value)?.[1]||'请选择'}</SelectValue></SelectTrigger><SelectContent>{options.map(([optionValue,optionLabel])=><SelectItem key={optionValue} value={optionValue}>{optionLabel}</SelectItem>)}</SelectContent></Select>;
+ return <Select value={value} onValueChange={onChange}><SelectTrigger size="sm" aria-label={label} className="w-full min-w-0 px-1.5"><SelectValue>{options.find(([optionValue])=>optionValue===value)?.[1]||'Vui lòng chọn'}</SelectValue></SelectTrigger><SelectContent>{options.map(([optionValue,optionLabel])=><SelectItem key={optionValue} value={optionValue}>{optionLabel}</SelectItem>)}</SelectContent></Select>;
 }
 
 export function ChoiceSelect({value,onChange,options,label,id}:{value:string,onChange:(value:string)=>void,options:[string,string][],label:string,id?:string}){
- return <Select value={value} onValueChange={onChange}><SelectTrigger id={id} aria-label={label} className="w-full"><SelectValue>{options.find(([optionValue])=>optionValue===value)?.[1]||'请选择'}</SelectValue></SelectTrigger><SelectContent>{options.map(([optionValue,optionLabel])=><SelectItem key={optionValue} value={optionValue}>{optionLabel}</SelectItem>)}</SelectContent></Select>;
+ return <Select value={value} onValueChange={onChange}><SelectTrigger id={id} aria-label={label} className="w-full"><SelectValue>{options.find(([optionValue])=>optionValue===value)?.[1]||'Vui lòng chọn'}</SelectValue></SelectTrigger><SelectContent>{options.map(([optionValue,optionLabel])=><SelectItem key={optionValue} value={optionValue}>{optionLabel}</SelectItem>)}</SelectContent></Select>;
 }
 
-/** 表单里「标签 + 输入框」：自动给第一个输入控件接上 id / htmlFor */
+/** Nhãn + ô nhập trong biểu mẫu: tự động gắn id / htmlFor cho ô nhập đầu tiên */
 export function Field({label,children}:{label:string,children:any}){
  const autoId=useId();
  let target:string|undefined;

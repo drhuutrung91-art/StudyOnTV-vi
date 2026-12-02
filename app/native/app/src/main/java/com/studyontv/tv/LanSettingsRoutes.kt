@@ -13,7 +13,7 @@ internal fun LanServer.registerSettingsRoutes() {
         try {
             json(ctx, 200, HolidayService.fetch(context, year))
         } catch (e: Exception) {
-            json(ctx, 200, err("holiday_failed").put("message", e.message ?: "节假日同步失败"))
+            json(ctx, 200, err("holiday_failed").put("message", e.message ?: "Đồng bộ ngày lễ thất bại"))
         }
     }
     router.put("/api/config") { ctx ->
@@ -36,7 +36,7 @@ internal fun LanServer.registerSettingsRoutes() {
     }
     router.post("/api/speech/test") { ctx ->
         val text = try { JSONObject(ctx.body.ifEmpty { "{}" }).optString("text").trim() } catch (_: Exception) { "" }
-        SpeechReader.read(context, text.ifBlank { "今天天气不错" }.take(200))
+        SpeechReader.read(context, text.ifBlank { "Hôm nay thời tiết thật đẹp" }.take(200))
         val started = System.currentTimeMillis()
         while (System.currentTimeMillis() - started < 800 && SpeechReader.status().optString("reason") == "idle") Thread.sleep(50)
         json(ctx, 200, SpeechReader.status())

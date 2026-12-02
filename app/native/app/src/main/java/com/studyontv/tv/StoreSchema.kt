@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 internal fun LocalStore.createStoreSchema(db: SQLiteDatabase) {
     // bank / type 写成独立列以走索引，details 仍是完整题目（导出格式不变）
-    db.execSQL("CREATE TABLE questions(id TEXT PRIMARY KEY, subject TEXT, level TEXT, difficulty INTEGER, stem TEXT NOT NULL, options TEXT NOT NULL, answer INTEGER NOT NULL, tip TEXT, enabled INTEGER DEFAULT 1, created_at INTEGER, details TEXT, bank TEXT NOT NULL DEFAULT '默认题库', type TEXT NOT NULL DEFAULT 'single')")
+    db.execSQL("CREATE TABLE questions(id TEXT PRIMARY KEY, subject TEXT, level TEXT, difficulty INTEGER, stem TEXT NOT NULL, options TEXT NOT NULL, answer INTEGER NOT NULL, tip TEXT, enabled INTEGER DEFAULT 1, created_at INTEGER, details TEXT, bank TEXT NOT NULL DEFAULT 'Bộ đề mặc định', type TEXT NOT NULL DEFAULT 'single')")
     createQuestionIndexes(db)
     db.execSQL("CREATE TABLE kv(k TEXT PRIMARY KEY, v TEXT)")
     db.execSQL("CREATE TABLE events(id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT, payload TEXT, ts INTEGER, child TEXT NOT NULL DEFAULT '')")
@@ -32,7 +32,7 @@ internal fun LocalStore.upgradeStoreSchema(db: SQLiteDatabase, oldVersion: Int, 
     if (oldVersion < 8) addColumn(db, "question_stats", "last_correct", "INTEGER NOT NULL DEFAULT -1")
     if (oldVersion < 9) {
         // Android 5–11 SQLite 不支持 JSON_EXTRACT，回填必须在 Kotlin 层解析 details
-        addColumn(db, "questions", "bank", "TEXT NOT NULL DEFAULT '默认题库'")
+        addColumn(db, "questions", "bank", "TEXT NOT NULL DEFAULT 'Bộ đề mặc định'")
         addColumn(db, "questions", "type", "TEXT NOT NULL DEFAULT 'single'")
         backfillQuestionColumns(db)
         createQuestionIndexes(db)
@@ -66,7 +66,7 @@ internal fun backfillQuestionColumns(db: SQLiteDatabase) {
                 while (c.moveToNext()) {
                     last = c.getLong(0)
                     val details = try { JSONObject(c.getString(2)?.takeIf { it.isNotBlank() } ?: "{}") } catch (_: Exception) { JSONObject() }
-                    rows.add(Triple(c.getString(1), details.optString("bank").ifBlank { "默认题库" }, details.optString("type").ifBlank { "single" }))
+                    rows.add(Triple(c.getString(1), details.optString("bank").ifBlank { "Bộ đề mặc định" }, details.optString("type").ifBlank { "single" }))
                 }
             }
             if (rows.isEmpty()) break

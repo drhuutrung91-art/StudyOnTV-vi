@@ -32,36 +32,36 @@ internal object SpeechSettings {
     fun save(store: LocalStore, input: JSONObject, onSaved: () -> Unit): JSONObject {
         val next = JSONObject(store.get("speech_settings", "{}"))
         val mode = input.optString("mode", "system")
-        require(mode in listOf("auto", "system", "edge", "deepseek", "azure", "aliyun")) { "未知朗读通路" }
+        require(mode in listOf("auto", "system", "edge", "deepseek", "azure", "aliyun")) { "Kênh đọc không xác định" }
         next.put("mode", mode).put("autoRead", input.optBoolean("autoRead"))
         if (input.has("readScope")) {
             val scope = input.optString("readScope", "question")
-            require(scope in SpeechReader.READ_SCOPES) { "未知朗读内容" }
+            require(scope in SpeechReader.READ_SCOPES) { "Phạm vi đọc không xác định" }
             next.put("readScope", scope)
         }
         if (input.has("recognizeMode")) {
             val recognize = input.optString("recognizeMode", "system")
-            require(recognize in SpeechReader.RECOGNIZE_MODES) { "未知语音识别通路" }
+            require(recognize in SpeechReader.RECOGNIZE_MODES) { "Kênh nhận dạng giọng nói không xác định" }
             next.put("recognizeMode", recognize)
         }
         if (input.has("deepseekVoice")) {
             val voice = input.optString("deepseekVoice").trim().ifEmpty { "stella" }
-            require(voice in SpeechReader.DEEPSEEK_VOICES) { "不支持的 DeepSeek 音色" }
+            require(voice in SpeechReader.DEEPSEEK_VOICES) { "Không hỗ trợ giọng DeepSeek này" }
             next.put("deepseekVoice", voice)
         }
         if (input.has("readLanguage")) {
             val readLanguage = input.optString("readLanguage").trim()
-            require(readLanguage in OVERRIDES) { "不支持的朗读语言" }
+            require(readLanguage in OVERRIDES) { "Không hỗ trợ ngôn ngữ đọc này" }
             next.put("readLanguage", readLanguage)
         }
         if (input.has("edgeVoice")) {
             val edgeVoice = input.optString("edgeVoice").trim()
-            require(edgeVoice.isEmpty() || edgeVoice in EdgeTts.VOICES) { "不支持的 Edge 音色" }
+            require(edgeVoice.isEmpty() || edgeVoice in EdgeTts.VOICES) { "Không hỗ trợ giọng Edge này" }
             next.put("edgeVoice", edgeVoice)
         }
         if (input.has("speechRate")) {
             val rate = input.optDouble("speechRate", 1.0)
-            require(rate.isFinite() && rate in 0.7..1.5) { "朗读语速需在 0.7 到 1.5 之间" }
+            require(rate.isFinite() && rate in 0.7..1.5) { "Tốc độ đọc phải nằm trong khoảng từ 0.7 đến 1.5" }
             next.put("speechRate", rate)
         }
         for (key in listOf("azureRegion", "azureVoice", "aliyunAppKey", "aliyunAccessKeyId", "aliyunVoice")) {
@@ -70,7 +70,7 @@ internal object SpeechSettings {
                 next.put(key, input.getString(key).trim())
             }
         }
-        require(next.optString("azureRegion").matches(Regex("[a-z0-9-]*"))) { "Azure 区域格式错误" }
+        require(next.optString("azureRegion").matches(Regex("[a-z0-9-]*"))) { "Định dạng vùng Azure không hợp lệ" }
         applySpeechKeyMutations(next, input)
         // 在朗读里填写 DeepSeek Key 时，若「模型 API」选的是 DeepSeek 且还没填 Key，自动同步过去，避免家长填两遍
         val newDeepseekKey = input.optString("deepseekKey").trim()

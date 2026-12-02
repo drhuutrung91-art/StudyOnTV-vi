@@ -30,9 +30,9 @@ class WatchAccessibilityService : AccessibilityService() {
             setServiceInfo(info)
             keyFilterOn = effective
             keyFilterApplied = true
-            Diag.info("A11y", if (effective) "按键过滤已打开（学习页需要拦 Home / 任务键）" else "按键过滤已关闭")
+            Diag.info("A11y", if (effective) "Đã bật bộ lọc phím (trang học cần chặn phím Home / Đa nhiệm)" else "Đã tắt bộ lọc phím")
         } catch (e: Exception) {
-            Diag.warn("A11y", "切换按键过滤失败 ${e.javaClass.simpleName}: ${e.message.orEmpty().take(80)}")
+            Diag.warn("A11y", "Chuyển bộ lọc phím thất bại ${e.javaClass.simpleName}: ${e.message.orEmpty().take(80)}")
         }
     }
 
@@ -180,7 +180,7 @@ class WatchAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        private val DEFAULT_SELF_LABELS = setOf("题了个题", "StudyOnTV")
+        private val DEFAULT_SELF_LABELS = setOf("Học Trước Xem Sau", "StudyOnTV", "题了个题")
 
         /**
          * 过滤非前台应用的浮层/吐司窗口（ST-001 / GitHub #187）：
@@ -233,7 +233,12 @@ class WatchAccessibilityService : AccessibilityService() {
             if (!mentionsSelf) return false
             return className.contains("Uninstall", ignoreCase = true) ||
                 className.contains("Delete", ignoreCase = true) ||
-                texts.any { it.contains("卸载") || it.contains("uninstall", ignoreCase = true) }
+                texts.any {
+                    it.contains("gỡ cài đặt", ignoreCase = true) ||
+                        it.contains("xóa ứng dụng", ignoreCase = true) ||
+                        it.contains("卸载") ||
+                        it.contains("uninstall", ignoreCase = true)
+                }
         }
         @Volatile var blockedHomePresses = 0L
             private set

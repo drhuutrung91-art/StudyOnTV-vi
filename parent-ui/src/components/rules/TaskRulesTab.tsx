@@ -44,9 +44,9 @@ export default function TaskRulesTab({
     <FieldGroup className={FIELD_GROUP_CLASS}>
       <Field orientation="responsive" className="py-3.5">
         <FieldContent>
-          <FieldTitle>按题目难度给不同奖励</FieldTitle>
+          <FieldTitle>Thưởng khác nhau theo độ khó câu hỏi</FieldTitle>
           <FieldDescription className="text-xs leading-5">
-            关闭时：每次过关固定奖励 N 分钟；开启时：1–5 星题目每答对一题按星级奖励不同分钟
+            Khi tắt: mỗi lượt hoàn thành thưởng cố định N phút; khi bật: câu hỏi 1–5 sao sẽ thưởng số phút khác nhau cho mỗi câu đúng
           </FieldDescription>
         </FieldContent>
         {toggle('difficultyRewardEnabled')}
@@ -56,11 +56,11 @@ export default function TaskRulesTab({
         [1, 2, 3, 4, 5].map(star => (
           <Field key={star} orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>{'★'.repeat(star)} 每题奖励（分钟）</FieldTitle>
+              <FieldTitle>{'★'.repeat(star)} Thưởng mỗi câu (phút)</FieldTitle>
             </FieldContent>
             <Input
               className="w-24 text-center"
-              aria-label={star + '星奖励'}
+              aria-label={`Thưởng ${star} sao`}
               type="number"
               min={0.1}
               max={120}
@@ -72,8 +72,8 @@ export default function TaskRulesTab({
       ) : (
         <Field orientation="responsive" className="py-3.5">
           <FieldContent>
-            <FieldTitle>过关奖励时长（分钟）</FieldTitle>
-            <FieldDescription className="text-xs leading-5">每次答题过关后可看电视或玩平板多久</FieldDescription>
+            <FieldTitle>Thời lượng thưởng mỗi lượt (phút)</FieldTitle>
+            <FieldDescription className="text-xs leading-5">Thời gian được xem TV hoặc dùng máy tính bảng sau khi hoàn thành một lượt</FieldDescription>
           </FieldContent>
           {number('sessionMinutes', 1, 120)}
         </Field>
@@ -81,8 +81,8 @@ export default function TaskRulesTab({
 
       <Field orientation="responsive" className="py-3.5">
         <FieldContent>
-          <FieldTitle>每天最多看多久（分钟）</FieldTitle>
-          <FieldDescription className="text-xs leading-5">用完后今天不再解锁，凌晨 0 点重置</FieldDescription>
+          <FieldTitle>Xem tối đa mỗi ngày (phút)</FieldTitle>
+          <FieldDescription className="text-xs leading-5">Dùng hết sẽ không mở khóa nữa trong hôm nay, đặt lại lúc 0h sáng</FieldDescription>
         </FieldContent>
         <div className="flex items-center gap-3">
           {toggle('dailyLimitEnabled')}
@@ -92,8 +92,8 @@ export default function TaskRulesTab({
 
       <Field orientation="responsive" className="py-3.5">
         <FieldContent>
-          <FieldTitle>每天最多过关（次）</FieldTitle>
-          <FieldDescription className="text-xs leading-5">达到上限后今天不再解锁</FieldDescription>
+          <FieldTitle>Số lượt hoàn thành tối đa mỗi ngày</FieldTitle>
+          <FieldDescription className="text-xs leading-5">Đạt giới hạn sẽ không mở khóa nữa trong hôm nay</FieldDescription>
         </FieldContent>
         <div className="flex items-center gap-3">
           {toggle('roundsLimitEnabled')}
@@ -104,20 +104,20 @@ export default function TaskRulesTab({
   );
 
   return (
-    <Panel title="答题与奖励" icon={Sparkles} status={statusNode}>
+    <Panel title="Làm bài & Phần thưởng" icon={Sparkles} status={statusNode}>
       <FieldSet className="gap-0">
         <FieldGroup className={FIELD_GROUP_CLASS}>
           <Field orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>过关方式</FieldTitle>
+              <FieldTitle>Cách tính hoàn thành lượt</FieldTitle>
               <FieldDescription className="text-xs leading-5">
                 {c.playMode === 'streak'
-                  ? '中途答错会重新计数，连续答对够数才过关'
+                  ? 'Trả lời sai giữa chừng sẽ đếm lại từ đầu, phải đúng liên tiếp đủ số câu mới đạt'
                   : c.playMode === 'count'
-                    ? '累计答对够数就过关，答错不重新计数'
+                    ? 'Cộng dồn đủ số câu đúng là đạt, trả lời sai không bị đếm lại từ đầu'
                     : c.playMode === 'practice'
-                      ? '只刷题不计分，也不发解锁时间'
-                      : '做完一整组且正确率达标即可过关'}
+                      ? 'Chỉ luyện tập không tính điểm và không cấp thời gian mở khóa'
+                      : 'Làm xong cả lượt và đạt tỷ lệ đúng yêu cầu là hoàn thành'}
               </FieldDescription>
             </FieldContent>
             <Controller
@@ -127,12 +127,12 @@ export default function TaskRulesTab({
                 <Choice
                   value={field.value}
                   onChange={field.onChange}
-                  label="过关方式"
+                  label="Cách tính hoàn thành lượt"
                   options={[
-                    ['round', '答完一组达标'],
-                    ['streak', '连续答对 N 题'],
-                    ['count', '累计答对 N 题'],
-                    ['practice', '自由刷题（不计分）'],
+                    ['round', 'Làm hết một lượt đạt tỷ lệ'],
+                    ['streak', 'Đúng liên tiếp N câu'],
+                    ['count', 'Đúng cộng dồn N câu'],
+                    ['practice', 'Luyện tự do (không tính điểm)'],
                   ]}
                 />
               )}
@@ -143,10 +143,10 @@ export default function TaskRulesTab({
             <FieldContent>
               <FieldTitle>
                 {c.playMode === 'streak'
-                  ? '连续答对目标（题）'
+                  ? 'Mục tiêu đúng liên tiếp (câu)'
                   : c.playMode === 'count'
-                    ? '累计答对目标（题）'
-                    : '每组题量'}
+                    ? 'Mục tiêu đúng cộng dồn (câu)'
+                    : 'Số câu mỗi lượt'}
               </FieldTitle>
             </FieldContent>
             {number('questionsPerRound', 1, 100)}
@@ -154,9 +154,9 @@ export default function TaskRulesTab({
 
           <Field orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>先背再测</FieldTitle>
+              <FieldTitle>Học thuộc trước khi làm</FieldTitle>
               <FieldDescription className="text-xs leading-5">
-                做题前先把题目和答案看一遍记住，再打乱顺序考一遍，适合生词、古诗文和新知识
+                Cho trẻ xem trước câu hỏi và đáp án để ghi nhớ, sau đó xáo trộn thứ tự để kiểm tra lại; phù hợp với từ vựng, thơ văn và kiến thức mới
               </FieldDescription>
             </FieldContent>
             {toggle('memorizeFirst')}
@@ -173,7 +173,7 @@ export default function TaskRulesTab({
             className="group flex items-center gap-1.5 py-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <ChevronDown className="size-3 transition-transform group-data-[state=open]:rotate-180" />
-            时长与奖励规则（切换到「先答题，再看电视」后生效）
+            Quy tắc thời lượng & phần thưởng (áp dụng khi chuyển sang «Làm bài trước, xem TV sau»)
           </CollapsibleTrigger>
           <CollapsibleContent>{rewardAndQuotaFields}</CollapsibleContent>
         </Collapsible>
@@ -185,27 +185,27 @@ export default function TaskRulesTab({
           className="group flex items-center gap-1.5 py-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ChevronDown className="size-3 transition-transform group-data-[state=open]:rotate-180" />
-          更多答题与显示设置
+          Cài đặt làm bài & hiển thị khác
         </CollapsibleTrigger>
         <CollapsibleContent>
           <FieldSet className="gap-0">
             <FieldGroup className={FIELD_GROUP_CLASS}>
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>学习内容</FieldTitle>
+                  <FieldTitle>Nội dung học tập</FieldTitle>
                 </FieldContent>
                 <Controller
                   name="learningContent"
                   control={form.control}
                   render={({ field }) => (
                     <Choice
-                      label="学习内容"
+                      label="Nội dung học tập"
                       value={field.value}
                       onChange={field.onChange}
                       options={[
-                        ['quiz', '答题'],
-                        ['video', '公益视频'],
-                        ['alternate', '视频与答题交替'],
+                        ['quiz', 'Làm câu hỏi'],
+                        ['video', 'Video giáo dục'],
+                        ['alternate', 'Xen kẽ video và câu hỏi'],
                       ]}
                     />
                   )}
@@ -216,17 +216,17 @@ export default function TaskRulesTab({
                 <>
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>每次视频学习（分钟）</FieldTitle>
+                      <FieldTitle>Thời lượng học video mỗi lần (phút)</FieldTitle>
                     </FieldContent>
                     {number('videoMinutes', 1, 30)}
                   </Field>
                   <Field className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>公益视频直链</FieldTitle>
-                      <FieldDescription className="text-xs leading-5">每行一个 HTTP/HTTPS 地址</FieldDescription>
+                      <FieldTitle>Liên kết trực tiếp video giáo dục</FieldTitle>
+                      <FieldDescription className="text-xs leading-5">Mỗi dòng một địa chỉ HTTP/HTTPS</FieldDescription>
                     </FieldContent>
                     <Textarea
-                      aria-label="公益视频直链"
+                      aria-label="Liên kết trực tiếp video giáo dục"
                       rows={4}
                       value={videoText}
                       onFocus={() => setVideoFocused(true)}
@@ -248,17 +248,17 @@ export default function TaskRulesTab({
                 <>
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>每天免费看多久（分钟）</FieldTitle>
-                      <FieldDescription className="text-xs leading-5">每天先免费看几分钟，用完再开始答题；0 为不送</FieldDescription>
+                      <FieldTitle>Xem miễn phí mỗi ngày (phút)</FieldTitle>
+                      <FieldDescription className="text-xs leading-5">Mỗi ngày được xem miễn phí vài phút trước rồi mới bắt đầu làm bài; 0 là không tặng</FieldDescription>
                     </FieldContent>
                     {number('dailyFreeMinutes', 0, 120)}
                   </Field>
 
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>每次开机免费看多久（分钟）</FieldTitle>
+                      <FieldTitle>Xem miễn phí mỗi lần bật máy (phút)</FieldTitle>
                       <FieldDescription className="text-xs leading-5">
-                        开机或唤醒时送几分钟，防止刚开电视就锁屏；0 为不送
+                        Tặng vài phút khi bật máy hoặc đánh thức để tránh vừa bật TV đã bị khóa; 0 là không tặng
                       </FieldDescription>
                     </FieldContent>
                     {number('bootFreeMinutes', 0, 120)}
@@ -269,9 +269,9 @@ export default function TaskRulesTab({
               {c.bootFreeMinutes > 0 && (
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>开机免费冷却时间（分钟）</FieldTitle>
+                    <FieldTitle>Thời gian chờ nhận miễn phí bật máy (phút)</FieldTitle>
                     <FieldDescription className="text-xs leading-5">
-                      两次领开机免费时长至少隔多久，防止反复开关机白看；0 为不限
+                      Khoảng cách tối thiểu giữa hai lần nhận phút miễn phí khi bật máy để tránh tắt bật liên tục; 0 là không giới hạn
                     </FieldDescription>
                   </FieldContent>
                   {number('bootFreeIntervalMinutes', 0, 1440)}
@@ -281,7 +281,7 @@ export default function TaskRulesTab({
               {c.playMode === 'round' && (
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>过关所需正确率（%）</FieldTitle>
+                    <FieldTitle>Tỷ lệ đúng tối thiểu để đạt (%)</FieldTitle>
                   </FieldContent>
                   <Controller
                     name="passRatio"
@@ -292,7 +292,7 @@ export default function TaskRulesTab({
                         type="number"
                         min={1}
                         max={100}
-                        aria-label="过关所需正确率"
+                        aria-label="Tỷ lệ đúng tối thiểu để đạt"
                         value={Number.isFinite(field.value) ? Math.round(Number(field.value) * 100) : ''}
                         onChange={e =>
                           field.onChange(e.target.value === '' ? NaN : Number(e.target.value) / 100)
@@ -305,17 +305,17 @@ export default function TaskRulesTab({
 
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>答错后停顿看解析（秒）</FieldTitle>
-                  <FieldDescription className="text-xs leading-5">答错后停住几秒让孩子看清解析，防止乱点跳过；0 为不停留</FieldDescription>
+                  <FieldTitle>Thời gian dừng xem giải thích khi sai (giây)</FieldTitle>
+                  <FieldDescription className="text-xs leading-5">Dừng lại vài giây khi trả lời sai để trẻ đọc kỹ giải thích, tránh bấm bừa qua nhanh; 0 là không dừng</FieldDescription>
                 </FieldContent>
                 {number('wrongReviewSeconds', 0, 300)}
               </Field>
 
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>答错后自动换新题</FieldTitle>
+                  <FieldTitle>Tự động đổi câu mới sau khi làm sai</FieldTitle>
                   <FieldDescription className="text-xs leading-5">
-                    解析时间结束后自动随机换题，优先选本轮没出现过的题；0 秒立即换题。范围内只有一题时继续原题。本轮结束后生效
+                    Sau khi hết giờ xem giải thích sẽ tự động đổi sang câu khác, ưu tiên câu chưa gặp trong lượt này; nếu đặt 0 giây sẽ đổi ngay. Nếu phạm vi chỉ có 1 câu thì giữ nguyên câu đó. Có hiệu lực sau lượt này
                   </FieldDescription>
                 </FieldContent>
                 {toggle('wrongAnswerNext')}
@@ -323,8 +323,8 @@ export default function TaskRulesTab({
 
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>打乱选项顺序</FieldTitle>
-                  <FieldDescription className="text-xs leading-5">把 A/B/C/D 选项打乱，防止孩子死记选项位置</FieldDescription>
+                  <FieldTitle>Xáo trộn thứ tự lựa chọn</FieldTitle>
+                  <FieldDescription className="text-xs leading-5">Xáo trộn thứ tự A/B/C/D để tránh trẻ học vẹt vị trí đáp án</FieldDescription>
                 </FieldContent>
                 {toggle('shuffleOptions')}
               </Field>
@@ -333,9 +333,9 @@ export default function TaskRulesTab({
                 <>
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>显示剩余时间角标</FieldTitle>
+                      <FieldTitle>Hiện đồng hồ thời gian còn lại ở góc màn hình</FieldTitle>
                       <FieldDescription className="text-xs leading-5">
-                        看视频时在屏幕角落显示剩余分钟；最后一分钟闪烁
+                        Hiển thị số phút còn lại ở góc màn hình khi xem video; phút cuối cùng sẽ nhấp nháy
                       </FieldDescription>
                     </FieldContent>
                     {toggle('showCountdown')}
@@ -343,9 +343,9 @@ export default function TaskRulesTab({
                   {c.showCountdown && (
                     <Field orientation="responsive" className="py-3.5">
                       <FieldContent>
-                        <FieldTitle>倒计时角标位置</FieldTitle>
+                        <FieldTitle>Vị trí đồng hồ đếm ngược</FieldTitle>
                         <FieldDescription className="text-xs leading-5">
-                          可避开电视右上角默认时间或底部字幕位置
+                          Có thể tránh vị trí đồng hồ mặc định góc trên phải của TV hoặc phụ đề phía dưới
                         </FieldDescription>
                       </FieldContent>
                       <Controller
@@ -353,14 +353,14 @@ export default function TaskRulesTab({
                         control={form.control}
                         render={({ field }) => (
                           <Choice
-                            label="倒计时角标位置"
+                            label="Vị trí đồng hồ đếm ngược"
                             value={field.value}
                             onChange={field.onChange}
                             options={[
-                              ['top-right', '右上角'],
-                              ['top-left', '左上角'],
-                              ['bottom-right', '右下角'],
-                              ['bottom-left', '左下角'],
+                              ['top-right', 'Góc trên phải'],
+                              ['top-left', 'Góc trên trái'],
+                              ['bottom-right', 'Góc dưới phải'],
+                              ['bottom-left', 'Góc dưới trái'],
                             ]}
                           />
                         )}
@@ -372,7 +372,7 @@ export default function TaskRulesTab({
 
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>学习页字号（%）</FieldTitle>
+                  <FieldTitle>Cỡ chữ trang học tập (%)</FieldTitle>
                   <FieldDescription className="text-xs leading-5">75–200</FieldDescription>
                 </FieldContent>
                 {number('fontScale', 75, 200)}

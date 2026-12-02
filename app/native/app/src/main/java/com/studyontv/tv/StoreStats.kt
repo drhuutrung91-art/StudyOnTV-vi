@@ -95,7 +95,7 @@ internal fun LocalStore.historyDaysImpl(days: Int): JSONArray {
         val cal = today.clone() as Calendar
         cal.add(Calendar.DAY_OF_YEAR, -d)
         val start = cal.atStartOfDay().timeInMillis
-        val label = if (d == 0) "今天" else if (d == 1) "昨天" else "${cal.get(Calendar.MONTH) + 1}/${cal.get(Calendar.DAY_OF_MONTH)}"
+        val label = if (d == 0) "Hôm nay" else if (d == 1) "Hôm qua" else "${cal.get(Calendar.MONTH) + 1}/${cal.get(Calendar.DAY_OF_MONTH)}"
         cal.add(Calendar.DAY_OF_YEAR, 1)
         out.put(statsFor(start, cal.atStartOfDay().timeInMillis, child).put("label", label))
     }

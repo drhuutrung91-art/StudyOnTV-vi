@@ -1,6 +1,6 @@
-// 外部题库的字段名不统一（question / 题目 / stem、options / 选项、answer / 答案…），
-// 而服务端只认 q / a / k / correctIndices 这一套。
-// 这里在提交前统一转换，并按题号报告哪几道跳过、为什么跳过。
+// Tên trường trong các ngân hàng câu hỏi ngoài không thống nhất (question / đề bài / stem, options / lựa chọn, answer / đáp án…),
+// trong khi máy chủ chỉ nhận bộ trường q / a / k / correctIndices.
+// Phần này chuẩn hóa trước khi gửi và báo cáo theo số thứ tự câu nào bị bỏ qua, lý do bỏ qua.
 import {
   ANSWER_KEYS,
   AUDIO_KEYS,
@@ -31,43 +31,43 @@ export type ImportIssue = { index: number; reason: string };
 export type BankImport = { items: any[]; issues: ImportIssue[]; total: number };
 
 function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
-  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('不是一条题目对象');
+  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Không phải là một đối tượng câu hỏi');
   const stem = stemOf(item);
-  if (!stem) throw new Error('缺少题干（可用字段：q / question / 题目 / 题干）');
-  if (stem.length > 5000) throw new Error('题干超过 5000 字');
+  if (!stem) throw new Error('Thiếu đề bài (trường hợp lệ: q / question / đề bài)');
+  if (stem.length > 5000) throw new Error('Đề bài vượt quá 5000 ký tự');
   const { options, optionImages } = optionsAndImagesOf(item);
   const ownAnswer = lookup(item, OWN_ANSWER_KEYS);
   const answer = ownAnswer !== undefined ? ownAnswer : lookup(item, ANSWER_KEYS);
   const answerNumbering = ownAnswer !== undefined ? 'zero' : numbering;
   const type = typeOf(item, options, answer, answerNumbering);
   const out: any = { q: stem, type, difficulty: difficultyOf(item) };
-  // 导出再导入时保留 id，重复导入同一份题库是覆盖而不是又加一份
+  // Giữ id khi xuất rồi nhập lại, nhập trùng cùng ngân hàng sẽ ghi đè thay vì thêm bản sao
   const id = clean(lookup(item, ['id']));
   if (id) out.id = id;
 
   if (type === 'boolean') {
-    // 本项目用 k 表示选项序号：0 = 正确，1 = 错误；外部题库多用「正确 / 对 / √」
+    // Dự án dùng k biểu thị chỉ số lựa chọn: 0 = Đúng, 1 = Sai
     const correct = typeof answer === 'number' ? answer === 0 : boolOf(answer);
-    if (correct === null) throw new Error('判断题缺少正确答案（正确 / 错误）');
-    out.a = ['正确', '错误'];
+    if (correct === null) throw new Error('Câu Đúng/Sai thiếu đáp án đúng (Đúng / Sai)');
+    out.a = ['Đúng', 'Sai'];
     out.k = correct ? 0 : 1;
   } else if (type === 'text') {
     const answers = answerTexts(answer);
-    if (!answers.length) throw new Error('填空题缺少答案');
+    if (!answers.length) throw new Error('Câu điền khuyết thiếu đáp án');
     out.answers = answers;
   } else if (type === 'subjective') {
-    const model = cleanMultiline(lookup(item, ['modelAnswer', 'referenceAnswer', '参考答案', '标准答案', '答案']) ?? answer);
+    const model = cleanMultiline(lookup(item, ['modelAnswer', 'referenceAnswer', 'đáp án tham khảo', 'đáp án mẫu', '参考答案', '标准答案', '答案']) ?? answer);
     out.modelAnswer = model;
-    const rubric = cleanMultiline(lookup(item, ['rubric', '评分标准', '评分规则']));
+    const rubric = cleanMultiline(lookup(item, ['rubric', 'tiêu chí chấm', '评分标准', '评分规则']));
     if (rubric) out.rubric = rubric;
   } else {
-    if (options.length < 2) throw new Error('选择题至少需要 2 个选项');
-    if (options.length > 8) throw new Error(`选项有 ${options.length} 个，最多支持 8 个`);
-    if (options.some((o, i) => !o && !optionImages[i])) throw new Error('选项文字和配图不能同时为空');
+    if (options.length < 2) throw new Error('Câu trắc nghiệm cần ít nhất 2 lựa chọn');
+    if (options.length > 8) throw new Error(`Có ${options.length} lựa chọn, tối đa hỗ trợ 8 lựa chọn`);
+    if (options.some((o, i) => !o && !optionImages[i])) throw new Error('Chữ và ảnh của lựa chọn không được cùng trống');
     out.a = options;
     if (optionImages.length) out.optionImages = optionImages;
     const indices = parseSelection(answer, options, answerNumbering);
-    if (!indices.length) throw new Error('缺少正确答案，或答案与选项对不上（可用字段：k / correctIndices / answer / 答案）');
+    if (!indices.length) throw new Error('Thiếu đáp án đúng hoặc đáp án không khớp lựa chọn (trường hợp lệ: k / correctIndices / answer)');
     if (type === 'multiple') out.correctIndices = indices.sort((a, b) => a - b);
     else out.k = indices[0];
   }
@@ -89,17 +89,17 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
   if (audio) out.audio = audio;
   const listen = clean(lookup(item, LISTEN_KEYS)).slice(0, 1000);
   if (listen) out.listen = listen;
-  // 听力文本优先：设备端不接受同时带音频地址，导入时先丢掉多余的 audio
+  // Ưu tiên văn bản nghe: thiết bị không nhận đồng thời địa chỉ âm thanh, khi nhập bỏ audio thừa
   if (listen) delete (out as any).audio;
-  const listenTimes = Number(lookup(item, ['listenTimes', '播放次数']));
+  const listenTimes = Number(lookup(item, ['listenTimes', 'số lần phát', '播放次数']));
   if (listen && listenTimes >= 1 && listenTimes <= 5) out.listenTimes = Math.floor(listenTimes);
-  const listenRequired = lookup(item, ['listenRequired', '必须播放']);
+  const listenRequired = lookup(item, ['listenRequired', 'bắt buộc phát', '必须播放']);
   if (listen && typeof listenRequired === 'boolean') out.listenRequired = listenRequired;
-  const listenRate = Number(lookup(item, ['listenRate', '语速']));
+  const listenRate = Number(lookup(item, ['listenRate', 'tốc độ đọc', '语速']));
   if (listen && listenRate >= 0.7 && listenRate <= 1.5) out.listenRate = listenRate;
   const language = lookup(item, LANGUAGE_KEYS);
   if (language !== undefined) out.language = languageOf(language);
-  const rawEnabled = lookup(item, ['enabled', '启用']);
+  const rawEnabled = lookup(item, ['enabled', 'bật', '启用']);
   if (rawEnabled === false) out.enabled = false;
   return out;
 }
@@ -107,7 +107,7 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
 function unwrap(input: any): any[] {
   if (Array.isArray(input)) return input;
   if (!input || typeof input !== 'object') return [];
-  // {"banks":[{"name":"…","questions":[…]}…]}：把题库名带到每道题上
+  // {"banks":[{"name":"…","questions":[…]}…]}: gắn tên ngân hàng vào từng câu hỏi
   if (Array.isArray(input.banks)) {
     const out: any[] = [];
     for (const bank of input.banks) {
@@ -136,16 +136,16 @@ export function parseBankJson(raw: string): any {
   try {
     return JSON.parse(text);
   } catch (error) {
-    // 有些题库导出成一行一题的 JSONL
+    // Một số ngân hàng xuất dưới dạng JSONL mỗi dòng một câu
     const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
     if (lines.length > 1) {
       try {
         return lines.map((line) => JSON.parse(line));
       } catch {
-        /* 落到下面的报错 */
+        /* rơi xuống báo lỗi bên dưới */
       }
     }
-    throw new Error(`JSON 格式有误：${(error as Error).message}`);
+    throw new Error(`Định dạng JSON không hợp lệ: ${(error as Error).message}`);
   }
 }
 
@@ -158,7 +158,7 @@ export function normalizeBank(input: any): BankImport {
     try {
       items.push(normalizeItem(item, numbering));
     } catch (error: any) {
-      issues.push({ index: index + 1, reason: error?.message || '格式无法识别' });
+      issues.push({ index: index + 1, reason: error?.message || 'Không nhận diện được định dạng' });
     }
   });
   return { items, issues, total: raw.length };

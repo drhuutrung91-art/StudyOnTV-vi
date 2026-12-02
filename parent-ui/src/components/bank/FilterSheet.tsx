@@ -77,58 +77,58 @@ export function FilterSheet({
     <Sheet open={open} onOpenChange={onClose}>
       <SheetContent side="right" data-question-filter-sheet className="w-full gap-0">
         <SheetHeader className="shrink-0 border-b px-5 py-4 pe-12">
-          <SheetTitle>筛选题目</SheetTitle>
-          <SheetDescription>选择后立即更新题目列表</SheetDescription>
+          <SheetTitle>Lọc câu hỏi</SheetTitle>
+          <SheetDescription>Danh sách câu hỏi sẽ cập nhật ngay khi chọn</SheetDescription>
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
           <div className="grid grid-cols-1 gap-x-3 gap-y-4 min-[360px]:grid-cols-2">
-            <FilterSelect label="题库" value={filters.bank} onChange={v => onChange('bank', v)} className="col-span-full">
-              <SelectItem value="all">全部题库</SelectItem>
+            <FilterSelect label="Bộ đề" value={filters.bank} onChange={v => onChange('bank', v)} className="col-span-full">
+              <SelectItem value="all">Tất cả bộ đề</SelectItem>
               {banks.map(bank => <SelectItem key={bank} value={bank}>{bank}</SelectItem>)}
             </FilterSelect>
 
-            <FilterSelect label="题型" value={filters.type} onChange={v => onChange('type', v)}>
-              <SelectItem value="all">全部题型</SelectItem>
-              <SelectItem value="single">单选</SelectItem>
-              <SelectItem value="multiple">多选</SelectItem>
-              <SelectItem value="boolean">判断</SelectItem>
-              <SelectItem value="text">填空</SelectItem>
-              <SelectItem value="subjective">主观题</SelectItem>
+            <FilterSelect label="Loại câu hỏi" value={filters.type} onChange={v => onChange('type', v)}>
+              <SelectItem value="all">Tất cả loại</SelectItem>
+              <SelectItem value="single">Chọn 1</SelectItem>
+              <SelectItem value="multiple">Chọn nhiều</SelectItem>
+              <SelectItem value="boolean">Đúng/Sai</SelectItem>
+              <SelectItem value="text">Điền đáp án</SelectItem>
+              <SelectItem value="subjective">Tự luận</SelectItem>
             </FilterSelect>
 
-            <FilterSelect label="难度" value={filters.star} onChange={v => onChange('star', v)}>
-              <SelectItem value="all">全部难度</SelectItem>
+            <FilterSelect label="Độ khó" value={filters.star} onChange={v => onChange('star', v)}>
+              <SelectItem value="all">Tất cả độ khó</SelectItem>
               {[1, 2, 3, 4, 5].map(n => <SelectItem key={n} value={String(n)}>{'★'.repeat(n)}</SelectItem>)}
             </FilterSelect>
 
             {subjects.length > 0 && (
-              <FilterSelect label="科目" value={filters.subject} onChange={v => onChange('subject', v)}>
-                <SelectItem value="all">全部科目</SelectItem>
+              <FilterSelect label="Môn học" value={filters.subject} onChange={v => onChange('subject', v)}>
+                <SelectItem value="all">Tất cả môn học</SelectItem>
                 {subjects.map(subject => <SelectItem key={subject} value={subject}>{subject}</SelectItem>)}
               </FilterSelect>
             )}
 
             {levels.length > 0 && (
-              <FilterSelect label="年级" value={filters.level} onChange={v => onChange('level', v)}>
-                <SelectItem value="all">全部年级</SelectItem>
+              <FilterSelect label="Lớp" value={filters.level} onChange={v => onChange('level', v)}>
+                <SelectItem value="all">Tất cả lớp</SelectItem>
                 {levels.map(level => <SelectItem key={level} value={level}>{level}</SelectItem>)}
               </FilterSelect>
             )}
 
-            <FilterSelect label="错题" value={filters.wrong} onChange={v => onChange('wrong', v)}>
-              <SelectItem value="all">全部题目</SelectItem>
-              <SelectItem value="wrong">只看错题</SelectItem>
+            <FilterSelect label="Câu sai" value={filters.wrong} onChange={v => onChange('wrong', v)}>
+              <SelectItem value="all">Tất cả câu hỏi</SelectItem>
+              <SelectItem value="wrong">Chỉ xem câu sai</SelectItem>
             </FilterSelect>
 
-            <FilterSelect label="排序" value={filters.sort} onChange={v => onChange('sort', v)}>
-              <SelectItem value="default">默认</SelectItem>
-              <SelectItem value="diff">按难度</SelectItem>
-              <SelectItem value="type">按题型</SelectItem>
+            <FilterSelect label="Sắp xếp" value={filters.sort} onChange={v => onChange('sort', v)}>
+              <SelectItem value="default">Mặc định</SelectItem>
+              <SelectItem value="diff">Theo độ khó</SelectItem>
+              <SelectItem value="type">Theo loại câu</SelectItem>
             </FilterSelect>
 
             <Field orientation="horizontal" className="col-span-full border-t pt-4">
-              <FieldLabel htmlFor={showAllId}>显示已暂停题目</FieldLabel>
+              <FieldLabel htmlFor={showAllId}>Hiện câu hỏi đang tạm dừng</FieldLabel>
               <Switch id={showAllId} checked={filters.showAll} onCheckedChange={v => onChange('showAll', v)} />
             </Field>
           </div>
@@ -136,10 +136,10 @@ export function FilterSheet({
 
         <SheetFooter className="shrink-0 flex-row border-t px-5 py-3">
           <Button variant="outline" className="flex-1" onClick={onReset}>
-            清除筛选
+            Xóa bộ lọc
           </Button>
           <Button className="flex-1" onClick={onClose}>
-            完成
+            Xong
           </Button>
         </SheetFooter>
       </SheetContent>

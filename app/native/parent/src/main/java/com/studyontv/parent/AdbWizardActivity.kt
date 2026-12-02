@@ -111,7 +111,7 @@ class AdbWizardActivity : Activity() {
 
     private fun triggerAdbScan() {
         if (!scanning.compareAndSet(false, true)) return
-        views.setScanningState(scanning = true, statusText = "扫描中…", clearCandidates = true)
+        views.setScanningState(scanning = true, statusText = "Đang quét…", clearCandidates = true)
 
         worker.execute {
             val found = try {
@@ -122,7 +122,7 @@ class AdbWizardActivity : Activity() {
                 scanning.set(false)
             }
             runOnUiThread {
-                val status = if (found.isEmpty()) "未扫到，请手动输入 IP" else "发现 ${found.size} 台"
+                val status = if (found.isEmpty()) "Không quét được, vui lòng nhập IP thủ công" else "Tìm thấy ${found.size} thiết bị"
                 views.setScanningState(scanning = false, statusText = status)
                 views.renderCandidates(found)
             }
@@ -148,7 +148,7 @@ class AdbWizardActivity : Activity() {
             } catch (_: Exception) { }
         }
         ParentDiag.warn("AdbWizard", "pickLocalApk failed: no file picker available")
-        Toast.makeText(this, "打不开文件选择器", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Không thể mở trình chọn tệp", Toast.LENGTH_SHORT).show()
     }
 
     @Deprecated("Deprecated in Java")
@@ -156,7 +156,7 @@ class AdbWizardActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_PICK_APK && resultCode == RESULT_OK) {
             val uri: Uri = data?.data ?: return
-            Toast.makeText(this, "正在校验安装包…", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Đang kiểm tra gói cài đặt…", Toast.LENGTH_SHORT).show()
             worker.execute {
                 try {
                     val file = ReleaseApkFetcher.copyLocalApk(this, uri)
@@ -164,13 +164,13 @@ class AdbWizardActivity : Activity() {
                     val name = uri.lastPathSegment?.substringAfterLast('/') ?: "local.apk"
                     runOnUiThread {
                         localApkFile = file
-                        localApkLabel = "$name（$mb）"
+                        localApkLabel = "$name ($mb)"
                         apkSource = ApkSource.LOCAL_FILE
                         syncModeAndSource()
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
-                        Toast.makeText(this, e.message ?: "读取安装包失败", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, e.message ?: "Đọc gói cài đặt thất bại", Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -180,11 +180,11 @@ class AdbWizardActivity : Activity() {
     private fun startProvisioning() {
         val parsed = LanNet.parseManualHost(views.currentIpInput(), LanNet.DEFAULT_ADB_PORT)
         if (parsed == null) {
-            Toast.makeText(this, "请输入有效的设备 IP", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Vui lòng nhập IP thiết bị hợp lệ", Toast.LENGTH_SHORT).show()
             return
         }
         if (mode == TvProvisioner.Mode.INSTALL_AND_CONFIGURE && apkSource == ApkSource.LOCAL_FILE && localApkFile == null) {
-            Toast.makeText(this, "请先选择本地安装包", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Vui lòng chọn gói cài đặt cục bộ trước", Toast.LENGTH_SHORT).show()
             return
         }
         if (!running.compareAndSet(false, true)) return
@@ -243,9 +243,9 @@ class AdbWizardActivity : Activity() {
                     )
                 }
             } catch (e: Exception) {
-                val msg = e.message ?: "执行失败"
+                val msg = e.message ?: "Thực hiện thất bại"
                 ParentDiag.error("AdbWizard", "failed target=${parsed.host} msg=$msg", e)
-                postStep(TvProvisioner.StepUpdate("fatal", "准备阶段失败", TvProvisioner.StepState.FAIL, msg))
+                postStep(TvProvisioner.StepUpdate("fatal", "Giai đoạn chuẩn bị thất bại", TvProvisioner.StepState.FAIL, msg))
                 runOnUiThread {
                     views.showSummary(success = false, text = msg, showOpenConsole = false)
                 }
@@ -279,17 +279,17 @@ class AdbWizardActivity : Activity() {
         } else {
             TvProvisioner.TargetFlavor.MOBILE
         }
-        postStep(TvProvisioner.StepUpdate("download", "获取最新版本", TvProvisioner.StepState.RUNNING))
+        postStep(TvProvisioner.StepUpdate("download", "Lấy phiên bản mới nhất", TvProvisioner.StepState.RUNNING))
         val meta = ReleaseApkFetcher.fetchLatestMeta(flavor)
-        postStep(TvProvisioner.StepUpdate("download", "下载 v${meta.version}", TvProvisioner.StepState.RUNNING, "0%"))
+        postStep(TvProvisioner.StepUpdate("download", "Đang tải v${meta.version}", TvProvisioner.StepState.RUNNING, "0%"))
         val downloaded = ReleaseApkFetcher.downloadApk(this, meta) { pct ->
-            postStep(TvProvisioner.StepUpdate("download", "下载 v${meta.version}", TvProvisioner.StepState.RUNNING, "$pct%"))
+            postStep(TvProvisioner.StepUpdate("download", "Đang tải v${meta.version}", TvProvisioner.StepState.RUNNING, "$pct%"))
         }
         val sizeMb = String.format(Locale.US, "%.1f MB", downloaded.length() / (1024.0 * 1024.0))
         postStep(
             TvProvisioner.StepUpdate(
                 "download",
-                "已下载 v${meta.version}（$sizeMb）",
+                "Đã tải v${meta.version} ($sizeMb)",
                 TvProvisioner.StepState.OK,
                 meta.source
             )

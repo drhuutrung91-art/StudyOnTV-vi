@@ -1,15 +1,15 @@
 /**
- * 复制文本到剪贴板，覆盖三种运行环境：
+ * Sao chép văn bản vào khay nhớ tạm, hỗ trợ 3 môi trường chạy:
  *
- * 1. App 内嵌 WebView —— 走原生桥（最可靠，Android WebView 的 Clipboard API 经常假成功）
- * 2. HTTPS / localhost —— 用标准 Clipboard API
- * 3. 局域网 HTTP（http://192.168.x.x:8099）—— 非安全上下文里没有 navigator.clipboard，
- *    只能用 execCommand 兜底。
+ * 1. WebView nhúng trong App —— dùng native bridge (ổn định nhất, Clipboard API trên Android WebView hay báo thành công giả)
+ * 2. HTTPS / localhost —— dùng Clipboard API chuẩn
+ * 3. HTTP mạng LAN (http://192.168.x.x:8099) —— không có navigator.clipboard trong ngữ cảnh không an toàn,
+ *    chỉ có thể fallback bằng execCommand.
  *
- * 第 3 种有个坑：弹窗（Radix Dialog）有焦点陷阱，把临时 textarea 插到 document.body 上时，
- * 焦点会立刻被抢回弹窗里的按钮，选中内容变成空字符串，execCommand 依然返回 true，
- * 于是提示「已复制」但粘贴出来是空的。所以这里必须把 textarea 插进弹窗内部，
- * 并在执行前确认真的有选中内容，否则如实报错。
+ * Trường hợp 3 có bẫy: hộp thoại (Radix Dialog) có focus trap, khi chèn textarea tạm vào document.body,
+ * focus lập tức bị kéo lại nút trong hộp thoại, vùng chọn thành rỗng, execCommand vẫn trả true,
+ * báo "Đã sao chép" nhưng dán ra lại trống. Vì vậy phải chèn textarea vào bên trong hộp thoại,
+ * và xác nhận thực sự có nội dung được chọn trước khi thực thi, nếu không báo lỗi đúng thực tế.
  */
 function nativeBridge(): { copyText?: (v: string) => boolean } | null {
   const bridge = (window as any).SOTVNative;
@@ -32,7 +32,7 @@ function focusScope(value: string): HTMLTextAreaElement {
 }
 
 function copyWithExecCommand(value: string): boolean {
-  // 弹窗打开时插到弹窗里，避开焦点陷阱；否则插到 body
+  // Chèn vào hộp thoại nếu đang mở để tránh focus trap; ngược lại chèn vào body
   const active = document.activeElement as HTMLElement | null;
   const dialog = active?.closest?.('[role="dialog"]') as HTMLElement | null;
   const host = dialog || document.body;
@@ -44,14 +44,14 @@ function copyWithExecCommand(value: string): boolean {
     ta.focus({ preventScroll: true });
     ta.select();
     ta.setSelectionRange(0, value.length);
-    // 关键校验：确认选中内容真的等于要复制的文本，否则 execCommand 会“成功”地复制空字符串
+    // Kiểm tra then chốt: xác nhận vùng chọn thực sự có nội dung, tránh execCommand sao chép chuỗi rỗng mà vẫn báo thành công
     const selection = typeof document.getSelection === 'function' ? String(document.getSelection()) : '';
     if (selection && selection.length > 0) copied = document.execCommand('copy');
   } catch {
     copied = false;
   } finally {
     ta.remove();
-    try { previous?.focus?.({ preventScroll: true }); } catch { /* 忽略 */ }
+    try { previous?.focus?.({ preventScroll: true }); } catch { /* bỏ qua */ }
   }
   return copied;
 }
@@ -64,7 +64,7 @@ export async function copyText(text: string): Promise<CopyResult> {
 
   const bridge = nativeBridge();
   if (bridge?.copyText) {
-    try { if (bridge.copyText(value)) return 'ok'; } catch { /* 继续尝试浏览器方案 */ }
+    try { if (bridge.copyText(value)) return 'ok'; } catch { /* thử tiếp giải pháp trình duyệt */ }
   }
 
   try {
@@ -72,7 +72,7 @@ export async function copyText(text: string): Promise<CopyResult> {
       await navigator.clipboard.writeText(value);
       return 'ok';
     }
-  } catch { /* 非安全上下文或被拒绝，走兜底 */ }
+  } catch { /* ngữ cảnh không an toàn hoặc bị từ chối, dùng fallback */ }
 
   return copyWithExecCommand(value) ? 'ok' : 'failed';
 }

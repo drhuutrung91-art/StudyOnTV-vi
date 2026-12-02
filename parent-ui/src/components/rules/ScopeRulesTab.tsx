@@ -48,10 +48,10 @@ export default function ScopeRulesTab({
   const gradeSubjectEntries = Object.entries(gradeSubjects);
   const allScopeLevels = Array.from(new Set([...scopeLevels, ...Object.keys(gradeSubjects)]));
   const gradeSubjectSummary = gradeSubjectEntries.length
-    ? `已设置 ${gradeSubjectEntries.length} 个年级：${gradeSubjectEntries
-        .map(([g, subs]) => `${g}（${subs.length ? subs.join('、') : '全部科目'}）`)
-        .join('、')}`
-    : '请勾选下方年级，或点右侧按钮把上面的年级和科目复制进来';
+    ? `Đã thiết lập ${gradeSubjectEntries.length} lớp: ${gradeSubjectEntries
+        .map(([g, subs]) => `${g} (${subs.length ? subs.join(', ') : 'Tất cả môn'})`)
+        .join(', ')}`
+    : 'Hãy chọn các lớp bên dưới hoặc nhấn nút bên phải để sao chép lớp và môn ở trên vào';
 
   const orderMode = resolveQuestionOrderMode(c);
   const currentOrderInfo =
@@ -82,7 +82,7 @@ export default function ScopeRulesTab({
   const importFromFlatScope = () => {
     const targetLevels = (c.quizLevels?.length ? c.quizLevels : scopeLevels).filter(Boolean);
     if (!targetLevels.length) {
-      toast.error('题库里还没有年级可导入');
+      toast.error('Chưa có lớp nào trong bộ đề để nhập');
       return;
     }
     const targetSubjects = (c.quizSubjects || []).filter(Boolean);
@@ -91,23 +91,23 @@ export default function ScopeRulesTab({
       next[lvl] = [...targetSubjects];
     });
     change('gradeSubjects', next);
-    toast.success(`已从当前设置导入 ${targetLevels.length} 个年级`);
+    toast.success(`Đã nhập ${targetLevels.length} lớp từ cài đặt hiện tại`);
   };
 
   return (
-    <Panel title="出题范围与顺序" icon={BookOpen} description="都不勾选时默认从全部题目里出题" status={statusNode}>
+    <Panel title="Phạm vi & Thứ tự ra đề" icon={BookOpen} description="Nếu không chọn mục nào, mặc định lấy từ toàn bộ câu hỏi" status={statusNode}>
       <FieldSet className="gap-0">
         <FieldGroup className={FIELD_GROUP_CLASS}>
           <Field orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>出题顺序</FieldTitle>
+              <FieldTitle>Thứ tự ra đề</FieldTitle>
               <FieldDescription className="text-xs leading-5">
                 {currentOrderInfo.preview}
-                {c.spacedRepetitionEnabled ? '（已开启「到点自动复习」：到复习时间的旧题会优先穿插进来）' : ''}
+                {c.spacedRepetitionEnabled ? ' (Đã bật «Tự động ôn tập»: câu cũ đến hạn ôn sẽ được xen kẽ ưu tiên)' : ''}
               </FieldDescription>
             </FieldContent>
             <Choice
-              label="出题顺序"
+              label="Thứ tự ra đề"
               value={orderMode}
               onChange={v => applyOrderMode(v as QuestionOrderMode)}
               options={QUESTION_ORDER_OPTIONS.map(item => [item.value, item.label])}
@@ -115,17 +115,17 @@ export default function ScopeRulesTab({
           </Field>
           <Field orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>允许孩子自己选年级</FieldTitle>
+              <FieldTitle>Cho phép trẻ tự chọn lớp</FieldTitle>
               <FieldDescription className="text-xs leading-5">
-                答题开始前可从允许的年级里自选，答题中途不能切换
+                Trước khi làm bài có thể chọn trong các lớp được phép, đang làm bài không thể đổi
               </FieldDescription>
             </FieldContent>
             {toggle('childSelectLevel')}
           </Field>
           <Field orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>选择题库</FieldTitle>
-              <FieldDescription className="text-xs leading-5">只从勾选的题库里抽题，不选表示全部</FieldDescription>
+              <FieldTitle>Chọn bộ đề</FieldTitle>
+              <FieldDescription className="text-xs leading-5">Chỉ lấy câu hỏi từ các bộ đề đã chọn, không chọn nghĩa là tất cả</FieldDescription>
             </FieldContent>
             <div className="flex min-w-0 flex-wrap gap-2">
               {scopeBanks.length ? (
@@ -139,19 +139,19 @@ export default function ScopeRulesTab({
                   </FieldLabel>
                 ))
               ) : (
-                <FieldDescription className="text-xs">题库里还没有题目</FieldDescription>
+                <FieldDescription className="text-xs">Bộ đề chưa có câu hỏi nào</FieldDescription>
               )}
             </div>
           </Field>
           <Field orientation="responsive" className="py-3.5">
             <FieldContent>
-              <FieldTitle>不同年级练不同科目</FieldTitle>
+              <FieldTitle>Mỗi lớp luyện các môn khác nhau</FieldTitle>
               <FieldDescription className="text-xs leading-5">
-                例如：三年级只练英语，四年级练语数英；关闭则所有年级共用同一组科目
+                Ví dụ: Lớp 3 chỉ luyện Tiếng Anh, Lớp 4 luyện Tiếng Việt, Toán, Tiếng Anh; tắt đi thì tất cả các lớp dùng chung một nhóm môn
               </FieldDescription>
             </FieldContent>
             <Switch
-              aria-label="不同年级练不同科目"
+              aria-label="Mỗi lớp luyện các môn khác nhau"
               className="w-8! shrink-0"
               checked={gradeSubjectMode}
               onCheckedChange={checked => {
@@ -175,7 +175,7 @@ export default function ScopeRulesTab({
                       className="h-7 px-2 text-xs"
                       onClick={importFromFlatScope}
                     >
-                      复制上面的年级和科目
+                      Sao chép lớp và môn ở trên
                     </Button>
                   )}
                 </div>
@@ -199,14 +199,14 @@ export default function ScopeRulesTab({
                             </FieldLabel>
                             {enabled && (
                               <Badge variant="secondary" className="text-[11px] font-normal">
-                                {chosenSubs.length ? `已选 ${chosenSubs.length} 科` : '全部科目'}
+                                {chosenSubs.length ? `Đã chọn ${chosenSubs.length} môn` : 'Tất cả môn'}
                               </Badge>
                             )}
                           </div>
                           {enabled && (
                             <div className="mt-2.5 space-y-1.5 border-t border-border/50 pt-2.5">
                               <p className="text-[11px] text-muted-foreground">
-                                选择该年级要练习的科目（不勾选表示该年级全部科目）：
+                                Chọn các môn muốn luyện cho lớp này (không chọn nghĩa là tất cả các môn của lớp đó):
                               </p>
                               {levelSubjects.length ? (
                                 <div className="flex flex-wrap gap-2">
@@ -225,7 +225,7 @@ export default function ScopeRulesTab({
                                 </div>
                               ) : (
                                 <p className="text-xs text-muted-foreground">
-                                  题库里还没有科目，将练习该年级全部题目
+                                  Bộ đề chưa có môn học nào, sẽ luyện toàn bộ câu hỏi của lớp này
                                 </p>
                               )}
                             </div>
@@ -235,7 +235,7 @@ export default function ScopeRulesTab({
                     })}
                   </div>
                 ) : (
-                  <FieldDescription className="text-xs">题库里还没有年级</FieldDescription>
+                  <FieldDescription className="text-xs">Bộ đề chưa có lớp nào</FieldDescription>
                 )}
               </div>
             </Field>
@@ -243,8 +243,8 @@ export default function ScopeRulesTab({
             <>
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>科目</FieldTitle>
-                  <FieldDescription className="text-xs leading-5">只从选中的科目抽题</FieldDescription>
+                  <FieldTitle>Môn học</FieldTitle>
+                  <FieldDescription className="text-xs leading-5">Chỉ lấy câu hỏi từ các môn đã chọn</FieldDescription>
                 </FieldContent>
                 <div className="flex min-w-0 flex-wrap gap-2">
                   {scopeSubjects.length ? (
@@ -261,13 +261,13 @@ export default function ScopeRulesTab({
                       </FieldLabel>
                     ))
                   ) : (
-                    <FieldDescription className="text-xs">题库里还没有科目</FieldDescription>
+                    <FieldDescription className="text-xs">Bộ đề chưa có môn học nào</FieldDescription>
                   )}
                 </div>
               </Field>
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>年级</FieldTitle>
+                  <FieldTitle>Lớp</FieldTitle>
                 </FieldContent>
                 <div className="flex min-w-0 flex-wrap gap-2">
                   {scopeLevels.length ? (
@@ -284,7 +284,7 @@ export default function ScopeRulesTab({
                       </FieldLabel>
                     ))
                   ) : (
-                    <FieldDescription className="text-xs">题库里还没有年级</FieldDescription>
+                    <FieldDescription className="text-xs">Bộ đề chưa có lớp nào</FieldDescription>
                   )}
                 </div>
               </Field>

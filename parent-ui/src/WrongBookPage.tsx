@@ -67,7 +67,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
     [wrongQuery.data?.extraQueueIds],
   );
 
-  // 列表变动时清理已不在当前列表中的勾选 ID
+  // Khi danh sách thay đổi, dọn các ID đã chọn không còn trong danh sách hiện tại
   useEffect(() => {
     const valid = new Set(items.map(it => it.id));
     setSelected(prev => {
@@ -81,7 +81,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
     items.forEach(it => {
       if (it.subject) set.add(it.subject);
     });
-    return [['__all__', '全部科目'], ...Array.from(set).map(s => [s, s] as [string, string])];
+    return [['__all__', 'Tất cả môn học'], ...Array.from(set).map(s => [s, s] as [string, string])];
   }, [bankMeta.data?.subjects, items]);
 
   const levelOptions = useMemo<[string, string][]>(() => {
@@ -89,7 +89,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
     items.forEach(it => {
       if (it.level) set.add(it.level);
     });
-    return [['__all__', '全部年级'], ...Array.from(set).map(l => [l, l] as [string, string])];
+    return [['__all__', 'Tất cả lớp'], ...Array.from(set).map(l => [l, l] as [string, string])];
   }, [bankMeta.data?.levels, items]);
 
   const addExtra = useMutation({
@@ -107,12 +107,12 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
       const added = Number(res?.added ?? 0);
       const nextPool = Number(res?.extraPool ?? extraPool);
       if (added > 0) {
-        toast.success(`已加入加练池（新增 ${added} 题，当前共 ${nextPool} 题）`);
+        toast.success(`Đã thêm vào nhóm luyện thêm (mới ${added} câu, hiện tổng ${nextPool} câu)`);
       } else {
-        toast.message(`所选题目已在加练池中（当前共 ${nextPool} 题）`);
+        toast.message(`Các câu đã chọn đều có trong nhóm luyện thêm (hiện tổng ${nextPool} câu)`);
       }
     },
-    onError: (error: any) => toast.error(error?.message || '加入加练池失败'),
+    onError: (error: any) => toast.error(error?.message || 'Thêm vào nhóm luyện thêm thất bại'),
   });
 
   const markMastered = useMutation({
@@ -128,9 +128,9 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
       const doneSet = new Set(ids);
       setSelected(prev => prev.filter(id => !doneSet.has(id)));
       const updated = Number(res?.updated ?? ids.length);
-      toast.success(`已将 ${updated} 道错题标为已掌握`);
+      toast.success(`Đã đánh dấu thành thạo ${updated} câu sai`);
     },
-    onError: (error: any) => toast.error(error?.message || '标记已掌握失败'),
+    onError: (error: any) => toast.error(error?.message || 'Đánh dấu thành thạo thất bại'),
   });
 
   const allSelected = items.length > 0 && selected.length === items.length;
@@ -155,10 +155,10 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
         <Card className="gap-0 py-4 shadow-xs">
           <CardContent className="flex items-center justify-between gap-3 px-4 sm:px-5">
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">当前错题</p>
+              <p className="text-xs text-muted-foreground">Câu sai hiện tại</p>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-semibold tabular-nums">{total}</span>
-                <span className="text-xs text-muted-foreground">道{hasFilter ? '（已筛选）' : ''}</span>
+                <span className="text-xs text-muted-foreground">câu{hasFilter ? ' (đã lọc)' : ''}</span>
               </div>
             </div>
             <Button
@@ -169,8 +169,8 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
             >
               {addExtra.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />}
               {unqueuedVisibleIds.length === 0 && items.length > 0
-                ? '已全部在加练池'
-                : '全部加入加练池'}
+                ? 'Tất cả đã ở nhóm luyện thêm'
+                : 'Thêm tất cả vào luyện thêm'}
             </Button>
           </CardContent>
         </Card>
@@ -178,11 +178,11 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
         <Card className="gap-0 py-4 shadow-xs">
           <CardContent className="flex items-center justify-between gap-3 px-4 sm:px-5">
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">当前加练池剩余</p>
+              <p className="text-xs text-muted-foreground">Còn lại trong nhóm luyện thêm</p>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-2xl font-semibold tabular-nums">{extraPool}</span>
                 <span className="text-xs text-muted-foreground">
-                  题{extraQueueSet.size > 0 ? `（含指定错题 ${extraQueueSet.size} 题）` : ''}
+                  câu{extraQueueSet.size > 0 ? ` (gồm ${extraQueueSet.size} câu sai chỉ định)` : ''}
                 </span>
               </div>
             </div>
@@ -196,7 +196,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
           <div className="grid grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0">
             <div className="sm:w-32">
               <FilterSelect
-                label="按科目筛选"
+                label="Lọc theo môn học"
                 value={subject}
                 onChange={setSubject}
                 options={subjectOptions}
@@ -204,7 +204,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
             </div>
             <div className="sm:w-32">
               <FilterSelect
-                label="按年级筛选"
+                label="Lọc theo lớp"
                 value={level}
                 onChange={setLevel}
                 options={levelOptions}
@@ -216,8 +216,8 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
               <Search />
             </InputGroupAddon>
             <InputGroupInput
-              aria-label="搜索错题关键词"
-              placeholder="搜索题干、解析关键词…"
+              aria-label="Tìm từ khóa câu sai"
+              placeholder="Tìm từ khóa đề bài, giải thích…"
               value={keyword}
               onChange={e => setKeyword(e.target.value)}
             />
@@ -225,7 +225,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
               <InputGroupAddon align="inline-end">
                 <InputGroupButton
                   size="icon-xs"
-                  aria-label="清空搜索"
+                  aria-label="Xóa tìm kiếm"
                   onClick={() => {
                     setKeyword('');
                     setDebouncedKeyword('');
@@ -238,7 +238,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
           </InputGroup>
           {hasFilter && (
             <Button type="button" size="sm" variant="ghost" onClick={resetFilters}>
-              重置筛选
+              Đặt lại bộ lọc
             </Button>
           )}
         </CardContent>
@@ -247,9 +247,9 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
       {items.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/30 px-3.5 py-2">
           <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
-            <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="全选当前列表" />
+            <Checkbox checked={allSelected} onCheckedChange={toggleAll} aria-label="Chọn tất cả danh sách hiện tại" />
             <span>
-              {selected.length > 0 ? `已选 ${selected.length} / ${items.length} 题` : `全选（共 ${items.length} 题）`}
+              {selected.length > 0 ? `Đã chọn ${selected.length} / ${items.length} câu` : `Chọn tất cả (tổng ${items.length} câu)`}
             </span>
           </label>
           <div className="flex flex-wrap items-center gap-2">
@@ -261,7 +261,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
               onClick={() => addExtra.mutate(selected)}
             >
               <PlusCircle />
-              加入加练池{selected.length > 0 ? ` (${selected.length})` : ''}
+              Thêm vào luyện thêm{selected.length > 0 ? ` (${selected.length})` : ''}
             </Button>
             <Button
               type="button"
@@ -271,7 +271,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
               onClick={() => markMastered.mutate(selected)}
             >
               <CheckCircle2 />
-              标为已掌握{selected.length > 0 ? ` (${selected.length})` : ''}
+              Đánh dấu đã thành thạo{selected.length > 0 ? ` (${selected.length})` : ''}
             </Button>
           </div>
         </div>
@@ -280,17 +280,17 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
       {wrongQuery.isLoading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" />
-          正在加载错题库…
+          Đang tải kho câu sai…
         </div>
       ) : wrongQuery.isError ? (
         <Card className="py-10 text-center shadow-xs">
           <CardContent className="space-y-2">
-            <p className="text-sm font-medium text-destructive">加载错题库失败</p>
+            <p className="text-sm font-medium text-destructive">Tải kho câu sai thất bại</p>
             <p className="text-xs text-muted-foreground">
-              {(wrongQuery.error as any)?.message || '请确认设备处于同一局域网并重试'}
+              {(wrongQuery.error as any)?.message || 'Vui lòng xác nhận thiết bị đang ở cùng mạng LAN rồi thử lại'}
             </p>
             <Button type="button" size="sm" variant="outline" onClick={() => wrongQuery.refetch()}>
-              重试
+              Thử lại
             </Button>
           </CardContent>
         </Card>
@@ -303,16 +303,16 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
               <BookCheck className="size-8 text-emerald-500/80" />
             )}
             <p className="text-sm font-medium">
-              {hasFilter ? '没有符合筛选条件的错题' : '当前没有待攻克的错题'}
+              {hasFilter ? 'Không có câu sai nào khớp điều kiện lọc' : 'Hiện chưa có câu sai cần ôn lại'}
             </p>
             <p className="max-w-sm text-xs text-muted-foreground">
               {hasFilter
-                ? '可以切换其他科目、年级或清空关键词后再看。'
-                : '孩子答错的题目会自动沉淀到这里，方便随时加入加练池或查看解析。'}
+                ? 'Bạn có thể đổi sang môn học, lớp khác hoặc xóa từ khóa rồi xem lại.'
+                : 'Các câu bé làm sai sẽ tự động được lưu tại đây để tiện đưa vào nhóm luyện thêm hoặc xem giải thích.'}
             </p>
             {hasFilter && (
               <Button type="button" size="sm" variant="outline" className="mt-1" onClick={resetFilters}>
-                清空筛选
+                Xóa bộ lọc
               </Button>
             )}
           </CardContent>

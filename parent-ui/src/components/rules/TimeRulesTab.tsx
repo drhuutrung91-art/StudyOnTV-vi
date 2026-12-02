@@ -31,7 +31,7 @@ export default function TimeRulesTab({
   toggle,
   number,
 }: Props) {
-  // Radix 的 SelectItem 不接受空字符串，所以「跟随设备」在控件里用 device 代替
+  // SelectItem của Radix không nhận chuỗi rỗng, nên «Theo thiết bị» được thay bằng device trong control
   const zoneChoices = zoneOptions.map(([value, label]) => [value || 'device', label] as [string, string]);
 
   return (
@@ -40,7 +40,7 @@ export default function TimeRulesTab({
         <Alert>
           <Clock3 />
           <AlertDescription className="flex flex-wrap items-center gap-3">
-            <span>当前为「只学习，不锁屏」模式，不会限制看电视或平板。如需限制观看时长，请切换到管控模式。</span>
+            <span>Hiện đang ở chế độ «Chỉ học tập, không khóa màn hình», sẽ không giới hạn thời gian xem TV hay máy tính bảng. Nếu muốn giới hạn thời lượng xem, hãy chuyển sang chế độ quản lý.</span>
             <Button
               type="button"
               size="sm"
@@ -48,20 +48,20 @@ export default function TimeRulesTab({
               className="ms-auto"
               onClick={() => change('supervisionEnabled', true)}
             >
-              切换为先答题再看电视
+              Chuyển sang Làm bài trước, xem TV sau
             </Button>
           </AlertDescription>
         </Alert>
       )}
       <div className={supervisionEnabled ? 'space-y-5' : 'space-y-5 opacity-65'}>
-        <Panel title="观看时段与防绕过" icon={Clock3} status={statusNode}>
+        <Panel title="Khung giờ xem & Chống vượt rào" icon={Clock3} status={statusNode}>
           <FieldSet className="gap-0">
             <FieldGroup className={FIELD_GROUP_CLASS}>
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>全天管控</FieldTitle>
+                  <FieldTitle>Quản lý cả ngày</FieldTitle>
                   <FieldDescription className="text-xs leading-5">
-                    开启后全天都需要先答题再看；关闭后即可展开「每周时段表」，按星期和每半小时自由排期（如工作日 18:30–20:30、周末全天）
+                    Khi bật, cả ngày đều phải làm bài trước rồi mới xem; khi tắt, có thể mở «Lịch theo tuần» để sắp xếp tự do theo thứ và từng nửa giờ (ví dụ ngày thường 18:30–20:30, cuối tuần cả ngày)
                   </FieldDescription>
                 </FieldContent>
                 {toggle('allDay')}
@@ -70,9 +70,9 @@ export default function TimeRulesTab({
                 <>
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>未选中时段怎么处理</FieldTitle>
+                      <FieldTitle>Xử lý các khung giờ chưa chọn</FieldTitle>
                       <FieldDescription className="text-xs leading-5">
-                        决定下方时间表里灰色时段是直接锁屏，还是不管控自由看
+                        Quyết định các ô màu xám trong lịch bên dưới sẽ khóa màn hình ngay hay không quản lý (xem tự do)
                       </FieldDescription>
                     </FieldContent>
                     <Controller
@@ -80,12 +80,12 @@ export default function TimeRulesTab({
                       name="scheduleMode"
                       render={({ field }) => (
                         <Choice
-                          label="未选中时段怎么处理"
+                          label="Xử lý các khung giờ chưa chọn"
                           value={field.value || 'allow'}
                           onChange={v => field.onChange(v)}
                           options={[
-                            ['allow', '未选时段直接锁屏（不给看）'],
-                            ['control', '未选时段不管控（自由看）'],
+                            ['allow', 'Khung chưa chọn khóa ngay (không cho xem)'],
+                            ['control', 'Khung chưa chọn không quản lý (xem tự do)'],
                           ]}
                         />
                       )}
@@ -102,9 +102,9 @@ export default function TimeRulesTab({
               )}
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>连续看太久强制休息</FieldTitle>
+                  <FieldTitle>Nghỉ bắt buộc khi xem liên tục quá lâu</FieldTitle>
                   <FieldDescription className="text-xs leading-5">
-                    看满设定时间就强制休息护眼；关屏和答题不计时，重启也跳不过
+                    Xem đủ thời gian đặt trước sẽ bắt buộc nghỉ để bảo vệ mắt; lúc tắt màn hình và làm bài không tính giờ, khởi động lại cũng không bỏ qua được
                   </FieldDescription>
                 </FieldContent>
                 {toggle('restEnabled')}
@@ -113,13 +113,13 @@ export default function TimeRulesTab({
                 <>
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>连续观看多久触发休息（分钟）</FieldTitle>
+                      <FieldTitle>Xem liên tục bao lâu thì nghỉ (phút)</FieldTitle>
                     </FieldContent>
                     {number('restWatchMinutes', 1, 480)}
                   </Field>
                   <Field orientation="responsive" className="py-3.5">
                     <FieldContent>
-                      <FieldTitle>每次强制休息（分钟）</FieldTitle>
+                      <FieldTitle>Mỗi lần nghỉ bắt buộc (phút)</FieldTitle>
                     </FieldContent>
                     {number('restMinutes', 1, 120)}
                   </Field>
@@ -127,34 +127,34 @@ export default function TimeRulesTab({
               )}
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>防孩子进「系统设置」卸载或改时间</FieldTitle>
+                  <FieldTitle>Chặn trẻ vào «Cài đặt hệ thống» để gỡ ứng dụng hoặc đổi giờ</FieldTitle>
                   <FieldDescription className="text-xs leading-5">
-                    默认开启，拦截打开系统设置与应用管理；家长可输管理密码临时进入 2 分钟（需无障碍或使用情况权限）
+                    Mặc định bật, chặn mở Cài đặt hệ thống và Quản lý ứng dụng; phụ huynh có thể nhập mật khẩu quản trị để vào tạm 2 phút (cần quyền Trợ năng hoặc Truy cập sử dụng)
                   </FieldDescription>
                 </FieldContent>
                 {toggle('blockSettingsDuringControl')}
               </Field>
               <Field orientation="responsive" className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>锁屏页支持输密码临时解锁</FieldTitle>
+                  <FieldTitle>Cho phép nhập mật khẩu mở khóa tạm trên màn hình khóa</FieldTitle>
                   <FieldDescription className="text-xs leading-5">
-                    在答题锁屏页显示密码入口，家长输入管理密码可临时解锁 30 分钟
+                    Hiển thị nút nhập mật khẩu trên màn hình làm bài, phụ huynh nhập mật khẩu quản trị có thể mở khóa tạm 30 phút
                   </FieldDescription>
                 </FieldContent>
                 {toggle('allowQuizUnlock')}
               </Field>
               <Field className="py-3.5">
                 <FieldContent>
-                  <FieldTitle>不计时的应用</FieldTitle>
+                  <FieldTitle>Ứng dụng không tính giờ</FieldTitle>
                   <FieldDescription className="text-xs leading-5">
-                    这些应用打开时不扣观看时长、不弹题，适合网课软件或屏保（最多 100 个）
+                    Khi mở các ứng dụng này sẽ không trừ thời lượng xem và không hiện câu hỏi, phù hợp với phần mềm học trực tuyến hoặc trình bảo vệ màn hình (tối đa 100 ứng dụng)
                   </FieldDescription>
                   {!!(c.watchWhitelist && c.watchWhitelist.length > 0) &&
                     deviceData?.monitor &&
                     !deviceData.monitor.accessibility &&
                     !deviceData.monitor.usage && (
                       <p className="mt-1.5 text-xs leading-5 text-amber-600 dark:text-amber-400">
-                        ⚠ 当前设备未开启「使用情况访问」和「无障碍服务」，系统无法识别正在运行的应用，白名单暂不会生效；请到「设置 → 设备」开启其中任意一项。
+                        ⚠ Thiết bị hiện chưa bật «Truy cập sử dụng» và «Dịch vụ Trợ năng», hệ thống không thể nhận diện ứng dụng đang chạy nên danh sách cho phép tạm thời chưa có hiệu lực; hãy vào «Cài đặt → Thiết bị» để bật một trong hai quyền này.
                       </p>
                     )}
                 </FieldContent>
@@ -170,51 +170,51 @@ export default function TimeRulesTab({
             <details className="group border-t border-border/60">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 py-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
                 <ChevronDown className="size-3 transition-transform group-open:rotate-180" />
-                高级兼容设置（正常可不改）
+                Cài đặt tương thích nâng cao (bình thường không cần sửa)
               </summary>
               <FieldGroup className={FIELD_GROUP_CLASS}>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>结合网速判断是否在看视频</FieldTitle>
+                    <FieldTitle>Kết hợp tốc độ mạng để nhận diện đang xem video</FieldTitle>
                     <FieldDescription className="text-xs leading-5">
-                      有的电视识别不到视频软件。开启后，只要有声音且有明显网络下载，就当作在看视频
+                      Một số TV không nhận diện được ứng dụng video. Khi bật, chỉ cần có âm thanh và lưu lượng tải mạng rõ rệt sẽ tính là đang xem video
                     </FieldDescription>
                   </FieldContent>
                   {toggle('trafficAssistEnabled')}
                 </Field>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>后台防休眠保活（小米等电视专用）</FieldTitle>
+                    <FieldTitle>Giữ chạy nền chống ngủ đông (dành riêng cho TV Xiaomi, v.v.)</FieldTitle>
                     <FieldDescription className="text-xs leading-5">
-                      帮助维持后台计时不断线；若发现个别机型计时反而异常，可尝试关闭
+                      Giúp duy trì tính giờ nền không bị ngắt; nếu thấy một số dòng máy tính giờ bị sai lệch thì có thể thử tắt đi
                     </FieldDescription>
                   </FieldContent>
                   {toggle('backgroundAnchorEnabled')}
                 </Field>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>强制全屏弹题（海信等防遮挡）</FieldTitle>
+                    <FieldTitle>Ép hiện câu hỏi toàn màn hình (chống bị che trên TV Hisense, v.v.)</FieldTitle>
                     <FieldDescription className="text-xs leading-5">
-                      适合悬浮窗容易被视频画面盖住的电视（如海信 VIDAA）
+                      Phù hợp cho các dòng TV có cửa sổ nổi dễ bị hình ảnh video che khuất (như Hisense VIDAA)
                     </FieldDescription>
                   </FieldContent>
                   {toggle('forceFullscreenGate')}
                 </Field>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>设备时区</FieldTitle>
+                    <FieldTitle>Múi giờ thiết bị</FieldTitle>
                     <FieldDescription className="text-xs leading-5">
-                      可用时段和每天 0 点重置都按这个时区算。
+                      Khung giờ sử dụng và thời điểm đặt lại lúc 0h hằng ngày đều tính theo múi giờ này.
                       {!c.timezone && deviceData?.timezone
-                        ? `设备当前：${deviceData.timezone}`
-                        : '人在海外或设备时区不准时改这里。'}
+                        ? ` Thiết bị hiện tại: ${deviceData.timezone}`
+                        : ' Chỉnh ở đây nếu ở nước ngoài hoặc múi giờ thiết bị không chuẩn.'}
                     </FieldDescription>
                   </FieldContent>
                   <Choice
                     value={c.timezone || 'device'}
                     onChange={v => change('timezone', v === 'device' ? '' : v)}
                     options={zoneChoices}
-                    label="设备时区"
+                    label="Múi giờ thiết bị"
                   />
                 </Field>
               </FieldGroup>
@@ -222,9 +222,9 @@ export default function TimeRulesTab({
           </FieldSet>
         </Panel>
         <Panel
-          title="网课与大人免打扰时段"
+          title="Khung giờ học trực tuyến & Miễn làm phiền cho người lớn"
           icon={Clock3}
-          description="网课时段可免弹题或单独限额；大人免打扰时段内不弹题（支持跨午夜）"
+          description="Khung giờ học trực tuyến có thể miễn hiện câu hỏi hoặc đặt hạn mức riêng; khung giờ người lớn sẽ không hiện câu hỏi (hỗ trợ qua nửa đêm)"
         >
           <TimePoints
             points={c.timePoints}

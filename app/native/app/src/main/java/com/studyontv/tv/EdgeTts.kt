@@ -82,7 +82,7 @@ object EdgeTts {
     }
 
     internal fun requireOnlineAllowed(localOnly: Boolean = LocalOnlyGuard.enabled) {
-        if (localOnly) throw IllegalStateException("仅本地隐私版（EU Local-Only）已禁用 Edge 在线语音")
+        if (localOnly) throw IllegalStateException("Phiên bản riêng tư cục bộ (EU Local-Only) đã tắt đọc giọng nói trực tuyến Edge")
     }
 
     internal fun shouldRetryAfter403(usedNowMs: Long, serverMs: Long?): Boolean {
@@ -98,7 +98,7 @@ object EdgeTts {
 
     fun synthesize(text: String, voice: String, language: String = "", rate: Double = 1.0): ByteArray {
         requireOnlineAllowed()
-        require(hasSpeakableContent(text)) { "朗读内容不含可发声文字" }
+        require(hasSpeakableContent(text)) { "Nội dung đọc không chứa chữ có thể phát âm" }
         val chosenVoice = resolveEffectiveVoice(text, voice, language)
         val pct = (((rate.coerceIn(0.7, 1.5)) - 1.0) * 100.0).toInt()
         val rateStr = if (pct >= 0) "+${pct}%" else "${pct}%"
@@ -118,13 +118,13 @@ object EdgeTts {
         } catch (e: EdgeTtsProtocol.Handshake403Exception) {
             val serverMs = e.serverMillis
             if (serverMs == null || !shouldRetryAfter403(usedNowMs, serverMs)) {
-                throw IllegalStateException(e.message ?: "Edge 语音握手被拒绝（HTTP 403）")
+                throw IllegalStateException(e.message ?: "Bắt tay giọng nói Edge bị từ chối (HTTP 403)")
             }
             clockSkewMs = serverMs - System.currentTimeMillis()
             try {
                 synthesizeOnce(text, chosenVoice, rateStr, serverMs, addressOffset)
             } catch (retryErr: EdgeTtsProtocol.Handshake403Exception) {
-                throw IllegalStateException(retryErr.message ?: "Edge 语音握手被拒绝（HTTP 403）")
+                throw IllegalStateException(retryErr.message ?: "Bắt tay giọng nói Edge bị từ chối (HTTP 403)")
             }
         } catch (e: SocketException) {
             if (!allowTransientRetry) throw e
@@ -165,7 +165,7 @@ object EdgeTts {
                 lastError = e
             }
         }
-        throw lastError ?: IllegalStateException("无法连接 Edge 语音服务")
+        throw lastError ?: IllegalStateException("Không thể kết nối dịch vụ giọng nói Edge")
     }
 
     /**
@@ -248,7 +248,7 @@ object EdgeTts {
                             val headerLen = ((data[0].toInt() and 0xFF) shl 8) or (data[1].toInt() and 0xFF)
                             val bodyStart = 2 + headerLen
                             if (bodyStart < data.size) {
-                                require(audio.size() + (data.size - bodyStart) <= MAX_AUDIO_BYTES) { "Edge 语音返回数据过大" }
+                                require(audio.size() + (data.size - bodyStart) <= MAX_AUDIO_BYTES) { "Dữ liệu giọng nói Edge trả về quá lớn" }
                                 audio.write(data, bodyStart, data.size - bodyStart)
                             }
                         }
@@ -258,7 +258,7 @@ object EdgeTts {
             EdgeTtsProtocol.sendCloseFrame(out)
             val result = audio.toByteArray()
             require(result.isNotEmpty()) {
-                if (closeDetail.isNotEmpty()) "Edge 语音返回空音频（$closeDetail）" else "Edge 语音返回空音频"
+                if (closeDetail.isNotEmpty()) "Giọng nói Edge trả về âm thanh trống ($closeDetail)" else "Giọng nói Edge trả về âm thanh trống"
             }
             return result
         } finally {

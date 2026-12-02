@@ -64,7 +64,7 @@ internal fun LanServer.registerDeviceRoutes() {
     router.post("/api/password") { ctx ->
         val input = JSONObject(ctx.body)
         if (!AdminAuth.verify(context, input.optString("current"))) {
-            return@post json(ctx, 403, err("wrong_password").put("message", "当前密码不正确，连续错误 5 次后需等待一分钟"))
+            return@post json(ctx, 403, err("wrong_password").put("message", "Mật khẩu hiện tại không đúng; sau 5 lần sai liên tiếp cần đợi 1 phút"))
         }
         AdminAuth.setPassword(context, input.optString("password"))
         val newToken = AdminAuth.issueSession(remember = false, context = context)
@@ -77,15 +77,15 @@ internal fun LanServer.registerDeviceRoutes() {
     router.post("/api/remote") { ctx ->
         val parent = ctx.parent
         val control = ctx.integration?.control == true
-        if (!parent && !control) return@post json(ctx, 403, err("forbidden").put("message", "请先用管理密码登录"))
+        if (!parent && !control) return@post json(ctx, 403, err("forbidden").put("message", "Vui lòng đăng nhập bằng mật khẩu quản trị trước"))
         val input = JSONObject(ctx.body.ifEmpty { "{}" })
         val action = input.optString("action")
-        require(!input.has("untilShutdown") || input.get("untilShutdown") is Boolean) { "untilShutdown 需要为布尔值" }
+        require(!input.has("untilShutdown") || input.get("untilShutdown") is Boolean) { "untilShutdown phải là giá trị boolean" }
         val untilShutdown = input.optBoolean("untilShutdown")
-        require(!untilShutdown || action == "unlock") { "只有临时解锁支持到本次关机" }
+        require(!untilShutdown || action == "unlock") { "Chỉ mở khóa tạm thời mới hỗ trợ đến lần tắt máy này" }
         if (untilShutdown && input.has("minutes")) {
             require(input.get("minutes") is Number && input.getDouble("minutes") == 0.0) {
-                "到本次关机的分钟数必须为 0 或省略"
+                "Số phút cho đến lần tắt máy này phải bằng 0 hoặc bỏ trống"
             }
         }
         if (action == "clear_extra") {
@@ -96,7 +96,7 @@ internal fun LanServer.registerDeviceRoutes() {
         }
         if (action == "credit") {
             val value = input.getDouble("minutes")
-            require(value.isFinite() && value == value.toInt().toDouble()) { "调整时长需要整数分钟" }
+            require(value.isFinite() && value == value.toInt().toDouble()) { "Điều chỉnh thời lượng cần số phút nguyên" }
         }
         val status = DeviceRuntime.learning.remote(action, input.optInt("minutes"),
             if (parent) "panel" else "integration", untilShutdown)
@@ -108,7 +108,7 @@ internal fun LanServer.registerDeviceRoutes() {
         val input = JSONObject(ctx.body.ifEmpty { "{}" })
         val read = input.optBoolean("read", true)
         val control = input.optBoolean("control", false)
-        if (!read && !control) return@post json(ctx, 200, err("bad_scope").put("message", "至少选择只读或控制中的一种权限"))
+        if (!read && !control) return@post json(ctx, 200, err("bad_scope").put("message", "Vui lòng chọn ít nhất một quyền Chỉ đọc hoặc Điều khiển"))
         val token = IntegrationAuth.issue(context, read, control)
         json(ctx, 200, JSONObject().put("token", token).put("integration", IntegrationAuth.state(context)))
     }
@@ -153,7 +153,7 @@ internal fun LanServer.registerDeviceRoutes() {
         if (input.has("consent")) Prefs.setCrashUploadConsent(context, input.optBoolean("consent"))
         if (input.has("endpoint")) {
             val endpoint = input.optString("endpoint").trim()
-            require(endpoint.isEmpty() || endpoint.startsWith("https://") || endpoint.startsWith("http://")) { "上传地址需要以 http:// 或 https:// 开头" }
+            require(endpoint.isEmpty() || endpoint.startsWith("https://") || endpoint.startsWith("http://")) { "Địa chỉ tải lên cần bắt đầu bằng http:// hoặc https://" }
             Prefs.setCrashEndpoint(context, endpoint)
         }
         if (input.has("token")) Prefs.setCrashToken(context, input.optString("token").trim())
@@ -186,7 +186,7 @@ internal fun LanServer.registerDeviceRoutes() {
         try {
             json(ctx, 200, DesktopMode.setEnabled(context, enabled))
         } catch (e: Exception) {
-            json(ctx, 500, err(e.message ?: "切换电视桌面失败"))
+            json(ctx, 500, err(e.message ?: "Chuyển màn hình chính TV thất bại"))
         }
     }
     router.post("/api/device/desktop/choose") { ctx ->
@@ -199,7 +199,7 @@ internal fun LanServer.registerDeviceRoutes() {
     }
     router.put("/api/device") { ctx ->
         val name = JSONObject(ctx.body).optString("name").trim()
-        require(name.length in 1..32) { "设备名称需要 1–32 个字" }
+        require(name.length in 1..32) { "Tên thiết bị cần dài từ 1–32 ký tự" }
         Prefs.setDeviceName(context, name)
         json(ctx, 200, JSONObject().put("ok", true).put("name", name))
     }

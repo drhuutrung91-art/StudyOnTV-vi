@@ -124,7 +124,7 @@ object OverlayAccess {
             lastProbeErrorKind = ""
             lastProbeError = ""
             if (shouldLogProbeOutcome("ok:$removed:$name")) {
-                Diag.warn("Gate", "Settings.canDrawOverlays=false 但 1×1 探针 addView 成功（removed=$removed type=$name）→ 厂商 AppOps 不一致，本次会话按有权限处理")
+                Diag.warn("Gate", "Settings.canDrawOverlays=false nhưng đầu dò 1×1 addView thành công (removed=$removed type=$name) → AppOps của hãng không đồng bộ, phiên này xử lý như có quyền")
             }
             true
         } catch (e: Throwable) {

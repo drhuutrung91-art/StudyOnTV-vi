@@ -34,8 +34,8 @@ export default function AddPeerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>添加设备</DialogTitle>
-          <DialogDescription>支持局域网、Tailscale/VPN IP 或域名。</DialogDescription>
+          <DialogTitle>Thêm thiết bị</DialogTitle>
+          <DialogDescription>Hỗ trợ IP mạng LAN, Tailscale/VPN hoặc tên miền.</DialogDescription>
         </DialogHeader>
         <form
           onSubmit={e => {
@@ -46,33 +46,33 @@ export default function AddPeerDialog({
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="manual-peer-host">设备地址</FieldLabel>
+              <FieldLabel htmlFor="manual-peer-host">Địa chỉ thiết bị</FieldLabel>
               <Input
                 id="manual-peer-host"
                 autoFocus
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="192.168.1.20 或 https://tv.example.com"
+                placeholder="192.168.1.20 hoặc https://tv.example.com"
                 value={hostInput}
                 onChange={e => onHostChange(e.target.value)}
               />
-              <FieldDescription>默认端口 HTTP :8099 / HTTPS :443</FieldDescription>
+              <FieldDescription>Cổng mặc định HTTP :8099 / HTTPS :443</FieldDescription>
               <FieldError>{error}</FieldError>
             </Field>
           </FieldGroup>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              取消
+              Hủy
             </Button>
             <Button type="submit" disabled={pending || !hostInput.trim()}>
               {pending ? (
                 <>
                   <LoaderCircle className="size-4 animate-spin" />
-                  连接中…
+                  Đang kết nối…
                 </>
               ) : (
-                '连接并收藏'
+                'Kết nối & Lưu'
               )}
             </Button>
           </DialogFooter>

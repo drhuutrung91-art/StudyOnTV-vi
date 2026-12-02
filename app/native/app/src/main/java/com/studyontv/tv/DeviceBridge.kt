@@ -38,7 +38,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
         if (!connectionAllowed) return false
         return try {
             val manager = activity.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager ?: return false
-            manager.setPrimaryClip(android.content.ClipData.newPlainText("题了个题", value))
+            manager.setPrimaryClip(android.content.ClipData.newPlainText("Học Trước Xem Sau", value))
             true
         } catch (e: Exception) {
             Diag.warn("UI", "copyText failed: ${e.message}")
@@ -74,7 +74,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     fun askParentPassword() {
         activity.runOnUiThread {
             if (!quizUnlockAllowed()) return@runOnUiThread
-            web?.let { InputSupport.openPassword(activity, it, "输入家长密码，验证后可临时解锁 $QUIZ_UNLOCK_MINUTES 分钟") }
+            web?.let { InputSupport.openPassword(activity, it, "Nhập mật khẩu phụ huynh để mở khóa tạm thời $QUIZ_UNLOCK_MINUTES phút") }
         }
     }
 
@@ -86,7 +86,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
         return try {
             AdminAuth.markVerified()
             val status = DeviceRuntime.learning.remote("unlock", QUIZ_UNLOCK_MINUTES, "quiz")
-            Diag.info("Auth", "家长在锁定页临时解锁 $QUIZ_UNLOCK_MINUTES 分钟")
+            Diag.info("Auth", "Phụ huynh mở khóa tạm thời $QUIZ_UNLOCK_MINUTES phút tại trang khóa")
             GateService.hideGates()
             GateService.refreshNow()
             JSONObject().put("ok", true).put("status", status).toString()
@@ -107,7 +107,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     @JavascriptInterface
     fun askSettingsPassword() {
         activity.runOnUiThread {
-            web?.let { InputSupport.openPassword(activity, it, "输入管理密码，验证后可临时进入系统设置 2 分钟") }
+            web?.let { InputSupport.openPassword(activity, it, "Nhập mật khẩu quản trị để tạm thời vào Cài đặt hệ thống 2 phút") }
         }
     }
 
@@ -115,7 +115,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     fun settingsUnlock(value: String): String {
         if (!AdminAuth.verify(activity, value)) return JSONObject().put("ok", false).put("error", "wrong").toString()
         SystemSettingsGuard.grant()
-        Diag.info("Auth", "家长在设置拦截页验证密码，临时放行系统设置 2 分钟")
+        Diag.info("Auth", "Phụ huynh đã xác thực mật khẩu tại trang chặn cài đặt, cho phép vào Cài đặt hệ thống tạm thời 2 phút")
         GateService.hideGates()
         activity.runOnUiThread {
             leaveLearningPage()

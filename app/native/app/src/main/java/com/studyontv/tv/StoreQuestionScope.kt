@@ -136,7 +136,7 @@ internal fun buildScopeFilterImpl(
     }
 
     if (banks.isNotEmpty()) {
-        if ("默认题库" in banks) {
+        if ("Bộ đề mặc định" in banks) {
             where.append(" AND (questions.bank IN (${sqlPlaceholders(banks.size)}) OR questions.bank='')")
         } else {
             where.append(" AND questions.bank IN (${sqlPlaceholders(banks.size)})")

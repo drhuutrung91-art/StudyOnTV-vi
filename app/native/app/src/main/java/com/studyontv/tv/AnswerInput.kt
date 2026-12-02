@@ -50,7 +50,7 @@ object AnswerInput {
             this.screen = null
             target.clear()
             web.visibility = View.VISIBLE
-            android.widget.Toast.makeText(context, "暂时无法打开输入页面，请稍后重试", android.widget.Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(context, "Tạm thời không thể mở trang nhập liệu, vui lòng thử lại sau", android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 

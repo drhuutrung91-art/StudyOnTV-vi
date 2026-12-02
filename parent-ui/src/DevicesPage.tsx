@@ -77,7 +77,7 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
       (device?.ip && device?.port ? `${device.ip}:${device.port}` : '') ||
       getHost();
     return {
-      name: apiSelf?.name || device?.name || '当前设备',
+      name: apiSelf?.name || device?.name || 'Thiết bị hiện tại',
       host,
       version: apiSelf?.version || device?.version || '',
       isTv: typeof apiSelf?.isTv === 'boolean' ? apiSelf.isTv : device?.flavor === 'tv',
@@ -104,7 +104,7 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
   const toggleSavePeer = (peer: MergedPeer) => {
     if (peer.saved) {
       persistSaved(removeSavedPeer(savedPeers, peer.host));
-      toast.success(`已取消收藏 ${peer.name}`);
+      toast.success(`Đã bỏ lưu ${peer.name}`);
     } else {
       persistSaved(
         upsertSavedPeer(savedPeers, {
@@ -115,14 +115,14 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
           questions: peer.questions,
         }),
       );
-      toast.success(`已收藏 ${peer.name}`);
+      toast.success(`Đã lưu ${peer.name}`);
     }
   };
 
   const handleRemoveSaved = (peer: MergedPeer) => {
     persistSaved(removeSavedPeer(savedPeers, peer.host));
     setSelectedHosts(prev => prev.filter(h => h !== peer.host));
-    toast.success(`已移除 ${peer.name}`);
+    toast.success(`Đã xóa ${peer.name}`);
   };
 
   const rescanMutation = useMutation({
@@ -130,10 +130,10 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
     onSuccess: data => {
       queryClient.setQueryData(['peers', sessionId], data);
       const count = Array.isArray(data?.peers) ? data.peers.length : 0;
-      toast.success(count > 0 ? `扫描完成，发现 ${count} 台局域网设备` : '扫描完成，暂未发现其他在线设备');
+      toast.success(count > 0 ? `Quét xong, tìm thấy ${count} thiết bị trong mạng LAN` : 'Quét xong, chưa tìm thấy thiết bị nào khác đang trực tuyến');
     },
     onError: (err: any) => {
-      toast.error(err?.message || '扫描局域网设备失败');
+      toast.error(err?.message || 'Quét thiết bị trong mạng LAN thất bại');
     },
   });
 
@@ -141,14 +141,14 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
     mutationFn: async (rawHost: string) => {
       const normalized = normalizePeerHost(rawHost);
       if (!isValidPeerHostInput(normalized)) {
-        throw new Error('请输入有效的设备地址，如 192.168.1.20:8099、100.64.x.x 或 https://tv.example.com');
+        throw new Error('Vui lòng nhập địa chỉ thiết bị hợp lệ, ví dụ 192.168.1.20:8099, 100.64.x.x hoặc https://tv.example.com');
       }
       if (normalized.toLowerCase() === normalizePeerHost(selfInfo.host).toLowerCase()) {
-        throw new Error('这是当前正在管理的设备，无需重复添加');
+        throw new Error('Đây là thiết bị đang quản lý hiện tại, không cần thêm lại');
       }
       const res = await api('/api/peers/probe', 'POST', { host: normalized });
       if (res?.ok === false || res?.online === false || res?.peer?.online === false) {
-        throw new Error(res?.message || '目标设备离线或无法连接，请确认已打开「题了个题」且网络可达');
+        throw new Error(res?.message || 'Thiết bị đích ngoại tuyến hoặc không thể kết nối, hãy xác nhận đã mở "Học Trước Xem Sau" và thông mạng');
       }
       return { res, normalized };
     },
@@ -167,10 +167,10 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
       setAddOpen(false);
       setAddHostInput('');
       setAddError('');
-      toast.success(`已连接并收藏「${probed.name}」`);
+      toast.success(`Đã kết nối và lưu "${probed.name}"`);
     },
     onError: (err: any) => {
-      setAddError(err?.message || '无法探测该设备，请确认地址正确且处于同一局域网');
+      setAddError(err?.message || 'Không thể dò thiết bị này, hãy kiểm tra lại địa chỉ và cùng mạng LAN');
     },
   });
 
@@ -180,7 +180,7 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
     try {
       const res = await api('/api/peers/probe', 'POST', { host: peer.host });
       if (res?.ok === false || res?.online === false || res?.peer?.online === false) {
-        throw new Error(res?.message || `未能连接到 ${peer.host}`);
+        throw new Error(res?.message || `Không thể kết nối tới ${peer.host}`);
       }
       const probed = extractProbedPeer(res, peer.host);
       setProbedMap(prev => ({ ...prev, [probed.host.toLowerCase()]: probed }));
@@ -195,9 +195,9 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
           }),
         );
       }
-      toast.success(`「${probed.name}」在线`);
+      toast.success(`"${probed.name}" đang trực tuyến`);
     } catch (err: any) {
-      toast.error(err?.message || `未能连接到 ${peer.host}`);
+      toast.error(err?.message || `Không thể kết nối tới ${peer.host}`);
     } finally {
       setProbingHost(null);
     }
@@ -221,14 +221,14 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
 
   const syncMutation = useMutation({
     mutationFn: async () => {
-      if (!validSelectedHosts.length) throw new Error('请先勾选至少 1 台目标设备');
-      if (!scopes.length) throw new Error('请先勾选至少 1 项同步内容');
+      if (!validSelectedHosts.length) throw new Error('Vui lòng chọn ít nhất 1 thiết bị đích');
+      if (!scopes.length) throw new Error('Vui lòng chọn ít nhất 1 nội dung đồng bộ');
       const fallbackPwd = defaultPassword.trim();
       const missingPwdHosts = validSelectedHosts.filter(
         host => !(perHostPasswords[host] || '').trim() && !fallbackPwd,
       );
       if (missingPwdHosts.length > 0) {
-        throw new Error('请输入目标设备的管理密码（多台相同时填写统一管理密码即可，不同时可为单台点「单独密码」）');
+        throw new Error('Vui lòng nhập mật khẩu quản lý của thiết bị đích (nếu nhiều máy giống nhau hãy nhập mật khẩu chung, nếu khác hãy bấm "Mật khẩu riêng" cho từng máy)');
       }
       const targets = validSelectedHosts.map(host => ({
         host,
@@ -243,12 +243,12 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
       setSyncResults(results);
       const okCount = results.filter(r => r.ok).length;
       const failCount = results.length - okCount;
-      if (results.length === 0) toast.success(data?.message || '同步请求已完成');
-      else if (failCount === 0) toast.success(`已成功同步到全部 ${okCount} 台设备`);
-      else if (okCount === 0) toast.error(`同步失败（${failCount} 台设备未完成），请查看下方明细`);
-      else toast.warning(`部分完成：${okCount} 台成功，${failCount} 台失败`);
+      if (results.length === 0) toast.success(data?.message || 'Yêu cầu đồng bộ đã hoàn tất');
+      else if (failCount === 0) toast.success(`Đã đồng bộ thành công tới toàn bộ ${okCount} thiết bị`);
+      else if (okCount === 0) toast.error(`Đồng bộ thất bại (${failCount} thiết bị chưa hoàn tất), vui lòng xem chi tiết bên dưới`);
+      else toast.warning(`Hoàn tất một phần: ${okCount} máy thành công, ${failCount} máy thất bại`);
     },
-    onError: (err: any) => toast.error(err?.message || '批量同步失败'),
+    onError: (err: any) => toast.error(err?.message || 'Đồng bộ hàng loạt thất bại'),
   });
 
   const handleOpenInNewTab = (peer: MergedPeer) => {
@@ -272,12 +272,12 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
         <div className="flex flex-wrap items-end justify-between gap-2">
           <SectionHeading
             icon={Radar}
-            title="其他设备"
-            description="同 Wi-Fi 自动发现与手动收藏的设备。"
+            title="Thiết bị khác"
+            description="Thiết bị tự động tìm thấy trong cùng Wi-Fi và thiết bị đã lưu thủ công."
           />
           {peers.length > 0 && (
             <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={toggleSelectAll}>
-              {allSelected ? '取消全选' : `全选 (${peers.length} 台)`}
+              {allSelected ? 'Bỏ chọn tất cả' : `Chọn tất cả (${peers.length} máy)`}
             </Button>
           )}
         </div>
@@ -286,7 +286,7 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
           <Alert variant="destructive">
             <AlertCircle className="size-4" />
             <AlertDescription>
-              扫描失败：{(peersQuery.error as any)?.message || '请检查网络'}，也可直接点「添加设备」。
+              Quét thất bại: {(peersQuery.error as any)?.message || 'Vui lòng kiểm tra mạng'}, hoặc bấm thẳng vào "Thêm thiết bị".
             </AlertDescription>
           </Alert>
         )}
@@ -295,7 +295,7 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
           <Card className="shadow-xs">
             <CardContent className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
               <LoaderCircle className="size-4 animate-spin" />
-              正在扫描设备…
+              Đang quét thiết bị…
             </CardContent>
           </Card>
         ) : peers.length === 0 ? (
@@ -303,19 +303,19 @@ export default function DevicesPage({ sessionId, device, questionCount, onSwitch
             <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
               <MonitorSmartphone className="size-9 text-muted-foreground/70" />
               <div className="space-y-1">
-                <p className="text-sm font-medium">暂未发现其他设备</p>
+                <p className="text-sm font-medium">Chưa tìm thấy thiết bị khác</p>
                 <p className="max-w-md text-xs text-muted-foreground">
-                  请确认设备已打开「题了个题」；跨网段或未搜到可点「添加设备」。
+                  Hãy xác nhận thiết bị đã mở "Học Trước Xem Sau"; nếu khác phân đoạn mạng hoặc không tìm thấy, hãy bấm "Thêm thiết bị".
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-2 pt-1">
                 <Button variant="outline" size="sm" onClick={() => rescanMutation.mutate()} disabled={rescanMutation.isPending}>
                   <RefreshCw className="size-4" />
-                  重新扫描
+                  Quét lại
                 </Button>
                 <Button size="sm" onClick={() => setAddOpen(true)}>
                   <Plus className="size-4" />
-                  添加设备
+                  Thêm thiết bị
                 </Button>
               </div>
             </CardContent>

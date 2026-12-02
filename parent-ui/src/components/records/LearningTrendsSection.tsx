@@ -25,15 +25,15 @@ export default function LearningTrendsSection({ daily14, forecast }: Props) {
         <CardHeader className="border-b border-border/70 px-4 py-3 sm:px-5">
           <CardTitle className="flex items-center gap-2 text-sm">
             <ChartColumn className="size-4 text-muted-foreground" />
-            近 14 天练习量与正确率
+            Lượng bài tập & Tỷ lệ đúng 14 ngày gần đây
           </CardTitle>
           <CardDescription className="col-span-full text-xs">
-            柱高代表每日做题数，颜色代表正确率（绿 ≥85% · 黄 60–84% · 红 &lt;60%）
+            Chiều cao cột là số câu làm mỗi ngày, màu sắc là tỷ lệ đúng (Xanh ≥85% · Vàng 60–84% · Đỏ &lt;60%)
           </CardDescription>
         </CardHeader>
         <CardContent className="px-4 pb-5 pt-5 sm:px-5">
           {daily14.length === 0 ? (
-            <FieldDescription className="py-14 text-center">暂无近 14 天做题记录</FieldDescription>
+            <FieldDescription className="py-14 text-center">Chưa có dữ liệu làm bài 14 ngày gần đây</FieldDescription>
           ) : (
             <div className="flex h-52 items-end justify-between gap-1.5 pb-6 pt-4">
               {daily14.slice(-14).map((d, i) => {
@@ -49,10 +49,10 @@ export default function LearningTrendsSection({ daily14, forecast }: Props) {
                   <div
                     key={`${d.label}-${i}`}
                     className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-                    title={`${d.label}：作答 ${d.answered} 题，正确率 ${d.accuracy}%`}
+                    title={`${d.label}: Làm ${d.answered} câu, đúng ${d.accuracy}%`}
                   >
                     <div className="pointer-events-none absolute -top-6 z-20 hidden whitespace-nowrap rounded border bg-popover px-1.5 py-0.5 text-[10px] text-popover-foreground shadow-sm group-hover:block">
-                      {d.answered}题 · {d.accuracy}%
+                      {d.answered} câu · {d.accuracy}%
                     </div>
                     <div className="flex w-full max-w-6 flex-1 items-end overflow-hidden rounded-t bg-muted/50">
                       <span
@@ -78,25 +78,25 @@ export default function LearningTrendsSection({ daily14, forecast }: Props) {
         <CardHeader className="border-b border-border/70 px-4 py-3 sm:px-5">
           <CardTitle className="flex items-center gap-2 text-sm">
             <CalendarClock className="size-4 text-muted-foreground" />
-            未来 7 天复习预测
+            Dự báo ôn tập 7 ngày tới
           </CardTitle>
           <CardDescription className="col-span-full text-xs">
-            预计每日到期的艾宾浩斯复习卡片数
+            Số thẻ ôn tập theo đường cong quên Ebbinghaus dự kiến đến hạn mỗi ngày
           </CardDescription>
         </CardHeader>
         <CardContent className="px-4 pb-5 pt-5 sm:px-5">
           {forecast.length === 0 ? (
-            <FieldDescription className="py-14 text-center">暂无待复习排期</FieldDescription>
+            <FieldDescription className="py-14 text-center">Chưa có lịch ôn tập sắp tới</FieldDescription>
           ) : (
             <div className="flex h-52 items-end justify-around gap-2 pb-6 pt-4">
               {forecast.slice(0, 7).map((f: any, i: number) => {
                 const count = Math.max(0, toNumber(f?.dueCount ?? f?.due ?? f?.count));
-                const label = String(f?.label || f?.date || `+${i}天`).replace(/^\d{4}-/, '');
+                const label = String(f?.label || f?.date || `+${i} ngày`).replace(/^\d{4}-/, '');
                 return (
                   <div
                     key={`${label}-${i}`}
                     className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end"
-                    title={`${label}：预计 ${count} 题到期复习`}
+                    title={`${label}: Dự kiến ${count} câu đến hạn ôn tập`}
                   >
                     <span className="mb-1 text-[10px] tabular-nums text-muted-foreground">
                       {count > 0 ? count : ''}
@@ -111,7 +111,7 @@ export default function LearningTrendsSection({ daily14, forecast }: Props) {
                       />
                     </div>
                     <span className="absolute -bottom-6 whitespace-nowrap text-[10px] text-muted-foreground">
-                      {i === 0 ? '今天' : label}
+                      {i === 0 ? 'Hôm nay' : label}
                     </span>
                   </div>
                 );

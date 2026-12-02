@@ -16,10 +16,10 @@ import RichStemEditor from './RichStemEditor';
 import type { BankMeta } from './QuestionFilters';
 
 const MAX_IMAGES = 4;
-/** 题库下拉里「新建题库」的哨兵值，不会被当成真实题库名保存 */
+/** Giá trị đánh dấu «Tạo bộ đề mới» trong danh sách chọn bộ đề, không lưu làm tên bộ đề thật */
 const NEW_BANK = '__new_bank__';
 
-/** 新增 / 编辑题目。支持富文本格式、公式与本地图片上传 / 剪贴板截图粘贴。 */
+/** Thêm / Sửa câu hỏi. Hỗ trợ định dạng văn bản, công thức và tải ảnh từ máy / dán ảnh chụp từ clipboard. */
 export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: {
   initial: any;
   meta: BankMeta;
@@ -35,7 +35,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
       : (initial.opts || []).map(() => ''),
   }));
   const [uploading, setUploading] = useState(false);
-  // 题库名默认从已有题库里选；只有主动点「新建题库…」才切成手输
+  // Mặc định chọn từ các bộ đề có sẵn; chỉ chuyển sang nhập tay khi nhấn «Tạo bộ đề mới…»
   const [manualBank, setManualBank] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const bankOptions = Array.from(new Set([...(meta.banks || []), form.bank].filter(Boolean))) as string[];
@@ -45,7 +45,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ['bank'] });
       client.invalidateQueries({ queryKey: ['bank-meta'] });
-      onSaved('题目已保存');
+      onSaved('Đã lưu câu hỏi');
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -58,11 +58,11 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
     const current: string[] = form.images || [];
     const room = MAX_IMAGES - current.length;
     if (room <= 0) {
-      toast.info(`每道题最多支持 ${MAX_IMAGES} 张配图`);
+      toast.info(`Mỗi câu hỏi hỗ trợ tối đa ${MAX_IMAGES} ảnh minh họa`);
       return;
     }
     if (files.length > room) {
-      toast.info(`最多支持 ${MAX_IMAGES} 张配图，本次仅添加前 ${room} 张`);
+      toast.info(`Hỗ trợ tối đa ${MAX_IMAGES} ảnh minh họa, lần này chỉ thêm ${room} ảnh đầu tiên`);
     }
     const batch = files.slice(0, room);
     setUploading(true);
@@ -75,9 +75,9 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
         const next = [...(f.images || []), ...added].slice(0, MAX_IMAGES);
         return { ...f, images: next, image: next[0] || '' };
       });
-      toast.success(`已添加 ${added.length} 张配图`);
+      toast.success(`Đã thêm ${added.length} ảnh minh họa`);
     } catch (e: any) {
-      toast.error(e?.message || '配图处理失败');
+      toast.error(e?.message || 'Xử lý ảnh minh họa thất bại');
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -107,9 +107,9 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
         next[index] = dataUrl;
         return { ...f, optionImages: next };
       });
-      toast.success(`已添加选项 ${String.fromCharCode(65 + index)} 配图`);
+      toast.success(`Đã thêm ảnh cho lựa chọn ${String.fromCharCode(65 + index)}`);
     } catch (e: any) {
-      toast.error(e?.message || '选项配图处理失败');
+      toast.error(e?.message || 'Xử lý ảnh lựa chọn thất bại');
     } finally {
       setUploading(false);
     }
@@ -133,7 +133,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
       tip: f.tip,
       subject: f.subject.trim(),
       level: f.level.trim(),
-      bank: f.bank.trim() || '默认题库',
+      bank: f.bank.trim() || 'Bộ đề mặc định',
       image: images[0] || '',
       images,
       audio: f.audio.trim(),
@@ -141,9 +141,9 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
       language: f.language,
     };
     if (f.enabled === false) q.enabled = false;
-    if (!q.q) return toast.error('请填写题干');
-    if (q.listen && q.audio) return toast.error('听力文本和音频地址只能二选一');
-    if (q.listen.length > 1000) return toast.error('听力文本不能超过 1000 字');
+    if (!q.q) return toast.error('Vui lòng nhập đề bài');
+    if (q.listen && q.audio) return toast.error('Chỉ được chọn một trong hai: văn bản nghe hoặc đường dẫn âm thanh');
+    if (q.listen.length > 1000) return toast.error('Văn bản nghe không được vượt quá 1000 ký tự');
     if (q.listen) {
       q.listenTimes = Math.min(5, Math.max(1, Number(f.listenTimes) || 5));
       q.listenRequired = !!f.listenRequired;
@@ -156,17 +156,17 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
       q.rubric = f.rubric;
     } else if (f.type === 'text') {
       q.answers = f.accepted.split('\n').map((s: string) => s.trim()).filter(Boolean);
-      if (!q.answers.length) return toast.error('请填写至少一个可接受答案');
+      if (!q.answers.length) return toast.error('Vui lòng nhập ít nhất một đáp án chấp nhận');
     } else {
-      q.a = f.type === 'boolean' ? ['正确', '错误'] : f.opts.map((o: string) => o.trim());
+      q.a = f.type === 'boolean' ? ['Đúng', 'Sai'] : f.opts.map((o: string) => o.trim());
       const optImgs: string[] = f.type === 'boolean' ? [] : q.a.map((_: string, i: number) => String((f.optionImages || [])[i] || '').trim());
       if (f.type !== 'boolean' && q.a.some((o: string, i: number) => !o && !optImgs[i])) {
-        return toast.error('选项文字和配图不能同时为空，多余的选项请删除');
+        return toast.error('Chữ và ảnh của lựa chọn không được cùng trống, hãy xóa lựa chọn thừa');
       }
-      if (q.a.length < 2) return toast.error('至少需要两个选项');
+      if (q.a.length < 2) return toast.error('Cần ít nhất hai lựa chọn');
       if (optImgs.some(Boolean)) q.optionImages = optImgs;
       const correct = f.correct.filter((i: number) => i < q.a.length);
-      if (!correct.length) return toast.error('请点击选项左侧的圆圈标记正确答案');
+      if (!correct.length) return toast.error('Vui lòng nhấn vòng tròn bên trái lựa chọn để đánh dấu đáp án đúng');
       if (f.type === 'multiple') q.correctIndices = [...correct].sort((a, b) => a - b);
       else q.k = correct[0];
     }
@@ -179,14 +179,14 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
     <Dialog open onOpenChange={open => { if (!open) onClose(); }}>
       <DialogContent className="grid max-h-[90dvh] w-[calc(100%-1.5rem)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="border-b px-5 py-4">
-          <DialogTitle>{form.id ? '编辑题目' : '新增题目'}</DialogTitle>
-          <DialogDescription>支持富文本排版、$...$ 数学公式，以及本地上传或 Ctrl+V 粘贴截图配图。</DialogDescription>
+          <DialogTitle>{form.id ? 'Sửa câu hỏi' : 'Thêm câu hỏi'}</DialogTitle>
+          <DialogDescription>Hỗ trợ định dạng văn bản, công thức toán $...$, tải ảnh lên hoặc nhấn Ctrl+V để dán ảnh chụp màn hình.</DialogDescription>
         </DialogHeader>
         <div className="min-h-0 overflow-y-auto px-5 py-4">
           <FieldGroup className="gap-4">
-            <Field label="题型">
+            <Field label="Loại câu hỏi">
               <ChoiceSelect
-                label="题型"
+                label="Loại câu hỏi"
                 value={form.type}
                 onChange={v => {
                   field('type', v);
@@ -198,13 +198,13 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
 
             <UiField>
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium">题干</label>
-                <span className="text-xs text-muted-foreground">可直接粘贴截图（Ctrl+V）</span>
+                <label className="text-sm font-medium">Đề bài</label>
+                <span className="text-xs text-muted-foreground">Có thể dán ảnh trực tiếp (Ctrl+V)</span>
               </div>
               <RichStemEditor
                 value={form.q}
                 onChange={v => field('q', v)}
-                placeholder="请输入题目，支持加粗/斜体/下划线/高亮、$公式$，可直接粘贴截图"
+                placeholder="Nhập câu hỏi, hỗ trợ in đậm/nghiêng/gạch chân/tô sáng, $công thức$, có thể dán ảnh chụp màn hình trực tiếp"
                 rows={4}
                 images={images}
                 canAddImage={images.length < MAX_IMAGES && !uploading}
@@ -237,40 +237,40 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
             )}
 
             {form.type === 'text' && (
-              <Field label="可接受答案，每行一个">
+              <Field label="Đáp án chấp nhận, mỗi dòng một đáp án">
                 <Textarea rows={3} value={form.accepted} onChange={e => field('accepted', e.target.value)} />
               </Field>
             )}
             {form.type === 'subjective' && (
               <>
-                <Field label="参考答案">
+                <Field label="Đáp án tham khảo">
                   <Textarea rows={3} value={form.modelAnswer} onChange={e => field('modelAnswer', e.target.value)} />
                 </Field>
-                <Field label="评分标准">
+                <Field label="Tiêu chí chấm điểm">
                   <Textarea rows={2} value={form.rubric} onChange={e => field('rubric', e.target.value)} />
                 </Field>
               </>
             )}
 
             <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="科目">
-                <Input list="bank-subjects" value={form.subject} onChange={e => field('subject', e.target.value)} placeholder="例如 数学" />
+              <Field label="Môn học">
+                <Input list="bank-subjects" value={form.subject} onChange={e => field('subject', e.target.value)} placeholder="Ví dụ: Toán" />
                 <datalist id="bank-subjects">{meta.subjects.map(v => <option key={v} value={v} />)}</datalist>
               </Field>
-              <Field label="年级">
-                <Input list="bank-levels" value={form.level} onChange={e => field('level', e.target.value)} placeholder="例如 五年级" />
+              <Field label="Lớp">
+                <Input list="bank-levels" value={form.level} onChange={e => field('level', e.target.value)} placeholder="Ví dụ: Lớp 5" />
                 <datalist id="bank-levels">{meta.levels.map(v => <option key={v} value={v} />)}</datalist>
               </Field>
             </FieldGroup>
 
             <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="题库名称">
+              <Field label="Tên bộ đề">
                 {manualBank ? (
                   <div className="flex items-center gap-2">
                     <Input
                       value={form.bank}
                       onChange={e => field('bank', e.target.value)}
-                      placeholder="新题库名称（1–64 字）"
+                      placeholder="Tên bộ đề mới (1–64 ký tự)"
                       autoFocus
                     />
                     <Button
@@ -280,14 +280,14 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                       className="shrink-0"
                       onClick={() => {
                         setManualBank(false);
-                        if (!String(form.bank || '').trim()) field('bank', meta.banks[0] || '默认题库');
+                        if (!String(form.bank || '').trim()) field('bank', meta.banks[0] || 'Bộ đề mặc định');
                       }}
                     >
-                      选择已有
+                      Chọn có sẵn
                     </Button>
                   </div>
                 ) : (
-                  /* 用下拉而不是 datalist：datalist 会按当前值过滤，预填「默认题库」时其它题库会被藏起来 */
+                  /* Dùng dropdown thay vì datalist để không bị lọc mất các bộ đề khác */
                   <Select
                     value={form.bank || undefined}
                     onValueChange={value => {
@@ -299,8 +299,8 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                       field('bank', value);
                     }}
                   >
-                    <SelectTrigger className="w-full" aria-label="题库名称">
-                      <SelectValue placeholder="选择题库" />
+                    <SelectTrigger className="w-full" aria-label="Tên bộ đề">
+                      <SelectValue placeholder="Chọn bộ đề" />
                     </SelectTrigger>
                     <SelectContent>
                       {bankOptions.map(bank => (
@@ -308,53 +308,53 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                           {bank}
                         </SelectItem>
                       ))}
-                      <SelectItem value={NEW_BANK}>＋ 新建题库…</SelectItem>
+                      <SelectItem value={NEW_BANK}>＋ Tạo bộ đề mới…</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
               </Field>
-              <Field label="音频地址（可选）">
+              <Field label="Đường dẫn âm thanh (tùy chọn)">
                 <Input value={form.audio} onChange={e => field('audio', e.target.value)} placeholder="https://" />
               </Field>
             </FieldGroup>
 
-            {/* 听力题：这段文字只交给朗读，屏幕上不显示，所以听力和文字可以脱钩，不需要音频文件 */}
+            {/* Câu hỏi nghe: đoạn văn bản này chỉ dùng để đọc to, không hiển thị lên màn hình */}
             <FieldGroup className="gap-4 rounded-lg border p-4">
-              <Field label="听力文本（可选，只朗读不显示）">
+              <Field label="Văn bản nghe (tùy chọn, chỉ đọc không hiển thị)">
                 <Textarea
                   rows={2}
                   value={form.listen || ''}
                   onChange={e => field('listen', e.target.value)}
-                  placeholder="例如 The school bus leaves at a quarter past seven."
+                  placeholder="Ví dụ: The school bus leaves at a quarter past seven."
                 />
               </Field>
               <FieldDescription>
-                填了听力文本就不要再填音频地址（两者只能二选一）。播放时用设备朗读这段文字，屏幕上看不到它——题干照常写「听录音，选出正确答案。」，选项照常写答案候选。英语听力题记得把上面的「朗读 / 语音作答语言」选成英语。
+                Nếu đã nhập văn bản nghe thì không nhập đường dẫn âm thanh (chỉ chọn một). Khi phát, thiết bị sẽ đọc đoạn văn bản này và không hiện lên màn hình — đề bài vẫn ghi «Nghe và chọn đáp án đúng.», các lựa chọn vẫn ghi như bình thường. Câu hỏi nghe tiếng Anh nhớ chọn «Ngôn ngữ đọc / trả lời giọng nói» là Tiếng Anh.
               </FieldDescription>
               {form.listen ? (
                 <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <Field label="允许播放次数">
+                  <Field label="Số lần được phát">
                     <ChoiceSelect
-                      label="允许播放次数"
+                      label="Số lần được phát"
                       value={String(form.listenTimes || '5')}
                       onChange={v => field('listenTimes', v)}
-                      options={[['1', '1 次'], ['2', '2 次'], ['3', '3 次'], ['4', '4 次'], ['5', '5 次（默认）']]}
+                      options={[['1', '1 lần'], ['2', '2 lần'], ['3', '3 lần'], ['4', '4 lần'], ['5', '5 lần (mặc định)']]}
                     />
                   </Field>
-                  <Field label="作答前必须播放">
+                  <Field label="Bắt buộc nghe trước khi trả lời">
                     <ChoiceSelect
-                      label="作答前必须播放"
+                      label="Bắt buộc nghe trước khi trả lời"
                       value={form.listenRequired ? 'yes' : 'no'}
                       onChange={v => field('listenRequired', v === 'yes')}
-                      options={[['no', '不限制'], ['yes', '必须听过才能提交']]}
+                      options={[['no', 'Không giới hạn'], ['yes', 'Phải nghe xong mới được nộp']]}
                     />
                   </Field>
-                  <Field label="单题语速">
+                  <Field label="Tốc độ đọc riêng câu này">
                     <ChoiceSelect
-                      label="单题语速"
+                      label="Tốc độ đọc riêng câu này"
                       value={String(form.listenRate ?? '') || 'default'}
                       onChange={v => field('listenRate', v === 'default' ? '' : v)}
-                      options={[['default', '跟随朗读设置'], ['0.8', '0.8× 慢'], ['0.9', '0.9×'], ['1', '1× 正常'], ['1.1', '1.1×'], ['1.2', '1.2× 快']]}
+                      options={[['default', 'Theo cài đặt đọc'], ['0.8', '0.8× Chậm'], ['0.9', '0.9×'], ['1', '1× Bình thường'], ['1.1', '1.1×'], ['1.2', '1.2× Nhanh']]}
                     />
                   </Field>
                 </FieldGroup>
@@ -362,17 +362,17 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
             </FieldGroup>
 
             <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="朗读 / 语音作答语言">
+              <Field label="Ngôn ngữ đọc / trả lời giọng nói">
                 <ChoiceSelect
-                  label="朗读 / 语音作答语言"
+                  label="Ngôn ngữ đọc / trả lời giọng nói"
                   value={form.language || 'system'}
                   onChange={v => field('language', v === 'system' ? '' : v)}
-                  options={[['zh-CN', '中文'], ['zh-HK', '粤语（香港）'], ['zh-TW', '台湾国语'], ['en-US', '英语（美式）'], ['en-GB', '英语（英式）'], ['system', '跟随设备系统语言']]}
+                  options={[['zh-CN', 'Tiếng Trung'], ['zh-HK', 'Tiếng Quảng Đông (Hồng Kông)'], ['zh-TW', 'Tiếng Quan Thoại (Đài Loan)'], ['en-US', 'Tiếng Anh (Mỹ)'], ['en-GB', 'Tiếng Anh (Anh)'], ['system', 'Theo ngôn ngữ hệ thống']]}
                 />
               </Field>
-              <Field label="星级难度">
+              <Field label="Mức độ khó (sao)">
                 <ChoiceSelect
-                  label="星级难度"
+                  label="Mức độ khó (sao)"
                   value={String(form.difficulty)}
                   onChange={v => field('difficulty', Number(v))}
                   options={[1, 2, 3, 4, 5].map(s => [String(s), '★'.repeat(s)])}
@@ -381,20 +381,20 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
             </FieldGroup>
 
             <UiField>
-              <label className="text-sm font-medium">解析（支持富文本与公式）</label>
+              <label className="text-sm font-medium">Giải thích (hỗ trợ văn bản đa dạng & công thức)</label>
               <RichStemEditor
                 value={form.tip}
                 onChange={v => field('tip', v)}
-                placeholder="可选，答对或答错后展示给孩子"
+                placeholder="Tùy chọn, hiển thị cho trẻ sau khi trả lời đúng hoặc sai"
                 rows={2}
               />
             </UiField>
           </FieldGroup>
         </div>
         <DialogFooter className="border-t px-5 py-3">
-          <Button variant="outline" onClick={onClose}>取消</Button>
+          <Button variant="outline" onClick={onClose}>Hủy</Button>
           <Button disabled={save.isPending || uploading} onClick={submit}>
-            {save.isPending ? '保存中…' : '保存题目'}
+            {save.isPending ? 'Đang lưu…' : 'Lưu câu hỏi'}
           </Button>
         </DialogFooter>
       </DialogContent>

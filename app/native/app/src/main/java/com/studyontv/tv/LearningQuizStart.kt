@@ -14,7 +14,7 @@ internal fun planFlashcardRateImpl(
     val q = quality.coerceIn(1, 5)
     val correct = q >= 3
     if (roundId.isNotEmpty()) {
-        require(round != null && round.optString("id") == roundId) { "任务已更新，请重新加载" }
+        require(round != null && round.optString("id") == roundId) { "Nhiệm vụ đã được cập nhật, vui lòng tải lại" }
     }
     if (round == null) {
         return LearningEngine.Companion.FlashcardRatePlan(q, correct, alreadyRated = false, finished = false, emptyList(), emptyList(), 0)
@@ -28,7 +28,7 @@ internal fun planFlashcardRateImpl(
         }
     }
     if (deckIds.isNotEmpty()) {
-        require(qid in deckIds) { "该题目不在当前闪卡轮次中" }
+        require(qid in deckIds) { "Câu hỏi này không nằm trong lượt thẻ ghi nhớ hiện tại" }
     }
     val ratedArr = round.optJSONArray("ratedIds") ?: JSONArray()
     val ratedSet = LinkedHashSet<String>()
@@ -59,7 +59,7 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
     val requestedSubject = options.optString("subject").trim()
     val requestedBank = options.optString("bank").trim()
     val focus = options.optString("focus").trim()
-    require(focus in listOf("", "due", "wrong", "memorize", "quiz")) { "未知学习模式" }
+    require(focus in listOf("", "due", "wrong", "memorize", "quiz")) { "Chế độ học không xác định" }
     val explicitStudy = options.optBoolean("forceStart", false) || focus.isNotEmpty() ||
         requestedSubject.isNotEmpty() || requestedBank.isNotEmpty() || options.has("memorizeFirst")
     val wantMemorizeFirst = when {
@@ -141,13 +141,13 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
                 val hasScopeFilters = subjects.isNotEmpty() || allowedLevels.isNotEmpty() || banks.isNotEmpty() || gradeSubjects.isNotEmpty()
                 val anyTagged = hasScopeFilters && store.distinctLevels().isNotEmpty()
                 throw IllegalArgumentException(
-                    if (anyTagged) "当前勾选的题库、科目和年级组合下没有启用题目，请检查学习计划的题库与年级勾选，或确认题目未暂停"
-                    else "请先为启用题目标注年级，或关闭孩子选择年级"
+                    if (anyTagged) "Tổ hợp bộ đề, môn học và khối lớp đang chọn hiện không có câu hỏi nào đang bật, vui lòng kiểm tra lại lựa chọn bộ đề và khối lớp trong kế hoạch học tập hoặc xác nhận câu hỏi chưa bị tạm dừng"
+                    else "Vui lòng gắn thẻ khối lớp cho các câu hỏi đang bật trước, hoặc tắt tùy chọn trẻ tự chọn khối lớp"
                 )
             }
             if (requestedLevel == null && choices.size > 1) return JSONObject().put("chooseLevel", JSONArray(choices)).put("status", st)
             selectedLevel = requestedLevel ?: choices.single()
-            require(selectedLevel in choices) { "请选择家长允许的年级" }
+            require(selectedLevel in choices) { "Vui lòng chọn khối lớp được phụ huynh cho phép" }
         }
 
         if (focus == "wrong") {
@@ -187,8 +187,8 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
             }
             require(deck.length() > 0) {
                 if (subjects.isNotEmpty() || allowedLevels.isNotEmpty() || banks.isNotEmpty() || gradeSubjects.isNotEmpty())
-                    "当前答题范围没有题目，请检查题库的科目 / 年级或调整答题范围"
-                else "题库为空，请由家长添加题目"
+                    "Phạm vi làm bài hiện tại không có câu hỏi nào, vui lòng kiểm tra môn học / khối lớp của bộ đề hoặc điều chỉnh phạm vi"
+                else "Bộ đề trống, vui lòng nhờ phụ huynh thêm câu hỏi"
             }
             round.put("target", deck.length())
                 .put("studyPhase", "memorize")
@@ -210,7 +210,7 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
 /** 「先背再测」背诵完毕后切入闭卷小测阶段（纯闪卡模式下也可直接结束本组背诵）。 */
 internal fun LearningEngine.memorizedImpl(roundId: String): JSONObject {
     val round = active() ?: return JSONObject().put("error", "round_missing")
-    if (roundId.isNotEmpty()) require(round.optString("id") == roundId) { "任务已更新，请重新加载" }
+    if (roundId.isNotEmpty()) require(round.optString("id") == roundId) { "Nhiệm vụ đã được cập nhật, vui lòng tải lại" }
     if (round.optString("focus") == "memorize") {
         val deckLen = round.optJSONArray("studyDeck")?.length() ?: 0
         val correctLen = round.optJSONArray("ratedCorrectIds")?.length() ?: deckLen
@@ -230,7 +230,7 @@ internal fun LearningEngine.memorizedImpl(roundId: String): JSONObject {
 
 /** Anki 风格闪卡自评：1=重来(10分钟)、3=困难、4=良好、5=简单。 */
 internal fun LearningEngine.rateFlashcardImpl(roundId: String, qid: String, quality: Int): JSONObject {
-    require(qid.isNotBlank() && store.questionExists(qid)) { "题目不存在" }
+    require(qid.isNotBlank() && store.questionExists(qid)) { "Câu hỏi không tồn tại" }
     val round = active()
     val plan = LearningEngine.planFlashcardRate(round, roundId, qid, quality)
     if (plan.alreadyRated) {
@@ -282,7 +282,7 @@ internal fun LearningEngine.rateFlashcardImpl(roundId: String, qid: String, qual
 
 internal fun LearningEngine.videoProgressImpl(id: String, playing: Boolean): JSONObject {
     val state = status()
-    require(state.optString("reason") !in listOf("locked", "rest", "schedule", "quota", "rounds", "feedback")) { "当前暂不可进行视频学习" }
+    require(state.optString("reason") !in listOf("locked", "rest", "schedule", "quota", "rounds", "feedback")) { "Hiện tạm thời không thể học qua video" }
     return videos.progress(id, playing)
 }
 

@@ -27,7 +27,7 @@ function formatLastAt(ts?: number): string {
   if (!ts) return '—';
   const date = new Date(ts);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('zh-CN', {
+  return date.toLocaleString('vi-VN', {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -67,12 +67,12 @@ export default function WrongQuestionCard({
             className="mt-1 shrink-0"
             checked={checked}
             onCheckedChange={() => onToggle(item.id)}
-            aria-label={`选择错题 ${item.id}`}
+            aria-label={`Chọn câu sai ${item.id}`}
           />
           <div className="min-w-0 flex-1 space-y-2.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline" className="text-[11px]">
-                {labels[item.type] || item.type || '题目'}
+                {labels[item.type] || item.type || 'Câu hỏi'}
               </Badge>
               {item.subject && (
                 <Badge variant="secondary" className="text-[11px]">
@@ -84,7 +84,7 @@ export default function WrongQuestionCard({
                   {item.level}
                 </Badge>
               )}
-              {item.bank && item.bank !== '默认题库' && (
+              {item.bank && item.bank !== 'Bộ đề mặc định' && (
                 <Badge variant="outline" className="text-[11px] text-muted-foreground">
                   {item.bank}
                 </Badge>
@@ -92,26 +92,26 @@ export default function WrongQuestionCard({
               {inQueue && (
                 <Badge className="bg-primary/15 text-primary hover:bg-primary/20 text-[11px]">
                   <Sparkles className="me-1 size-3" />
-                  已在加练池
+                  Đã có trong danh sách luyện thêm
                 </Badge>
               )}
               <span className="ms-auto flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1 font-medium text-rose-600 dark:text-rose-400">
                   <Flame className="size-3.5" />
-                  错 {item.wrongCount} 次
+                  Sai {item.wrongCount} lần
                 </span>
-                <span>共答 {item.answered} 次</span>
-                <span className="hidden sm:inline">上次：{formatLastAt(item.lastAt)}</span>
+                <span>Đã làm {item.answered} lần</span>
+                <span className="hidden sm:inline">Lần trước: {formatLastAt(item.lastAt)}</span>
               </span>
             </div>
 
             <MathText
-              text={item.q || '（无题干）'}
+              text={item.q || '(Không có đề bài)'}
               className="text-sm font-medium leading-relaxed text-foreground break-words"
             />
 
             <div className="text-[11px] text-muted-foreground sm:hidden">
-              上次作答：{formatLastAt(item.lastAt)}
+              Làm gần nhất: {formatLastAt(item.lastAt)}
             </div>
 
             <Collapsible>
@@ -121,7 +121,7 @@ export default function WrongQuestionCard({
                   className="group inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-                  查看答案与解析
+                  Xem đáp án và giải thích
                 </CollapsibleTrigger>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Button
@@ -133,7 +133,7 @@ export default function WrongQuestionCard({
                     onClick={() => onAddExtra(item.id)}
                   >
                     <PlusCircle className="size-3.5" />
-                    {inQueue ? '已在加练池' : '加入加练池'}
+                    {inQueue ? 'Đã trong luyện thêm' : 'Thêm vào luyện thêm'}
                   </Button>
                   <Button
                     type="button"
@@ -144,7 +144,7 @@ export default function WrongQuestionCard({
                     onClick={() => onMarkMastered(item.id)}
                   >
                     <CheckCircle2 className="size-3.5" />
-                    标为已掌握
+                    Đánh dấu đã nắm vững
                   </Button>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export default function WrongQuestionCard({
               <CollapsibleContent className="mt-3 space-y-2 rounded-lg border border-border/60 bg-muted/35 p-3 text-xs">
                 {Array.isArray(item.options) && item.options.length > 0 && (
                   <div className="space-y-1">
-                    <div className="font-medium text-muted-foreground">选项</div>
+                    <div className="font-medium text-muted-foreground">Lựa chọn</div>
                     <div className="grid gap-1 sm:grid-cols-2">
                       {item.options.map((opt, idx) => (
                         <div key={idx} className="flex items-start gap-1.5">
@@ -166,15 +166,15 @@ export default function WrongQuestionCard({
                   </div>
                 )}
                 <div className="space-y-1">
-                  <div className="font-medium text-emerald-700 dark:text-emerald-400">参考答案</div>
+                  <div className="font-medium text-emerald-700 dark:text-emerald-400">Đáp án tham khảo</div>
                   <MathText
-                    text={item.answer || '暂无参考答案'}
+                    text={item.answer || 'Chưa có đáp án tham khảo'}
                     className="leading-relaxed text-foreground break-words"
                   />
                 </div>
                 {item.explain && (
                   <div className="space-y-1 border-t border-border/50 pt-2">
-                    <div className="font-medium text-muted-foreground">解析</div>
+                    <div className="font-medium text-muted-foreground">Giải thích</div>
                     <MathText
                       text={item.explain}
                       className="leading-relaxed text-muted-foreground break-words"

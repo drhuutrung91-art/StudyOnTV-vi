@@ -112,9 +112,9 @@ internal class DeviceConsoleViews(
             isSingleLine = true
         })
         topBar.addView(titleCol)
-        topBar.addView(ParentUi.secondaryButton(activity, p, "刷新") { callbacks.onReload() })
+        topBar.addView(ParentUi.secondaryButton(activity, p, "Làm mới") { callbacks.onReload() })
         topBar.addView(ParentUi.spacer(activity, 1, 6))
-        topBar.addView(ParentUi.secondaryButton(activity, p, "复制网址") { callbacks.onCopyUrl() })
+        topBar.addView(ParentUi.secondaryButton(activity, p, "Sao chép URL") { callbacks.onCopyUrl() })
         return topBar
     }
 
@@ -132,27 +132,27 @@ internal class DeviceConsoleViews(
             )
         }
         overlay.addView(TextView(activity).apply {
-            text = "连不上「$deviceName」"
+            text = "Không thể kết nối tới «$deviceName»"
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(p.textPrimary)
             gravity = Gravity.CENTER
         })
         offlineDescView = TextView(activity).apply {
-            text = "请确认设备已打开「题了个题」且网络畅通"
+            text = "Vui lòng xác nhận thiết bị đã mở «Học Trước Xem Sau» và mạng thông suốt"
             textSize = 13.5f
             setTextColor(p.textSecondary)
             gravity = Gravity.CENTER
             setPadding(0, dp(10), 0, dp(18))
         }
         overlay.addView(offlineDescView)
-        overlay.addView(ParentUi.primaryButton(activity, p, "重试") { callbacks.onReconnect() })
+        overlay.addView(ParentUi.primaryButton(activity, p, "Thử lại") { callbacks.onReconnect() })
         overlay.addView(ParentUi.spacer(activity, 10))
-        overlay.addView(ParentUi.tintedButton(activity, p.accentSoft, p.accentText, "修复权限") {
+        overlay.addView(ParentUi.tintedButton(activity, p.accentSoft, p.accentText, "Sửa quyền") {
             callbacks.onOpenAdbFix()
         })
         overlay.addView(ParentUi.spacer(activity, 10))
-        overlay.addView(ParentUi.secondaryButton(activity, p, "返回") { callbacks.onBack() })
+        overlay.addView(ParentUi.secondaryButton(activity, p, "Quay lại") { callbacks.onBack() })
         return overlay
     }
 
@@ -173,7 +173,7 @@ internal class DeviceConsoleViews(
 
     fun showOffline(reason: String) {
         val suffix = if (reason.isNotBlank()) "\n$reason" else ""
-        offlineDescView.text = "请确认设备已打开「题了个题」且网络畅通$suffix"
+        offlineDescView.text = "Vui lòng xác nhận thiết bị đã mở «Học Trước Xem Sau» và mạng thông suốt$suffix"
         offlineOverlay.visibility = View.VISIBLE
     }
 }

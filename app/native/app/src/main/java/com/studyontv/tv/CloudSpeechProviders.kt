@@ -36,7 +36,7 @@ internal object CloudSpeechProviders {
     }
 
     fun requireCloudHttpAllowed(what: String, localOnly: Boolean = LocalOnlyGuard.enabled) {
-        if (localOnly) throw IllegalStateException("仅本地隐私版（EU Local-Only）已禁用云端$what")
+        if (localOnly) throw IllegalStateException("Phiên bản riêng tư cục bộ (EU Local-Only) đã tắt $what đám mây")
     }
 
     fun openCloudConnection(url: String, what: String, localOnly: Boolean = LocalOnlyGuard.enabled): HttpURLConnection {
@@ -48,10 +48,10 @@ internal object CloudSpeechProviders {
 
     private fun deepseekBytes(config: JSONObject, text: String): ByteArray {
         val key = SpeechReader.deepseekKey(config)
-        require(key.isNotEmpty()) { "还没填 DeepSeek API Key" }
+        require(key.isNotEmpty()) { "Vui lòng nhập DeepSeek API Key trước" }
         val voice = config.optString("deepseekVoice").trim().takeIf { it in SpeechReader.DEEPSEEK_VOICES } ?: "stella"
         val body = JSONObject().put("text", text).put("voice_id", voice).put("format", "wav").toString()
-        return postBytes("https://api.deepseek.com/v1/tools/tts", key, body, "语音合成")
+        return postBytes("https://api.deepseek.com/v1/tools/tts", key, body, "tổng hợp giọng nói")
     }
 
     private fun postBytes(url: String, key: String, body: String, what: String): ByteArray {
@@ -76,9 +76,9 @@ internal object CloudSpeechProviders {
                 while (true) {
                     val size = input.read(buffer); if (size < 0) break
                     out.write(buffer, 0, size)
-                    require(out.size() <= 4_000_000) { "DeepSeek $what 返回的数据过大" }
+                    require(out.size() <= 4_000_000) { "Dữ liệu $what DeepSeek trả về quá lớn" }
                 }
-                out.toByteArray().also { require(it.size > 44) { "DeepSeek $what 返回的数据是空的" } }
+                out.toByteArray().also { require(it.size > 44) { "Dữ liệu $what DeepSeek trả về bị trống" } }
             }
         } finally { connection.disconnect() }
     }
@@ -93,35 +93,35 @@ internal object CloudSpeechProviders {
         val lower = parsed.lowercase(Locale.US)
         val friendly = when {
             code == 402 || lower.contains("insufficient balance") || lower.contains("insufficient_quota") || lower.contains("quota") ->
-                "DeepSeek 账户余额不足，请先到 DeepSeek 开放平台充值"
+                "Tài khoản DeepSeek không đủ số dư, vui lòng nạp tiền trên nền tảng mở DeepSeek trước"
             code == 401 || code == 403 || lower.contains("invalid_api_key") || lower.contains("authentication") ->
-                "DeepSeek API Key 无效或无权限（需使用 DeepSeek 官方 Key）"
+                "API Key DeepSeek không hợp lệ hoặc không có quyền (cần dùng Key chính thức của DeepSeek)"
             code == 404 ->
-                "当前接口不支持 DeepSeek $what（需使用官方 API Key，不支持第三方中转站）"
+                "Giao diện hiện tại không hỗ trợ DeepSeek $what (HTTP 404; cần dùng API Key chính thức, không hỗ trợ trang trung gian bên thứ ba)"
             code == 413 ->
-                "内容过长，超出 DeepSeek $what 单次限制"
+                "Nội dung quá dài, vượt quá giới hạn một lần của DeepSeek $what"
             code == 429 || lower.contains("rate limit") || lower.contains("too many requests") ->
-                "DeepSeek 请求过于频繁，请稍后再试"
+                "Yêu cầu DeepSeek quá thường xuyên, vui lòng thử lại sau"
             code in listOf(500, 502, 503, 504) || lower.contains("overloaded") || lower.contains("unavailable") ->
-                "DeepSeek 服务暂时繁忙，请稍后再试"
+                "Dịch vụ DeepSeek tạm thời bận, vui lòng thử lại sau"
             else -> null
         }
         if (friendly != null) return friendly
-        val extra = parsed.take(120).let { if (it.isNotEmpty()) "：$it" else "" }
-        return "DeepSeek $what 失败（HTTP $code）$extra"
+        val extra = parsed.take(120).let { if (it.isNotEmpty()) ": $it" else "" }
+        return "DeepSeek $what thất bại (HTTP $code)$extra"
     }
 
     /** DeepSeek 语音识别：上传 16 位 PCM WAV（≤8 MiB），阻塞调用需在后台线程执行。 */
     fun transcribe(key: String, wav: ByteArray): String {
-        requireCloudHttpAllowed("语音识别")
-        require(key.isNotEmpty()) { "还没填 DeepSeek API Key" }
-        require(wav.size > 44) { "没有录到声音" }
-        require(wav.size <= 8 * 1024 * 1024) { "录音太长，请分段说" }
+        requireCloudHttpAllowed("nhận dạng giọng nói")
+        require(key.isNotEmpty()) { "Vui lòng nhập DeepSeek API Key trước" }
+        require(wav.size > 44) { "Chưa thu được âm thanh" }
+        require(wav.size <= 8 * 1024 * 1024) { "Bản ghi âm quá dài, vui lòng nói thành từng đoạn" }
         val boundary = "----sotv" + UUID.randomUUID().toString().replace("-", "")
         val head = ("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"answer.wav\"\r\n" +
             "Content-Type: audio/wav\r\n\r\n").toByteArray(Charsets.UTF_8)
         val tail = "\r\n--$boundary--\r\n".toByteArray(Charsets.UTF_8)
-        val connection = openCloudConnection("https://api.deepseek.com/v1/tools/asr", "语音识别")
+        val connection = openCloudConnection("https://api.deepseek.com/v1/tools/asr", "nhận dạng giọng nói")
         try {
             connection.requestMethod = "POST"
             connection.connectTimeout = 8000
@@ -135,8 +135,8 @@ internal object CloudSpeechProviders {
             val body = try {
                 (if (code in 200..299) connection.inputStream else connection.errorStream)?.use { String(it.readBytes(), Charsets.UTF_8) }.orEmpty()
             } catch (_: Exception) { "" }
-            if (code !in 200..299) throw IllegalStateException(formatDeepSeekError("语音识别", code, body))
-            return JSONObject(body).optString("text").trim().also { require(it.isNotEmpty()) { "没有听清，请再说一遍" } }
+            if (code !in 200..299) throw IllegalStateException(formatDeepSeekError("nhận dạng giọng nói", code, body))
+            return JSONObject(body).optString("text").trim().also { require(it.isNotEmpty()) { "Chưa nghe rõ, vui lòng nói lại" } }
         } finally { connection.disconnect() }
     }
 
@@ -255,7 +255,7 @@ internal object CloudSpeechProviders {
         }
         val bytes = synthesize()
         if (!isValidCachedAudio(mode, bytes)) {
-            throw IllegalStateException("云端朗读返回的不是音频：${bodySnippet(bytes)}")
+            throw IllegalStateException("Đọc giọng nói đám mây không trả về âm thanh: ${bodySnippet(bytes)}")
         }
         if (cacheKey.isNotEmpty() && bytes.size <= 512 * 1024) {
             synchronized(synthCache) { synthCache[cacheKey] = bytes }
@@ -284,7 +284,7 @@ internal object CloudSpeechProviders {
         } catch (_: Exception) { "" }
 
     private fun request(url: String, headers: Map<String, String> = emptyMap(), body: ByteArray? = null): ByteArray {
-        val connection = openCloudConnection(url, "语音合成")
+        val connection = openCloudConnection(url, "tổng hợp giọng nói")
         try {
             connection.connectTimeout = 5000; connection.readTimeout = 10000
             headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }

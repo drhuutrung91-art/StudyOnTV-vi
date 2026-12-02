@@ -12,7 +12,7 @@
     if (card.type === 'text' && Array.isArray(card.answers)) return card.answers.join(' / ');
     if (Array.isArray(card.a)) {
       if (card.type === 'multiple' && Array.isArray(card.correctIndices)) {
-        return card.correctIndices.map(function (i) { return app.formatOptionAnswer(card, i); }).join('　');
+        return card.correctIndices.map(function (i) { return app.formatOptionAnswer(card, i); }).join('   ');
       }
       if (typeof card.k === 'number') return app.formatOptionAnswer(card, card.k);
     }
@@ -34,9 +34,9 @@
     else $('qText').textContent = card.q;
     $('qIndex').textContent = idx + 1;
     $('qTotal').textContent = '/ ' + cards.length;
-    $('qMode').textContent = (round.focus === 'memorize' ? '闪卡背诵' : round.focus === 'wrong' ? '错题先背再测' : '先背再测') + ' · 背诵 ' + (idx + 1) + '/' + cards.length;
+    $('qMode').textContent = (round.focus === 'memorize' ? 'Thẻ ghi nhớ' : round.focus === 'wrong' ? 'Học câu sai trước khi thi' : 'Học trước rồi thi') + ' · Ghi nhớ ' + (idx + 1) + '/' + cards.length;
     $('qPool').textContent = '';
-    $('qDots').textContent = round.focus === 'memorize' ? '先回想答案，翻面后选择记忆程度' : '先记住答案与解析，背完马上小测';
+    $('qDots').textContent = round.focus === 'memorize' ? 'Nhớ lại đáp án trước, lật thẻ rồi chọn mức độ ghi nhớ' : 'Ghi nhớ đáp án và giải thích trước, xong sẽ làm bài kiểm tra nhỏ ngay';
     var qLength = app.speakable(card.q).length;
     $('qText').className = 'question' + (qLength > 120 ? ' longer' : qLength > 56 ? ' long' : '');
     app.renderMedia(card);
@@ -70,7 +70,7 @@
           var img = document.createElement('img');
           img.className = 'opt-image';
           img.src = optImg;
-          img.alt = '选项 ' + String.fromCharCode(65 + i);
+          img.alt = 'Đáp án ' + String.fromCharCode(65 + i);
           img.onload = function () { window.setTimeout(app.fitQuiz, 0); };
           body.appendChild(img);
         }
@@ -89,20 +89,20 @@
       var revealBtn = document.createElement('button');
       revealBtn.className = 'btn btn-primary focusable';
       revealBtn.setAttribute('data-action', 'reveal-card');
-      revealBtn.textContent = '看答案与解析 (OK)';
+      revealBtn.textContent = 'Xem đáp án & giải thích (OK)';
       frontRow.appendChild(revealBtn);
       if (idx > 0 && round.focus !== 'memorize') {
         var prevFront = document.createElement('button');
         prevFront.className = 'btn btn-ghost focusable';
         prevFront.setAttribute('data-action', 'prev-card');
-        prevFront.textContent = '上一张';
+        prevFront.textContent = 'Thẻ trước';
         frontRow.appendChild(prevFront);
       }
       if (app.isHubAvailable()) {
         var exitHubBtn = document.createElement('button');
         exitHubBtn.className = 'btn btn-ghost focusable';
         exitHubBtn.setAttribute('data-action', 'back-hub');
-        exitHubBtn.textContent = '返回学习中心';
+        exitHubBtn.textContent = 'Về trung tâm học tập';
         frontRow.appendChild(exitHubBtn);
       }
       options.appendChild(frontRow);
@@ -112,30 +112,30 @@
       options.appendChild(backBox);
       var ansLabel = document.createElement('div');
       ansLabel.className = 'study-back-label';
-      ansLabel.textContent = '正确答案';
+      ansLabel.textContent = 'Đáp án đúng';
       var ansBody = document.createElement('div');
       ansBody.className = 'study-back-answer';
       backBox.appendChild(ansLabel);
       backBox.appendChild(ansBody);
       var ansStr = formatCardAnswerFallback(card);
-      if (window.SOTV_RICH) window.SOTV_RICH(ansBody, ansStr || '请参考下方解析');
-      else ansBody.textContent = ansStr || '请参考下方解析';
+      if (window.SOTV_RICH) window.SOTV_RICH(ansBody, ansStr || 'Vui lòng xem giải thích bên dưới');
+      else ansBody.textContent = ansStr || 'Vui lòng xem giải thích bên dưới';
 
       if (card.tip && String(card.tip).trim()) {
         var tipBody = document.createElement('div');
         tipBody.className = 'study-back-tip';
         backBox.appendChild(tipBody);
-        if (window.SOTV_RICH) window.SOTV_RICH(tipBody, '重点解析：' + card.tip);
-        else tipBody.textContent = '重点解析：' + card.tip;
+        if (window.SOTV_RICH) window.SOTV_RICH(tipBody, 'Giải thích trọng tâm: ' + card.tip);
+        else tipBody.textContent = 'Giải thích trọng tâm: ' + card.tip;
       }
 
       if (round.focus === 'memorize') {
         var iv = card.intervals || {};
         var rates = [
-          { q: 1, cls: 'rate-again', title: '重来', sub: iv.again || '10分钟' },
-          { q: 3, cls: 'rate-hard', title: '困难', sub: iv.hard || '1天' },
-          { q: 4, cls: 'rate-good', title: '良好', sub: iv.good || '3天' },
-          { q: 5, cls: 'rate-easy', title: '简单', sub: iv.easy || '7天' }
+          { q: 1, cls: 'rate-again', title: 'Làm lại', sub: iv.again || '10 phút' },
+          { q: 3, cls: 'rate-hard', title: 'Khó', sub: iv.hard || '1 ngày' },
+          { q: 4, cls: 'rate-good', title: 'Tốt', sub: iv.good || '3 ngày' },
+          { q: 5, cls: 'rate-easy', title: 'Dễ', sub: iv.easy || '7 ngày' }
         ];
         var rateGrid = document.createElement('div');
         rateGrid.className = 'anki-rate-grid';
@@ -162,20 +162,20 @@
         var nextBtn = document.createElement('button');
         nextBtn.className = 'btn btn-primary focusable';
         nextBtn.setAttribute('data-action', isLast ? 'finish-memorize' : 'next-card');
-        nextBtn.textContent = isLast ? '背完了，开始小测！' : '记住了，下一张';
+        nextBtn.textContent = isLast ? 'Đã thuộc xong, bắt đầu kiểm tra!' : 'Đã nhớ, thẻ tiếp theo';
         navRow.appendChild(nextBtn);
         if (idx > 0) {
           var prevBtn = document.createElement('button');
           prevBtn.className = 'btn btn-ghost focusable';
           prevBtn.setAttribute('data-action', 'prev-card');
-          prevBtn.textContent = '上一张';
+          prevBtn.textContent = 'Thẻ trước';
           navRow.appendChild(prevBtn);
         }
         if (app.isHubAvailable()) {
           var hubBtn = document.createElement('button');
           hubBtn.className = 'btn btn-ghost focusable';
           hubBtn.setAttribute('data-action', 'back-hub');
-          hubBtn.textContent = '返回学习中心';
+          hubBtn.textContent = 'Về trung tâm học tập';
           navRow.appendChild(hubBtn);
         }
         options.appendChild(navRow);
@@ -189,7 +189,7 @@
       readAloudBtn.style.display = app.canRead() ? '' : 'none';
     }
     if (state.cardRevealed && round.focus === 'memorize' && app.isTv()) {
-      // 默认把焦点落在「良好」上，按 OK 即可顺畅翻下一张，左右可切换重来 / 困难 / 简单
+      // Focus "Good" by default so pressing OK advances smoothly; left/right switches to Again / Hard / Easy.
       var fList = app.focusables();
       var goodIdx = 0;
       for (var fi = 0; fi < fList.length; fi++) {
@@ -209,13 +209,13 @@
     app.loadState();
     app.show('lock');
     app.icon($('lockIcon'), 'check');
-    $('lockTitle').textContent = '闪卡背诵完成 🎉';
-    $('lockDesc').textContent = '本组共巩固 ' + count + ' 张卡片，已按记忆曲线安排下次复习时间';
+    $('lockTitle').textContent = 'Hoàn thành thẻ ghi nhớ 🎉';
+    $('lockDesc').textContent = 'Đã củng cố ' + count + ' thẻ trong lượt này và lên lịch ôn tập theo đường cong ghi nhớ';
     $('lockNote').textContent = '';
     $('lockActions').innerHTML =
-      (app.isHubAvailable() ? '<button class="btn btn-primary focusable" data-action="back-hub">返回学习中心</button>' : '') +
-      '<button class="btn ' + (app.isHubAvailable() ? 'btn-ghost' : 'btn-primary') + ' focusable" data-action="start-study" data-focus="memorize">再来一组</button>' +
-      (app.isPureStudyMode() || (state.learning && state.learning.canExit) ? '<button class="btn btn-ghost focusable" data-action="home">返回桌面</button>' : '');
+      (app.isHubAvailable() ? '<button class="btn btn-primary focusable" data-action="back-hub">Về trung tâm học tập</button>' : '') +
+      '<button class="btn ' + (app.isHubAvailable() ? 'btn-ghost' : 'btn-primary') + ' focusable" data-action="start-study" data-focus="memorize">Làm thêm lượt nữa</button>' +
+      (app.isPureStudyMode() || (state.learning && state.learning.canExit) ? '<button class="btn btn-ghost focusable" data-action="home">Về màn hình chính</button>' : '');
     app.focusDefault();
   }
 
@@ -228,11 +228,11 @@
         var cardParts = [];
         if (app.readScope() === 'questionOptionsAnswer') {
           var spAns = app.speakable(formatCardAnswerFallback(curCard));
-          if (spAns) cardParts.push('正确答案：' + spAns);
+          if (spAns) cardParts.push('Đáp án đúng: ' + spAns);
         }
         var spTip = curCard.tip ? app.speakable(curCard.tip) : '';
-        if (spTip) cardParts.push('解析：' + spTip);
-        if (cardParts.length) app.nativeCall('readInLanguage', [cardParts.join('。'), curCard.language || '']);
+        if (spTip) cardParts.push('Giải thích: ' + spTip);
+        if (cardParts.length) app.nativeCall('readInLanguage', [cardParts.join('. '), curCard.language || '']);
       }
     }
   }
@@ -290,7 +290,7 @@
         state.cardRevealed = false;
         app.show('quiz');
         app.renderQuestion();
-        app.toast('开始小测，检验刚才背的内容！');
+        app.toast('Bắt đầu kiểm tra nhanh những kiến thức vừa ôn!');
       } else if (app.isHubAvailable()) {
         app.renderHub();
       } else {
@@ -304,14 +304,14 @@
     var mCard = state.round.studyCards[state.cardIndex || 0];
     if (mCard) {
       if (mCard.listen && !state.cardRevealed) {
-        if (!app.playListen(mCard)) app.toast('这道题的听力已经播放完 ' + app.listenCap(mCard) + ' 次');
+        if (!app.playListen(mCard)) app.toast('Phần nghe của câu này đã phát đủ ' + app.listenCap(mCard) + ' lần');
         return true;
       }
       var cardSpoken = mCard.listen ? '' : app.speakable(mCard.q);
       if (state.cardRevealed) {
         var cardAns = app.speakable(formatCardAnswerFallback(mCard));
-        if (cardAns) cardSpoken += (cardSpoken ? '。' : '') + '正确答案：' + cardAns;
-        if (mCard.tip) cardSpoken += (cardSpoken ? '。' : '') + '解析：' + app.speakable(mCard.tip);
+        if (cardAns) cardSpoken += (cardSpoken ? '. ' : '') + 'Đáp án đúng: ' + cardAns;
+        if (mCard.tip) cardSpoken += (cardSpoken ? '. ' : '') + 'Giải thích: ' + app.speakable(mCard.tip);
       }
       if (cardSpoken) {
         rt.lastListenAttempt = null;

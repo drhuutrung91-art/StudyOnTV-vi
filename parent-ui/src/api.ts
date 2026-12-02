@@ -24,7 +24,7 @@ export function setHost(value: string) {
   const hasHttp = /^http:\/\//i.test(raw);
   const clean = raw.replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
   if (!clean || !/^[\w.:[\]-]+$/.test(clean)) {
-    throw new Error('请填写有效的设备地址');
+    throw new Error('Vui lòng nhập địa chỉ thiết bị hợp lệ');
   }
   host = clean;
   explicitHttps = hasHttps;
@@ -130,10 +130,10 @@ export async function api(
     try {
       result = await response.json();
     } catch {
-      throw new Error('设备返回异常，请重试');
+      throw new Error('Thiết bị phản hồi bất thường, vui lòng thử lại');
     }
     if (!response.ok || result.error) {
-      const error: any = new Error(result.message || result.error || '请求失败');
+      const error: any = new Error(result.message || result.error || 'Yêu cầu thất bại');
       error.status = response.status;
       if (response.status === 401 && path !== '/api/auth' && path !== '/api/logout') {
         window.dispatchEvent(new Event('session-expired'));
@@ -145,8 +145,8 @@ export async function api(
     if (error?.name === 'AbortError') {
       throw new Error(
         isAiPath(path)
-          ? 'AI 服务响应超时，请检查 API 地址、模型及设备网络后重试'
-          : '连接超时，请确认处于同一 WiFi',
+          ? 'Dịch vụ AI phản hồi quá thời gian, vui lòng kiểm tra địa chỉ API, mô hình và mạng của thiết bị rồi thử lại'
+          : 'Kết nối quá thời gian, vui lòng xác nhận đang dùng chung Wi-Fi',
       );
     }
     throw error;
@@ -167,7 +167,7 @@ export async function downloadLogs() {
       signal: controller.signal,
     });
     if (response.status === 401) window.dispatchEvent(new Event('session-expired'));
-    if (!response.ok) throw new Error('导出失败（HTTP ' + response.status + '）');
+    if (!response.ok) throw new Error('Xuất thất bại (HTTP ' + response.status + ')');
     const blob = await response.blob();
     const name =
       (response.headers.get('content-disposition') || '').match(/filename="?([^";]+)"?/)?.[1] ||
@@ -181,7 +181,7 @@ export async function downloadLogs() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 3000);
   } catch (error: any) {
-    if (error?.name === 'AbortError') throw new Error('导出超时，请确认处于同一 WiFi');
+    if (error?.name === 'AbortError') throw new Error('Xuất quá thời gian, vui lòng xác nhận đang dùng chung Wi-Fi');
     throw error;
   } finally {
     clearTimeout(timeout);

@@ -10,7 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { SettingItem, SettingsCard } from './DeviceSettingsFrame';
 
 const formatTime = (value: number) =>
-  value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '尚未检查';
+  value ? new Date(value).toLocaleString('vi-VN', { hour12: false }) : 'Chưa kiểm tra';
 
 type UpdateInfo = {
   hasUpdate?: boolean;
@@ -68,19 +68,19 @@ export default function DeviceUpdateSection({
       if (update.data.hasUpdate && update.data.latest) {
         toast.message(
           update.data.apkReady
-            ? `新版本 v${update.data.latest} 已下好，可直接安装`
+            ? `Phiên bản mới v${update.data.latest} đã tải xong, có thể cài đặt ngay`
             : update.data.autoDownload && update.data.installState === 'downloading'
-              ? `发现新版本 v${update.data.latest}，正在后台下载`
-              : `发现新版本 v${update.data.latest}`,
+              ? `Phát hiện phiên bản mới v${update.data.latest}, đang tải nền`
+              : `Phát hiện phiên bản mới v${update.data.latest}`,
         );
       } else if (
         update.data.log &&
         update.data.log.length &&
         update.data.log.every((item: any) => !item.ok)
       ) {
-        toast.error(`检查更新失败：${update.data.log[0]?.message || '网络不通，请稍后再试'}`);
+        toast.error(`Kiểm tra cập nhật thất bại: ${update.data.log[0]?.message || 'Mạng không thông, vui lòng thử lại sau'}`);
       } else {
-        toast.success('当前已是最新版本');
+        toast.success('Hiện đã là phiên bản mới nhất');
       }
     }
   }, [polling, update.data?.checking, update.data?.hasUpdate]);
@@ -90,7 +90,7 @@ export default function DeviceUpdateSection({
     onSuccess: result => {
       client.setQueryData(['update', sessionId], result);
       setPolling(true);
-      toast.message('正在检查更新…');
+      toast.message('Đang kiểm tra cập nhật…');
       if (pollTimer.current !== null) window.clearTimeout(pollTimer.current);
       pollTimer.current = window.setTimeout(() => {
         pollTimer.current = null;
@@ -109,13 +109,13 @@ export default function DeviceUpdateSection({
       const silent = cap === 'device_owner' || cap === 'self_update';
       if (result?.installState === 'installing' || update.data?.apkReady) {
         toast.message(
-          silent ? '安装包已就绪，正在后台静默安装…' : '安装包已就绪，正在设备上拉起安装…',
+          silent ? 'Gói cài đặt đã sẵn sàng, đang cài đặt âm thầm dưới nền…' : 'Gói cài đặt đã sẵn sàng, đang mở trình cài đặt trên thiết bị…',
         );
       } else {
-        toast.message('已开始在设备上下载更新包…');
+        toast.message('Đã bắt đầu tải gói cập nhật trên thiết bị…');
       }
     },
-    onError: (error: any) => toast.error(error?.message || '触发在线更新失败'),
+    onError: (error: any) => toast.error(error?.message || 'Kích hoạt cập nhật trực tuyến thất bại'),
   });
 
   const updateSettings = useMutation({
@@ -131,15 +131,15 @@ export default function DeviceUpdateSection({
       client.invalidateQueries({ queryKey: ['update', sessionId] });
       const enabled =
         typeof result?.autoDownload === 'boolean' ? result.autoDownload : variables.autoDownload;
-      toast.success(enabled ? '已开启后台自动下载安装包' : '已关闭后台自动下载安装包');
+      toast.success(enabled ? 'Đã bật tự động tải gói cài đặt dưới nền' : 'Đã tắt tự động tải gói cài đặt dưới nền');
     },
-    onError: (error: any) => toast.error(error?.message || '保存更新设置失败'),
+    onError: (error: any) => toast.error(error?.message || 'Lưu cài đặt cập nhật thất bại'),
   });
 
   const copy = async (value: string) => {
     const result = await copyText(value);
-    if (result === 'ok') toast.success('已复制');
-    else toast.error('复制失败，请手动选中文字复制');
+    if (result === 'ok') toast.success('Đã sao chép');
+    else toast.error('Sao chép thất bại, vui lòng bôi đen văn bản để sao chép thủ công');
   };
 
   const updateInfo = update.data as UpdateInfo | undefined;
@@ -153,9 +153,12 @@ export default function DeviceUpdateSection({
   const apkReady = Boolean(updateInfo?.hasUpdate && updateInfo?.apkReady);
   const readyVersion = String(updateInfo?.downloadedVersion || updateInfo?.latest || '');
   const failedSources = ((updateInfo?.log || []) as any[]).filter(
-    item => item && !item.ok && !String(item.message || '').includes('已是最新版本'),
+    item =>
+      item &&
+      !item.ok &&
+      !String(item.message || '').includes('phiên bản mới nhất'),
   );
-  const latestVer = updateInfo?.latest || '新版';
+  const latestVer = updateInfo?.latest || 'new';
   const isMobileOrMiui =
     deviceData?.flavor === 'mobile' ||
     /xiaomi|redmi|poco/i.test(`${deviceData?.manufacturer || ''} ${deviceData?.model || ''}`);
@@ -163,31 +166,31 @@ export default function DeviceUpdateSection({
     deviceData?.flavor === 'tv'
       ? `StudyOnTV-Android-TV-v${latestVer}.apk`
       : `StudyOnTV-Mobile-v${latestVer}.apk`;
-  const adbScript = `adb connect ${deviceData?.ip || '电视IP'}:5555\nadb install -r ${apkName}`;
+  const adbScript = `adb connect ${deviceData?.ip || 'IP-TV'}:5555\nadb install -r ${apkName}`;
 
   return (
-    <SettingsCard title="版本更新" icon={CloudDownload}>
+    <SettingsCard title="Cập nhật phiên bản" icon={CloudDownload}>
       {localOnly ? (
         <SettingItem
-          title="纯本地版本"
-          description="当前为纯本地版本，不包含在线检查更新或数据上报功能。"
+          title="Phiên bản thuần nội bộ"
+          description="Hiện là phiên bản thuần nội bộ, không bao gồm kiểm tra cập nhật trực tuyến hoặc gửi dữ liệu."
         >
-          <Badge variant="secondary">仅本地运行</Badge>
+          <Badge variant="secondary">Chỉ chạy nội bộ</Badge>
         </SettingItem>
       ) : (
         <>
           <SettingItem
-            title={updateInfo?.hasUpdate ? `有新版本 v${updateInfo.latest}` : '当前已是最新版本'}
+            title={updateInfo?.hasUpdate ? `Có phiên bản mới v${updateInfo.latest}` : 'Hiện đã là phiên bản mới nhất'}
             description={
               <span className="inline-flex flex-wrap items-center gap-2">
-                <span>上次检查：{formatTime(startedAt)}</span>
+                <span>Kiểm tra lần trước: {formatTime(startedAt)}</span>
                 {apkReady && readyVersion && (
                   <Badge
                     variant="outline"
                     className="bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"
                   >
                     <Check />
-                    已预下载 v{readyVersion}
+                    Đã tải sẵn v{readyVersion}
                   </Badge>
                 )}
               </span>
@@ -206,16 +209,16 @@ export default function DeviceUpdateSection({
                     <Download />
                   )}
                   {installState === 'downloading'
-                    ? `下载中 ${installProgress}%`
+                    ? `Đang tải ${installProgress}%`
                     : installState === 'installing'
                       ? supportsSilentUpdate
-                        ? '正在静默安装…'
-                        : '正在拉起安装…'
+                        ? 'Đang cài đặt âm thầm…'
+                        : 'Đang mở trình cài đặt…'
                       : installState === 'error'
-                        ? '重试更新'
+                        ? 'Thử lại cập nhật'
                         : apkReady
-                          ? '立即安装'
-                          : '立即更新'}
+                          ? 'Cài đặt ngay'
+                          : 'Cập nhật ngay'}
                 </Button>
               )}
               <Button
@@ -224,16 +227,16 @@ export default function DeviceUpdateSection({
                 onClick={() => check.mutate()}
               >
                 <RefreshCw className={polling ? 'animate-spin' : ''} />
-                {polling ? '检查中…' : '检查更新'}
+                {polling ? 'Đang kiểm tra…' : 'Kiểm tra cập nhật'}
               </Button>
             </div>
           </SettingItem>
           <SettingItem
-            title="后台自动下载"
-            description="有新版时先后台下载，下好后再提醒安装。"
+            title="Tự động tải dưới nền"
+            description="Tự động tải trước khi có phiên bản mới, tải xong sẽ nhắc cài đặt."
           >
             <Switch
-              aria-label="后台自动下载"
+              aria-label="Tự động tải dưới nền"
               checked={!!updateInfo?.autoDownload}
               disabled={updateSettings.isPending || !updateInfo}
               onCheckedChange={autoDownload => updateSettings.mutate({ autoDownload })}
@@ -241,13 +244,13 @@ export default function DeviceUpdateSection({
           </SettingItem>
           {silentCapability && (
             <SettingItem
-              title="安装方式"
+              title="Phương thức cài đặt"
               description={
                 supportsSilentUpdate
-                  ? '下载后自动静默安装并恢复服务。'
+                  ? 'Tự động cài đặt âm thầm sau khi tải xong và khôi phục dịch vụ.'
                   : isMobileOrMiui
-                    ? '下载后在设备确认安装；未弹出时可点通知栏更新提示。'
-                    : '下载后在设备屏幕确认安装。'
+                    ? 'Xác nhận cài đặt trên thiết bị sau khi tải xong; nếu không tự bật lên hãy nhấn thông báo cập nhật trên thanh trạng thái.'
+                    : 'Xác nhận cài đặt trên màn hình thiết bị sau khi tải xong.'
               }
             >
               {supportsSilentUpdate ? (
@@ -256,11 +259,11 @@ export default function DeviceUpdateSection({
                   className="bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"
                 >
                   <Check />
-                  支持官方静默更新
+                  Hỗ trợ cập nhật âm thầm chính thức
                 </Badge>
               ) : (
                 <Badge variant="secondary" className="text-muted-foreground">
-                  需屏幕确认安装
+                  Cần xác nhận trên màn hình
                 </Badge>
               )}
             </SettingItem>
@@ -279,12 +282,12 @@ export default function DeviceUpdateSection({
                 >
                   {installMessage ||
                     (installState === 'downloading'
-                      ? '正在设备上下载新版本安装包…'
+                      ? 'Đang tải gói cài đặt phiên bản mới trên thiết bị…'
                       : installState === 'installing'
                         ? supportsSilentUpdate
-                          ? '安装包已就绪，正在后台静默安装，完成后将自动恢复服务'
-                          : '安装包已下载完成，请在设备屏幕上确认安装'
-                        : '在线更新失败，请检查设备网络后重试')}
+                          ? 'Gói cài đặt đã sẵn sàng, đang cài đặt âm thầm dưới nền và sẽ tự khôi phục dịch vụ sau khi hoàn tất'
+                          : 'Đã tải xong gói cài đặt, vui lòng xác nhận cài đặt trên màn hình thiết bị'
+                        : 'Cập nhật trực tuyến thất bại, vui lòng kiểm tra mạng của thiết bị rồi thử lại')}
                 </span>
                 {installState === 'downloading' && (
                   <span className="tabular-nums text-muted-foreground">{installProgress}%</span>
@@ -297,7 +300,7 @@ export default function DeviceUpdateSection({
                     disabled={installUpdate.isPending}
                     onClick={() => installUpdate.mutate()}
                   >
-                    重试
+                    Thử lại
                   </Button>
                 )}
               </div>
@@ -313,29 +316,29 @@ export default function DeviceUpdateSection({
           )}
           {updateInfo?.hasUpdate && (
             <SettingItem
-              title="更新说明"
+              title="Nội dung cập nhật"
               description={updateInfo.notes?.replace(/\[force\]/gi, '').trim()}
             >
               <span className="text-xs text-muted-foreground">
-                可点击上方「{apkReady ? '立即安装（安装包已就绪）' : '立即在线更新'}」推送到设备，或在设备学习页右上角选择「更新」安装。
+                Có thể nhấn «{apkReady ? 'Cài đặt ngay (gói đã sẵn sàng)' : 'Cập nhật ngay'}» ở trên để đẩy xuống thiết bị, hoặc chọn «Cập nhật» ở góc trên bên phải trang học tập trên thiết bị.
               </span>
             </SettingItem>
           )}
           {updateInfo?.installError && (
             <SettingItem
-              title="上次安装失败"
-              description={`${updateInfo.installError}。电视上点「立即更新」会再试一次；系统不给装的话，需要到 设置 → 应用 → 安装未知应用 里允许「题了个题」。`}
+              title="Lần cài đặt trước thất bại"
+              description={`${updateInfo.installError}. Nhấn «Cập nhật ngay» trên TV để thử lại; nếu hệ thống không cho cài, hãy vào Cài đặt → Ứng dụng → Cài đặt ứng dụng không xác định để cấp phép cho «Học Trước Xem Sau».`}
             >
               {null}
             </SettingItem>
           )}
           {failedSources.length > 0 && (
             <SettingItem
-              title="上次检查没成功"
+              title="Lần kiểm tra trước không thành công"
               description={
                 <>
-                  {failedSources.map(item => `${item.source}：${item.message}`).join('；')}。
-                  常见原因是电视没联网、路由器拦了 DNS，或者发布服务器暂时不可用，过一会儿再点「检查更新」即可。
+                  {failedSources.map(item => `${item.source}: ${item.message}`).join('; ')}.
+                  Nguyên nhân thường gặp là TV chưa kết nối mạng, router chặn DNS hoặc máy chủ phát hành tạm thời không khả dụng, hãy thử nhấn «Kiểm tra cập nhật» lại sau ít phút.
                 </>
               }
             >
@@ -346,20 +349,20 @@ export default function DeviceUpdateSection({
             <>
               <SettingItem
                 wideControl
-                title="电视上装不上时，用电脑安装"
-                description="在电视上打开 设置 → 系统 → 开发者选项，开启「USB 调试」和「网络调试」，然后在电脑终端里依次执行："
+                title="Nếu không cài được trên TV, hãy cài từ máy tính"
+                description="Trên TV mở Cài đặt → Hệ thống → Tùy chọn nhà phát triển, bật «Gỡ lỗi USB» và «Gỡ lỗi qua mạng», sau đó chạy lần lượt trong Terminal máy tính:"
               >
                 <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
                   {updateInfo?.url && (
                     <Button variant="outline" asChild>
                       <a href={updateInfo.url} target="_blank" rel="noreferrer">
-                        下载安装包
+                        Tải gói cài đặt
                       </a>
                     </Button>
                   )}
                   <Button variant="outline" onClick={() => copy(adbScript)}>
                     <Copy />
-                    复制命令
+                    Sao chép lệnh
                   </Button>
                 </div>
               </SettingItem>

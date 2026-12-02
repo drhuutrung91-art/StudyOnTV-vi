@@ -133,9 +133,9 @@ object GatePresentation {
 
     /** 弹窗失败原因（人话，进家长能看到的兜底通知） */
     fun failureSummary(canDraw: Boolean, accessibility: Boolean, api: Int): String = when {
-        !canDraw && !accessibility -> "缺少悬浮窗与无障碍权限"
-        api < 26 -> "系统版本过低，无法悬浮显示"
-        canDraw -> "悬浮窗被系统拒绝"
-        else -> "无障碍覆盖层不可用"
+        !canDraw && !accessibility -> "Thiếu quyền cửa sổ nổi và Trợ năng"
+        api < 26 -> "Phiên bản hệ thống quá thấp, không thể hiển thị cửa sổ nổi"
+        canDraw -> "Cửa sổ nổi bị hệ thống từ chối"
+        else -> "Lớp phủ Trợ năng không khả dụng"
     }
 }

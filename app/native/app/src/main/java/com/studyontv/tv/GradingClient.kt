@@ -30,12 +30,12 @@ internal object GradingClient {
     /** 允许 http 只限局域网 / 本机（本地模型），公网必须 https，避免 API Key 明文经过互联网 */
     fun checkEndpoint(raw: String, localOnly: Boolean = LocalOnlyGuard.enabled): URL {
         val trimmed = raw.trim()
-        val url = try { URL(trimmed) } catch (_: Exception) { throw IllegalArgumentException("请填写完整的接口地址，例如 https://api.deepseek.com/v1") }
-        require(url.userInfo == null && url.ref == null && url.host.isNotEmpty()) { "接口地址格式不正确" }
+        val url = try { URL(trimmed) } catch (_: Exception) { throw IllegalArgumentException("Vui lòng nhập đầy đủ địa chỉ API, ví dụ https://api.deepseek.com/v1") }
+        require(url.userInfo == null && url.ref == null && url.host.isNotEmpty()) { "Định dạng địa chỉ API không đúng" }
         if (localOnly && !LocalOnlyGuard.isLocalUrl(trimmed)) {
-            throw IllegalArgumentException("仅本地隐私版（EU Local-Only）仅允许连接局域网或本机的 AI 服务（如局域网 Ollama）")
+            throw IllegalArgumentException("Phiên bản riêng tư cục bộ (EU Local-Only) chỉ cho phép kết nối dịch vụ AI trên máy này hoặc trong mạng LAN (như Ollama cục bộ)")
         }
-        require(url.protocol == "https" || (url.protocol == "http" && privateHost(url.host))) { "公网接口需要使用 HTTPS；http 只允许局域网地址（如本地 Ollama）" }
+        require(url.protocol == "https" || (url.protocol == "http" && privateHost(url.host))) { "Giao diện mạng công cộng phải dùng HTTPS; http chỉ cho phép địa chỉ mạng LAN (như Ollama cục bộ)" }
         return url
     }
 
@@ -57,7 +57,7 @@ internal object GradingClient {
     fun hostOf(raw: String): String = try { URL(raw).host ?: "" } catch (_: Exception) { "invalid-url" }
 
     fun validateTemperature(value: Double): Double {
-        require(value.isFinite() && value in 0.0..2.0) { "温度需要在 0–2 之间" }
+        require(value.isFinite() && value in 0.0..2.0) { "Nhiệt độ (temperature) cần nằm trong khoảng 0–2" }
         return value
     }
 
@@ -121,7 +121,7 @@ internal object GradingClient {
         val host = hostOf(url)
         val method = if (body == null) "GET" else "POST"
         fun elapsed() = System.currentTimeMillis() - started
-        LocalOnlyGuard.requireLocalUrl(url, "AI 服务（如局域网 Ollama）")
+        LocalOnlyGuard.requireLocalUrl(url, "dịch vụ AI (như Ollama mạng LAN)")
         val connection = URL(url).openConnection() as HttpURLConnection
         var responded = false
         try {
@@ -142,7 +142,7 @@ internal object GradingClient {
                 while (input.read(buf).also { n = it } >= 0) {
                     if (out.size() + n > 2_000_000) {
                         Diag.warn("AI", "$method $host response too large bytes>${out.size()} elapsed=${elapsed()}ms")
-                        throw ApiError("响应过大")
+                        throw ApiError("Phản hồi quá lớn")
                     }
                     out.write(buf, 0, n)
                 }
@@ -157,26 +157,26 @@ internal object GradingClient {
             Diag.info("AI", "$method $host http=$code elapsed=${elapsed()}ms bytes=${bytes.size}")
             return try { JSONObject(text) } catch (_: Exception) {
                 Diag.warn("AI", "$method $host not-json elapsed=${elapsed()}ms")
-                throw ApiError("返回内容不是 JSON，请确认地址是 OpenAI 兼容接口")
+                throw ApiError("Nội dung trả về không phải JSON, vui lòng xác nhận địa chỉ là giao diện tương thích OpenAI")
             }
         } catch (e: ApiError) {
             throw e
         } catch (e: UnknownHostException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms")
-            throw ApiError("无法解析域名，请检查网络或地址")
+            throw ApiError("Không thể phân giải tên miền, vui lòng kiểm tra mạng hoặc địa chỉ")
         } catch (e: SocketTimeoutException) {
             val connectStage = !responded && e.message.orEmpty().contains("connect", ignoreCase = true)
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} stage=${if (connectStage) "connect" else "read"} elapsed=${elapsed()}ms timeout=${timeout}ms")
             throw ApiError(if (connectStage)
-                "连接 $host 超时（20 秒），电视可能访问不到这个地址。请确认电视能上网，或用手机热点对比一次"
+                "Kết nối tới $host quá thời gian (20 giây), TV có thể không truy cập được địa chỉ này. Vui lòng kiểm tra kết nối mạng của TV hoặc thử phát Wi-Fi từ điện thoại để đối chiếu"
             else
-                "已连上 $host，但 ${timeout / 1000} 秒内没有返回内容，模型可能过慢或服务限流")
+                "Đã kết nối tới $host, nhưng không nhận được phản hồi trong ${timeout / 1000} giây; mô hình có thể quá chậm hoặc dịch vụ đang giới hạn tần suất")
         } catch (e: ConnectException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms detail=${e.message.orEmpty().take(120)}")
-            throw ApiError("无法连接 $host（${e.message?.take(60)}）")
+            throw ApiError("Không thể kết nối tới $host (${e.message?.take(60)})")
         } catch (e: SSLException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms detail=${e.message.orEmpty().take(120)}")
-            throw ApiError("HTTPS 握手失败，设备系统可能太旧：${e.message?.take(60)}")
+            throw ApiError("Bắt tay HTTPS thất bại, hệ thống thiết bị có thể quá cũ: ${e.message?.take(60)}")
         } catch (e: IOException) {
             Diag.warn("AI", "$method $host failed=${e.javaClass.simpleName} elapsed=${elapsed()}ms detail=${e.message.orEmpty().take(160)}")
             throw e
@@ -188,26 +188,26 @@ internal object GradingClient {
         val lower = detail.lowercase(Locale.US)
         return when {
             code == 402 || lower.contains("insufficient balance") || lower.contains("insufficient_quota") || lower.contains("exceeded your current quota") ->
-                "账户余额不足，请先到服务商平台充值后再试"
+                "Tài khoản không đủ số dư, vui lòng nạp tiền trên nền tảng nhà cung cấp dịch vụ rồi thử lại"
             code == 401 || code == 403 || lower.contains("invalid_api_key") || lower.contains("incorrect api key") || lower.contains("authentication fails") ->
-                "API Key 无效或没有权限，请检查密钥是否填写正确"
+                "API Key không hợp lệ hoặc không có quyền, vui lòng kiểm tra lại khóa đã nhập"
             code == 404 || lower.contains("model_not_found") || lower.contains("does not exist") ->
-                "接口地址或模型名称不存在（HTTP $code），请检查接口地址（如 /v1）与模型名称"
+                "Địa chỉ API hoặc tên mô hình không tồn tại (HTTP $code), vui lòng kiểm tra địa chỉ API (như /v1) và tên mô hình"
             code == 429 || lower.contains("rate limit") || lower.contains("too many requests") ->
-                "请求过于频繁或触发限流，请稍后再试"
+                "Yêu cầu quá thường xuyên hoặc bị giới hạn tần suất, vui lòng thử lại sau"
             code == 400 && (
                 (lower.contains("messages.content.type") && lower.contains("'text'")) ||
                     (lower.contains("image_url") && (lower.contains("not support") || lower.contains("unknown variant") || lower.contains("invalid") || lower.contains("非法"))) ||
                     lower.contains("does not support image") ||
                     lower.contains("vision is not supported")
                 ) ->
-                "当前所选模型不支持识图，请在 AI 设置里换用视觉模型，或关闭「支持识图（手写批改）」"
+                "Mô hình đang chọn không hỗ trợ nhận diện hình ảnh, vui lòng đổi sang mô hình thị giác trong cài đặt AI hoặc tắt «Hỗ trợ nhận diện ảnh (chấm bài viết tay)»"
             lower.contains("context length") || lower.contains("maximum context") ||
                 (lower.contains("token") && lower.contains("limit") && !lower.contains("max_tokens") && !lower.contains("max_completion_tokens")) ->
-                "输入内容过长，超出模型单次处理上限，请精简后再试"
+                "Nội dung đầu vào quá dài, vượt quá giới hạn xử lý một lần của mô hình, vui lòng rút gọn rồi thử lại"
             code in listOf(500, 502, 503, 504) || lower.contains("overloaded") || lower.contains("service unavailable") ->
-                "AI 服务暂时繁忙（HTTP $code），请稍后再试"
-            else -> "服务返回错误（HTTP $code）" + if (detail.isNotEmpty()) "：${detail.take(120)}" else ""
+                "Dịch vụ AI tạm thời bận (HTTP $code), vui lòng thử lại sau"
+            else -> "Dịch vụ trả về lỗi (HTTP $code)" + if (detail.isNotEmpty()) ": ${detail.take(120)}" else ""
         }
     }
 
@@ -215,7 +215,7 @@ internal object GradingClient {
     fun extractChatReply(envelope: JSONObject): ChatReply {
         val choice = envelope.optJSONArray("choices")?.optJSONObject(0)
         val message = choice?.optJSONObject("message")
-            ?: throw ApiError("返回格式不是 chat/completions")
+            ?: throw ApiError("Định dạng trả về không phải chat/completions")
         val finishReason = if (choice.isNull("finish_reason")) "" else choice.optString("finish_reason").trim()
         val content = if (message.isNull("content")) "" else message.optString("content").trim()
         val reasoning = listOf("reasoning_content", "reasoning").firstNotNullOfOrNull { key ->
@@ -223,12 +223,12 @@ internal object GradingClient {
         }.orEmpty()
         if (content.isEmpty()) {
             if (finishReason.equals("length", ignoreCase = true) || reasoning.isNotEmpty()) {
-                throw ApiError("模型思考内容过长，未输出题目正文，请减少单次出题数量或换用非思考模型")
+                throw ApiError("Nội dung suy luận của mô hình quá dài, chưa xuất ra nội dung câu hỏi; vui lòng giảm số câu mỗi lần tạo hoặc đổi sang mô hình không suy luận")
             }
-            throw ApiError("模型返回了空内容，请重试或更换模型")
+            throw ApiError("Mô hình trả về nội dung trống, vui lòng thử lại hoặc đổi mô hình")
         }
         if (finishReason.equals("length", ignoreCase = true) && !hasValidJsonObject(content)) {
-            throw ApiError("模型输出被长度上限截断，JSON 不完整，请减少单次出题数量或换用非思考模型")
+            throw ApiError("Đầu ra của mô hình bị cắt do giới hạn độ dài, JSON không đầy đủ; vui lòng giảm số câu mỗi lần tạo hoặc đổi sang mô hình không suy luận")
         }
         return ChatReply(content, finishReason, reasoning.length)
     }
@@ -253,7 +253,7 @@ internal object GradingClient {
                 Diag.info("AI", "chat ${hostOf(url)} retry#$attempt $fallback model=$model")
             }
         }
-        val response = envelope ?: throw ApiError("模型没有返回结果")
+        val response = envelope ?: throw ApiError("Mô hình không trả về kết quả")
         val reply = try {
             extractChatReply(response)
         } catch (e: ApiError) {
@@ -312,7 +312,7 @@ internal object GradingClient {
             findFirstJsonObject(match.groupValues[1])?.let { return it }
         }
         findFirstJsonObject(stripped)?.let { return it }
-        throw ApiError("模型没有按要求返回 JSON：" + stripped.ifEmpty { text }.take(80))
+        throw ApiError("Mô hình không trả về JSON đúng yêu cầu: " + stripped.ifEmpty { text }.take(80))
     }
 
     private fun findFirstJsonObject(input: String): JSONObject? {

@@ -56,54 +56,54 @@ export default function RemoteActionDialog({
         <DialogHeader>
           <DialogTitle>
             {custom?.mode === 'credit'
-              ? '调整剩余时间'
+              ? 'Điều chỉnh thời gian còn lại'
               : custom?.mode === 'lock'
-                ? '暂停使用'
-                : '临时解锁'}
+                ? 'Tạm dừng sử dụng'
+                : 'Mở khóa tạm thời'}
           </DialogTitle>
           <DialogDescription>
             {custom?.mode === 'credit'
-              ? `当前余额 ${balanceMinutes} 分钟；只调整今天，不改每日规则。`
+              ? `Số dư hiện tại ${balanceMinutes} phút; chỉ điều chỉnh hôm nay, không đổi quy tắc hằng ngày.`
               : custom?.mode === 'lock'
-                ? '锁定期间孩子不能答题，到时间自动恢复；家长可随时解除。'
+                ? 'Trong thời gian khóa, trẻ không thể làm bài, hết giờ tự động khôi phục; phụ huynh có thể gỡ bất kỳ lúc nào.'
                 : custom?.untilShutdown
                   ? isTv
-                    ? '电视关机、遥控器息屏待机或断电重启后自动恢复规则；观看中应用重启仍保持解锁，家长可随时取消。'
-                    : '设备真正关机、重启或断电后恢复规则；待机、熄屏和应用重启仍保持解锁，家长可随时取消。'
-                  : '可选择解锁时长或到本次关机；期间不需要答题，也不计入使用时间。'}
+                    ? 'Tự động khôi phục quy tắc sau khi TV tắt nguồn, tắt màn hình chờ hoặc khởi động lại; nếu ứng dụng khởi động lại khi đang xem vẫn giữ mở khóa, phụ huynh có thể hủy bất cứ lúc nào.'
+                    : 'Khôi phục quy tắc sau khi thiết bị tắt nguồn hẳn hoặc khởi động lại; tắt màn hình chờ và khởi động lại ứng dụng vẫn giữ mở khóa, phụ huynh có thể hủy bất cứ lúc nào.'
+                  : 'Có thể chọn thời lượng mở khóa hoặc đến khi tắt máy; trong thời gian này không cần làm bài và không tính vào thời gian sử dụng.'}
           </DialogDescription>
         </DialogHeader>
         {custom?.mode === 'credit' && (
-          <ToolbarGroup className="grid grid-cols-2" aria-label="调整方向">
+          <ToolbarGroup className="grid grid-cols-2" aria-label="Hướng điều chỉnh">
             <Button
               type="button"
               variant={adjustSign === 1 ? 'secondary' : 'outline'}
               onClick={() => onChangeAdjustSign(1)}
             >
-              加时
+              Cộng thêm giờ
             </Button>
             <Button
               type="button"
               variant={adjustSign === -1 ? 'secondary' : 'outline'}
               onClick={() => onChangeAdjustSign(-1)}
             >
-              提前收走
+              Thu hồi sớm
             </Button>
           </ToolbarGroup>
         )}
-        <ToolbarGroup className="grid grid-cols-2 gap-2" aria-label="常用时长">
+        <ToolbarGroup className="grid grid-cols-2 gap-2" aria-label="Thời lượng thường dùng">
           {(custom?.mode === 'credit'
             ? ([
-                [5, '5 分钟'],
-                [10, '10 分钟'],
-                [15, '15 分钟'],
-                [30, '30 分钟'],
+                [5, '5 phút'],
+                [10, '10 phút'],
+                [15, '15 phút'],
+                [30, '30 phút'],
               ] as const)
             : ([
-                [30, '30 分钟'],
-                [60, '1 小时'],
-                [120, '2 小时'],
-                [minutesToMidnight(), '到今晚 24 点'],
+                [30, '30 phút'],
+                [60, '1 giờ'],
+                [120, '2 giờ'],
+                [minutesToMidnight(), 'Đến 24h tối nay'],
               ] as const)
           ).map(([minutes, label]) => (
             <Button
@@ -124,12 +124,12 @@ export default function RemoteActionDialog({
               variant={custom.untilShutdown ? 'secondary' : 'outline'}
               onClick={() => onChangeCustom(custom ? { ...custom, untilShutdown: true } : custom)}
             >
-              到本次关机
+              Đến khi tắt máy
             </Button>
           )}
         </ToolbarGroup>
         <div className="space-y-2">
-          <Label htmlFor="custom-minutes">分钟</Label>
+          <Label htmlFor="custom-minutes">Phút</Label>
           <Input
             id="custom-minutes"
             type="number"
@@ -141,15 +141,15 @@ export default function RemoteActionDialog({
             onChange={event =>
               onChangeCustom(custom ? { ...custom, minutes: event.target.value } : custom)
             }
-            placeholder={custom?.mode === 'lock' ? '例如 60' : '例如 45'}
+            placeholder={custom?.mode === 'lock' ? 'Ví dụ: 60' : 'Ví dụ: 45'}
           />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onChangeCustom(null)}>
-            取消
+            Hủy
           </Button>
           <Button onClick={onSubmit} disabled={pending}>
-            确定
+            Xác nhận
           </Button>
         </DialogFooter>
       </DialogContent>

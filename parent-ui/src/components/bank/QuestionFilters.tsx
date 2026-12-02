@@ -16,7 +16,7 @@ export type BankMeta = {
   total: number;
 };
 
-/** 题库工具栏：搜索 + 筛选（侧栏）+ 右侧的主操作。条件变化交给上层重新分页请求，这里只管输入。 */
+/** Thanh công cụ bộ đề: Tìm kiếm + Lọc (ngăn bên) + Thao tác chính bên phải. Thay đổi điều kiện sẽ chuyển lên tầng trên phân trang lại, ở đây chỉ xử lý nhập liệu. */
 export default function QuestionFilters({
   filter,
   onChange,
@@ -35,21 +35,21 @@ export default function QuestionFilters({
   const [filtersOpen, setFiltersOpen] = useState(false);
   return (
     <>
-      <Toolbar aria-label="题库工具栏" className="flex-wrap items-center justify-between gap-2 px-0">
+      <Toolbar aria-label="Thanh công cụ bộ đề" className="flex-wrap items-center justify-between gap-2 px-0">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <InputGroup className="h-8 max-w-xs min-w-0 flex-1">
             <InputGroupAddon>
               <Search />
             </InputGroupAddon>
             <InputGroupInput
-              aria-label="搜索题目"
-              placeholder="搜索题干、答案或解析"
+              aria-label="Tìm kiếm câu hỏi"
+              placeholder="Tìm đề bài, đáp án hoặc giải thích"
               value={filter.search}
               onChange={e => onChange('search', e.target.value)}
             />
             {filter.search && (
               <InputGroupAddon align="inline-end">
-                <InputGroupButton size="icon-xs" aria-label="清空搜索" onClick={() => onChange('search', '')}>
+                <InputGroupButton size="icon-xs" aria-label="Xóa tìm kiếm" onClick={() => onChange('search', '')}>
                   <X />
                 </InputGroupButton>
               </InputGroupAddon>
@@ -60,11 +60,11 @@ export default function QuestionFilters({
             type="button"
             variant={activeCount > 0 ? 'secondary' : 'outline'}
             size="sm"
-            aria-label="筛选"
+            aria-label="Lọc"
             onClick={() => setFiltersOpen(true)}
           >
             <SlidersHorizontal />
-            筛选
+            Lọc
             {activeCount > 0 && (
               <Badge variant="secondary" className="ml-1 size-4 justify-center p-0 text-[10px]">
                 {activeCount}
@@ -74,7 +74,7 @@ export default function QuestionFilters({
 
           {activeCount > 0 && (
             <Button type="button" variant="ghost" size="sm" onClick={onReset}>
-              清除
+              Xóa lọc
             </Button>
           )}
         </div>

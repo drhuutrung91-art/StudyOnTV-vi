@@ -27,14 +27,14 @@ export default function MemoryRulesTab({
 }: Props) {
   return (
     <>
-      <Panel title="自动复习与错题加练" icon={Repeat2} status={statusNode}>
+      <Panel title="Tự động ôn tập & Luyện thêm câu sai" icon={Repeat2} status={statusNode}>
         <FieldSet className="gap-0">
           <FieldGroup className={FIELD_GROUP_CLASS}>
             <Field orientation="responsive" className="py-3.5">
               <FieldContent>
-                <FieldTitle>到点自动复习旧题</FieldTitle>
+                <FieldTitle>Tự động ôn tập câu cũ đúng hạn</FieldTitle>
                 <FieldDescription className="text-xs leading-5">
-                  按艾宾浩斯遗忘规律，快忘的时候自动安排再考一遍；答对越稳，下次复习间隔越长
+                  Theo đường cong quên Ebbinghaus, tự động cho làm lại khi sắp quên; trả lời đúng càng chắc, khoảng cách ôn lần sau càng dài
                 </FieldDescription>
               </FieldContent>
               {toggle('spacedRepetitionEnabled')}
@@ -43,9 +43,9 @@ export default function MemoryRulesTab({
               <>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>哪些题需要自动复习</FieldTitle>
+                    <FieldTitle>Những câu nào cần tự động ôn tập</FieldTitle>
                     <FieldDescription className="text-xs leading-5">
-                      题库很大、只想专注把错题清零时，选「只复习做错过的题」
+                      Khi bộ đề lớn và chỉ muốn tập trung xử lý hết câu sai, hãy chọn «Chỉ ôn những câu từng làm sai»
                     </FieldDescription>
                   </FieldContent>
                   <Controller
@@ -53,12 +53,12 @@ export default function MemoryRulesTab({
                     control={form.control}
                     render={({ field }) => (
                       <Choice
-                        label="哪些题需要自动复习"
+                        label="Những câu nào cần tự động ôn tập"
                         value={field.value || 'all'}
                         onChange={field.onChange}
                         options={[
-                          ['all', '全部题目'],
-                          ['wrong_only', '只复习做错过的题'],
+                          ['all', 'Tất cả câu hỏi'],
+                          ['wrong_only', 'Chỉ ôn những câu từng làm sai'],
                         ]}
                       />
                     )}
@@ -66,16 +66,16 @@ export default function MemoryRulesTab({
                 </Field>
                 <Field className="py-3.5">
                   <FieldDescription>
-                    已进入复习计划 {state?.repetition?.studied || 0} 题，今日到期复习 {state?.repetition?.due || 0} 题。
+                    Đã đưa vào lịch ôn tập {state?.repetition?.studied || 0} câu, hôm nay đến hạn ôn {state?.repetition?.due || 0} câu.
                   </FieldDescription>
                 </Field>
               </>
             )}
             <Field orientation="responsive" className="py-3.5">
               <FieldContent>
-                <FieldTitle>答错自动加练</FieldTitle>
+                <FieldTitle>Tự động thêm câu luyện khi làm sai</FieldTitle>
                 <FieldDescription className="text-xs leading-5">
-                  每累计答错几题，就自动多加几题练习，防止孩子随便乱蒙
+                  Cứ cộng dồn làm sai đủ số câu thì tự động tăng thêm câu luyện tập, tránh trẻ chọn bừa
                 </FieldDescription>
               </FieldContent>
               {toggle('extraEnabled')}
@@ -84,13 +84,13 @@ export default function MemoryRulesTab({
               <>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>每累计答错（题）</FieldTitle>
+                    <FieldTitle>Mỗi khi sai cộng dồn (câu)</FieldTitle>
                   </FieldContent>
                   {number('wrongThreshold', 1, 100)}
                 </Field>
                 <Field orientation="responsive" className="py-3.5">
                   <FieldContent>
-                    <FieldTitle>自动多加练（题）</FieldTitle>
+                    <FieldTitle>Tự động luyện thêm (câu)</FieldTitle>
                   </FieldContent>
                   {number('extraQuestions', 1, 100)}
                 </Field>
@@ -98,9 +98,9 @@ export default function MemoryRulesTab({
             )}
             <Field orientation="responsive" className="py-3.5">
               <FieldContent>
-                <FieldTitle>当前待完成加练</FieldTitle>
+                <FieldTitle>Số câu chờ luyện thêm hiện tại</FieldTitle>
                 <FieldDescription className="text-xs leading-5">
-                  还有 {Number(state?.learning?.extraPool) || 0} 题待加练；积压过多时可一键清零，不会删原题和错题记录
+                  Còn {Number(state?.learning?.extraPool) || 0} câu chờ luyện thêm; khi tồn đọng quá nhiều có thể xóa về 0 ngay, không làm mất câu gốc hay lịch sử sai
                 </FieldDescription>
               </FieldContent>
               <ClearExtraPoolButton sessionId={sessionId} count={Number(state?.learning?.extraPool) || 0} />
@@ -109,11 +109,11 @@ export default function MemoryRulesTab({
         </FieldSet>
       </Panel>
       <p className="text-xs leading-5 text-muted-foreground">
-        题目朗读设置请前往
+        Cài đặt đọc câu hỏi vui lòng vào
         <a className="mx-1 underline underline-offset-4" href="#/settings/speech">
-          设置 → 朗读
+          Cài đặt → Đọc to
         </a>
-        。
+        .
       </p>
     </>
   );

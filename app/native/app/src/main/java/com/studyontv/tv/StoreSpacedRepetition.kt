@@ -53,10 +53,10 @@ object SpacedRepetition {
         val goodDays = next(current, 4, 0L).intervalDays.coerceAtLeast(1L)
         val easyDays = maxOf(goodDays + 1L, next(current, 5, 0L).intervalDays)
         return JSONObject()
-            .put("again", "10分钟")
-            .put("hard", "${hardDays}天")
-            .put("good", "${goodDays}天")
-            .put("easy", "${easyDays}天")
+            .put("again", "10 phút")
+            .put("hard", "$hardDays ngày")
+            .put("good", "$goodDays ngày")
+            .put("easy", "$easyDays ngày")
     }
 }
 
@@ -131,7 +131,7 @@ internal fun LocalStore.coverageImpl(
             val presented = c.getInt(5)
             val answered = c.getInt(6)
             val correct = c.getInt(7)
-            val bank = (c.getString(4) ?: "").ifBlank { "默认题库" }
+            val bank = (c.getString(4) ?: "").ifBlank { "Bộ đề mặc định" }
             val bucket = banks.getOrPut(bank) { intArrayOf(0, 0) }
             total++
             bucket[0]++

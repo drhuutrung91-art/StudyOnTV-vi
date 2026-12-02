@@ -15,7 +15,7 @@ internal fun GateService.enterForegroundNotification() {
     if (Build.VERSION.SDK_INT >= 26 && !foregroundChannelCreated) {
         runCatching {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            manager?.createNotificationChannel(NotificationChannel(channelId, "使用时间管理", NotificationManager.IMPORTANCE_LOW))
+            manager?.createNotificationChannel(NotificationChannel(channelId, "Quản lý thời gian sử dụng", NotificationManager.IMPORTANCE_LOW))
             foregroundChannelCreated = true
         }
     }
@@ -24,7 +24,7 @@ internal fun GateService.enterForegroundNotification() {
     }.getOrNull()
     val notification = runCatching {
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
-        builder.setContentTitle("题了个题 · 使用时间管理中").setContentText("点击打开学习任务")
+        builder.setContentTitle("Học Trước Xem Sau · Đang quản lý thời gian sử dụng").setContentText("Nhấn để mở nhiệm vụ học tập")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .apply { if (pi != null) setContentIntent(pi) }
             .setOngoing(true).build()
@@ -50,7 +50,7 @@ internal fun GateService.trackCapabilityImpl(monitoring: Boolean, now: Long) {
         if (capabilityMissingNotified) {
             capabilityMissingNotified = false
             try { (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(1006) } catch (_: Exception) { }
-            Diag.info("Gate", "监控权限已恢复，清除「缺少权限」提示")
+            Diag.info("Gate", "Quyền giám sát đã được khôi phục, xóa thông báo thiếu quyền")
         }
         return
     }
@@ -58,17 +58,17 @@ internal fun GateService.trackCapabilityImpl(monitoring: Boolean, now: Long) {
     if (capabilityMissingNotified || now - capabilityMissingSince < GateService.CAPABILITY_GRACE_MS) return
     if (!Prefs.onboarded(this)) return
     capabilityMissingNotified = true
-    Diag.warn("Gate", "no capability: 悬浮窗/无障碍/使用情况访问全部缺失 → 计时与拦截都不会生效，已提示家长")
+    Diag.warn("Gate", "no capability: thiếu cả Cửa sổ nổi / Trợ năng / Truy cập sử dụng -> tính giờ và chặn đều không hoạt động, đã thông báo phụ huynh")
     try {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "sotv_gate_alert"
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
-            NotificationChannel(channelId, "学习提醒", NotificationManager.IMPORTANCE_HIGH))
+            NotificationChannel(channelId, "Nhắc nhở học tập", NotificationManager.IMPORTANCE_HIGH))
         val pi = PendingIntent.getActivity(this, 6, Intent(this, OnboardingActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
-        manager.notify(1006, builder.setContentTitle("使用时间管理还没生效")
-            .setContentText("缺少悬浮窗权限，计时和答题拦截都不会生效，请点此开启")
+        manager.notify(1006, builder.setContentTitle("Quản lý thời gian sử dụng chưa hoạt động")
+            .setContentText("Thiếu quyền cửa sổ nổi, tính giờ và chặn làm bài sẽ không hoạt động, nhấn vào đây để bật")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentIntent(pi)
             .setAutoCancel(true).setOnlyAlertOnce(true).build())
     } catch (e: Exception) { Diag.error("Gate", "cannot notify missing capability", e) }
@@ -99,12 +99,12 @@ internal fun GateService.checkOverlayPermissionImpl() {
                 val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val channelId = "sotv_gate_alert"
                 if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
-                    NotificationChannel(channelId, "学习提醒", NotificationManager.IMPORTANCE_HIGH))
+                    NotificationChannel(channelId, "Nhắc nhở học tập", NotificationManager.IMPORTANCE_HIGH))
                 val pi = PendingIntent.getActivity(this, 2, Intent(this, OnboardingActivity::class.java),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
-                manager.notify(1003, builder.setContentTitle("悬浮窗权限缺失，答题拦截可能已停止")
-                    .setContentText("孩子可能已绕过时间限制，请点此重新授权悬浮窗")
+                manager.notify(1003, builder.setContentTitle("Thiếu quyền cửa sổ nổi, chặn làm bài có thể đã dừng")
+                    .setContentText("Trẻ có thể đã vượt giới hạn thời gian, nhấn vào đây để cấp lại quyền cửa sổ nổi")
                     .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentIntent(pi)
                     .setAutoCancel(true).setOnlyAlertOnce(true).build())
             } catch (e: Exception) { Diag.error("Gate", "cannot notify overlay revoked", e) }
@@ -127,13 +127,13 @@ internal fun GateService.checkAccessibilityLostImpl() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "sotv_gate_alert"
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
-            NotificationChannel(channelId, "学习提醒", NotificationManager.IMPORTANCE_HIGH))
+            NotificationChannel(channelId, "Nhắc nhở học tập", NotificationManager.IMPORTANCE_HIGH))
         val pi = PendingIntent.getActivity(this, 5, Intent(this, OnboardingActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
         manager.notify(1005, builder
-            .setContentTitle("无障碍权限缺失，答题拦截可能已停止")
-            .setContentText("孩子可能已绕过时间限制，请点此重新开启无障碍服务")
+            .setContentTitle("Thiếu quyền Trợ năng, chặn làm bài có thể đã dừng")
+            .setContentText("Trẻ có thể đã vượt giới hạn thời gian, nhấn vào đây để bật lại dịch vụ Trợ năng")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(false).build())
         val lostCount = Prefs.accessibilityLostCount(this) + 1
@@ -149,15 +149,15 @@ internal fun GateService.notifyGateFallbackImpl(reason: String) {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "sotv_gate_alert"
         if (Build.VERSION.SDK_INT >= 26) manager.createNotificationChannel(
-            NotificationChannel(channelId, "学习提醒", NotificationManager.IMPORTANCE_HIGH))
+            NotificationChannel(channelId, "Nhắc nhở học tập", NotificationManager.IMPORTANCE_HIGH))
         val intent = Intent(this, GateActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("reason", reason)
         val pi = PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
         // 失败原因的人话版进通知正文：家长能看到“为什么没弹”而不用去导诊断日志
         val why = GatePresentation.failureSummary(OverlayAccess.canDraw(this), WatchAccessibilityService.connected, Build.VERSION.SDK_INT)
-        manager.notify(1002, builder.setContentTitle("到学习时间了")
-            .setContentText("没自动弹出学习页（$why），点这里开始答题")
+        manager.notify(1002, builder.setContentTitle("Đã đến giờ học rồi")
+            .setContentText("Chưa tự động mở trang học ($why), nhấn vào đây để bắt đầu làm bài")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentIntent(pi)
             .setAutoCancel(true).setOnlyAlertOnce(gateFailures < 3).build())
         Diag.warn("Gate", "fallback notification posted reason=$reason why=$why failures=$gateFailures")

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'pending'
 
-/** 轻量保存状态：12px，已保存用绿色 ✓，2 秒后淡出。 */
+/** Trạng thái lưu gọn nhẹ: 12px, màu xanh ✓ khi đã lưu, tự ẩn sau 2 giây. */
 export function SaveStatus({
   state,
   className,
@@ -30,18 +30,18 @@ export function SaveStatus({
 
   if (state === 'saving') {
     Icon = LoaderCircle
-    label = '正在保存…'
+    label = 'Đang lưu…'
     spin = true
   } else if (state === 'saved') {
     Icon = Check
-    label = '已保存'
+    label = 'Đã lưu'
     color = 'text-emerald-600 dark:text-emerald-400'
   } else if (state === 'error') {
     Icon = AlertCircle
-    label = '保存失败'
+    label = 'Lưu thất bại'
     color = 'text-destructive'
   } else {
-    label = '等待保存'
+    label = 'Chờ lưu'
   }
 
   return (

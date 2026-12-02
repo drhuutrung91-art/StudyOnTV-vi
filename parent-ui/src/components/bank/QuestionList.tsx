@@ -52,7 +52,7 @@ type Props = {
   onOpenImport: () => void;
 };
 
-/** 空状态：没有题目、筛选没有结果时，给出下一步该做什么 */
+/** Trạng thái trống: gợi ý bước tiếp theo khi chưa có câu hỏi hoặc lọc không có kết quả */
 function EmptyState({
   icon: Icon,
   title,
@@ -78,7 +78,7 @@ function EmptyState({
   );
 }
 
-/** 题目列表：桌面表格 / 手机卡片共用同一页数据，勾选只作用于当前页。 */
+/** Danh sách câu hỏi: bảng trên máy tính / thẻ trên điện thoại dùng chung dữ liệu trang hiện tại. */
 export default function QuestionList(props: Props) {
   const {
     items,
@@ -97,59 +97,59 @@ export default function QuestionList(props: Props) {
   const allSelected = items.length > 0 && items.every((q: any) => selected.includes(q.id));
   return (
     <Card className="mt-4 gap-0 overflow-hidden py-0 shadow-none">
-      <Toolbar aria-label="题目批量操作工具栏" className="flex-wrap gap-2 border-b px-3 py-2.5 sm:px-4">
+      <Toolbar aria-label="Thanh công cụ thao tác hàng loạt câu hỏi" className="flex-wrap gap-2 border-b px-3 py-2.5 sm:px-4">
         {selected.length > 0 ? (
           <>
             <ToolbarGroup>
-              <Count value={selected.length} suffix="道已选" />
+              <Count value={selected.length} suffix="câu đã chọn" />
               <Button size="sm" variant="ghost" onClick={props.onSelectPage}>
-                选择本页
+                Chọn trang này
               </Button>
               <Button size="sm" variant="ghost" onClick={props.onClearSelection}>
-                取消选择
+                Bỏ chọn
               </Button>
             </ToolbarGroup>
             <ToolbarSeparator orientation="vertical" className="max-sm:hidden" />
             <ToolbarGroup className="ms-auto">
               <Button size="sm" variant="ghost" disabled={bulkPending} onClick={() => props.onBulkPause(false)}>
-                暂停
+                Tạm dừng
               </Button>
               <Button size="sm" variant="ghost" disabled={bulkPending} onClick={() => props.onBulkPause(true)}>
-                恢复
+                Khôi phục
               </Button>
               <Button
                 size="sm"
                 variant="destructive"
                 disabled={bulkPending}
                 onClick={() => {
-                  if (window.confirm(`确定删除选中的 ${selected.length} 道题？此操作无法撤销`)) {
+                  if (window.confirm(`Xác nhận xóa ${selected.length} câu hỏi đã chọn? Thao tác này không thể hoàn tác`)) {
                     props.onBulkDelete();
                   }
                 }}
               >
                 <Trash2 />
-                删除
+                Xóa
               </Button>
             </ToolbarGroup>
           </>
         ) : (
           <>
             <ToolbarGroup>
-              <Count value={total} suffix="道题目" />
+              <Count value={total} suffix="câu hỏi" />
               {pausedCount > 0 && (
                 <Button
                   size="sm"
                   variant={showAll ? 'secondary' : 'outline'}
                   onClick={props.onToggleShowAll}
                 >
-                  {showAll ? `隐藏已暂停（${pausedCount}）` : `查看已暂停（${pausedCount}）`}
+                  {showAll ? `Ẩn câu tạm dừng (${pausedCount})` : `Xem câu tạm dừng (${pausedCount})`}
                 </Button>
               )}
             </ToolbarGroup>
-            {/* 题库标签：点一下只看这个题库，和「筛选」里的题库条件共用同一个状态；题库会增减，所以横向滚动 */}
+            {/* Thẻ bộ đề: nhấn để chỉ xem bộ đề đó, dùng chung trạng thái với bộ lọc */}
             {props.banks.length > 0 && (
               <ToolbarGroup className="min-w-0 flex-1 overflow-x-auto">
-                <div className="flex items-center gap-1 py-0.5" role="group" aria-label="按题库筛选">
+                <div className="flex items-center gap-1 py-0.5" role="group" aria-label="Lọc theo bộ đề">
                   {['all', ...props.banks].map(bank => {
                     const active = bankFilter === bank;
                     return (
@@ -159,10 +159,10 @@ export default function QuestionList(props: Props) {
                         variant={active ? 'secondary' : 'ghost'}
                         aria-pressed={active}
                         className="shrink-0"
-                        title={bank === 'all' ? '全部题库' : bank}
+                        title={bank === 'all' ? 'Tất cả bộ đề' : bank}
                         onClick={() => props.onBank(bank)}
                       >
-                        {bank === 'all' ? '全部' : bank}
+                        {bank === 'all' ? 'Tất cả' : bank}
                       </Button>
                     );
                   })}
@@ -176,16 +176,16 @@ export default function QuestionList(props: Props) {
                   variant="ghost"
                   disabled={deleteBankPending}
                   onClick={() => {
-                    if (confirm(`删除整个「${bankFilter}」题库（包含暂停题）？请先导出备份。`)) {
+                    if (confirm(`Xóa toàn bộ bộ đề «${bankFilter}» (bao gồm cả câu đang tạm dừng)? Hãy xuất sao lưu trước.`)) {
                       props.onDeleteBank(bankFilter);
                     }
                   }}
                 >
-                  删除此题库
+                  Xóa bộ đề này
                 </Button>
               )}
               <Button size="sm" variant="outline" disabled={!items.length} onClick={props.onSelectPage}>
-                选择本页
+                Chọn trang này
               </Button>
             </ToolbarGroup>
           </>
@@ -208,41 +208,41 @@ export default function QuestionList(props: Props) {
       {!items.length &&
         (loading ? (
           <div className="px-6 py-16 text-center">
-            <FieldDescription>正在加载题库…</FieldDescription>
+            <FieldDescription>Đang tải bộ đề…</FieldDescription>
           </div>
         ) : total === 0 && !hasFilters && pausedCount > 0 && !showAll ? (
           <EmptyState
             icon={BookOpen}
-            title={`当前有 ${pausedCount} 道已暂停的题目`}
-            description="已暂停的题目默认隐藏，点击下方按钮可查看并一键恢复"
+            title={`Hiện có ${pausedCount} câu hỏi đang tạm dừng`}
+            description="Các câu hỏi đang tạm dừng mặc định được ẩn, nhấn nút bên dưới để xem và khôi phục nhanh"
             action={
               <Button size="sm" onClick={props.onToggleShowAll}>
-                查看已暂停题目
+                Xem câu hỏi đang tạm dừng
               </Button>
             }
           />
         ) : total === 0 && !hasFilters ? (
           <EmptyState
             icon={BookOpen}
-            title="题库还没有题目"
-            description="可以从在线题库市场下载、导入 Word/PDF/JSON、AI 出题或手动新增"
+            title="Bộ đề chưa có câu hỏi nào"
+            description="Có thể tải từ kho bộ đề trực tuyến, nhập Word/PDF/JSON, tạo bằng AI hoặc thêm thủ công"
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button size="sm" onClick={props.onOpenMarket}>
                   <Globe className="size-3.5" />
-                  在线题库市场
+                  Kho bộ đề trực tuyến
                 </Button>
                 <Button variant="outline" size="sm" onClick={props.onOpenImport}>
                   <Upload className="size-3.5" />
-                  导入文档/JSON
+                  Nhập tài liệu/JSON
                 </Button>
                 <Button variant="outline" size="sm" onClick={props.onOpenAi}>
                   <Sparkles className="size-3.5" />
-                  AI 出题
+                  Tạo câu hỏi AI
                 </Button>
                 <Button variant="outline" size="sm" onClick={props.onCreate}>
                   <Plus className="size-3.5" />
-                  手动新增
+                  Thêm thủ công
                 </Button>
               </div>
             }
@@ -250,34 +250,34 @@ export default function QuestionList(props: Props) {
         ) : (
           <EmptyState
             icon={Search}
-            title="没有符合条件的题目"
-            description="尝试调整筛选条件或搜索关键词"
+            title="Không có câu hỏi nào khớp điều kiện"
+            description="Thử điều chỉnh điều kiện lọc hoặc từ khóa tìm kiếm"
             action={
               hasFilters ? (
                 <Button variant="outline" size="sm" onClick={props.onReset}>
-                  清除所有筛选
+                  Xóa tất cả bộ lọc
                 </Button>
               ) : undefined
             }
           />
         ))}
 
-      <Toolbar aria-label="分页工具栏" className="flex-wrap gap-2 border-t px-3 py-2.5 sm:px-4">
+      <Toolbar aria-label="Thanh phân trang" className="flex-wrap gap-2 border-t px-3 py-2.5 sm:px-4">
         <ToolbarGroup>
           <span className="text-xs text-muted-foreground">
-            共 <b className="text-foreground">{total}</b> 题
+            Tổng <b className="text-foreground">{total}</b> câu
           </span>
         </ToolbarGroup>
         <ToolbarGroup className="ms-auto">
           <Button size="sm" variant="outline" disabled={page === 0} onClick={() => props.onPage(page - 1)}>
             <ChevronLeft />
-            上一页
+            Trang trước
           </Button>
           <span className="px-1 text-xs tabular-nums text-muted-foreground">
             <b className="font-medium">{page + 1}</b> / {pages}
           </span>
           <Button size="sm" variant="outline" disabled={page + 1 >= pages} onClick={() => props.onPage(page + 1)}>
-            下一页
+            Trang sau
             <ChevronRight />
           </Button>
         </ToolbarGroup>

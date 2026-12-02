@@ -39,9 +39,9 @@ export default function DeviceBackupSection() {
       const now = new Date();
       const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
       download(data, `studyontv-backup-${ymd}.json`);
-      toast.success('整机备份已导出');
+      toast.success('Đã xuất bản sao lưu toàn bộ thiết bị');
     } catch (error: any) {
-      toast.error(error?.message || '导出整机备份失败');
+      toast.error(error?.message || 'Xuất bản sao lưu thất bại');
     } finally {
       setExportingBackup(false);
     }
@@ -55,12 +55,12 @@ export default function DeviceBackupSection() {
       const text = (await readFileText(file)).replace(/^\uFEFF/, '').trim();
       const parsed = JSON.parse(text);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('备份文件格式不正确');
+        throw new Error('Định dạng tệp sao lưu không hợp lệ');
       }
       setRestoreMode('replace');
       setPendingBackup({ fileName: file.name, data: parsed });
     } catch (error: any) {
-      toast.error(error?.message ? `读取备份失败：${error.message}` : '备份文件不是有效的 JSON');
+      toast.error(error?.message ? `Đọc bản sao lưu thất bại: ${error.message}` : 'Tệp sao lưu không phải JSON hợp lệ');
     }
   }
 
@@ -88,22 +88,22 @@ export default function DeviceBackupSection() {
       setPendingBackup(null);
       client.invalidateQueries();
       toast.success(
-        res?.message || `已恢复 ${kidsCount} 个孩子档案、${qCount} 道题目及相关学习记录`,
+        res?.message || `Đã khôi phục ${kidsCount} hồ sơ trẻ, ${qCount} câu hỏi và dữ liệu học tập liên quan`,
       );
     },
-    onError: (error: any) => toast.error(error?.message || '恢复备份失败'),
+    onError: (error: any) => toast.error(error?.message || 'Khôi phục bản sao lưu thất bại'),
   });
 
   return (
     <>
       <SettingsCard
-        title="数据备份与换机"
+        title="Sao lưu & Chuyển thiết bị"
         icon={HardDriveDownload}
-        description="打包孩子档案、规则、记录与题库，换设备可直接恢复。"
+        description="Đóng gói hồ sơ trẻ, quy tắc, lịch sử học và bộ đề để khôi phục trực tiếp khi đổi máy."
       >
         <SettingItem
-          title="导出备份"
-          description="导出为 JSON 文件（不含密码与密钥）。"
+          title="Xuất bản sao lưu"
+          description="Xuất ra tệp JSON (không bao gồm mật khẩu và khóa bảo mật)."
           wideControl
         >
           <div className="flex flex-wrap items-center justify-end gap-3">
@@ -114,18 +114,18 @@ export default function DeviceBackupSection() {
                 onCheckedChange={checked => setIncludeQuestions(checked === true)}
               />
               <FieldLabel htmlFor="backup-include-questions" className="font-normal text-xs">
-                包含题库与配图
+                Bao gồm bộ đề và ảnh minh họa
               </FieldLabel>
             </Field>
             <Button size="sm" variant="outline" disabled={exportingBackup} onClick={handleExportBackup}>
               {exportingBackup ? <LoaderCircle className="animate-spin" /> : <Download />}
-              {exportingBackup ? '正在打包…' : '导出备份'}
+              {exportingBackup ? 'Đang đóng gói…' : 'Xuất sao lưu'}
             </Button>
           </div>
         </SettingItem>
         <SettingItem
-          title="恢复备份"
-          description="选择备份 JSON，支持覆盖恢复或合并导入。"
+          title="Khôi phục bản sao lưu"
+          description="Chọn tệp JSON sao lưu, hỗ trợ ghi đè hoặc gộp vào dữ liệu hiện có."
           wideControl
         >
           <input
@@ -143,7 +143,7 @@ export default function DeviceBackupSection() {
             onClick={() => backupFileRef.current?.click()}
           >
             <Upload />
-            选择备份文件
+            Chọn tệp sao lưu
           </Button>
         </SettingItem>
       </SettingsCard>
@@ -158,10 +158,10 @@ export default function DeviceBackupSection() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ArchiveRestore className="size-4 text-primary" />
-              确认恢复备份
+              Xác nhận khôi phục bản sao lưu
             </DialogTitle>
             <DialogDescription>
-              文件 <span className="font-mono text-foreground">{pendingBackup?.fileName}</span>，选择恢复方式：
+              Tệp <span className="font-mono text-foreground">{pendingBackup?.fileName}</span>, hãy chọn cách khôi phục:
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2.5 py-2">
@@ -174,9 +174,9 @@ export default function DeviceBackupSection() {
                   : 'border-border/70 hover:bg-muted/40'
               }`}
             >
-              <span className="text-sm font-medium">覆盖恢复（换机推荐）</span>
+              <span className="text-sm font-medium">Ghi đè toàn bộ (khuyên dùng khi đổi máy)</span>
               <span className="text-xs text-muted-foreground">
-                用备份替换当前设备的档案、规则与题库。
+                Thay thế hồ sơ, quy tắc và bộ đề hiện tại của thiết bị bằng bản sao lưu.
               </span>
             </button>
             <button
@@ -188,15 +188,15 @@ export default function DeviceBackupSection() {
                   : 'border-border/70 hover:bg-muted/40'
               }`}
             >
-              <span className="text-sm font-medium">合并导入</span>
+              <span className="text-sm font-medium">Gộp dữ liệu</span>
               <span className="text-xs text-muted-foreground">
-                保留现有数据，合入备份中的题库与档案。
+                Giữ nguyên dữ liệu hiện có, gộp thêm bộ đề và hồ sơ từ bản sao lưu.
               </span>
             </button>
           </div>
           <DialogFooter>
             <Button variant="outline" disabled={restoreBackup.isPending} onClick={() => setPendingBackup(null)}>
-              取消
+              Hủy
             </Button>
             <Button
               disabled={restoreBackup.isPending || !pendingBackup}
@@ -205,7 +205,7 @@ export default function DeviceBackupSection() {
               }
             >
               {restoreBackup.isPending ? <LoaderCircle className="animate-spin" /> : null}
-              {restoreBackup.isPending ? '正在恢复…' : '确认恢复'}
+              {restoreBackup.isPending ? 'Đang khôi phục…' : 'Xác nhận khôi phục'}
             </Button>
           </DialogFooter>
         </DialogContent>

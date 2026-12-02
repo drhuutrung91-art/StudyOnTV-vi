@@ -27,13 +27,13 @@ export default function PendingReviewCard({
       client.invalidateQueries({ queryKey: ['reviews', sessionId] });
       client.invalidateQueries({ queryKey: ['reviews-graded', sessionId] });
       client.invalidateQueries({ queryKey: ['state', sessionId] });
-      toast.success('评分已提交');
+      toast.success('Đã gửi điểm chấm');
     },
     onError: (error: any) => toast.error(error.message),
   });
   const retry = useMutation({
     mutationFn: () => api('/api/reviews/' + review.id + '/retry', 'POST', {}),
-    onSuccess: () => toast.success('已提交 AI 重试'),
+    onSuccess: () => toast.success('Đã gửi yêu cầu AI chấm lại'),
     onError: (error: any) => toast.error(error.message),
   });
   const qImgs = questionImages(review.question);
@@ -47,7 +47,7 @@ export default function PendingReviewCard({
             <img
               key={i}
               src={resolveMediaUrl(src)}
-              alt={`题目配图 ${i + 1}`}
+              alt={`Ảnh minh họa câu hỏi ${i + 1}`}
               className="max-h-48 rounded border bg-muted/20 object-contain"
             />
           ))}
@@ -55,22 +55,22 @@ export default function PendingReviewCard({
       )}
       <FieldGroup className="mt-4 gap-4">
         <Field>
-          <FieldLabel>孩子的答案</FieldLabel>
+          <FieldLabel>Bài làm của trẻ</FieldLabel>
           <MathText
             className="whitespace-pre-wrap rounded-lg bg-muted/55 p-3 leading-7"
-            text={review.input.text || '手写作答'}
+            text={review.input.text || 'Bài làm viết tay'}
           />
           {review.input.drawing && (
             <img
               className="my-3 max-h-96 w-full rounded-lg border bg-white object-contain"
-              alt="孩子的手写答案"
+              alt="Bài làm viết tay của trẻ"
               src={resolveMediaUrl(review.input.drawing)}
             />
           )}
         </Field>
         <Accordion type="single" collapsible>
           <AccordionItem value="answer">
-            <AccordionTrigger>参考答案与评分标准</AccordionTrigger>
+            <AccordionTrigger>Đáp án tham khảo & Tiêu chí chấm điểm</AccordionTrigger>
             <AccordionContent className="space-y-2">
               <MathText
                 className="whitespace-pre-wrap leading-7"
@@ -86,10 +86,10 @@ export default function PendingReviewCard({
         {review.feedback && <FieldDescription>{review.feedback}</FieldDescription>}
         <FieldGroup className="grid gap-4 sm:grid-cols-[120px_minmax(0,1fr)]">
           <Field>
-            <FieldLabel htmlFor={`score-${review.id}`}>分数</FieldLabel>
+            <FieldLabel htmlFor={`score-${review.id}`}>Điểm</FieldLabel>
             <Input
               id={`score-${review.id}`}
-              aria-label="分数"
+              aria-label="Điểm"
               className="w-full text-center"
               type="number"
               min={0}
@@ -99,7 +99,7 @@ export default function PendingReviewCard({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor={`feedback-${review.id}`}>批改意见</FieldLabel>
+            <FieldLabel htmlFor={`feedback-${review.id}`}>Nhận xét chấm bài</FieldLabel>
             <Textarea
               id={`feedback-${review.id}`}
               value={feedback}
@@ -112,7 +112,7 @@ export default function PendingReviewCard({
       <div className="mt-4 flex justify-end gap-2">
         {ai && (
           <Button variant="outline" disabled={retry.isPending} onClick={() => retry.mutate()}>
-            AI 重试
+            AI chấm lại
           </Button>
         )}
         <Button
@@ -120,12 +120,12 @@ export default function PendingReviewCard({
           onClick={() => {
             const value = Number(score);
             if (score === '' || !Number.isFinite(value) || value < 0 || value > 100) {
-              return toast.error('请输入 0–100 分');
+              return toast.error('Vui lòng nhập điểm từ 0–100');
             }
             submit.mutate({ score: value, feedback });
           }}
         >
-          提交评分
+          Gửi điểm chấm
         </Button>
       </div>
     </article>

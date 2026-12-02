@@ -74,7 +74,7 @@ object VoiceCapture {
                 try {
                     rec.startRecording()
                     if (rec.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                        fail("麦克风没能打开"); return@Thread
+                        fail("Không thể mở micro"); return@Thread
                     }
                     deliver { onState("recording") }
                     val chunk = ByteArray(6400)
@@ -83,7 +83,7 @@ object VoiceCapture {
                         if (size > 0) pcm.write(chunk, 0, size) else if (size < 0) break
                     }
                 } catch (e: Exception) {
-                    fail("录音失败：${e.javaClass.simpleName}"); return@Thread
+                    fail("Ghi âm thất bại: ${e.javaClass.simpleName}"); return@Thread
                 } finally {
                     synchronized(recordLock) {
                         if (record === rec) {
@@ -105,7 +105,7 @@ object VoiceCapture {
         ) {
             if (cancelled) { active = false; return }
             if (bytes.size < RATE / 2) {
-                fail("没听到声音，请按一下再说", postMain)
+                fail("Không nghe thấy âm thanh, vui lòng nhấn lại rồi nói", postMain)
                 return
             }
             deliver(postMain) { onState("checking") }

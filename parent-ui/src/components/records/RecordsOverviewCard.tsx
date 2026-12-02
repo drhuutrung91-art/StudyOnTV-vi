@@ -46,13 +46,13 @@ export default function RecordsOverviewCard({
       <CardHeader className="border-b border-border/70 px-4 py-3 sm:px-5">
         <CardTitle id="records-summary-title" className="flex items-center gap-2 text-sm">
           <GraduationCap className="size-4 text-primary" />
-          学情提分总览
+          Tổng quan tiến độ học tập
         </CardTitle>
         <CardAction className="flex items-center gap-1.5">
           {streakDays > 0 && (
             <Badge variant="secondary" className="gap-1 font-normal">
               <Flame className="size-3.5 text-amber-500" />
-              连学 {streakDays} 天
+              Học liên tiếp {streakDays} ngày
             </Badge>
           )}
           <Button
@@ -62,7 +62,7 @@ export default function RecordsOverviewCard({
             className="size-7"
             onClick={onRefresh}
             disabled={refreshing}
-            aria-label="刷新成长记录"
+            aria-label="Làm mới lịch sử học tập"
           >
             <RefreshCw className={refreshing ? 'animate-spin' : ''} />
           </Button>
@@ -73,7 +73,7 @@ export default function RecordsOverviewCard({
           <div className="min-w-0 px-4 py-4 sm:px-5">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <ListChecks className="size-3.5 shrink-0" />
-              <span>累计答题</span>
+              <span>Tổng số câu đã làm</span>
             </dt>
             <dd className="mt-2.5 flex items-end gap-1 tabular-nums">
               {pending ? (
@@ -83,7 +83,7 @@ export default function RecordsOverviewCard({
                   <span className="text-2xl font-semibold leading-none tracking-tight">
                     {Math.round(totalAnsweredAll)}
                   </span>
-                  <span className="pb-0.5 text-xs text-muted-foreground">题</span>
+                  <span className="pb-0.5 text-xs text-muted-foreground">câu</span>
                 </>
               )}
             </dd>
@@ -92,7 +92,7 @@ export default function RecordsOverviewCard({
           <div className="min-w-0 px-4 py-4 sm:px-5">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Target className="size-3.5 shrink-0" />
-              <span>总正确率</span>
+              <span>Tỷ lệ đúng chung</span>
             </dt>
             <dd className="mt-2.5 flex flex-wrap items-end gap-1.5 tabular-nums">
               {pending ? (
@@ -108,7 +108,7 @@ export default function RecordsOverviewCard({
                   </span>
                   {accuracyDelta !== null && accuracyDelta !== 0 && (
                     <span
-                      title="近 7 天对比前 7 天正确率变化"
+                      title="Thay đổi tỷ lệ đúng 7 ngày gần đây so với 7 ngày trước đó"
                       className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium ${
                         accuracyDelta > 0
                           ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -127,7 +127,7 @@ export default function RecordsOverviewCard({
           <div className="min-w-0 px-4 py-4 sm:px-5">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <CalendarClock className="size-3.5 shrink-0" />
-              <span>今日待复习</span>
+              <span>Cần ôn hôm nay</span>
             </dt>
             <dd className="mt-2.5 flex items-end gap-1 tabular-nums">
               {pending ? (
@@ -135,7 +135,7 @@ export default function RecordsOverviewCard({
               ) : (
                 <>
                   <span className="text-2xl font-semibold leading-none tracking-tight">{dueCount}</span>
-                  <span className="pb-0.5 text-xs text-muted-foreground">题到期</span>
+                  <span className="pb-0.5 text-xs text-muted-foreground">câu đến hạn</span>
                 </>
               )}
             </dd>
@@ -144,7 +144,7 @@ export default function RecordsOverviewCard({
           <div className="min-w-0 px-4 py-4 sm:px-5">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <AlertTriangle className="size-3.5 shrink-0" />
-              <span>待攻克错题</span>
+              <span>Câu sai cần khắc phục</span>
             </dt>
             <dd className="mt-2.5 flex items-center justify-between gap-2 tabular-nums">
               <div className="flex items-end gap-1">
@@ -159,7 +159,7 @@ export default function RecordsOverviewCard({
                     >
                       {wrongCount}
                     </span>
-                    <span className="pb-0.5 text-xs text-muted-foreground">道</span>
+                    <span className="pb-0.5 text-xs text-muted-foreground">câu</span>
                   </>
                 )}
               </div>
@@ -172,7 +172,7 @@ export default function RecordsOverviewCard({
                   onClick={onPracticeWrong}
                 >
                   <Sparkles className="size-3 text-primary" />
-                  变式巩固
+                  Luyện biến thể
                 </Button>
               )}
             </dd>

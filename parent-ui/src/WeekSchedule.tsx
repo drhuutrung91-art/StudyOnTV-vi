@@ -16,8 +16,8 @@ import { Toolbar, ToolbarGroup } from '@/components/ui/toolbar';
 import { api } from './api';
 import { useIsMobile } from './hooks/use-mobile';
 
-const DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-const SHORT_DAYS = ['一', '二', '三', '四', '五', '六', '日'];
+const DAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
+const SHORT_DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const EMPTY = '0'.repeat(48);
 
 function range(start: string, end: string) {
@@ -40,11 +40,11 @@ function build(weekday: string | null, weekend: string | null) {
 }
 
 const TEMPLATES: [string, () => string[]][] = [
-  ['上学日', () => build(range('18:30', '20:30'), range('09:00', '20:00'))],
-  ['每天', () => build(range('18:30', '20:30'), range('18:30', '20:30'))],
-  ['只在周末', () => build(null, range('09:00', '20:00'))],
-  ['全天', () => DAYS.map(() => '1'.repeat(48))],
-  ['清空', () => DAYS.map(() => EMPTY)],
+  ['Ngày đi học', () => build(range('18:30', '20:30'), range('09:00', '20:00'))],
+  ['Mỗi ngày', () => build(range('18:30', '20:30'), range('18:30', '20:30'))],
+  ['Chỉ cuối tuần', () => build(null, range('09:00', '20:00'))],
+  ['Cả ngày', () => DAYS.map(() => '1'.repeat(48))],
+  ['Xóa trống', () => DAYS.map(() => EMPTY)],
 ];
 
 function slotTime(slot: number) {
@@ -98,7 +98,7 @@ export default function WeekSchedule({
     };
   }, []);
 
-  // 进入竖排视图时默认滚动到 07:00（第 14 格）附近，避免一打开全是凌晨时段
+  // Khi vào chế độ xem dọc, mặc định cuộn tới khoảng 07:00 (ô 14), tránh vừa mở đã toàn khung giờ nửa đêm
   useEffect(() => {
     if (!isVertical) return;
     const container = verticalScrollRef.current;
@@ -146,7 +146,7 @@ export default function WeekSchedule({
     try {
       const result = await api('/api/holidays/sync?year=' + new Date().getFullYear(), 'POST', {}, 20000);
       setInfo(result);
-      toast.success(`已同步 ${result.count} 天法定节假日`);
+      toast.success(`Đã đồng bộ ${result.count} ngày nghỉ lễ`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -157,10 +157,10 @@ export default function WeekSchedule({
   return (
     <FieldSet className="mt-0 min-w-0 gap-3 border-t border-border/60 pt-5">
       <FieldLegend variant="label" className="mb-0">
-        {isControlMode ? '管控时段' : '可用时段'}
+        {isControlMode ? 'Khung giờ quản lý' : 'Khung giờ được dùng'}
       </FieldLegend>
 
-      <Toolbar aria-label="时段快捷模板" className="min-w-0 flex-wrap justify-between gap-2">
+      <Toolbar aria-label="Mẫu khung giờ nhanh" className="min-w-0 flex-wrap justify-between gap-2">
         <ToolbarGroup className="min-w-0 flex-wrap">
           {TEMPLATES.map(([label, make]) => (
             <Button key={label} type="button" size="sm" variant="outline" onClick={() => onChange(make())}>
@@ -168,7 +168,7 @@ export default function WeekSchedule({
             </Button>
           ))}
         </ToolbarGroup>
-        <ToolbarGroup aria-label="视图方向" className="ms-auto shrink-0">
+        <ToolbarGroup aria-label="Hướng hiển thị" className="ms-auto shrink-0">
           <Button
             type="button"
             size="sm"
@@ -177,7 +177,7 @@ export default function WeekSchedule({
             onClick={() => setLayoutOverride('vertical')}
           >
             <Columns3 className="size-3.5" />
-            竖排
+            Dọc
           </Button>
           <Button
             type="button"
@@ -187,7 +187,7 @@ export default function WeekSchedule({
             onClick={() => setLayoutOverride('horizontal')}
           >
             <Rows3 className="size-3.5" />
-            横排
+            Ngang
           </Button>
         </ToolbarGroup>
       </Toolbar>
@@ -196,19 +196,19 @@ export default function WeekSchedule({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-sm" style={{ background: 'var(--primary)' }} />
-            {isControlMode ? '蓝色：管控时段（需答题解锁）' : '蓝色：可以看（到点答题解锁）'}
+            {isControlMode ? 'Màu xanh: Khung giờ quản lý (cần làm bài để mở khóa)' : 'Màu xanh: Có thể xem (đến giờ làm bài để mở khóa)'}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-sm" style={{ background: 'var(--secondary)' }} />
-            {isControlMode ? '灰色：自由看（不限制）' : '灰色：不开放'}
+            {isControlMode ? 'Màu xám: Xem tự do (không giới hạn)' : 'Màu xám: Không mở'}
           </span>
         </div>
         {isVertical && (
           <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
             <Paintbrush className="size-3.5 text-muted-foreground" />
-            <span>滑动涂抹</span>
+            <span>Vuốt để tô</span>
             <Switch
-              aria-label="滑动涂抹模式"
+              aria-label="Chế độ vuốt để tô"
               className="w-8! shrink-0"
               checked={dragPaint}
               onCheckedChange={checked => {
@@ -223,15 +223,15 @@ export default function WeekSchedule({
       {isVertical ? (
         <div ref={verticalScrollRef} className="week-v-wrap">
           <div className="week-v-header">
-            <span className="week-v-corner">时间</span>
+            <span className="week-v-corner">Giờ</span>
             {DAYS.map((name, day) => (
               <button
                 key={name}
                 type="button"
                 className="week-v-day-btn"
                 onClick={() => wholeDay(day)}
-                title={`切换${name}全部时段`}
-                aria-label={`切换${name}全部时段`}
+                title={`Chuyển toàn bộ khung giờ ${name}`}
+                aria-label={`Chuyển toàn bộ khung giờ ${name}`}
               >
                 {SHORT_DAYS[day]}
               </button>
@@ -295,7 +295,7 @@ export default function WeekSchedule({
                   size="sm"
                   className="h-6 w-10 shrink-0 justify-start px-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
                   onClick={() => wholeDay(day)}
-                  title={`切换${name}全部时段`}
+                  title={`Chuyển toàn bộ khung giờ ${name}`}
                 >
                   {name}
                 </Button>
@@ -330,27 +330,27 @@ export default function WeekSchedule({
       <FieldDescription className="text-xs">
         {isVertical
           ? dragPaint
-            ? `滑动涂抹已开启，手指拖动可连选，每格 30 分钟；点顶部星期整列切换；每周共 ${hours} 小时。`
-            : `点击格子切换，每格 30 分钟；点顶部星期整列切换；开启「滑动涂抹」可拖动连选；每周共 ${hours} 小时。`
-          : `拖动设置，每格 30 分钟；点星期整行切换；每周共 ${hours} 小时。`}
+            ? `Đã bật vuốt để tô, kéo ngón tay để chọn liên tiếp, mỗi ô 30 phút; chạm tiêu đề thứ để chọn cả cột; tổng ${hours} giờ mỗi tuần.`
+            : `Chạm vào ô để bật/tắt, mỗi ô 30 phút; chạm tiêu đề thứ để chọn cả cột; bật "Vuốt để tô" để kéo chọn liên tiếp; tổng ${hours} giờ mỗi tuần.`
+          : `Kéo để thiết lập, mỗi ô 30 phút; chạm thứ để bật/tắt cả hàng; tổng ${hours} giờ mỗi tuần.`}
       </FieldDescription>
 
       <Field orientation="responsive" className="border-t border-border/60 pt-4">
         <FieldContent>
           <FieldTitle className="items-center">
             <CalendarDays className="size-4 text-muted-foreground" />
-            节假日
+            Ngày lễ
           </FieldTitle>
           <FieldDescription className="text-xs">
             {info?.count
-              ? `已同步 ${info.year} 年 ${info.count} 天假期${info.source ? ' · ' + info.source : ''}`
-              : '还没同步，节假日先按周日时间算'}
+              ? `Đã đồng bộ ${info.count} ngày nghỉ năm ${info.year}${info.source ? ' · ' + info.source : ''}`
+              : 'Chưa đồng bộ, ngày lễ tạm tính theo giờ Chủ nhật'}
           </FieldDescription>
         </FieldContent>
         <div className="flex flex-wrap items-center gap-3">
           <Field orientation="horizontal" className="w-auto gap-2">
             <FieldLabel htmlFor="holiday-sunday" className="font-normal">
-              节假日按周日时间
+              Ngày lễ theo giờ Chủ nhật
             </FieldLabel>
             <Switch
               id="holiday-sunday"
@@ -364,10 +364,10 @@ export default function WeekSchedule({
             variant="outline"
             onClick={sync}
             disabled={busy}
-            title="从公开节假日数据拉取今年的放假安排（调休上班日不放假），之后节假日按周日时间算"
+            title="Lấy lịch nghỉ lễ năm nay từ dữ liệu công khai, sau đó ngày lễ sẽ tính theo giờ Chủ nhật"
           >
             <RefreshCw className={busy ? 'animate-spin' : ''} />
-            {busy ? '同步中…' : '同步今年节假日'}
+            {busy ? 'Đang đồng bộ…' : 'Đồng bộ ngày lễ năm nay'}
           </Button>
         </div>
       </Field>
