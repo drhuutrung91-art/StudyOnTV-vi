@@ -12,22 +12,22 @@ import java.net.HttpURLConnection
 import java.util.Locale
 
 /**
- * Activity 与悬浮层共用同一朗读通路；云端失败时回报原因并回落到系统语音。
+ * Activity và lớp phủ dùng chung một luồng đọc câu hỏi; khi đám mây thất bại sẽ báo nguyên nhân và lùi về giọng hệ thống.
  *
- * 回报有两条路：`status()`（桥方法 `speechStatus` 拉取）与 `notice` 回调（推给网页的 SOTV_SPEECH_NOTICE）。
+ * Có hai kênh báo trạng thái: `status()` (hàm bridge `speechStatus` kéo về) và callback `notice` (đẩy sang trang web qua SOTV_SPEECH_NOTICE).
  */
 object SpeechReader {
-    /** 语音识别白名单：白名单外的题目语言不静默当中文，而是降级到设备默认语言并记诊断（#81） */
-    private val RECOGNITION_LANGUAGES = listOf("zh-CN", "zh-HK", "zh-TW", "en-US", "en-GB")
-    /** 题目可以标注的朗读语言；"" 表示跟随设备系统语言 */
-    val LANGUAGES = listOf("", "zh-CN", "zh-HK", "zh-TW", "en-US", "en-GB")
-    /** 语音识别支持的语种（白名单外再降级，供回归测试断言） */
+    /** Danh sách mã ngôn ngữ nhận dạng giọng nói được hỗ trợ (ngoài danh sách sẽ hạ về ngôn ngữ mặc định). */
+    private val RECOGNITION_LANGUAGES = listOf("vi-VN", "zh-CN", "zh-HK", "zh-TW", "en-US", "en-GB")
+    /** Ngôn ngữ đọc có thể gắn cho từng câu hỏi; "" nghĩa là theo ngôn ngữ hệ thống của thiết bị. */
+    val LANGUAGES = listOf("", "vi-VN", "zh-CN", "zh-HK", "zh-TW", "en-US", "en-GB")
+    /** Danh sách ngôn ngữ được hỗ trợ cho nhận dạng giọng nói (ngoài whitelist sẽ hạ cấp, dùng cho assertion trong regression test) */
     val whitelist: List<String> get() = RECOGNITION_LANGUAGES
-    /** DeepSeek 语音（合成 + 转写）的两种音色 */
+    /** Hai giọng đọc của DeepSeek (tổng hợp + chuyển giọng nói thành văn bản) */
     val DEEPSEEK_VOICES = listOf("stella", "tide")
-    /** 语音转写通路：system 用系统识别器、deepseek 上传给 DeepSeek、auto 填了 Key 就走 DeepSeek */
+    /** Luồng chuyển giọng nói thành văn bản: system dùng bộ nhận dạng hệ thống, deepseek tải lên DeepSeek, auto dùng DeepSeek nếu đã điền Key */
     val RECOGNIZE_MODES = listOf("system", "deepseek", "auto")
-    /** 自动朗读的内容范围：只读题干、题干和选项、题干选项再加答案 */
+    /** Phạm vi nội dung tự động đọc: chỉ đề bài, đề bài và các lựa chọn, đề bài + lựa chọn + đáp án */
     val READ_SCOPES = listOf("question", "questionOptions", "questionOptionsAnswer")
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
@@ -35,25 +35,25 @@ object SpeechReader {
     private var system: TextToSpeech? = null
     private var ready = false
     private var pending: (() -> Unit)? = null
-    /** 最近一次朗读 / 播放的结果，供 speechStatus 桥与回归测试断言 */
+    /** Kết quả đọc / phát gần nhất, phục vụ bridge speechStatus và assertion trong regression test */
     @Volatile private var last: JSONObject? = null
     @Volatile private var speaking = false
-    /** 最近一次朗读活跃时间（elapsedRealtime），避免 MediaPause.enforce 把自家朗读误判成后台视频 */
+    /** Thời điểm hoạt động đọc gần nhất (elapsedRealtime), tránh MediaPause.enforce nhận nhầm tiếng đọc của chính app thành video chạy nền */
     @Volatile private var lastSpokeAt = 0L
-    /** 桥的回报回调（只在一次朗读 / 播放期间持有，stopNow 释放，避免长期抓住 WebView） */
+    /** Callback báo cáo của bridge (chỉ giữ trong suốt một lần đọc / phát, giải phóng trong stopNow để tránh giữ chặt WebView dài hạn) */
     private var notice: ((JSONObject) -> Unit)? = null
     private var cachedContext: Context? = null
     @Volatile private var currentText = ""
     @Volatile private var currentLanguage = ""
-    /** 单次朗读的语速覆盖：听力题可以按题指定，-1 表示跟随全局 speechRate */
+    /** Ghi đè tốc độ đọc cho một lần phát: câu hỏi nghe hiểu có thể chỉ định theo từng câu, -1 nghĩa là theo speechRate toàn cục */
     @Volatile private var currentRate = -1.0
     @Volatile private var lastUtteranceId = ""
     @Volatile private var retriedDefault = false
     @Volatile private var retriedSpeakError = false
 
-    /** 需要直接弹在电视屏幕上的失败：老电视上「点了朗读没声音」最常见的几类 */
+    /** Các lỗi cần hiện Toast trực tiếp trên màn hình TV: những nguyên nhân phổ biến nhất khiến TV đời cũ bấm đọc mà không có tiếng */
     private val TOAST_REASONS = setOf("engine-unavailable", "language-unavailable", "language-check-failed", "utterance-error", "cloud-unavailable")
-    private val SENTENCE_ENDS = "。！？!?；;\n"
+    private val SENTENCE_ENDS = ".!?;\n\u3002\uff01\uff1f\uff1b"
 
     internal fun markSpeaking(active: Boolean) {
         speaking = active
@@ -66,8 +66,8 @@ object SpeechReader {
         SpeechSettings.save(store, input) { CloudSpeechProviders.clearCaches() }
 
     /**
-     * 朗读。`language` 是题目语言；引擎不支持时先回落设备默认语言，再不行回报失败。
-     * `rate` 是本次朗读的语速（听力题的 listenRate），-1 表示用朗读设置里的全局语速。
+     * Đọc văn bản. `language` là ngôn ngữ câu hỏi; nếu engine không hỗ trợ sẽ lùi về ngôn ngữ mặc định của thiết bị, vẫn không được thì báo lỗi.
+     * `rate` là tốc độ của lần đọc này (listenRate của câu hỏi nghe hiểu), -1 nghĩa là dùng tốc độ toàn cục trong cài đặt đọc.
      */
     fun read(context: Context, text: String, language: String = "", notice: ((JSONObject) -> Unit)? = null, rate: Double = -1.0) {
         if (text.isBlank()) return
@@ -86,11 +86,11 @@ object SpeechReader {
                     TtsProbe.defaultEngine(app).isNotEmpty() -> "system"
                     else -> "edge"
                 }
-                // 电视没有内置语音引擎时，如果家长已在「模型 API」配过 DeepSeek Key，自动兜底使用 DeepSeek 朗读
+                // Khi TV không có engine giọng nói tích hợp sẵn, nếu phụ huynh đã cấu hình DeepSeek Key trong "API mô hình", tự động dùng DeepSeek để đọc dự phòng
                 mode == "system" && TtsProbe.defaultEngine(app).isEmpty() && deepseekKey(config).isNotEmpty() -> "deepseek"
                 else -> mode
             }
-            // 系统 TTS 使用 QUEUE_FLUSH 覆盖旧播报，避免部分固件连续调用 system.stop() + speak() 静默丢弃后续题目
+            // TTS hệ thống dùng QUEUE_FLUSH để ghi đè lượt đọc cũ, tránh việc một số firmware khi gọi liên tiếp system.stop() + speak() âm thầm bỏ qua các câu sau
             stopNow(stopSystem = chosen != "system")
             val request = generation
             this.notice = notice
@@ -111,7 +111,7 @@ object SpeechReader {
         return raw.takeIf { it.isFinite() }?.coerceIn(0.7, 1.5) ?: 1.0
     }
 
-    /** 题目音频播放：失败时记录诊断 + Toast + 回报给前端 */
+    /** Phát âm thanh câu hỏi: khi thất bại sẽ ghi chẩn đoán + hiện Toast + báo lại cho frontend */
     fun playAudio(context: Context, url: String, notice: ((JSONObject) -> Unit)? = null) {
         val app = context.applicationContext
         if (!(url.startsWith("https://") || url.startsWith("http://"))) {
@@ -144,7 +144,7 @@ object SpeechReader {
 
     fun speaking(): Boolean = speaking
 
-    /** 正在朗读或刚结束朗读不久（Android AudioManager.isMusicActive 在停播后仍会残留 1–2 秒） */
+    /** Đang đọc hoặc vừa đọc xong (Android AudioManager.isMusicActive sau khi ngừng phát vẫn còn dư âm trạng thái 1-2 giây) */
     fun speakingRecently(graceMs: Long = 2500L): Boolean {
         if (speaking) return true
         val at = lastSpokeAt
@@ -157,7 +157,7 @@ object SpeechReader {
         JSONObject().put("ok", false).put("mode", mode).put("requested", requested).put("language", language)
             .put("degraded", degraded).put("reason", reason).put("message", message).put("at", System.currentTimeMillis())
 
-    /** BCP47 标签标准化：去掉文字扩展避免部分 TTS 引擎返回 LANG_MISSING_DATA */
+    /** Chuẩn hóa thẻ BCP47: bỏ phần mở rộng chữ viết để tránh một số TTS engine trả về LANG_MISSING_DATA */
     fun normalizeLanguageTag(raw: String): String {
         val tag = raw.trim()
         return when {
@@ -338,7 +338,7 @@ object SpeechReader {
         try { engine.setSpeechRate(rateOf(currentSettings()).toFloat()) } catch (_: Exception) { }
         currentText = text; currentLanguage = plan.language
         if (plan.degraded) retriedDefault = true
-        // 按句子攒到 180 字再排队朗读，避免电视内置 TTS 读长句中途截断
+        // Gom theo câu tới tối đa 180 ký tự rồi xếp hàng đọc, tránh TTS tích hợp trên TV bị cắt ngang khi đọc câu dài
         val max = minOf(180, TextToSpeech.getMaxSpeechInputLength())
         val parts = packedSentences(text, max).ifEmpty { listOf(text) }
         lastUtteranceId = "sotv-$request-${parts.size - 1}"

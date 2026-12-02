@@ -1,4 +1,4 @@
-/* 题了个题 · GitHub Pages landing page */
+/* Học Trước Xem Sau (StudyOnTV-vi) · Trang giới thiệu GitHub Pages */
 :root {
   --paper: #f4f1e8;
   --paper-2: #ebe6da;
@@ -24,7 +24,7 @@
     radial-gradient(ellipse 52% 48% at 82% 18%, rgba(255, 255, 255, .52), transparent 68%),
     linear-gradient(180deg, #acd4e6 0%, #c9e2e8 38%, #e5eee4 70%, #f3efdf 100%);
   --shadow: 0 30px 70px rgba(27, 46, 36, .13);
-  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 

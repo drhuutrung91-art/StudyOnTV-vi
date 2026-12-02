@@ -27,20 +27,20 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 可选的电视桌面（[DesktopMode] 打开后才会出现在系统的桌面列表里）。
+ * Màn hình chính TV tùy chọn (chỉ xuất hiện trong danh sách trình khởi chạy của hệ thống sau khi bật [DesktopMode]).
  *
- * 只做最必要的事：一屏应用图标 + 当前剩余时间，点开就是系统里装的应用。
- * 时间用完时不做自己的锁定界面，直接拉起 [GateActivity]——锁屏 / 答题流程都在那边，
- * 这样桌面和 App 里看到的是同一套逻辑，不会出现两套判断不一致。
+ * Chỉ làm đúng những việc thiết yếu nhất: một màn hình biểu tượng ứng dụng + thời gian còn lại hiện tại, bấm vào là mở ứng dụng đã cài trên hệ thống.
+ * Khi hết giờ không tự dựng giao diện khóa riêng mà kéo thẳng [GateActivity] -- luồng khóa màn hình / làm bài đều nằm bên đó,
+ * nhờ vậy màn hình chính và App dùng chung một bộ logic, không bị lệch phán đoán giữa hai nơi.
  *
- * 不用 WebView：低端电视上 WebView 首屏要 1–3 秒，桌面必须秒开。
- * 这里全部是系统控件，没有 androidx 依赖（整个 App 都没有）。
+ * Không dùng WebView: trên TV cấu hình thấp WebView mất 1-3 giây mới lên khung hình đầu tiên, còn màn hình chính phải mở tức thì.
+ * Toàn bộ ở đây là widget hệ thống, không phụ thuộc androidx (cả App đều không dùng).
  */
 class HomeActivity : Activity() {
     private companion object {
         const val KIND_LEARN = 0
         const val KIND_APP = 1
-        /** 连不上就自动退回系统桌面（避免「电视没有桌面」） */
+        /** Không kết nối được thì tự động quay về màn hình chính hệ thống (tránh tình trạng "TV không có màn hình chính") */
         const val MAX_FAILURES = 2
         var failures = 0
         var lastFailureAt = 0L
@@ -67,7 +67,7 @@ class HomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
-            // 桌面可能是开机后第一个起来的界面，运行时和守护服务要在这里保证起来
+            // Màn hình chính có thể là giao diện bật lên đầu tiên sau khi khởi động máy, cần đảm bảo runtime và dịch vụ bảo vệ chạy ở đây
             DeviceRuntime.ensure(this)
             if (!AdminAuth.configured(this)) {
                 startActivity(Intent(this, ParentActivity::class.java)); finish(); return
@@ -79,7 +79,7 @@ class HomeActivity : Activity() {
             setContentView(buildLayout())
             loadApps()
         } catch (e: Throwable) {
-            // 桌面起不来就是「电视没有桌面」，这时候必须把自己交还给系统
+            // Màn hình chính không khởi chạy được đồng nghĩa "TV không có màn hình chính", lúc này bắt buộc phải trả quyền lại cho hệ thống
             failAndExit(e)
         }
     }
@@ -193,7 +193,7 @@ class HomeActivity : Activity() {
         }
     }
 
-    /** 时间用完 / 被锁定时，桌面直接给锁屏，孩子按 Home 也绕不过去 */
+    /** Khi hết giờ / bị khóa, màn hình chính đưa thẳng vào màn hình khóa, trẻ bấm nút Home cũng không lách được */
     private fun openGateIfLocked() {
         val status = try { DeviceRuntime.learning.status() } catch (_: Exception) { return }
         if (status.optBoolean("free")) return
@@ -328,7 +328,7 @@ class HomeActivity : Activity() {
     }
 }
 
-/** 桌面上不列出来的包：系统设置（我们本来就要拦）和电视自带的启动器 */
+/** Các gói không liệt kê trên màn hình chính: Cài đặt hệ thống (vốn đã cần chặn) và launcher mặc định của TV */
 private val EXCLUDED = setOf(
     "com.android.settings", "com.android.tv.settings", "com.android.providers.settings"
 )

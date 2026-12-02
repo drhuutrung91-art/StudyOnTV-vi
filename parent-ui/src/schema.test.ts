@@ -33,11 +33,11 @@ assert.equal(migrated.countdownPosition,'top-right');
 assert.equal(migrated.bootFreeIntervalMinutes,0);
 assert.equal(ruleSchema.parse({...defaults,countdownPosition:'bottom-left'}).countdownPosition,'bottom-left');
 assert.equal(ruleSchema.safeParse({...defaults,countdownPosition:'center'}).success,false);
-// #136：旧版本没有「错题优先」，读出来默认关闭
+// #136: Phiên bản cũ chưa có "Ưu tiên câu sai", khi đọc mặc định tắt
 delete legacy.wrongFirst;
 assert.equal(ruleSchema.parse(legacy).wrongFirst,false);
 assert.equal(ruleSchema.parse({...defaults,wrongFirst:true}).wrongFirst,true);
-// 覆盖优先是默认开启的，旧配置里没有这个键也读成 true
+// Ưu tiên bao phủ mặc định bật, cấu hình cũ thiếu khóa này vẫn đọc thành true
 delete legacy.coverageFirst;
 assert.equal(ruleSchema.parse(legacy).coverageFirst,true);
 assert.equal(ruleSchema.parse({...defaults,coverageFirst:false}).coverageFirst,false);
@@ -52,7 +52,7 @@ assert.equal(ruleSchema.safeParse({...defaults,fontScale:74}).success,false);
 assert.equal(ruleSchema.safeParse({...defaults,learningContent:'video',educationalVideos:[]}).success,false);
 assert.equal(ruleSchema.safeParse({...defaults,learningContent:'video',educationalVideos:['https://example.test/video.mp4']}).success,true);
 assert.equal(ruleSchema.safeParse({...defaults,learningContent:'video',educationalVideos:['ftp://example.test/video.mp4']}).success,false);
-// #148 / P1：不计时白名单与答题页密码解锁。旧配置没有这两个键时按关闭处理。
+// #148 / P1: Danh sách miễn tính giờ và mở khóa mật khẩu ngay tại trang làm bài. Cấu hình cũ thiếu 2 khóa này mặc định tắt.
 const oldPolicy={...defaults} as Record<string,unknown>;
 delete oldPolicy.allowQuizUnlock;delete oldPolicy.watchWhitelist;
 const oldParsed=ruleSchema.parse(oldPolicy);
@@ -62,12 +62,12 @@ assert.equal(ruleSchema.safeParse({...defaults,allowQuizUnlock:true}).success,tr
 assert.equal(ruleSchema.safeParse({...defaults,watchWhitelist:['com.example.app']}).success,true);
 assert.equal(ruleSchema.safeParse({...defaults,watchWhitelist:['not a package']}).success,false);
 assert.equal(ruleSchema.safeParse({...defaults,watchWhitelist:Array.from({length:101},(_,i)=>`com.example.app${i}`)}).success,false);
-// #230：出题顺序「没做过的题先出」。旧配置没有这个键时按关闭处理。
+// #230: Thứ tự ra đề "Câu chưa làm trước". Cấu hình cũ thiếu khóa này mặc định tắt.
 const orderConfig={...defaults} as Record<string,unknown>;
 delete orderConfig.newFirst;
 assert.equal(ruleSchema.parse(orderConfig).newFirst,false);
 assert.equal(ruleSchema.parse({...defaults,newFirst:true}).newFirst,true);
-// Phase 5：纯粹学习模式开关、先背再测、只背错题
+// Giai đoạn 5: Chế độ thuần học tập, học trước thi sau, chỉ ôn câu sai
 const prePhase5={...defaults} as Record<string,unknown>;
 delete prePhase5.supervisionEnabled;
 delete prePhase5.memorizeFirst;
@@ -80,14 +80,14 @@ assert.equal(ruleSchema.parse({...defaults,supervisionEnabled:false,memorizeFirs
 assert.equal(ruleSchema.parse({...defaults,memorizeFirst:true}).memorizeFirst,true);
 assert.equal(ruleSchema.parse({...defaults,spacedScope:'wrong_only'}).spacedScope,'wrong_only');
 assert.equal(ruleSchema.safeParse({...defaults,spacedScope:'invalid'}).success,false);
-// ST-501：旧配置 timePoints 归一化（counted 缺省/null/越界）
+// ST-501: Chuẩn hóa timePoints từ cấu hình cũ (counted thiếu/null/vượt ngưỡng)
 const normalizedPoints=normalizeTimePoints([
- {id:'a',name:'网课1',days:[0],start:'19:00',end:'20:00',mode:'counted'},
- {id:'b',name:'网课2',days:[1],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:null as unknown as number},
- {id:'c',name:'网课3',days:[2],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:0},
- {id:'d',name:'网课4',days:[3],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:999},
- {id:'e',name:'网课5',days:[4],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:45},
- {id:'f',name:'网课6',days:[5],start:'19:00',end:'20:00',mode:'free'},
+ {id:'a',name:'Học online 1',days:[0],start:'19:00',end:'20:00',mode:'counted'},
+ {id:'b',name:'Học online 2',days:[1],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:null as unknown as number},
+ {id:'c',name:'Học online 3',days:[2],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:0},
+ {id:'d',name:'Học online 4',days:[3],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:999},
+ {id:'e',name:'Học online 5',days:[4],start:'19:00',end:'20:00',mode:'counted',dailyMinutes:45},
+ {id:'f',name:'Học online 6',days:[5],start:'19:00',end:'20:00',mode:'free'},
 ]);
 assert.equal(normalizedPoints[0].dailyMinutes,60);
 assert.equal(normalizedPoints[1].dailyMinutes,60);
@@ -96,27 +96,27 @@ assert.equal(normalizedPoints[3].dailyMinutes,480);
 assert.equal(normalizedPoints[4].dailyMinutes,45);
 assert.equal(normalizedPoints[5].dailyMinutes,undefined);
 assert.deepEqual(normalizeTimePoints(undefined),[]);
-assert.equal(normalizeRules({timePoints:[{id:'x',name:'数学',days:[0],start:'19:00',end:'20:00',mode:'counted'}]}).timePoints[0].dailyMinutes,60);
-// ST-604：科目与年级主从组合（gradeSubjects）默认值、校验与归一化
+assert.equal(normalizeRules({timePoints:[{id:'x',name:'Toán',days:[0],start:'19:00',end:'20:00',mode:'counted'}]}).timePoints[0].dailyMinutes,60);
+// ST-604: Giá trị mặc định, kiểm tra và chuẩn hóa cho ánh xạ môn theo lớp (gradeSubjects)
 const preGradeSubjects={...defaults} as Record<string,unknown>;
 delete preGradeSubjects.gradeSubjects;
 assert.deepEqual(ruleSchema.parse(preGradeSubjects).gradeSubjects,{});
 assert.deepEqual(
- ruleSchema.parse({...defaults,gradeSubjects:{'三年级':['英语'],'四年级':['语文','数学','英语'],'五年级':[]}}).gradeSubjects,
- {'三年级':['英语'],'四年级':['语文','数学','英语'],'五年级':[]}
+ ruleSchema.parse({...defaults,gradeSubjects:{'Lớp 3':['Tiếng Anh'],'Lớp 4':['Tiếng Việt','Toán','Tiếng Anh'],'Lớp 5':[]}}).gradeSubjects,
+ {'Lớp 3':['Tiếng Anh'],'Lớp 4':['Tiếng Việt','Toán','Tiếng Anh'],'Lớp 5':[]}
 );
-assert.equal(ruleSchema.safeParse({...defaults,gradeSubjects:{'三年级':'英语'} as unknown as Record<string,string[]>}).success,false);
+assert.equal(ruleSchema.safeParse({...defaults,gradeSubjects:{'Lớp 3':'Tiếng Anh'} as unknown as Record<string,string[]>}).success,false);
 assert.deepEqual(
- normalizeGradeSubjects({' 三年级 ':[' 英语 ','英语',' ','数学'],'  ':['语文'],'四年级':[],'五年级':null}),
- {'三年级':['英语','数学'],'四年级':[],'五年级':[]}
+ normalizeGradeSubjects({' Lớp 3 ':[' Tiếng Anh ','Tiếng Anh',' ','Toán'],'  ':['Tiếng Việt'],'Lớp 4':[],'Lớp 5':null}),
+ {'Lớp 3':['Tiếng Anh','Toán'],'Lớp 4':[],'Lớp 5':[]}
 );
 assert.deepEqual(normalizeGradeSubjects(null),{});
-assert.deepEqual(normalizeGradeSubjects(['三年级']),{});
+assert.deepEqual(normalizeGradeSubjects(['Lớp 3']),{});
 assert.deepEqual(
- normalizeRules({gradeSubjects:{'三年级':['英语','英语','']}}).gradeSubjects,
- {'三年级':['英语']}
+ normalizeRules({gradeSubjects:{'Lớp 3':['Tiếng Anh','Tiếng Anh','']}}).gradeSubjects,
+ {'Lớp 3':['Tiếng Anh']}
 );
-// 出题顺序单一选择与底层 3 个兼容布尔位的双向映射（需与 StoreQuestionQuery.kt 优先级一致：wrongFirst > newFirst > coverageFirst）
+// Ánh xạ hai chiều giữa chế độ chọn đơn thứ tự ra đề và 3 cờ boolean tương thích (ưu tiên khớp StoreQuestionQuery.kt: wrongFirst > newFirst > coverageFirst)
 assert.equal(resolveQuestionOrderMode(defaults),'coverage');
 assert.equal(resolveQuestionOrderMode({}),'coverage');
 assert.equal(resolveQuestionOrderMode({wrongFirst:true,newFirst:true,coverageFirst:true}),'wrong_first');

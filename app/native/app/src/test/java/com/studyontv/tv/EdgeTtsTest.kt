@@ -58,18 +58,18 @@ class EdgeTtsTest {
 
     @Test
     fun readMessageReassemblesFragmentedFramesWithInterleavedPingAndExtractsCloseReason() {
-        val part1 = "Hello, ".toByteArray(Charsets.UTF_8)
-        val part2 = "微软 ".toByteArray(Charsets.UTF_8)
+        val part1 = "Xin chào, ".toByteArray(Charsets.UTF_8)
+        val part2 = "Microsoft ".toByteArray(Charsets.UTF_8)
         val part3 = "Edge TTS!".toByteArray(Charsets.UTF_8)
         val pingPayload = byteArrayOf(9, 8, 7)
 
         val streamBytes = ByteArrayOutputStream().apply {
             write(EdgeTts.encodeFrame(0x1, part1, masked = false, fin = false))
-            // 分片中途穿插 Ping 控制帧（RFC 6455 §5.4）
+            // Chèn khung điều khiển Ping giữa các phân mảnh (RFC 6455 §5.4)
             write(EdgeTts.encodeFrame(0x9, pingPayload, masked = false, fin = true))
             write(EdgeTts.encodeFrame(0x0, part2, masked = false, fin = false))
             write(EdgeTts.encodeFrame(0x0, part3, masked = false, fin = true))
-            // Close 帧（code = 1008 Policy Violation，reason = "clock skew"）
+            // Khung Close (code = 1008 Policy Violation, reason = "clock skew")
             val closeBody = ByteArrayOutputStream().apply {
                 write((1008 ushr 8) and 0xFF)
                 write(1008 and 0xFF)
@@ -95,7 +95,7 @@ class EdgeTtsTest {
         assertTrue(sawPing)
         assertNotNull(msg)
         assertEquals(0x1, msg!!.opcode)
-        assertEquals("Hello, 微软 Edge TTS!", String(msg.payload, Charsets.UTF_8))
+        assertEquals("Xin chào, Microsoft Edge TTS!", String(msg.payload, Charsets.UTF_8))
 
         val end = EdgeTts.readMessage(input) { control ->
             if (control.opcode == 0x8) {
@@ -158,13 +158,13 @@ class EdgeTtsTest {
 
     @Test
     fun shouldRetryAfter403WhenCrossingFiveMinuteBoundaryEvenWithSmallSkew() {
-        // tBefore = ...399s 与 tAfter = ...400s 仅差 1 秒，但跨越了 300s 分桶边界，必须允许重试
+        // tBefore = ...399s và tAfter = ...400s chỉ lệch 1s nhưng vượt ranh giới bucket 300s, phải cho phép thử lại
         val tBefore = 1_700_000_399_000L
         val tAfter = 1_700_000_400_000L
         assertTrue(EdgeTts.shouldRetryAfter403(tBefore, tAfter))
-        // 同一个 5 分钟桶内且偏差 < 60s，不重复等待
+        // Cùng bucket 5 phút và độ lệch < 60s thì không lặp lại
         assertTrue(!EdgeTts.shouldRetryAfter403(1_700_000_110_000L, 1_700_000_120_000L))
-        // 无服务端 Date 不重试
+        // Không có Date từ máy chủ thì không thử lại
         assertTrue(!EdgeTts.shouldRetryAfter403(tBefore, null))
     }
 
@@ -179,16 +179,16 @@ class EdgeTtsTest {
 
     @Test
     fun resolveEffectiveVoiceSwitchesEnglishVoiceToMultilingualWhenTextHasChinese() {
-        // 英文题的中文解析（language=en-US）不能用纯英文音色 en-US-JennyNeural，否则微软返回 0 字节空音频
+        // Giải thích tiếng Trung cho câu hỏi tiếng Anh (language=en-US) không thể dùng giọng thuần tiếng Anh, nếu không Microsoft trả về 0 byte
         assertEquals(
             "zh-CN-XiaoxiaoNeural",
-            EdgeTts.resolveEffectiveVoice("解析：这道题考察一般过去时 went。", "", "en-US")
+            EdgeTts.resolveEffectiveVoice("\u89e3\u6790\uff1a went", "", "en-US")
         )
         assertEquals(
             "zh-CN-XiaoxiaoNeural",
-            EdgeTts.resolveEffectiveVoice("选出苹果的英文：apple", "en-GB-SoniaNeural", "en-GB")
+            EdgeTts.resolveEffectiveVoice("\u82f9\u679c: apple", "en-GB-SoniaNeural", "en-GB")
         )
-        // 纯英文文本保持英文音色
+        // Văn bản thuần tiếng Anh giữ nguyên giọng tiếng Anh
         assertEquals(
             "en-US-JennyNeural",
             EdgeTts.resolveEffectiveVoice("She went to school yesterday.", "", "en-US")
@@ -197,10 +197,10 @@ class EdgeTtsTest {
             "en-GB-SoniaNeural",
             EdgeTts.resolveEffectiveVoice("Hello world 123", "en-GB-SoniaNeural", "en-US")
         )
-        // 中文音色原样保留
+        // Giọng đa ngôn ngữ giữ nguyên
         assertEquals(
             "zh-CN-YunxiNeural",
-            EdgeTts.resolveEffectiveVoice("apple 苹果", "zh-CN-YunxiNeural", "en-US")
+            EdgeTts.resolveEffectiveVoice("apple \u82f9\u679c", "zh-CN-YunxiNeural", "en-US")
         )
     }
 
@@ -208,6 +208,6 @@ class EdgeTtsTest {
     fun hasSpeakableContentRejectsPurePunctuationAndBlanks() {
         assertTrue(!EdgeTts.hasSpeakableContent("   ____ ... ?!  "))
         assertTrue(EdgeTts.hasSpeakableContent("A"))
-        assertTrue(EdgeTts.hasSpeakableContent("解析：3+5=8"))
+        assertTrue(EdgeTts.hasSpeakableContent("Giải thích: 3+5=8"))
     }
 }

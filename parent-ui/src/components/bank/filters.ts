@@ -1,4 +1,4 @@
-/** 题库页的筛选条件：集中在一处，分页请求由它生成，不再对全量题目在浏览器里过滤 */
+/** Bộ lọc của trang Ngân hàng câu hỏi: tập trung tại một chỗ để tạo truy vấn phân trang, không lọc toàn bộ câu hỏi trên trình duyệt nữa */
 export type Filter = {
  search:string;
  bank:string;
@@ -22,7 +22,7 @@ export function filterReducer(state:Filter,action:FilterAction):Filter{
  return {...state,[action.key]:action.value};
 }
 
-/** 拼 /api/questions 的查询串：筛选、搜索、排序、分页全部交给设备端 SQL */
+/** Tạo chuỗi truy vấn cho /api/questions: lọc, tìm kiếm, sắp xếp và phân trang đều do SQL phía thiết bị xử lý */
 export function buildQuery(filter:Filter,page:number,search:string){
  const params=new URLSearchParams({
   limit:String(PAGE_SIZE),

@@ -30,7 +30,7 @@ html:not(.tv-device) .fb-answer, html:not(.tv-device) .fb-tip { font-size: calc(
 .opt-image { display: block; max-width: 100%; max-height: 14vh; object-fit: contain; border-radius: 10px; background: rgba(255,255,255,.04); }
 
 /* =====================================================================
- * 自主学习中心 (#screen-hub) — 兼容 Android 5+ WebView (margin 间距回退)
+ * Trung tâm tự học (#screen-hub) — Tương thích WebView Android 5+ (dự phòng khoảng cách bằng margin)
  * ===================================================================== */
 .hub-wrap {
   width: 100%; max-width: 144rem; margin: 0 auto;
@@ -38,7 +38,7 @@ html:not(.tv-device) .fb-answer, html:not(.tv-device) .fb-tip { font-size: calc(
   -webkit-flex-direction: column; flex-direction: column;
   -webkit-justify-content: center; justify-content: center;
 }
-/* 电视上学习中心内容可能超过可视高度；取消垂直居中与绝对定位，让退出按钮稳稳排在卡片下方、不与右上角 #hubChildren 或卡片重叠，超出由 #stage 滚动。 */
+/* Trên TV nội dung trung tâm học tập có thể vượt quá chiều cao màn hình; bỏ căn giữa dọc và định vị tuyệt đối để nút thoát luôn nằm gọn dưới các thẻ, không chồng lên #hubChildren góc phải trên, phần tràn sẽ cuộn qua #stage. */
 html.tv-device #screen-hub { height: auto; min-height: 100%; }
 html.tv-device .hub-wrap {
   height: auto; min-height: 100%;
@@ -147,7 +147,7 @@ html.tv-device .hub-foot {
 .hub-actions { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 .hub-note { margin: .6rem 0 0; font-size: 1.8rem; color: #8E8E96; }
 
-/* 电视浅色模式下的学习中心 */
+/* Trung tâm tự học ở chế độ sáng trên TV */
 html.tv-device[data-mode="light"] .hub-title { color: #1E1E1E; }
 html.tv-device[data-mode="light"] .hub-subtitle, html.tv-device[data-mode="light"] .hub-card-desc, html.tv-device[data-mode="light"] .hub-note { color: #666666; }
 html.tv-device[data-mode="light"] .hub-stat { background: rgba(0,0,0,.06); color: #1E1E1E; }
@@ -158,7 +158,7 @@ html.tv-device[data-mode="light"] .hub-card-badge { background: #F0F0F0; color: 
 html.tv-device[data-mode="light"] .hub-badge-warn { background: #FFE4E6; color: #BE123C; }
 html.tv-device[data-mode="light"] .hub-badge-ok { background: #D1FAE5; color: #047857; }
 
-/* 手机 / 平板下的学习中心 */
+/* Trung tâm tự học trên điện thoại / máy tính bảng */
 html:not(.tv-device) .hub-wrap { max-width: 100%; padding: 8px 0 32px; }
 html:not(.tv-device) .hub-top { margin-bottom: 16px; }
 html:not(.tv-device) .hub-stat { font-size: 13px; padding: 6px 12px; margin: 0 8px 8px 0; background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-line); }
@@ -196,7 +196,7 @@ html:not(.tv-device) .hub-note { font-size: 13px; color: var(--m-text-2); }
 }
 
 /* =====================================================================
- * 闪卡背诵 & 先背再测卡片视图 (#qOptions.study-card-area)
+ * Chế độ thẻ ghi nhớ & Học trước thi sau (#qOptions.study-card-area)
  * ===================================================================== */
 #qOptions.study-card-area { display: block; width: 100%; }
 .study-choices-preview {
@@ -287,7 +287,7 @@ html:not(.tv-device) .anki-rate-btn .rate-sub { font-size: 12px; margin-top: 2px
 }
 
 /* =====================================================================
- * 多孩子切换密码弹窗 (#pinModal) — 电视遥控器 + 触屏双友好
+ * Hộp thoại mật khẩu chuyển hồ sơ trẻ (#pinModal) — thân thiện cả điều khiển TV và cảm ứng
  * ===================================================================== */
 .pin-modal {
   display: none;
@@ -409,7 +409,7 @@ html:not(.tv-device) .pin-actions > * { margin: 0 5px; }
 html:not(.tv-device) .pin-actions > *:first-child { margin-left: 0; }
 html:not(.tv-device) .pin-actions > *:last-child { margin-right: 0; }
 
-/* QA 增强：孩子切换胶囊触控高度 >= 44px，电视/键盘焦点框高对比可见（含白底激活态） */
+/* Cải thiện QA: nút chuyển hồ sơ trẻ cao >= 44px cho cảm ứng, khung tiêu điểm TV/bàn phím độ tương phản cao (kể cả trạng thái nền trắng) */
 .hub-child { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
 .hub-child.focused,
 .hub-card.focused,

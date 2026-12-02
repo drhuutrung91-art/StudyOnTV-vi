@@ -19,10 +19,10 @@ open class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 答题页与全屏学习页固定用媒体流响应音量键，避免朗读切备用流时系统转调无障碍/闹钟音量（#209）
+        // Trang làm bài và trang học toàn màn hình cố định dùng luồng media để phản hồi phím âm lượng, tránh việc khi đọc chuyển sang luồng dự phòng hệ thống lại điều chỉnh âm lượng trợ năng/báo thức (#209)
         volumeControlStream = AudioManager.STREAM_MUSIC
-        // 进程被杀 / 升级后先恢复上次遗留的媒体流静音，避免电视一直无声（issue #116）。
-        // 放在配置检查之前：即使还没完成设置，也不该让整机保持静音。
+        // Sau khi tiến trình bị kill / nâng cấp, khôi phục ngay trạng thái tắt tiếng luồng media còn sót từ lần trước để tránh TV bị mất tiếng luôn (issue #116).
+        // Đặt trước bước kiểm tra cấu hình: kể cả khi chưa thiết lập xong cũng không nên để cả máy bị tắt tiếng.
         MediaPause.recover(this)
         if (!AdminAuth.configured(this)) {
             startActivity(Intent(this, ParentActivity::class.java)); finish(); return
@@ -31,45 +31,45 @@ open class MainActivity : Activity() {
             startActivity(Intent(this, OnboardingActivity::class.java)); finish(); return
         }
         DeviceRuntime.ensure(this)
-        checkCrashReport()   // 检测上次崩溃标记，有则弹窗
+        checkCrashReport()   // Kiểm tra dấu vết crash lần trước, nếu có thì hiện hộp thoại
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (DeviceBridge.isTv(this)) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         val reason = intent.getStringExtra("reason")
         page = if (this is GateActivity && reason != null) gateLearningPage(reason) else "quiz"
         createWeb()
         GateService.ensureRunning(this, "app")
-        // #166：2GB 电视进程重建时若首次拉起前台服务被系统延迟/拒绝，3 秒后补试一次
+        // #166: Khi tiến trình trên TV 2GB được dựng lại, nếu lần đầu kéo foreground service bị hệ thống trì hoãn/từ chối thì thử lại sau 3 giây
         mainHandler.postDelayed({ if (!isFinishing && !isDestroyed && Prefs.onboarded(this)) GateService.ensureRunning(this, "app-retry") }, 3000)
     }
 
     /**
-     * 检测上次崩溃标记，弹窗征求用户同意后自动上传。
-     * 已同意且配置了 endpoint 的用户不再弹窗——DeviceRuntime.ensure() 里已自动触发上传。
+     * Kiểm tra dấu vết crash lần trước, hiện hộp thoại xin phép người dùng rồi tự động tải lên.
+     * Người dùng đã đồng ý và có cấu hình endpoint sẽ không hiện hộp thoại nữa - DeviceRuntime.ensure() đã tự động kích hoạt tải lên.
      */
     private var crashDialog: AlertDialog? = null
 
     private fun checkCrashReport() {
         if (!CrashDetector.hasPending(this)) return
 
-        // EU 仅本地隐私版：不弹外部上传征求框，直接清理遗留崩溃标记
+        // Phiên bản riêng tư chỉ cục bộ EU: không hiện hộp thoại xin phép tải ra ngoài, dọn thẳng dấu vết crash còn sót
         if (LocalOnlyGuard.enabled) {
             CrashDetector.readAndClear(this)
             return
         }
 
-        // 全屏锁屏学习页面向孩子，不弹家长级隐私授权对话框
+        // Màn hình khóa học tập toàn màn hình hướng tới bé, không hiện hộp thoại cấp quyền riêng tư mức phụ huynh
         if (this is GateActivity) return
 
-        // 已同意：DeviceRuntime.ensure() 已自动触发上传，无需再操作
+        // Đã đồng ý: DeviceRuntime.ensure() đã tự động kích hoạt tải lên, không cần thao tác thêm
         if (Prefs.crashUploadConsent(this)) return
 
-        // 已明确拒绝过：清理遗留崩溃标记，不再重复打扰
+        // Đã từ chối rõ ràng trước đó: dọn sạch dấu vết crash còn sót, không làm phiền lại
         if (Prefs.crashUploadConsentAsked(this)) {
             CrashDetector.readAndClear(this)
             return
         }
 
-        // 未同意：弹窗征求同意
+        // Chưa đồng ý: hiện hộp thoại xin phép đồng ý
         val summary = CrashDetector.readAndClear(this)
         crashDialog?.dismiss()
         crashDialog = AlertDialog.Builder(this)
@@ -85,7 +85,7 @@ open class MainActivity : Activity() {
                 Prefs.setCrashUploadConsentAsked(this, true)
                 val endpoint = Prefs.crashEndpoint(this)
                 val token = Prefs.crashToken(this)
-                // 写回标记：endpoint 已配置时由上传线程读取，未配置时留到下次启动补传
+                // Ghi lại dấu vết: nếu đã cấu hình endpoint thì luồng tải lên sẽ đọc, nếu chưa cấu hình thì giữ lại để lần khởi động sau tải bù
                 CrashDetector.writePending(this, summary)
                 if (endpoint.isNotBlank()) {
                     Diag.uploadPendingCrash(this, endpoint, token)
@@ -159,9 +159,9 @@ open class MainActivity : Activity() {
         super.onStop()
         MediaPause.release(this)
         SpeechReader.stop()
-        // 正在等原生输入页（填空题）回传答案时不能销毁 WebView：
-        // TvTextInputActivity / InputSupport 会把结果写回当前 WebView，destroy() 后 JS 上下文消失，
-        // 重投全部落在死实例上，表现为「点确定回到题目还是空的」（#64 / #77 / #80 / #84）。
+        // Không được hủy WebView khi đang chờ màn hình nhập liệu native (câu điền khuyết) trả đáp án về:
+        // TvTextInputActivity / InputSupport sẽ ghi kết quả về WebView hiện tại; sau khi destroy() ngữ cảnh JS biến mất,
+        // toàn bộ dữ liệu gửi lại rơi vào instance đã chết, biểu hiện là "nhấn xác nhận quay lại câu hỏi vẫn trống trơn" (#64 / #77 / #80 / #84).
         val awaitingInput = InputSupport.active || AnswerInput.active
         val current = web
         if (DeviceBridge.isTv(this) && current != null && !webReleased && !awaitingInput) {
@@ -196,7 +196,7 @@ open class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (!webReleased) web?.onResume()
-        // 前台重试一次遗留静音恢复（非前台时系统可能拦截音量写入）。
+        // Thử lại một lần khôi phục tắt tiếng còn sót khi ở foreground (khi không ở foreground hệ thống có thể chặn ghi âm lượng).
         MediaPause.recover(this)
         if (Prefs.onboarded(this)) GateService.ensureRunning(this, "app")
         if (this is GateActivity && !DeviceRuntime.learning.status().optBoolean("free")) MediaPause.pause(this)
@@ -212,8 +212,8 @@ open class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        // #143：创维 A5D Pro / 酷开开启「强制使用全屏学习页」后，遥控器关机键被全屏页吞掉。
-        // 电源 / 休眠键任何页面都不处理，原样交还系统；全屏学习页自己先退出，给固件让出正常关机路径。
+        // #143: Trên Skyworth A5D Pro / Coocaa sau khi bật "Bắt buộc dùng trang học toàn màn hình", phím nguồn trên điều khiển bị trang toàn màn hình nuốt mất.
+        // Không trang nào xử lý phím nguồn / ngủ, trả nguyên vẹn lại cho hệ thống; trang học toàn màn hình tự thoát trước để nhường luồng tắt máy bình thường cho firmware.
         if (isPowerKey(event.keyCode)) {
             if (event.action == KeyEvent.ACTION_DOWN && this is GateActivity) {
                 Diag.info("Gate", "Phím nguồn điều khiển: thoát trang học toàn màn hình, giao lại cho hệ thống xử lý")
@@ -222,7 +222,7 @@ open class MainActivity : Activity() {
             }
             return super.dispatchKeyEvent(event)
         }
-        // 手机 / 平板把方向键和回车交给网页输入框，仅拦截返回键给 window.TV.back()
+        // Điện thoại / máy tính bảng nhường phím điều hướng và Enter cho ô nhập trên trang web, chỉ chặn phím Quay lại để gọi window.TV.back()
         if (!DeviceBridge.isTv(this) && event.keyCode != KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         val view = if (!webReleased) web else null
         return remote.handle(view, event) || super.dispatchKeyEvent(event)
@@ -242,7 +242,7 @@ open class MainActivity : Activity() {
     }
 
     companion object {
-        /** 电源 / 休眠 / 待机键：任何页面都不能拦截，否则电视关不了机（#143） */
+        /** Phím nguồn / ngủ / chờ: không trang nào được phép chặn, nếu không TV sẽ không tắt được máy (#143) */
         fun isPowerKey(code: Int): Boolean = code == KeyEvent.KEYCODE_POWER || code == KeyEvent.KEYCODE_SLEEP ||
             code == KeyEvent.KEYCODE_SOFT_SLEEP
     }

@@ -4,15 +4,15 @@ import android.content.Context
 import java.io.File
 
 /**
- * 崩溃检测器。
+ * Bộ phát hiện lỗi sập ứng dụng (crash).
  *
- * 在进程启动时安装 UncaughtExceptionHandler：
- *   1. 把崩溃摘要（类名 + 消息）写入 filesDir/crash_pending 标记文件
- *   2. 调用原有 handler（让系统/Bugly 继续处理）
+ * Khi tiến trình khởi động, cài đặt UncaughtExceptionHandler:
+ *   1. Ghi bản tóm tắt lỗi (tên lớp + thông báo) vào tệp đánh dấu filesDir/crash_pending
+ *   2. Gọi lại handler gốc (để hệ thống tiếp tục xử lý)
  *
- * 下次启动时 MainActivity 读取该文件，存在则弹窗询问用户是否提交。
- * 用户确认 → Diag.uploadPendingCrash() 后台上传到自建 Worker，同时删除标记。
- * 用户拒绝 → 只删标记，不上传。
+ * Lần khởi động tiếp theo, MainActivity đọc tệp này; nếu tồn tại sẽ bật hộp thoại hỏi người dùng có gửi báo cáo hay không.
+ * Người dùng xác nhận -> Diag.uploadPendingCrash() tải lên máy chủ ở nền và xóa tệp đánh dấu.
+ * Người dùng từ chối -> chỉ xóa tệp đánh dấu, không tải lên.
  */
 object CrashDetector {
     private const val PENDING_FILE = "crash_pending"
@@ -50,8 +50,8 @@ object CrashDetector {
     }
 
     /**
-     * 把崩溃摘要重新写回 pending 文件。
-     * 上传失败时调用，让下次启动时重试。
+     * Ghi lại bản tóm tắt lỗi vào tệp pending.
+     * Gọi khi tải lên thất bại để thử lại ở lần khởi động tiếp theo.
      */
     fun writePending(context: Context, summary: String) {
         try {

@@ -145,7 +145,7 @@ export function restoreInitialSession(
         return { host: loc.host, token: String(single.token) };
       }
 
-      // 独立家长端 App 按 deviceId 持久化的会话令牌：电视 DHCP 换 IP 后依然免密直进后台
+      // Token phiên lưu bền vững theo deviceId của ứng dụng phụ huynh độc lập: sau khi TV đổi IP qua DHCP vẫn vào thẳng trang quản trị không cần nhập lại mật khẩu
       const nativeToken = bridge()?.getSavedToken?.()?.trim() || '';
       if (nativeToken) {
         saveHostSession(loc.host, nativeToken, true);

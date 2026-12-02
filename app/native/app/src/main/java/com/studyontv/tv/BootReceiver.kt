@@ -8,7 +8,7 @@ import android.content.Intent
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
-        // 开机、部分电视的快速开机、以及应用自更新覆盖安装后，都要重新拉起管理服务
+        // Sau khi khởi động máy, khởi động nhanh ở một số TV, và sau khi ứng dụng tự cập nhật cài đè, đều cần kéo dịch vụ quản lý chạy lại
         if (action in setOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
                 "android.intent.action.QUICKBOOT_POWERON", "com.htc.intent.action.QUICKBOOT_POWERON",
                 "android.intent.action.LOCKED_BOOT_COMPLETED",
@@ -21,24 +21,24 @@ class BootReceiver : BroadcastReceiver() {
             UninstallGuard.restoreOwnerPolicy(context)
             Prefs.setUpdateInProgress(context, false)
             if (action != Intent.ACTION_MY_PACKAGE_REPLACED) Watchdog.bootBroadcast(context)
-            // 部分电视 STR 唤醒仅发 QUICKBOOT_POWERON 而 boot_count 不变：推进待机代次，确保 TV「到本次关机」可靠恢复
+            // Một số TV khi đánh thức STR chỉ phát QUICKBOOT_POWERON mà boot_count không đổi: tăng thế hệ chờ (standby generation) để đảm bảo tùy chọn "đến lần tắt máy này" trên TV khôi phục đáng tin cậy
             if (action in setOf("android.intent.action.QUICKBOOT_POWERON", "com.htc.intent.action.QUICKBOOT_POWERON")) {
                 try { DeviceRuntime.ensure(context); DeviceRuntime.learning.recordStandby() } catch (_: Exception) { }
             }
-            // 同步框架自愈：注册复活账户；持有 WRITE_SECURE_SETTINGS 时补回无障碍并拉起服务
+            // Tự phục hồi qua Sync Framework: đăng ký tài khoản phục hồi; khi có WRITE_SECURE_SETTINGS thì khôi phục lại dịch vụ trợ năng và kéo dịch vụ chạy lên
             GuardSync.ensure(context)
             GuardSync.heal(context)
             GateService.ensureRunning(context, if (action == Intent.ACTION_MY_PACKAGE_REPLACED) "update" else "boot")
             return
         }
-        // 屏幕点亮 / 用户解锁 / 网络变化：进程被杀后快速拉起的兜底
-        // 只在管控配置已存在时才拉起，避免干扰未配对的设备
+        // Sáng màn hình / mở khóa người dùng / thay đổi mạng: lớp dự phòng để kéo chạy lại nhanh sau khi tiến trình bị kill
+        // Chỉ kéo chạy lên khi đã có cấu hình kiểm soát, tránh ảnh hưởng thiết bị chưa ghép nối
         if (action in setOf(Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT,
                 "android.net.conn.CONNECTIVITY_CHANGE", Watchdog.REVIVE_ACTION)) {
-            if (GateService.running) return          // 已在运行，无需操作
-            if (!Prefs.onboarded(context)) return      // 未完成引导，不拉起
+            if (GateService.running) return          // Đang chạy rồi, không cần thao tác
+            if (!Prefs.onboarded(context)) return      // Chưa hoàn tất hướng dẫn ban đầu, không kéo chạy
             if (action == Intent.ACTION_SCREEN_ON) {
-                // 进程在息屏期被杀错过 ACTION_SCREEN_OFF 时，点亮屏幕即说明刚经历过一次息屏待机
+                // Khi tiến trình bị kill trong lúc tắt màn hình nên bỏ lỡ ACTION_SCREEN_OFF, màn hình sáng lên nghĩa là vừa trải qua một lần chờ tắt màn hình
                 try { DeviceRuntime.ensure(context); DeviceRuntime.learning.recordStandby() } catch (_: Exception) { }
             }
             GuardSync.heal(context)

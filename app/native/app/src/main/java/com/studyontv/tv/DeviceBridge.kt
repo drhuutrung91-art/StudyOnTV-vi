@@ -25,14 +25,14 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     @JavascriptInterface
     fun apiToken(): String = AdminAuth.deviceToken
 
-    /** 连接页（家长已验证）里的按钮：权限设置 / 修改密码 */
+    /** Nút trên trang kết nối (phụ huynh đã xác thực): cài đặt quyền / đổi mật khẩu */
     @JavascriptInterface
     fun openPermissions() {
         if (!connectionAllowed) return
         activity.runOnUiThread { activity.startActivity(Intent(activity, OnboardingActivity::class.java)) }
     }
 
-    /** 网页在 HTTP 局域网环境下拿不到 Clipboard API，交给原生写剪贴板最稳 */
+    /** Trang web trong môi trường HTTP LAN không dùng được Clipboard API, giao cho native ghi vào bảng nhớ tạm là ổn định nhất */
     @JavascriptInterface
     fun copyText(value: String): Boolean {
         if (!connectionAllowed) return false
@@ -67,8 +67,8 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     }
 
     /**
-     * 锁定 / 答题页的家长解锁入口（#201）：家长直接用遥控器输入密码，临时解锁 30 分钟。
-     * 默认关闭（allowQuizUnlock），避免把密码入口摆在孩子面前；密码只在本机校验，不上报。
+     * Lối vào mở khóa cho phụ huynh trên trang khóa / trang trả lời câu hỏi (#201): phụ huynh dùng trực tiếp điều khiển từ xa nhập mật khẩu để mở khóa tạm thời 30 phút.
+     * Mặc định tắt (allowQuizUnlock) để tránh bày lối vào mật khẩu trước mặt trẻ; mật khẩu chỉ kiểm tra cục bộ trên máy, không gửi ra ngoài.
      */
     @JavascriptInterface
     fun askParentPassword() {
@@ -78,7 +78,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
         }
     }
 
-    /** 校验家长密码并临时解锁；返回 {ok, status} 或 {ok:false, error:disabled|wrong|failed} */
+    /** Kiểm tra mật khẩu phụ huynh và mở khóa tạm thời; trả về {ok, status} hoặc {ok:false, error:disabled|wrong|failed} */
     @JavascriptInterface
     fun quizUnlock(value: String): String {
         if (!quizUnlockAllowed()) return JSONObject().put("ok", false).put("error", "disabled").toString()
@@ -101,8 +101,8 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     } catch (_: Throwable) { false }
 
     /**
-     * 系统设置 / 应用管理拦截页的家长验证入口：只临时放行系统设置 2 分钟（不增加娱乐观看时长），
-     * 方便家长连接 WiFi / 蓝牙或正常管理设备，切回本应用或满 2 分钟后立即恢复拦截。
+     * Lối vào xác minh phụ huynh tại trang chặn cài đặt hệ thống / quản lý ứng dụng: chỉ tạm thời cho phép vào cài đặt hệ thống trong 2 phút (không cộng thời lượng xem giải trí),
+     * thuận tiện cho phụ huynh kết nối WiFi / Bluetooth hoặc quản lý thiết bị bình thường, chuyển về ứng dụng này hoặc hết 2 phút sẽ khôi phục chặn ngay.
      */
     @JavascriptInterface
     fun askSettingsPassword() {
@@ -131,9 +131,9 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     }
 
     /**
-     * 离开学习页并回到上一个任务：
-     * 创维部分 Android 10 固件（如 7T875_A23S）在 system_server 执行 moveActivityTaskToBack
-     * 回退桌面时会远端抛出 NullPointerException（ActivityInfo 为空），捕获后降级 finish 避免闪退。
+     * Rời trang học tập và quay về task trước đó:
+     * Một số firmware Android 10 của Skyworth (như 7T875_A23S) khi system_server thực thi moveActivityTaskToBack
+     * để lùi về màn hình chính sẽ ném từ xa NullPointerException (ActivityInfo bị rỗng), bắt ngoại lệ rồi hạ cấp gọi finish để tránh văng ứng dụng.
      */
     private fun leaveLearningPage() {
         if (activity is GateActivity) {
@@ -154,27 +154,27 @@ open class DeviceBridge(protected val activity: Activity, private val connection
         if (!status.optBoolean("canExit")) return
         activity.runOnUiThread {
             GateService.hideGates()
-            // 答题结束回到「上一个任务」，绝不能主动跳桌面，否则正在播放的视频会被顶掉（#54 / #63）。
-            // GateActivity 是独立任务（singleInstance + 独立 taskAffinity），finish 之后系统会自动
-            // 把下面的任务（云视听 / 腾讯视频）带回前台；主界面则直接把整个任务压到后台。
+            // Trả lời xong phải quay lại "task trước đó", tuyệt đối không được chủ động nhảy về màn hình chính, nếu không video đang phát sẽ bị đẩy mất (#54 / #63).
+            // GateActivity là task độc lập (singleInstance + taskAffinity riêng), sau khi finish hệ thống sẽ tự động
+            // đưa task bên dưới (ứng dụng xem video) quay lại foreground; còn giao diện chính thì đẩy thẳng cả task ra background.
             leaveLearningPage()
         }
     }
 
     /**
-     * 答题解锁后回到解题前的画面。
+     * Sau khi trả lời mở khóa xong thì quay lại khung hình trước lúc làm bài.
      *
-     * 先收起管控页并把自己的任务退到后台，正常情况下之前那个应用就会回到前台；
-     * 如果几百毫秒后前台仍是我们自己或桌面（部分机型会把答题页当成独立任务，
-     * finish 之后露出的是桌面），再显式把记下的应用拉起来。
+     * Trước tiên thu gọn trang kiểm soát và đẩy task của mình ra nền; thông thường ứng dụng trước đó sẽ quay lại foreground;
+     * nếu sau vài trăm mili-giây foreground vẫn là chính mình hoặc màn hình chính (một số máy coi trang làm bài là task độc lập,
+     * sau khi finish lại lộ ra màn hình chính), thì chủ động kéo ứng dụng đã ghi nhớ lên.
      */
     @JavascriptInterface
     fun resumePrevious() {
         val status = DeviceRuntime.learning.status()
         if (!status.optBoolean("canExit")) return
-        // 不检查 connectionAllowed：和学习页 / GateActivity 共用同一个桥，
-        // 管控页里 connectionAllowed 是 false，检查了会导致解锁后无法还原画面。
-        // 这个调用只会收起管控页并恢复自己记下的受控应用，不暴露任何设备信息。
+        // Không kiểm tra connectionAllowed: dùng chung một bridge với trang học tập / GateActivity,
+        // trong trang kiểm soát thì connectionAllowed là false, kiểm tra sẽ khiến sau khi mở khóa không khôi phục được màn hình.
+        // Lời gọi này chỉ thu gọn trang kiểm soát và khôi phục ứng dụng bị kiểm soát đã ghi nhớ, không để lộ bất kỳ thông tin thiết bị nào.
         activity.runOnUiThread {
             GateService.hideGates()
             val target = GateService.rememberedActive()
@@ -234,7 +234,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     @JavascriptInterface
     fun readInLanguage(text: String, language: String) = SpeechReader.read(activity, text, language, ::speechNotice)
 
-    /** 听力题：按题指定语速朗读（listenRate），rate 传 -1 表示跟随朗读设置里的全局语速 */
+    /** Câu hỏi nghe: đọc theo tốc độ chỉ định của câu hỏi (listenRate), truyền rate = -1 nghĩa là theo tốc độ chung trong cài đặt đọc */
     @JavascriptInterface
     fun readWithRate(text: String, language: String, rate: Double) = SpeechReader.read(activity, text, language, ::speechNotice, rate)
 
@@ -244,11 +244,11 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     @JavascriptInterface
     fun playAudio(url: String) = SpeechReader.playAudio(activity, url, ::speechNotice)
 
-    /** 最近一次朗读 / 音频播放的结果；失败时 reason/message/degraded 有值（#87 不再静默） */
+    /** Kết quả của lần đọc / phát âm thanh gần nhất; khi thất bại sẽ có giá trị reason/message/degraded (#87 không còn im lặng) */
     @JavascriptInterface
     fun speechStatus(): String = SpeechReader.status().toString()
 
-    /** 失败信息推给网页：页面里装了 window.SOTV_SPEECH_NOTICE 就能显示提示（与 SOTV_INPUT/SOTV_UPDATE 同一约定） */
+    /** Đẩy thông báo lỗi sang trang web: trang nào gắn window.SOTV_SPEECH_NOTICE sẽ hiển thị được nhắc nhở (cùng quy ước với SOTV_INPUT/SOTV_UPDATE) */
     private fun speechNotice(payload: JSONObject) {
         val view = web ?: return
         view.post { try { view.evaluateJavascript("window.SOTV_SPEECH_NOTICE&&SOTV_SPEECH_NOTICE($payload)", null) } catch (_: Throwable) { } }
@@ -263,13 +263,13 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     }
 
     companion object {
-        /** 锁定页家长验证后临时解锁的分钟数 */
+        /** Số phút mở khóa tạm thời sau khi phụ huynh xác minh trên trang khóa */
         const val QUIZ_UNLOCK_MINUTES = 30
 
         /**
-         * 打开系统设置（#130）。很多电视 / 投影 / 平板把原生设置菜单精简掉了，
-         * 家长找不到「应用管理 → 权限」这类入口，应用里需要一个能把完整设置调起来的按钮。
-         * 逐级回退：系统设置 → 本应用详情页；都打不开时返回 false，由调用方提示。
+         * Mở cài đặt hệ thống (#130). Nhiều TV / máy chiếu / máy tính bảng đã rút gọn menu cài đặt gốc,
+         * phụ huynh không tìm thấy mục kiểu "Quản lý ứng dụng -> Quyền", ứng dụng cần một nút gọi được phần cài đặt đầy đủ lên.
+         * Lùi dần từng cấp: Cài đặt hệ thống -> trang chi tiết của ứng dụng này; nếu đều không mở được thì trả về false để bên gọi thông báo.
          */
         fun openSystemSettings(context: Context): Boolean {
             try { GateService.openingSystemPage(parentAuthorized = true) } catch (_: Exception) { }
@@ -285,7 +285,7 @@ open class DeviceBridge(protected val activity: Activity, private val connection
             Diag.warn("UI", "no system settings activity on this device")
             return false
         }
-        /** 把记下的受控应用拉回前台；失败只记日志，不影响管控 */
+        /** Kéo ứng dụng bị kiểm soát đã ghi nhớ về lại foreground; nếu thất bại chỉ ghi log, không ảnh hưởng việc kiểm soát */
         fun launchPackage(context: android.content.Context, pkg: String): Boolean = try {
             val intent = context.packageManager.getLaunchIntentForPackage(pkg)
             if (intent == null) false else {

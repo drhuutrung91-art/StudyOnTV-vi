@@ -10,7 +10,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** Android 4.0+ 的离线练习页 + 整机管控 PoC 入口。 */
+/** Điểm vào trang luyện tập ngoại tuyến + kiểm soát toàn máy PoC cho Android 4.0+. */
 public class LegacyActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri> upload;

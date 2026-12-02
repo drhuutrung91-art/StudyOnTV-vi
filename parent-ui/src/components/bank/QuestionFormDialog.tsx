@@ -308,7 +308,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                           {bank}
                         </SelectItem>
                       ))}
-                      <SelectItem value={NEW_BANK}>＋ Tạo bộ đề mới…</SelectItem>
+                      <SelectItem value={NEW_BANK}>+ Tạo bộ đề mới…</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -367,7 +367,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                   label="Ngôn ngữ đọc / trả lời giọng nói"
                   value={form.language || 'system'}
                   onChange={v => field('language', v === 'system' ? '' : v)}
-                  options={[['zh-CN', 'Tiếng Trung'], ['zh-HK', 'Tiếng Quảng Đông (Hồng Kông)'], ['zh-TW', 'Tiếng Quan Thoại (Đài Loan)'], ['en-US', 'Tiếng Anh (Mỹ)'], ['en-GB', 'Tiếng Anh (Anh)'], ['system', 'Theo ngôn ngữ hệ thống']]}
+                  options={[['vi-VN', 'Tiếng Việt'], ['en-US', 'Tiếng Anh (Mỹ)'], ['en-GB', 'Tiếng Anh (Anh)'], ['zh-CN', 'Tiếng Trung'], ['zh-HK', 'Tiếng Quảng Đông (Hồng Kông)'], ['zh-TW', 'Tiếng Quan Thoại (Đài Loan)'], ['system', 'Theo ngôn ngữ hệ thống']]}
                 />
               </Field>
               <Field label="Mức độ khó (sao)">

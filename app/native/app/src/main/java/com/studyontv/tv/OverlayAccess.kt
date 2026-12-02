@@ -11,37 +11,37 @@ import android.view.View
 import android.view.WindowManager
 
 /**
- * 悬浮窗可用性判定（issue #92 长虹：悬浮窗已开仍提示未开启）。
+ * Đánh giá khả năng dùng cửa sổ nổi (issue #92 Changhong: đã bật cửa sổ nổi nhưng vẫn báo chưa bật).
  *
- * `Settings.canDrawOverlays()` 只读 AppOps 的 SYSTEM_ALERT_WINDOW，部分厂商固件把开关映射到
- * 别的 op / 另一个 uid（多用户、分身），于是系统真实允许、我们却永远读到 false；而旧代码在
- * 真正 `addView` 之前就放弃了，「打开权限也不起作用」。
+ * `Settings.canDrawOverlays()` chỉ đọc SYSTEM_ALERT_WINDOW của AppOps; một số firmware hãng ánh xạ công tắc sang
+ * op khác / uid khác (nhiều người dùng, không gian kép), nên hệ thống thực sự cho phép nhưng ta luôn đọc ra false; còn mã cũ
+ * đã bỏ cuộc trước khi gọi `addView` thật, khiến "bật quyền rồi vẫn không có tác dụng".
  *
- * 这里在不申请新权限的前提下按三级判定：设置 API → AppOps → 一次真实 `addView` 探针。
- * 探针结果（成功 / 失败原因）在本次会话内缓存，失败后 60 秒内不重复探测（不是每秒执行）。
+ * Ở đây đánh giá theo ba cấp mà không xin thêm quyền mới: API cài đặt -> AppOps -> một lần thăm dò `addView` thực tế.
+ * Kết quả thăm dò (thành công / nguyên nhân thất bại) được lưu đệm trong phiên hiện tại, sau khi thất bại không thăm dò lại trong 60 giây (không chạy mỗi giây).
  */
 object OverlayAccess {
-    /** 探针失败后的重试间隔：不能每秒都尝试添加窗口 */
+    /** Khoảng thời gian thử lại sau khi thăm dò thất bại: không được thử thêm cửa sổ mỗi giây */
     const val RETRY_MS = 60_000L
-    /** 探测成功后的复检间隔：厂商允许 addView 时也不能每分钟都建一次窗口 */
+    /** Khoảng thời gian kiểm tra lại sau khi thăm dò thành công: dù hãng cho phép addView cũng không nên mỗi phút lại tạo cửa sổ một lần */
     const val SUCCESS_RECHECK_MS = 5 * 60_000L
 
     @Volatile private var probed = false
     @Volatile private var probeOk = false
     @Volatile var lastProbeAt: Long = -1L
         private set
-    /** 探针失败原因的原始描述：含异常类名与窗口类型，便于按机型排查 */
+    /** Mô tả gốc của nguyên nhân thăm dò thất bại: gồm tên lớp ngoại lệ và loại cửa sổ để tiện tra cứu theo từng dòng máy */
     @Volatile var lastProbeError: String = ""
         private set
-    /** 分类：permission / bad-token / invalid-display / illegal-argument / window / no-window-service */
+    /** Phân loại: permission / bad-token / invalid-display / illegal-argument / window / no-window-service */
     @Volatile var lastProbeErrorKind: String = ""
         private set
-    /** 最近一次已落盘的探针日志指纹：状态未变化时不重复刷屏，避免挤爆 sotv.log */
+    /** Dấu vân tay nhật ký thăm dò đã ghi ra đĩa gần nhất: không ghi lặp khi trạng thái chưa đổi để tránh làm đầy sotv.log */
     @Volatile private var lastLoggedProbeKey: String = ""
-    /** 最近一次探针是否成功（Settings=false 但厂商实际允许时为 true） */
+    /** Lần thăm dò gần nhất có thành công hay không (là true khi Settings=false nhưng hãng thực tế cho phép) */
     val probeSucceeded: Boolean get() = probeOk && probed
 
-    /** 用户从系统设置返回后调用：让下一次 canDraw() 重新做一次真实探测 */
+    /** Gọi sau khi người dùng quay lại từ cài đặt hệ thống: để lần canDraw() tiếp theo thực hiện lại một lần thăm dò thực tế */
     fun invalidate() {
         probed = false
         lastLoggedProbeKey = ""
@@ -56,15 +56,15 @@ object OverlayAccess {
     fun canDraw(context: Context): Boolean = settingsCanDraw(context) || appOpsAllows(context) || probe(context)
 
     /**
-     * 权限只靠 addView 探针成立：Settings 与 AppOps 都说没有。
+     * Quyền chỉ được xác nhận qua phép thăm dò addView: cả Settings lẫn AppOps đều báo không có.
      *
-     * 海信 VIDAA（#122）就是这种机型：探针能加窗，但普通悬浮窗被硬件视频层压住，
-     * 画面实际仍是视频；这类设备在播放时改走全屏学习页更可靠。
+     * Hisense VIDAA (#122) chính là dòng máy này: phép thăm dò thêm được cửa sổ, nhưng cửa sổ nổi thông thường bị lớp video phần cứng đè lên,
+     * hình ảnh thực tế vẫn là video; các thiết bị loại này khi đang phát chuyển sang dùng trang học toàn màn hình sẽ đáng tin cậy hơn.
      */
     fun probeOnly(context: Context): Boolean =
         !settingsCanDraw(context) && !appOpsAllows(context) && probe(context)
 
-    /** 旧的唯一真值：Settings.canDrawOverlays（厂商不忠实时会一直是 false） */
+    /** Giá trị chân lý duy nhất trước đây: Settings.canDrawOverlays (luôn là false khi hãng báo không chuẩn) */
     @Suppress("DEPRECATION")
     fun settingsCanDraw(context: Context): Boolean = try {
         if (Build.VERSION.SDK_INT >= 23) {
@@ -84,7 +84,7 @@ object OverlayAccess {
         mode == android.app.AppOpsManager.MODE_ALLOWED
     } catch (_: Throwable) { false }
 
-    /** 真实探测：能成功 addView 一个 1×1 透明窗口就说明系统真的允许（窗口会被立即移除） */
+    /** Thăm dò thực tế: nếu gọi addView thành công một cửa sổ trong suốt 1x1 nghĩa là hệ thống thực sự cho phép (cửa sổ sẽ bị gỡ bỏ ngay lập tức) */
     private fun probe(context: Context): Boolean {
         val now = SystemClock.elapsedRealtime()
         val interval = if (probeOk) SUCCESS_RECHECK_MS else RETRY_MS
@@ -92,7 +92,7 @@ object OverlayAccess {
         probed = true
         lastProbeAt = now
         if (Looper.myLooper() == Looper.getMainLooper()) return probeOnMain(context)
-        // WindowManager.addView 需要当前线程有 Looper，非主线程调用时跳到主线程执行
+        // WindowManager.addView yêu cầu luồng hiện tại phải có Looper, khi gọi từ luồng phụ thì chuyển sang main thread để thực thi
         val latch = java.util.concurrent.CountDownLatch(1)
         var result = false
         val posted = try {
@@ -130,7 +130,7 @@ object OverlayAccess {
         } catch (e: Throwable) {
             probeOk = false
             record(classify(e), "${e.javaClass.name}: ${e.message ?: ""} type=$name")
-            // 探测失败必须清理干净，不能留下一个 1×1 窗口
+            // Khi thăm dò thất bại phải dọn dẹp sạch sẽ, không được để sót lại một cửa sổ 1x1
             try { manager.removeViewImmediate(view) } catch (_: Throwable) { }
             false
         }
@@ -139,7 +139,7 @@ object OverlayAccess {
     private fun record(kind: String, detail: String) {
         lastProbeErrorKind = kind
         lastProbeError = detail.ifEmpty { kind }
-        // 按异常类型与窗口类型去重（忽略 ViewRootImpl$W@xxxx 实例地址变化），状态变化时才落盘
+        // Khử trùng theo loại ngoại lệ và loại cửa sổ (bỏ qua thay đổi địa chỉ instance ViewRootImpl$W@xxxx), chỉ ghi ra đĩa khi trạng thái thay đổi
         val normalized = lastProbeError.replace(Regex("@[0-9a-fA-F]+"), "@_")
         if (shouldLogProbeOutcome("fail:$kind:$normalized")) {
             Diag.warn("Gate", "overlay probe failed kind=$kind $lastProbeError")

@@ -42,15 +42,15 @@ class UpdaterTest {
             current = "0.5.4",
             force = false,
             notes = "notes",
-            url = "https://www.pgyer.com/app/installUpdate/test"
+            url = "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.5/StudyOnTV-Android-TV-v0.5.5.apk"
         )
         val localOnlyRes = Updater.validateRemoteInstallPrecondition(localOnly = true, newerInfo = validInfo)
         assertEquals(403, localOnlyRes?.first)
-        assertTrue(localOnlyRes!!.second.contains("纯本地版本"))
+        assertTrue(localOnlyRes!!.second.contains("Phiên bản chỉ cục bộ"))
 
         val noUpdateRes = Updater.validateRemoteInstallPrecondition(localOnly = false, newerInfo = null)
         assertEquals(400, noUpdateRes?.first)
-        assertTrue(noUpdateRes!!.second.contains("没有可安装的新版本"))
+        assertTrue(noUpdateRes!!.second.contains("chưa có phiên bản mới"))
 
         val blankUrlRes = Updater.validateRemoteInstallPrecondition(localOnly = false, newerInfo = validInfo.copy(url = ""))
         assertEquals(400, blankUrlRes?.first)
@@ -69,11 +69,11 @@ class UpdaterTest {
         // Concurrent re-entry while downloading must be rejected
         assertFalse(Updater.tryBeginInstall("0.5.5", nowMs = t0 + 1_000L))
 
-        Updater.updateInstallState("installing", 150, "请在设备上确认安装", "0.5.5", nowMs = t0 + 5_000L)
+        Updater.updateInstallState("installing", 150, "Vui lòng xác nhận cài đặt trên thiết bị", "0.5.5", nowMs = t0 + 5_000L)
         val json = Updater.appendInstallStatus(JSONObject(), Updater.currentInstallSnapshot(t0 + 6_000L))
         assertEquals("installing", json.getString("installState"))
         assertEquals(100, json.getInt("installProgress"))
-        assertEquals("请在设备上确认安装", json.getString("installMessage"))
+        assertEquals("Vui lòng xác nhận cài đặt trên thiết bị", json.getString("installMessage"))
         assertEquals("0.5.5", json.getString("installVersion"))
 
         // Concurrent re-entry while installing within cooldown (15s) must be rejected
@@ -84,7 +84,7 @@ class UpdaterTest {
         assertEquals("downloading", Updater.currentInstallSnapshot(t0 + 5_000L + Updater.INSTALLING_RETRY_COOLDOWN_MS).state)
 
         // After error, retry is allowed immediately
-        Updater.updateInstallState("error", 0, "网络中断", "0.5.5", nowMs = t0 + 30_000L)
+        Updater.updateInstallState("error", 0, "Mất kết nối mạng", "0.5.5", nowMs = t0 + 30_000L)
         assertTrue(Updater.tryBeginInstall("0.5.5", nowMs = t0 + 30_001L))
         assertEquals("downloading", Updater.currentInstallSnapshot(t0 + 30_001L).state)
     }
@@ -92,7 +92,7 @@ class UpdaterTest {
     @Test
     fun installingStateAutoConvergesToIdleAfterTtl() {
         val t0 = 2_000_000L
-        Updater.updateInstallState("installing", 100, "请在设备屏幕上确认安装", "0.5.5", nowMs = t0)
+        Updater.updateInstallState("installing", 100, "Vui lòng xác nhận cài đặt trên màn hình thiết bị", "0.5.5", nowMs = t0)
         // Before TTL (60s): remains installing
         assertEquals("installing", Updater.currentInstallSnapshot(t0 + Updater.INSTALLING_TTL_MS - 1L).state)
         // At/after TTL: automatically converges back to idle so Web UI stops polling and unlocks button
@@ -154,7 +154,7 @@ class UpdaterTest {
             current = "0.5.5",
             force = false,
             notes = "notes",
-            url = "https://www.pgyer.com/app/installUpdate/test",
+            url = "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.6/StudyOnTV-Android-TV-v0.5.6.apk",
             sha256 = "abc123"
         )
         assertTrue(Updater.shouldPreDownload(localOnly = false, autoDownload = true, newerInfo = info, apkReady = false))
@@ -168,22 +168,22 @@ class UpdaterTest {
     @Test
     fun installReceiverCallbacksSyncUpdaterState() {
         val t0 = 3_000_000L
-        Updater.updateInstallState("installing", 100, "正在后台静默安装 v0.5.6…", "0.5.6", nowMs = t0)
+        Updater.updateInstallState("installing", 100, "Đang cài đặt ngầm ở chế độ nền v0.5.6…", "0.5.6", nowMs = t0)
 
         Updater.onInstallPendingUserAction(nowMs = t0 + 1_000L)
         val pending = Updater.currentInstallSnapshot(t0 + 1_000L)
         assertEquals("installing", pending.state)
-        assertTrue(pending.message.contains("确认安装"))
+        assertTrue(pending.message.contains("xác nhận cài đặt"))
         assertEquals("0.5.6", pending.version)
 
-        Updater.onInstallResult(success = false, message = "安装被取消", nowMs = t0 + 2_000L)
+        Updater.onInstallResult(success = false, message = "Cài đặt đã bị hủy", nowMs = t0 + 2_000L)
         val failed = Updater.currentInstallSnapshot(t0 + 2_000L)
         assertEquals("error", failed.state)
-        assertEquals("安装被取消", failed.message)
+        assertEquals("Cài đặt đã bị hủy", failed.message)
         assertEquals("0.5.6", failed.version)
 
-        Updater.updateInstallState("installing", 100, "正在后台静默安装 v0.5.6…", "0.5.6", nowMs = t0 + 3_000L)
-        Updater.onInstallResult(success = true, message = "安装成功", nowMs = t0 + 4_000L)
+        Updater.updateInstallState("installing", 100, "Đang cài đặt ngầm ở chế độ nền v0.5.6…", "0.5.6", nowMs = t0 + 3_000L)
+        Updater.onInstallResult(success = true, message = "Cài đặt thành công", nowMs = t0 + 4_000L)
         val done = Updater.currentInstallSnapshot(t0 + 4_000L)
         assertEquals("idle", done.state)
         assertEquals(0, done.progress)
@@ -193,25 +193,25 @@ class UpdaterTest {
     fun compareAndUpdateInstallStateDoesNotOverwriteEarlierReceiverCallback() {
         val t0 = 4_000_000L
         // Normal path: no receiver callback intervened -> CAS updates message
-        val before1 = Updater.updateInstallState("installing", 100, "正在后台静默安装 v0.5.6…", "0.5.6", nowMs = t0)
-        assertTrue(Updater.compareAndUpdateInstallState(before1, "installing", 100, "已提交后台静默更新", "0.5.6", nowMs = t0 + 100L))
-        assertEquals("已提交后台静默更新", Updater.currentInstallSnapshot(t0 + 100L).message)
+        val before1 = Updater.updateInstallState("installing", 100, "Đang cài đặt ngầm ở chế độ nền v0.5.6…", "0.5.6", nowMs = t0)
+        assertTrue(Updater.compareAndUpdateInstallState(before1, "installing", 100, "Đã gửi cập nhật ngầm ở chế độ nền", "0.5.6", nowMs = t0 + 100L))
+        assertEquals("Đã gửi cập nhật ngầm ở chế độ nền", Updater.currentInstallSnapshot(t0 + 100L).message)
 
         // Race path 1: receiver reports failure BEFORE install() returns -> CAS must NOT overwrite error back to installing
-        val before2 = Updater.updateInstallState("installing", 100, "正在后台静默安装 v0.5.6…", "0.5.6", nowMs = t0 + 200L)
-        Updater.onInstallResult(success = false, message = "安装被取消", nowMs = t0 + 250L)
-        assertFalse(Updater.compareAndUpdateInstallState(before2, "installing", 100, "已提交后台静默更新", "0.5.6", nowMs = t0 + 300L))
+        val before2 = Updater.updateInstallState("installing", 100, "Đang cài đặt ngầm ở chế độ nền v0.5.6…", "0.5.6", nowMs = t0 + 200L)
+        Updater.onInstallResult(success = false, message = "Cài đặt đã bị hủy", nowMs = t0 + 250L)
+        assertFalse(Updater.compareAndUpdateInstallState(before2, "installing", 100, "Đã gửi cập nhật ngầm ở chế độ nền", "0.5.6", nowMs = t0 + 300L))
         val afterRace1 = Updater.currentInstallSnapshot(t0 + 300L)
         assertEquals("error", afterRace1.state)
-        assertEquals("安装被取消", afterRace1.message)
+        assertEquals("Cài đặt đã bị hủy", afterRace1.message)
 
         // Race path 2: receiver reports STATUS_PENDING_USER_ACTION BEFORE install() returns -> CAS must NOT overwrite confirm prompt
-        val before3 = Updater.updateInstallState("installing", 100, "正在后台静默安装 v0.5.6…", "0.5.6", nowMs = t0 + 400L)
+        val before3 = Updater.updateInstallState("installing", 100, "Đang cài đặt ngầm ở chế độ nền v0.5.6…", "0.5.6", nowMs = t0 + 400L)
         Updater.onInstallPendingUserAction(nowMs = t0 + 450L)
-        assertFalse(Updater.compareAndUpdateInstallState(before3, "installing", 100, "已提交后台静默更新", "0.5.6", nowMs = t0 + 500L))
+        assertFalse(Updater.compareAndUpdateInstallState(before3, "installing", 100, "Đã gửi cập nhật ngầm ở chế độ nền", "0.5.6", nowMs = t0 + 500L))
         val afterRace2 = Updater.currentInstallSnapshot(t0 + 500L)
         assertEquals("installing", afterRace2.state)
-        assertTrue(afterRace2.message.contains("确认安装"))
+        assertTrue(afterRace2.message.contains("xác nhận cài đặt"))
     }
 
     @Test
@@ -225,7 +225,7 @@ class UpdaterTest {
         assertNull(ApkInstaller.validateSignatureSets(setOf(certA, certB), setOf(certB)))
         // Genuine mismatch when both sides parsed certificates must be rejected
         val mismatch = ApkInstaller.validateSignatureSets(setOf(certA), setOf(certB))
-        assertTrue(mismatch != null && mismatch.contains("安装包签名与当前版本不一致"))
+        assertTrue(mismatch != null && mismatch.contains("Chữ ký gói cài đặt không khớp với phiên bản hiện tại"))
         // Android 9/10 ROM bug: archive signature parse returns empty -> defer to OS PackageInstaller instead of false rejection
         assertNull(ApkInstaller.validateSignatureSets(setOf(certA), emptySet()))
         assertNull(ApkInstaller.validateSignatureSets(emptySet(), setOf(certA)))
@@ -234,11 +234,11 @@ class UpdaterTest {
 
     @Test
     fun devicePromptWaitsForReadyApkWhenAutoDownloadEnabled() {
-        // 开启后台自动下载时：未下好前不打扰，下好后再弹提示；强制更新不受限制
+        // Khi bật tự động tải nền: chưa tải xong thì chưa làm phiền, tải xong mới nhắc; cập nhật bắt buộc luôn nhắc ngay
         assertFalse(Updater.shouldPromptOnDevice(autoDownload = true, apkReady = false, force = false))
         assertTrue(Updater.shouldPromptOnDevice(autoDownload = true, apkReady = true, force = false))
         assertTrue(Updater.shouldPromptOnDevice(autoDownload = true, apkReady = false, force = true))
-        // 关闭自动下载时保持立即提示
+        // Khi tắt tự động tải nền thì nhắc ngay lập tức
         assertTrue(Updater.shouldPromptOnDevice(autoDownload = false, apkReady = false, force = false))
     }
 

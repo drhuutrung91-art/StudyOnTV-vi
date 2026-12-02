@@ -6,7 +6,7 @@ import android.os.Bundle
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** 无第三方测试依赖；只使用独立数据库，不修改家庭题库。 */
+/** Không phụ thuộc thư viện kiểm thử bên thứ ba; chỉ dùng cơ sở dữ liệu độc lập, không sửa bộ đề của gia đình. */
 class RegressionInstrumentation : Instrumentation() {
     private var clockQuota = false
     private var probe = false
@@ -44,7 +44,7 @@ class RegressionInstrumentation : Instrumentation() {
         if (clockQuota) {
             try {
                 FeatureRegression.clockQuota(targetContext)
-                results.putString("stream", "PASS: 免费时长间隔、网络校时、日期回拨、跨午夜结算与备份合并\n")
+                results.putString("stream", "PASS: Khoảng cách thời lượng miễn phí, đồng bộ giờ mạng, lùi ngày, quyết toán qua nửa đêm và gộp sao lưu\n")
                 finish(Activity.RESULT_OK, results)
             } catch (e: Throwable) {
                 results.putString("stream", android.util.Log.getStackTraceString(e))
@@ -67,11 +67,11 @@ class RegressionInstrumentation : Instrumentation() {
                 val output = when {
                     wrongAnswerNext -> {
                         WrongAnswerNextRegression.run(targetContext)
-                        "PASS: 答错换题、范围与去重、解析恢复、计分奖励、加练与孩子隔离\n"
+                        "PASS: Đổi câu khi trả lời sai, phạm vi và lọc trùng, khôi phục giải thích, thưởng tính điểm, luyện thêm và cách ly theo bé\n"
                     }
                     remoteOverride -> {
                         RemoteOverrideRegression.run(targetContext)
-                        "PASS: 到本次关机解锁、待机与应用重建、不扣余额、断电/重启恢复、孩子隔离、无法识别开机时恢复规则、手动取消及旧定时操作\n"
+                        "PASS: Mở khóa đến lần tắt máy này, chế độ chờ và khởi tạo lại ứng dụng, không trừ số dư, khôi phục khi mất điện/khởi động lại, cách ly theo bé, khôi phục quy tắc khi không nhận diện được lần khởi động, hủy thủ công và thao tác hẹn giờ cũ\n"
                     }
                     freeQuotaGate -> HomeNavigationUiRegression.freeQuotaGate(this)
                     homeUi -> HomeNavigationUiRegression.run(this)
@@ -90,7 +90,7 @@ class RegressionInstrumentation : Instrumentation() {
         }
         if (levels) {
             FeatureRegression.levelSelection(targetContext)
-            results.putString("stream", "PASS: 年级选择（唯一年级自动开始、多年级选择、范围筛选、暂停题目、空题库、进行中任务保持年级）\n")
+            results.putString("stream", "PASS: Chọn khối lớp (tự động bắt đầu khi chỉ có 1 khối, chọn khi nhiều khối, lọc phạm vi, câu hỏi tạm dừng, bộ đề trống, giữ nguyên khối lớp khi nhiệm vụ đang diễn ra)\n")
             finish(Activity.RESULT_OK, results)
             return
         }
@@ -104,18 +104,18 @@ class RegressionInstrumentation : Instrumentation() {
             finish(Activity.RESULT_OK, results)
             return
         }
-        // 隐藏桌面图标单项：-e launcher 1
+        // Riêng mục ẩn biểu tượng màn hình chính: -e launcher 1
         if (launcher) {
             results.putString("stream", try {
                 FeatureRegression.launcher(targetContext)
-                "PASS: 隐藏桌面图标（alias 开关、桌面入口、MainActivity 不受影响）\n"
+                "PASS: Ẩn biểu tượng màn hình chính (bật/tắt alias, lối vào màn hình chính, MainActivity không bị ảnh hưởng)\n"
             } catch (e: Throwable) {
                 android.util.Log.getStackTraceString(e)
             })
             finish(Activity.RESULT_OK, results)
             return
         }
-        // 公益视频播放冒烟：-e video 1 -e url <可访问的 mp4 直链>
+        // Kiểm tra nhanh phát video giáo dục công ích: -e video 1 -e url <liên kết mp4 trực tiếp truy cập được>
         if (video) {
             results.putString("stream", VideoProbe.run(targetContext, videoUrl))
             finish(Activity.RESULT_OK, results)
@@ -130,36 +130,36 @@ class RegressionInstrumentation : Instrumentation() {
             repeat(12) { engine.consume(5000) }
             check(engine.status().getLong("freeQuotaSeconds") == 120L)
             engine.saveConfig(JSONObject().put("dailyFreeMinutes", 15))
-            check(engine.status().getLong("freeQuotaSeconds") == 840L) { "#83: 免费时长增加后应保留已用的 1 分钟" }
+            check(engine.status().getLong("freeQuotaSeconds") == 840L) { "#83: Sau khi tăng thời lượng miễn phí phải giữ lại 1 phút đã dùng" }
             engine.saveConfig(JSONObject().put("dailyFreeMinutes", 15))
-            check(engine.status().getLong("freeQuotaSeconds") == 840L) { "重复保存不能补发免费时长" }
+            check(engine.status().getLong("freeQuotaSeconds") == 840L) { "Lưu lặp lại không được cấp bù thời lượng miễn phí" }
             engine.saveConfig(JSONObject().put("dailyFreeMinutes", 2))
             check(engine.status().getLong("freeQuotaSeconds") == 60L)
             engine.saveConfig(JSONObject().put("dailyFreeMinutes", 0))
             check(engine.status().getLong("freeQuotaSeconds") == 0L)
-            // 调到 0 再调回来，不能把已经用掉的 1 分钟重新发一遍
+            // Chỉnh về 0 rồi chỉnh lại không được phát lại 1 phút đã dùng hết
             engine.saveConfig(JSONObject().put("dailyFreeMinutes", 15))
-            check(engine.status().getLong("freeQuotaSeconds") == 840L) { "从 0 调回 15 不能补发已用的 1 分钟" }
+            check(engine.status().getLong("freeQuotaSeconds") == 840L) { "Chỉnh từ 0 về 15 không được cấp bù 1 phút đã dùng" }
             engine.saveConfig(JSONObject().put("dailyFreeMinutes", 0))
             try {
                 engine.saveConfig(JSONObject().put("dailyFreeMinutes", 121))
-                error("超范围的免费时长不应保存")
+                error("Thời lượng miễn phí vượt giới hạn không được phép lưu")
             } catch (_: IllegalArgumentException) { }
             check(store.config().getInt("dailyFreeMinutes") == 0)
 
             engine.saveConfig(JSONObject().put("dailyMinutes", 1).put("dailyFreeMinutes", 5))
-            check(engine.status().getString("reason") == "quota") { "免费时长不能绕过每日上限" }
+            check(engine.status().getString("reason") == "quota") { "Thời lượng miễn phí không thể vượt quá giới hạn hằng ngày" }
             val before = engine.status().getDouble("usedMinutes")
             engine.consume(5000)
             check(engine.status().getDouble("usedMinutes") == before)
             engine.saveConfig(JSONObject().put("dailyMinutes", 40).put("allDay", false)
                 .put("weekSlots", JSONArray(List(7) { "0".repeat(48) })))
-            check(engine.status().getString("reason") == "schedule") { "免费时长不能绕过可用时段" }
+            check(engine.status().getString("reason") == "schedule") { "Thời lượng miễn phí không thể vượt qua khung giờ khả dụng" }
             engine.consume(5000)
             check(engine.status().getDouble("usedMinutes") == before)
             store.set("usage_day", "0")
             engine.status()
-            check(engine.status().getLong("freeQuotaSeconds") == 300L) { "跨天应恢复配置的免费额度" }
+            check(engine.status().getLong("freeQuotaSeconds") == 300L) { "Sang ngày mới phải khôi phục hạn mức miễn phí đã cấu hình" }
 
             val single = JSONObject("""{"id":"s","q":"test","type":"single","a":["A","B","C","D"],"k":2}""")
             val multiple = JSONObject("""{"id":"m","q":"test","type":"multiple","a":["A","B","C","D"],"correctIndices":[0,3]}""")
@@ -172,12 +172,12 @@ class RegressionInstrumentation : Instrumentation() {
                 check(s.getJSONArray("a").length() == 4 && m.getJSONArray("a").length() == 4)
             }
             check(single.getInt("k") == 2 && single.getJSONArray("a").getString(0) == "A")
-            val bool = JSONObject("""{"type":"boolean","a":["正确","错误"],"k":0}""")
+            val bool = JSONObject("""{"type":"boolean","a":["Đúng","Sai"],"k":0}""")
             check(QuestionOptions.shuffled(bool).toString() == bool.toString())
             store.upsertQuestion(single)
             store.upsertQuestion(multiple.put("enabled", false))
             store.recordProgress("s", 4)
-            check(store.clearQuestions() == 2) { "#60: 清空必须包含已暂停题目" }
+            check(store.clearQuestions() == 2) { "#60: Xóa toàn bộ phải bao gồm cả câu hỏi đang tạm dừng" }
             check(store.questions(enabledOnly = false).length() == 0)
             check(store.repetitionStats().getInt("studied") == 0)
             check(store.clearQuestions() == 0)
@@ -188,7 +188,7 @@ class RegressionInstrumentation : Instrumentation() {
             Foreground.update("com.jamdeo.tv.vod", "com.jamdeo.tv.vod.loader.a.ActivityN1NRNTSLS4")
             check(Foreground.currentClass("com.jamdeo.tv.vod") == "com.jamdeo.tv.vod.loader.a.ActivityN1NRNTSLS4")
             Foreground.update("com.ktcp.video", "com.ktcp.video.HomeActivity")
-            check(Foreground.currentClass("com.jamdeo.tv.vod") == null) { "不能把其他应用的类名配给桌面包" }
+            check(Foreground.currentClass("com.jamdeo.tv.vod") == null) { "Không được gán tên lớp của ứng dụng khác cho gói màn hình chính" }
             Foreground.clearExternal()
             check(Foreground.currentClass("com.ktcp.video") == null)
 
@@ -199,7 +199,7 @@ class RegressionInstrumentation : Instrumentation() {
             VendorFixRegression.run(targetContext)
             TimePointsRegression.run(targetContext)
             RemoteOverrideRegression.run(targetContext)
-            results.putString("stream", "PASS: 新需求回归（加减时、开机额度、持久休息、年级、简单模式、解析停留、统计、多题库、密钥设置）及既有回归；免费额度即时调整、重复保存、上下限、时段、跨天；100 次单选/多选答案映射、判断题；清空含暂停题及复习进度；前台包名/Activity 配对与清理；#110 静音与弹窗同源；#17 休息死区与面板扣时同口径；#93 前台不返回自身包名与陈旧缓存；#92 悬浮窗真实 addView 探针；#106/#87/#81 AI 密钥不回显、朗读语言回落与失败回报、朗读内容范围与非法值拒绝；#112 网课时段分钟边界/跨午夜/多天、free 不扣时、counted 换上限、豁免优先、旧配置不回归与保存校验；#136 错题记录、错题优先排序与加练从错题库出、答对后出库；覆盖优先（排序、覆盖率统计、错题优先压过覆盖优先）；题库页服务端分页与筛选（题库/题型列、搜索通配符转义、题库页计数、bank/type 升级回填）；系统设置识别与临时放行、静音计时随服务重建清零；隐藏桌面图标（alias 开关、主界面不受影响）；时区（可用时段与「今天」按配置时区、未知时区拒绝、下次可用文案）、学习页可用时段文案按周计划生成与官方题库 Gitee 镜像回退；朗读 WAV 解析（DeepSeek 返回 PCM，华为设备不再依赖 MediaPlayer）\n")
+            results.putString("stream", "PASS: Hồi quy tính năng mới (cộng/trừ giờ, hạn mức bật máy, nghỉ ngơi bền vững, khối lớp, chế độ đơn giản, dừng xem giải thích, thống kê, nhiều bộ đề, cài đặt khóa API) và hồi quy hiện có; điều chỉnh tức thời hạn mức miễn phí, lưu lặp lại, giới hạn trên/dưới, khung giờ, sang ngày mới; ánh xạ đáp án trắc nghiệm 1/nhiều lựa chọn 100 lần, câu đúng/sai; xóa gồm câu tạm dừng và tiến độ ôn tập; ghép cặp và dọn dẹp tên gói tiền cảnh/Activity; #110 tắt tiếng đồng bộ nguồn với hộp thoại; #17 vùng chết nghỉ ngơi và đồng nhất cách trừ giờ với bảng điều khiển; #93 tiền cảnh không trả về tên gói của chính mình và cache cũ; #92 thăm dò addView thật cho cửa sổ nổi; #106/#87/#81 không trả lại khóa AI, hạ cấp ngôn ngữ đọc và báo cáo lỗi, phạm vi nội dung đọc và từ chối giá trị không hợp lệ; #112 ranh giới phút khung giờ học trực tuyến/qua nửa đêm/nhiều ngày, free không trừ giờ, counted đổi giới hạn, miễn trừ ưu tiên, cấu hình cũ không hồi quy và kiểm tra lưu; #136 ghi nhận câu sai, ưu tiên câu sai và luyện thêm lấy từ kho câu sai, trả lời đúng thì ra khỏi kho; ưu tiên bao phủ (sắp xếp, thống kê tỷ lệ bao phủ, ưu tiên câu sai đè ưu tiên bao phủ); phân trang và lọc phía máy chủ ở trang bộ đề (cột bộ đề/dạng câu, thoát ký tự đại diện tìm kiếm, đếm trang bộ đề, điền bù bank/type khi nâng cấp); nhận diện cài đặt hệ thống và cho phép tạm thời, đặt lại bộ đếm tắt tiếng khi khởi tạo lại dịch vụ; ẩn biểu tượng màn hình chính (bật/tắt alias, giao diện chính không bị ảnh hưởng); múi giờ (khung giờ khả dụng và \"hôm nay\" tính theo múi giờ cấu hình, từ chối múi giờ không xác định, văn bản lần khả dụng tiếp theo), văn bản khung giờ khả dụng ở trang học tập sinh theo lịch tuần và dự phòng Gitee cho bộ đề chính thức; phân tích WAV khi đọc (DeepSeek trả về PCM, thiết bị Huawei không còn phụ thuộc MediaPlayer)\n")
             finish(Activity.RESULT_OK, results)
         } catch (e: Throwable) {
             results.putString("stream", android.util.Log.getStackTraceString(e))

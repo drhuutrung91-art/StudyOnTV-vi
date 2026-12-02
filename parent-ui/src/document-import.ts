@@ -1,14 +1,14 @@
 export function parseQuestionText(text:string):any[]{
  const normalized=text.replace(/\r/g,'').replace(/^\uFEFF/,'').trim();
  if(!normalized)throw new Error('Tài liệu không có chữ để trích xuất; với PDF dạng quét vui lòng chuyển sang văn bản trước.');
- const chunks=normalized.split(/\n(?=\s*(?:\d+[.、．)]|【\d+】)\s*)/).filter(Boolean);
+ const chunks=normalized.split(/\n(?=\s*(?:(?:câu|bài)\s*\d+[.:)]|\d+[.)])\s*)/i).filter(Boolean);
  const questions:any[]=[];const failures:number[]=[];
  chunks.forEach((chunk,index)=>{
-  const answer=chunk.match(/(?:^|\n)\s*(?:Đáp án tham khảo|Đáp án đúng|Đáp án|参考答案|正确答案|答案)\s*[:：]\s*([^\n]+)/i);
+  const answer=chunk.match(/(?:^|\n)\s*(?:Đáp án tham khảo|Đáp án đúng|Đáp án|Answer|Key)\s*:\s*([^\n]+)/i);
   if(!answer){failures.push(index+1);return;}
-  const body=chunk.slice(0,answer.index).replace(/^\s*(?:\d+[.、．)]|【\d+】)\s*/,'').trim();
-  const tip=chunk.match(/(?:^|\n)\s*(?:Giải thích|Lời giải|解析|解答)\s*[:：]\s*([\s\S]*)/i);
-  const pattern=/(?:^|\n|\s{1,})([A-H])[.、．:：)]\s*/g;
+  const body=chunk.slice(0,answer.index).replace(/^\s*(?:(?:câu|bài)\s*\d+[.:)]|\d+[.)])\s*/i,'').trim();
+  const tip=chunk.match(/(?:^|\n)\s*(?:Giải thích|Lời giải|Hướng dẫn|Explanation|Tip)\s*:\s*([\s\S]*)/i);
+  const pattern=/(?:^|\n|\s{1,})([A-H])[.:)]\s*/g;
   const matches=[...body.matchAll(pattern)];
   const raw=answer[1].trim();
   const rawLower=raw.toLowerCase();
@@ -16,18 +16,18 @@ export function parseQuestionText(text:string):any[]{
   if(matches.length>=2){
    q.q=body.slice(0,matches[0].index).trim();
    q.a=matches.map((m,i)=>body.slice((m.index||0)+m[0].length,matches[i+1]?.index??body.length).trim());
-   const letters=raw.toUpperCase().replace(/[\s,，、;；]/g,'');
+   const letters=raw.toUpperCase().replace(/[\s,;]/g,'');
    if(!/^[A-H]+$/.test(letters)){failures.push(index+1);return;}
    const indices=[...new Set(letters.split('').map(letter=>matches.findIndex(m=>m[1]===letter)))];
    if(indices.some(i=>i<0)){failures.push(index+1);return;}
    q.type=indices.length>1?'multiple':'single';
    if(q.type==='multiple')q.correctIndices=indices;else q.k=indices[0];
-  }else if(['đúng','sai','đ','s','true','false','正确','错误','对','错','√','×'].includes(rawLower)){
-   q.type='boolean';q.a=['Đúng','Sai'];q.k=['đúng','đ','true','正确','对','√'].includes(rawLower)?0:1;
-  }else {q.type='text';q.answers=raw.split(/[|｜]/).map(s=>s.trim()).filter(Boolean);}
+  }else if(['đúng','sai','đ','s','true','false','√','×'].includes(rawLower)){
+   q.type='boolean';q.a=['Đúng','Sai'];q.k=['đúng','đ','true','√'].includes(rawLower)?0:1;
+  }else {q.type='text';q.answers=raw.split('|').map(s=>s.trim()).filter(Boolean);}
   if(!q.q){failures.push(index+1);return;}questions.push(q);
  });
- if(failures.length)throw new Error(`Đoạn số ${failures.slice(0,5).join(', ')} không thể nhận diện. Mỗi câu vui lòng dùng định dạng "1. Đề bài", lựa chọn A./B., "Đáp án: A" (nhiều đáp án ghi AB, điền khuyết ghi trực tiếp đáp án), "Giải thích: …". Bạn có thể chỉnh sửa rồi phân tích lại.`);
+ if(failures.length)throw new Error(`Đoạn số ${failures.slice(0,5).join(', ')} không thể nhận diện. Mỗi câu vui lòng dùng định dạng "Câu 1. Đề bài" hoặc "1. Đề bài", lựa chọn A./B., "Đáp án: A" (nhiều đáp án ghi AB, điền khuyết ghi trực tiếp đáp án), "Giải thích: ...". Bạn có thể chỉnh sửa rồi phân tích lại.`);
  if(!questions.length)throw new Error('Không nhận diện được câu hỏi nào, vui lòng kiểm tra định dạng tài liệu.');
  return questions;
 }

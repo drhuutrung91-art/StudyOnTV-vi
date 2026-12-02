@@ -12,7 +12,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * APK 预下载、本地安装包校验与 Web 一键远程更新的线程安全状态机（ST-603 / ST-607）。
+ * Máy trạng thái an toàn luồng cho tải trước APK, kiểm tra gói cài đặt cục bộ và cập nhật từ xa một chạm qua Web (ST-603 / ST-607).
  */
 internal object UpdateDownload {
     private const val UPDATE_NOTIFICATION_ID = 1007
@@ -37,7 +37,7 @@ internal object UpdateDownload {
         }
     }
 
-    /** 开启后台自动下载时，非强制更新必须等安装包下载校验就绪后再弹提示；关闭自动下载或强制更新时立即提示。 */
+    /** Khi bật tự động tải nền, bản cập nhật không bắt buộc phải chờ tải xong và kiểm tra gói cài đặt sẵn sàng rồi mới bật thông báo; khi tắt tự động tải hoặc là cập nhật bắt buộc thì thông báo ngay. */
     fun shouldPromptOnDevice(autoDownload: Boolean, apkReady: Boolean, force: Boolean): Boolean =
         force || !autoDownload || apkReady
 
@@ -167,7 +167,7 @@ internal object UpdateDownload {
         }
     }
 
-    /** 校验是否允许发起远程在线更新；返回 null 表示通过，否则返回 (HTTP 状态码, 错误文案)。 */
+    /** Kiểm tra có cho phép khởi tạo cập nhật trực tuyến từ xa không; trả về null nếu đạt, ngược lại trả về (mã trạng thái HTTP, nội dung lỗi). */
     fun validateRemoteInstallPrecondition(localOnly: Boolean, newerInfo: Updater.Info?): Pair<Int, String>? = when {
         localOnly -> 403 to "Phiên bản chỉ cục bộ không hỗ trợ cập nhật trực tuyến"
         newerInfo == null -> 400 to "Hiện chưa có phiên bản mới khả dụng để cài đặt, vui lòng kiểm tra cập nhật trước"
@@ -176,8 +176,8 @@ internal object UpdateDownload {
     }
 
     /**
-     * 原子尝试进入 downloading 状态：
-     * downloading 期间严格拒绝并发重入；installing 期间仅在冷却期后允许重新发起。
+     * Thử chuyển nguyên tử sang trạng thái downloading:
+     * Trong lúc downloading từ chối nghiêm ngặt tái nhập đồng thời; trong lúc installing chỉ cho phép khởi tạo lại sau thời gian chờ hồi.
      */
     fun tryBeginInstall(
         version: String,
@@ -203,7 +203,7 @@ internal object UpdateDownload {
         }
     }
 
-    /** 发现新版本且家长开启了后台自动预下载时，静默在后台下载并校验 APK 到本地缓存，完成后再通知界面弹提示。 */
+    /** Khi phát hiện phiên bản mới và phụ huynh đã bật tự động tải trước ở nền, tải ngầm và kiểm tra APK vào bộ nhớ đệm cục bộ, hoàn tất rồi mới báo giao diện hiện nhắc nhở. */
     fun preDownloadIfNeeded(ctx: Context, info: Updater.Info?, forceRetry: Boolean = false) {
         val newer = Updater.newerThanCurrent(ctx, info)
         val autoEnabled = resolveAutoDownloadSetting(Prefs.autoDownloadUpdate(ctx), LocalOnlyGuard.enabled)
@@ -263,7 +263,7 @@ internal object UpdateDownload {
             .put("installMessage", snap.message)
             .put("installVersion", snap.version)
 
-    /** Web 家长端一键触发设备在线更新：校验前置条件、防并发重入、复用下载校验并触发安装。 */
+    /** Phía Web phụ huynh kích hoạt cập nhật trực tuyến một chạm cho thiết bị: kiểm tra điều kiện tiên quyết, chống tái nhập đồng thời, dùng lại kết quả tải/kiểm tra và kích hoạt cài đặt. */
     fun startRemoteInstall(ctx: Context): Pair<Int, JSONObject> {
         val info = Updater.newerThanCurrent(ctx, Updater.cachedInfo(ctx))
         validateRemoteInstallPrecondition(LocalOnlyGuard.enabled, info)?.let { (code, message) ->
@@ -337,8 +337,8 @@ internal object UpdateDownload {
                     putExtra("apkPath", readyFile.absolutePath)
                     putExtra("auto", true)
                 }
-                // MIUI/HyperOS 后台 startActivity 可能被 ActivityStarterImpl 静默丢弃而不抛异常（#202），
-                // 同步发出高优先级可点击安装通知兜底；UpdateActivity 成功打开后会自动清除该通知。
+                // Trên MIUI/HyperOS, startActivity từ nền có thể bị ActivityStarterImpl âm thầm bỏ qua mà không ném ngoại lệ (#202),
+                // đồng thời phát thông báo cài đặt ưu tiên cao có thể bấm vào để dự phòng; sau khi UpdateActivity mở thành công sẽ tự xóa thông báo này.
                 postInstallReadyNotification(appCtx, targetInfo.latest, launchIntent)
                 val launched = try {
                     appCtx.startActivity(launchIntent)

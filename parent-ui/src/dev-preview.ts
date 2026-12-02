@@ -20,18 +20,18 @@ let dailyReport:any={enabled:false,channel:'auto',detectedChannel:'',hasUrl:fals
 let speech:any={mode:'system',autoRead:false,readLanguage:'',readScope:'question',azureKeySet:false,aliyunSecretSet:false};
 let children:any[]=[{id:'',name:'Bé 1',createdAt:Date.now()-86400000,active:true},{id:'c2',name:'Bé Hoa',createdAt:Date.now(),active:false}];
 let automation:any={sources:[],autoAi:false,minimum:30,batch:10,masteryAttempts:5,masteryAccuracy:90,topic:'',types:['single','text'],running:false,status:{}};
-let bankSources:any[]=[{name:'Ngân hàng chính thức',url:'https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV-banks@main/index.json',official:true}];
+let bankSources:any[]=[{name:'Ngân hàng chính thức',url:'https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json',official:true}];
 const marketBanks=[
- {name:'Kiến thức thường thức vui 24 câu',subject:'Tổng hợp',level:'Tiểu học',count:24,author:'StudyOnTV',license:'CC BY 4.0',description:'Kiến thức vui kết hợp Tiếng Việt, Toán, Khoa học, phù hợp hỏi đáp sau bữa cơm.',url:'https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV-banks@main/banks/open-play.json',source:'Ngân hàng chính thức'},
+ {name:'Kiến thức thường thức vui 24 câu',subject:'Tổng hợp',level:'Tiểu học',count:24,author:'StudyOnTV-vi',license:'CC BY 4.0',description:'Kiến thức vui kết hợp Tiếng Việt, Toán, Khoa học, phù hợp hỏi đáp sau bữa cơm.',url:'https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json',source:'Ngân hàng chính thức'},
  {name:'Tính nhẩm lớp 2 (60 câu)',subject:'Toán',level:'Lớp 2',count:60,author:'Mẹ bé Hoa',license:'CC BY-SA 4.0',description:'Cộng trừ nhẩm trong phạm vi 100, độ khó tăng dần.',url:'https://example.com/banks/math-2.json',source:'Phụ huynh chia sẻ'}
 ];
 const previewFetchedBank={name:'Kiến thức vui',items:[
  {q:'Một năm có mấy mùa?',type:'single',a:['2 mùa','3 mùa','4 mùa','5 mùa'],k:2,difficulty:1,subject:'Khoa học',level:'Tiểu học'},
  {q:'Mặt trời mọc ở hướng nào?',type:'single',a:['Hướng Đông','Hướng Tây','Hướng Nam','Hướng Bắc'],k:0,difficulty:1,subject:'Khoa học',level:'Tiểu học'},
- {q:'Đúng hay sai: Nước đóng băng ở 0℃.',type:'boolean',a:['Đúng','Sai'],k:0,difficulty:2,subject:'Khoa học',level:'Tiểu học'}
+ {q:'Đúng hay sai: Nước đóng băng ở 0°C.',type:'boolean',a:['Đúng','Sai'],k:0,difficulty:2,subject:'Khoa học',level:'Tiểu học'}
 ]};
 // Giống LocalStore.stemKey phía App: bỏ khoảng trắng, dấu câu và phân biệt hoa thường
-const stemKey=(stem:string)=>String(stem||'').toLowerCase().replace(/[\s，。？?！!、；;：:（）()"'“”‘’《》<>]/g,'');
+const stemKey=(stem:string)=>String(stem||'').toLowerCase().replace(/[\s,.?!;:()\[\]"'""''<>]/g,'');
 let previewReviews:any[]=[
  {id:'review-graded',state:'graded',ts:Date.now()-3600000,gradedAt:Date.now()-3500000,score:85,source:'ai',
   feedback:'Hướng làm đúng, bước cuối viết nhầm đơn vị thành mét, đúng ra phải là kilômét.',
@@ -157,10 +157,10 @@ export async function previewApi(path:string,method:string,body:any){
   return structuredClone({sources:bankSources});
  }
  if(route==='/api/banks/fetch')return{ok:true,data:structuredClone(previewFetchedBank)};
- if(route==='/api/speech/probe')return{ok:true,engine:'com.google.android.tts',language:'zh-CN',langStatus:0,hint:'Giọng nói cục bộ khả dụng (com.google.android.tts)'};
- if(route==='/api/speech/engines')return{defaultEngine:'com.google.android.tts',engines:[{name:'com.google.android.tts',label:'Google Chuyển văn bản thành giọng nói',default:true},{name:'com.example.voice',label:'Giọng nói iFlytek',default:false}]};
+ if(route==='/api/speech/probe')return{ok:true,engine:'com.google.android.tts',language:'vi-VN',langStatus:0,hint:'Giọng nói cục bộ khả dụng (com.google.android.tts)'};
+ if(route==='/api/speech/engines')return{defaultEngine:'com.google.android.tts',engines:[{name:'com.google.android.tts',label:'Google Chuyển văn bản thành giọng nói',default:true},{name:'com.example.voice',label:'Giọng nói khác',default:false}]};
  if(route==='/api/speech/install-voice')return{ok:true};
- if(route==='/api/speech/test')return{ok:true,mode:'system',reason:'ok',language:'zh-CN'};
+ if(route==='/api/speech/test')return{ok:true,mode:'system',reason:'ok',language:'vi-VN'};
  if(route==='/api/speech'){if(method==='PUT'){speech={...speech,...body,azureKeySet:body.clearKeys?false:!!body.azureKey||speech.azureKeySet,aliyunSecretSet:body.clearKeys?false:!!body.aliyunSecret||speech.aliyunSecretSet};delete speech.azureKey;delete speech.aliyunSecret;}return structuredClone(speech);}
  if(route==='/api/bank-automation'){if(method==='PUT')automation={...automation,...body};return structuredClone(automation);}
  if(route==='/api/bank-automation/sync'){automation.status={at:Date.now(),ok:true,sources:[]};return structuredClone(automation);}

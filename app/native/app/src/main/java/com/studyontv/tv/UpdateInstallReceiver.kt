@@ -6,11 +6,11 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 
 /**
- * 接收系统 PackageInstaller 的安装结果。
+ * Nhận kết quả cài đặt từ PackageInstaller của hệ thống.
  *
- * 安装成功时本应用会被系统替换，进程随即结束，所以成功分支只需要清掉「安装中 / 上次失败原因」；
- * 失败分支把系统的原始原因记进 [Prefs] 和诊断日志，更新页和家长面板都能直接显示，
- * 不用再让家长去猜「是不是网络问题」。
+ * Khi cài đặt thành công, ứng dụng này sẽ bị hệ thống thay thế và tiến trình kết thúc ngay, nên nhánh thành công chỉ cần xóa "đang cài đặt / lý do thất bại lần trước";
+ * nhánh thất bại ghi nguyên nhân gốc của hệ thống vào [Prefs] và nhật ký chẩn đoán để cả trang cập nhật lẫn bảng phụ huynh đều hiển thị trực tiếp,
+ * không để phụ huynh phải đoán "có phải do lỗi mạng không".
  */
 class UpdateInstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -18,7 +18,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, Int.MIN_VALUE)
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            // 系统把「安装确认」交回给我们：必须由这里把确认页拉起来，否则家长只看到转圈
+            // Hệ thống trả lại bước "xác nhận cài đặt" cho ứng dụng: bắt buộc phải mở trang xác nhận từ đây, nếu không phụ huynh chỉ thấy vòng xoay chờ
             val confirm = if (android.os.Build.VERSION.SDK_INT >= 33)
                 intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
             else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
@@ -34,7 +34,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
                     Diag.warn("Install", "cannot start confirm page: ${e.javaClass.simpleName}")
                 }
             }
-            // 拉不起确认页（部分电视限制后台启动界面）：退回交给系统安装器
+            // Không kéo được trang xác nhận lên (một số TV hạn chế mở giao diện từ nền): lùi về giao cho trình cài đặt hệ thống
             if (ApkInstaller.fallbackToView(context)) {
                 Updater.onInstallPendingUserAction()
                 Diag.info("Install", "fallback installer started")
@@ -63,10 +63,10 @@ class UpdateInstallReceiver : BroadcastReceiver() {
 
     companion object {
         /**
-         * 将 PackageInstaller 状态码与底层 message 映射为家长可读的中文提示。
-         * 国产电视/手机 ROM 在用户取消或未授权安装时常误报 STATUS_FAILURE_INCOMPATIBLE，
-         * 但 message 里带 INSTALL_FAILED_USER_RESTRICTED / INSTALL_CANCELED_BY_USER，
-         * 必须优先按 message 根因归类，避免误导成「系统不兼容」。
+         * Ánh xạ mã trạng thái PackageInstaller và message tầng dưới thành thông báo dễ hiểu cho phụ huynh.
+         * ROM TV/điện thoại nội địa khi người dùng hủy hoặc chưa cấp quyền cài đặt thường báo nhầm STATUS_FAILURE_INCOMPATIBLE,
+         * nhưng trong message lại có INSTALL_FAILED_USER_RESTRICTED / INSTALL_CANCELED_BY_USER,
+         * phải ưu tiên phân loại theo nguyên nhân gốc trong message để tránh gây hiểu nhầm là "Hệ thống không tương thích".
          */
         internal fun formatInstallFailure(status: Int, message: String): String {
             val clean = message.trim()

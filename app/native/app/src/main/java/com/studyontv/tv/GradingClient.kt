@@ -14,7 +14,7 @@ import java.util.Locale
 import javax.net.ssl.SSLException
 
 /**
- * OpenAI 兼容模型接口的 HTTP 客户端、地址安全校验、错误本地化与 JSON 响应提取。
+ * HTTP client cho API mô hình tương thích OpenAI, kiểm tra an toàn địa chỉ, bản địa hóa thông báo lỗi và trích xuất phản hồi JSON.
  */
 internal object GradingClient {
     class ApiError(message: String) : Exception(message)
@@ -27,7 +27,7 @@ internal object GradingClient {
     private val maxTokensCeilingRe = Regex("""(?:<=|at most|maximum(?:\s+allowed)?(?:\s+is)?|less than or equal to|up to|limit(?:\s+of)?|not exceed|exceeds?)\s*(\d+)""")
     private val maxTokensBetweenRe = Regex("""between\s+\d+\s+and\s+(\d+)""")
 
-    /** 允许 http 只限局域网 / 本机（本地模型），公网必须 https，避免 API Key 明文经过互联网 */
+    /** Chỉ cho phép http trong mạng LAN / máy cục bộ (mô hình cục bộ), mạng công cộng bắt buộc dùng https để tránh API Key đi qua Internet ở dạng văn bản thuần */
     fun checkEndpoint(raw: String, localOnly: Boolean = LocalOnlyGuard.enabled): URL {
         val trimmed = raw.trim()
         val url = try { URL(trimmed) } catch (_: Exception) { throw IllegalArgumentException("Vui lòng nhập đầy đủ địa chỉ API, ví dụ https://api.deepseek.com/v1") }
@@ -78,7 +78,7 @@ internal object GradingClient {
         }
     }
 
-    /** 仅当上游明确报错不支持对应可选字段或超出上限时才降级重试，避免对无关 400 做无效重试。 */
+    /** Chỉ hạ cấp và thử lại khi máy chủ báo lỗi rõ ràng không hỗ trợ trường tùy chọn tương ứng hoặc vượt quá giới hạn, tránh thử lại vô ích với lỗi 400 không liên quan. */
     fun applyRequestFallback(body: JSONObject, error: String?): String? {
         val message = error.orEmpty()
         if (!message.contains("HTTP 400") && !message.contains("HTTP 422")) return null
@@ -197,7 +197,7 @@ internal object GradingClient {
                 "Yêu cầu quá thường xuyên hoặc bị giới hạn tần suất, vui lòng thử lại sau"
             code == 400 && (
                 (lower.contains("messages.content.type") && lower.contains("'text'")) ||
-                    (lower.contains("image_url") && (lower.contains("not support") || lower.contains("unknown variant") || lower.contains("invalid") || lower.contains("非法"))) ||
+                    (lower.contains("image_url") && (lower.contains("not support") || lower.contains("unknown variant") || lower.contains("invalid") || lower.contains("\u975e\u6cd5"))) ||
                     lower.contains("does not support image") ||
                     lower.contains("vision is not supported")
                 ) ->
@@ -211,7 +211,7 @@ internal object GradingClient {
         }
     }
 
-    /** 解析 chat/completions 响应正文，识别思考模型耗尽输出预算或长度截断，给出可执行提示。 */
+    /** Phân tích nội dung phản hồi chat/completions, phát hiện mô hình suy luận dùng cạn ngân sách đầu ra hoặc bị cắt độ dài để đưa ra gợi ý xử lý cụ thể. */
     fun extractChatReply(envelope: JSONObject): ChatReply {
         val choice = envelope.optJSONArray("choices")?.optJSONObject(0)
         val message = choice?.optJSONObject("message")
@@ -352,7 +352,7 @@ internal object GradingClient {
                 try {
                     return JSONObject(input.substring(start, end + 1))
                 } catch (_: Exception) {
-                    // 跳过非 JSON 花括号片段（如 LaTeX 公式或说明文字）继续扫描
+                    // Bỏ qua các đoạn ngoặc nhọn không phải JSON (như công thức LaTeX hoặc văn bản giải thích) để quét tiếp
                 }
             }
             pos = start + 1
@@ -360,7 +360,7 @@ internal object GradingClient {
         return null
     }
 
-    /** 剔除题目 JSON 里任何内联的 Base64 图片字段，避免数十万字符把文本提示词撑爆。 */
+    /** Loại bỏ mọi trường ảnh Base64 nhúng trực tiếp trong JSON câu hỏi để tránh hàng trăm nghìn ký tự làm tràn prompt văn bản. */
     fun stripInlineQuestionMedia(question: JSONObject): JSONObject {
         val copy = JSONObject(question.toString())
         if (copy.optString("image").startsWith("data:image/", ignoreCase = true)) {

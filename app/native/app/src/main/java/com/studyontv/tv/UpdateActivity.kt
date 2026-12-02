@@ -27,7 +27,7 @@ class UpdateActivity : Activity() {
     private lateinit var status: TextView
     private var goButton: TextView? = null
     @Volatile private var installHandedOff = false
-    /** 交接后探测的代次号，onDestroy / 新一轮安装时自增，用来作废旧的探测线程 */
+    /** Số thế hệ dò sau khi bàn giao, tự tăng khi onDestroy / bắt đầu lượt cài mới để vô hiệu hóa luồng dò cũ */
     private var probeToken = 0
     private var probeDeadline = 0L
     private var autoRetried = false
@@ -109,7 +109,7 @@ class UpdateActivity : Activity() {
         val buttons = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         lateinit var go: android.widget.Button
         go = TvUi.button(this, "Cập nhật ngay", true) {
-            autoRetried = false   // 用户主动重试时，重新给一次自动补装的机会
+            autoRetried = false   // Khi người dùng chủ động thử lại, cấp lại một lần cơ hội tự động cài bù
             startUpdate(url, go, progress)
         }
         go.textSize = if (tv) 21f else 18f
@@ -124,9 +124,9 @@ class UpdateActivity : Activity() {
         }
         secondary.addView(TvUi.button(this, "Tải thủ công") {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Pgyer.pageUrl)))
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Updater.RELEASES_FALLBACK_URL)))
             } catch (e: Exception) {
-                status.text = "Thiết bị này không có trình duyệt khả dụng, vui lòng dùng điện thoại hoặc máy tính truy cập " + Pgyer.pageUrl
+                status.text = "Thiết bị này không có trình duyệt khả dụng, vui lòng dùng điện thoại hoặc máy tính truy cập " + Updater.RELEASES_FALLBACK_URL
                 Diag.error("Update", "cannot open manual download page", e)
             }
         }, LinearLayout.LayoutParams(0, dp(if (tv) 52 else 48), 1f).apply {
@@ -174,10 +174,10 @@ class UpdateActivity : Activity() {
             goButton?.text = "Đi tới cho phép cài đặt"
             status.text = "Hệ thống TV này mặc định chặn ứng dụng tự cài bản cập nhật, cần cho phép «Học Trước Xem Sau» cài đặt ứng dụng trước"
         } else if (installHandedOff) {
-            // 交接后回到前台：安装成功时系统会先替换并停掉本进程，能执行到这里基本等于
-            // 「用户取消了确认页」或「系统丢了这次安装」。这里不再立刻把按钮点回来
-            // （会和探测线程的自动重试打架），只把判定截止时间提前几秒，
-            // 统一交给 onHandoffTimeout 决定是重试还是提示手动安装。
+            // Quay lại tiền cảnh sau khi bàn giao: khi cài thành công hệ thống sẽ thay thế và dừng tiến trình này trước; chạy được tới đây cơ bản nghĩa là
+            // "người dùng đã hủy trang xác nhận" hoặc "hệ thống làm rơi lượt cài này". Ở đây không bật lại nút ngay lập tức
+            // (sẽ xung đột với lần tự động thử lại của luồng dò), chỉ rút ngắn thời hạn phán đoán sớm hơn vài giây,
+            // giao hết cho onHandoffTimeout quyết định thử lại hay hướng dẫn cài thủ công.
             val target = System.currentTimeMillis() + HANDOFF_RESUME_GRACE_MS
             if (probeDeadline <= 0L || target < probeDeadline) probeDeadline = target
             status.text = "Đang chờ hệ thống hoàn tất cài đặt…"
@@ -188,7 +188,7 @@ class UpdateActivity : Activity() {
     }
 
     override fun onDestroy() {
-        probeToken++   // 作废仍在排队的探测任务
+        probeToken++   // Vô hiệu hóa các tác vụ dò đang nằm trong hàng đợi
         if (!installHandedOff) {
             Prefs.setUpdateInProgress(this, false)
             if (Updater.currentInstallSnapshot().state == "installing") {
@@ -241,11 +241,11 @@ class UpdateActivity : Activity() {
 
     
     /**
-     * 交接给系统安装器之后开始探测（#206）。
+     * Bắt đầu dò sau khi bàn giao cho trình cài đặt hệ thống (#206).
      *
-     * 覆盖安装成功时系统会先替换本应用、停掉当前进程，所以「进程还活着 + versionCode 没变」
-     * 就是这次安装没有生效的信号。走 `ACTION_VIEW` 时系统不会给任何结果回调，
-     * 以前界面会一直停在「正在安装…」，家长只能猜要不要再点一次。
+     * Khi cài đè thành công, hệ thống sẽ thay thế ứng dụng này và dừng tiến trình hiện tại, vì vậy "tiến trình còn sống + versionCode không đổi"
+     * chính là tín hiệu cho thấy lần cài này chưa có hiệu lực. Khi dùng `ACTION_VIEW` hệ thống không trả về bất kỳ callback kết quả nào,
+     * trước đây giao diện cứ đứng mãi ở "Đang cài đặt...", phụ huynh chỉ biết đoán xem có nên bấm lại lần nữa không.
      */
     private fun armInstallProbe(button: TextView) {
         val token = ++probeToken
@@ -267,7 +267,7 @@ class UpdateActivity : Activity() {
         installHandedOff = false
         Prefs.setUpdateInProgress(this, false)
         if (!autoRetried) {
-            // 实测这台电视上经常是第一次被系统抢杀、第二次就好，自动补一次比让家长自己猜便宜
+            // Thực tế trên chiếc TV này thường lần đầu bị hệ thống kill ngang, lần thứ hai lại được; tự động thử lại một lần tốt hơn để phụ huynh tự đoán
             autoRetried = true
             Diag.warn("Install", "handoff finished without a new version, retrying once")
             Updater.updateInstallState("installing", 100, "Lần chuyển giao đầu tiên chưa hoàn tất, đang tự động thử lại", targetVersion)
@@ -279,8 +279,8 @@ class UpdateActivity : Activity() {
             return
         }
         Diag.warn("Install", "handoff retry also finished without a new version")
-        // 两次都没成：可能是用户连着取消了确认页，也可能是这个 ROM 不认 media URI。
-        // 包已经落在公共「下载」目录，给出能立刻执行的手动路径，别让人对着「正在安装…」干等。
+        // Cả hai lần đều không thành công: có thể người dùng liên tiếp hủy trang xác nhận, hoặc ROM này không nhận media URI.
+        // Gói đã nằm sẵn trong thư mục công cộng "Tải xuống", đưa ra đường dẫn thủ công làm được ngay thay vì để người dùng chờ mãi.
         val hint = if (ApkInstaller.lastPublicUri != null)
             "Gói cài đặt đã lưu vào mục «Tải xuống», bạn có thể dùng trình quản lý tệp tìm và cài đặt thủ công."
         else
@@ -298,7 +298,7 @@ class UpdateActivity : Activity() {
         if (url.isEmpty() && preDownloaded == null) { button.text = "Không có địa chỉ tải xuống"; return }
 
         if (!ApkInstaller.canInstall(this)) {
-            // Android 8+ 是按应用授权的：没开之前调起安装器只会失败，先去设置里打开
+            // Android 8+ cấp quyền theo từng ứng dụng: chưa bật mà gọi trình cài đặt thì chắc chắn thất bại, mở cài đặt để bật trước
             Updater.updateInstallState("error", 100, "Hệ thống chưa cho phép «Học Trước Xem Sau» cài đặt ứng dụng không rõ nguồn gốc, vui lòng cấp quyền trên thiết bị rồi thử lại", targetVersion)
             status.text = "Hãy cho phép «Học Trước Xem Sau» cài đặt ứng dụng trước, sau đó quay lại đây và nhấn lại"
             try {
@@ -364,7 +364,7 @@ class UpdateActivity : Activity() {
                         button.isEnabled = true
                         button.text = if (file == null) "Tải thất bại, thử lại" else "Cài đặt thất bại, thử lại"
                         status.text = (ApkInstaller.lastError.ifEmpty { if (file == null) "Tải xuống thất bại, vui lòng kiểm tra mạng" else "Hệ thống không chấp nhận lần cài đặt này" }) +
-                            ". Bạn cũng có thể nhấn «Tải thủ công» để tải từ Pgyer và cài đặt."
+                            ". Bạn cũng có thể nhấn «Tải thủ công» để tải từ GitHub Release và cài đặt."
                         progress?.visibility = View.GONE
                     }
                     button.requestFocus()
@@ -412,19 +412,19 @@ class UpdateActivity : Activity() {
         ).apply { cornerRadius = dp(radiusDp).toFloat() }
 
     companion object {
-        /** 交接后第一次探测的延迟：给系统安装器留出真正开始装的时间 */
+        /** Độ trễ lần dò đầu tiên sau khi bàn giao: dành thời gian cho trình cài đặt hệ thống thực sự bắt đầu cài */
         private const val HANDOFF_FIRST_DELAY_MS = 6_000L
-        /** 探测间隔 */
+        /** Chu kỳ dò */
         private const val HANDOFF_POLL_MS = 2_000L
-        /** 交接后多久还没装完就判定失败（覆盖安装正常在 5~15 秒内完成） */
+        /** Sau bao lâu kể từ khi bàn giao mà chưa cài xong thì kết luận thất bại (cài đè bình thường hoàn tất trong 5~15 giây) */
         private const val HANDOFF_TIMEOUT_MS = 25_000L
-        /** 从安装器界面返回时提前判定的宽限，避免用户只是切出去又切回来就被判失败 */
+        /** Thời gian gia hạn phán đoán sớm khi quay lại từ giao diện trình cài đặt, tránh người dùng mới chuyển ra rồi quay lại đã bị báo lỗi */
         private const val HANDOFF_RESUME_GRACE_MS = 4_000L
 
         /**
-         * 校验缓存 APK 文件是否与目标版本 SHA-256 摘要一致。
-         * - expectedSha256 为空时不强制比对；
-         * - 非空时计算文件 SHA-256 忽略大小写比对，不匹配或不可读时清理过期缓存并返回 false。
+         * Kiểm tra tệp APK trong bộ nhớ đệm có khớp mã băm SHA-256 của phiên bản đích hay không.
+         * - Khi expectedSha256 rỗng thì không ép đối chiếu;
+         * - Khi khác rỗng thì tính SHA-256 của tệp và so sánh không phân biệt hoa thường; nếu không khớp hoặc không đọc được sẽ xóa cache cũ và trả về false.
          */
         fun isCachedApkMatching(file: java.io.File, expectedSha256: String, deleteOnMismatch: Boolean = true): Boolean {
             if (!file.exists() || !file.isFile) return false

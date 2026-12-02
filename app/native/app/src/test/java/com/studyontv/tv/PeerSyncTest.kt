@@ -92,7 +92,7 @@ class PeerSyncTest {
 
         val encoded = PeerDiscovery.encodePeerPacket(
             id = "dev-living-1",
-            name = "客厅电视",
+            name = "TV phòng khách",
             port = 8099,
             version = "0.5.6",
             isTv = true,
@@ -109,7 +109,7 @@ class PeerSyncTest {
         val parsed = PeerDiscovery.parsePeerPacket(encoded, encoded.size, "192.168.1.20", nowMs = 1_000L)
         assertNotNull(parsed)
         assertEquals("dev-living-1", parsed!!.id)
-        assertEquals("客厅电视", parsed.name)
+        assertEquals("TV phòng khách", parsed.name)
         assertEquals("192.168.1.20:8099", parsed.host)
         assertEquals("0.5.6", parsed.version)
         assertTrue(parsed.isTv)
@@ -122,11 +122,11 @@ class PeerSyncTest {
         assertTrue(registry.record(parsed, selfId = "other-self", selfIp = "192.168.1.10", selfPort = 8099, nowMs = 1_000L))
 
         // Updating same id refreshes instead of duplicating
-        val updated = parsed.copy(name = "客厅大电视", questions = 200, lastSeenAt = 5_000L)
+        val updated = parsed.copy(name = "TV lớn phòng khách", questions = 200, lastSeenAt = 5_000L)
         assertTrue(registry.record(updated, selfId = "other-self", selfIp = "192.168.1.10", selfPort = 8099, nowMs = 5_000L))
         val listAt6s = registry.list(nowMs = 6_000L)
         assertEquals(1, listAt6s.size)
-        assertEquals("客厅大电视", listAt6s[0].name)
+        assertEquals("TV lớn phòng khách", listAt6s[0].name)
         assertEquals(200, listAt6s[0].questions)
 
         // Expired after 5_000 + 10_000 ms
@@ -140,9 +140,9 @@ class PeerSyncTest {
             .put("version", 1)
             .put("exportedAt", 1700000000000L)
             .put("appVersion", "0.5.6")
-            .put("deviceName", "主控客厅电视")
+            .put("deviceName", "TV chính phòng khách")
             .put("activeChild", "kid2")
-            .put("children", JSONArray().put(JSONObject().put("id", "").put("name", "大宝")).put(JSONObject().put("id", "kid2").put("name", "二宝")))
+            .put("children", JSONArray().put(JSONObject().put("id", "").put("name", "Bé lớn")).put(JSONObject().put("id", "kid2").put("name", "Bé nhỏ")))
             .put(
                 "kv",
                 JSONObject()
@@ -208,7 +208,7 @@ class PeerSyncTest {
             LocalStore.buildScopedSyncPayload(fullBackup, setOf("invalid"))
             fail("Expected IllegalArgumentException for empty valid scopes")
         } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("同步"))
+            assertTrue(e.message!!.contains("đồng bộ"))
         }
     }
 
@@ -251,7 +251,7 @@ class PeerSyncTest {
             syncedQuestions = 12,
             totalQuestions = 50
         )
-        assertEquals("已同步学习计划、题库（合并 12 题）、朗读设置、AI 模型配置", mergeMsg)
+        assertEquals("Đã đồng bộ kế hoạch học tập, bộ đề (gộp 12 câu), cài đặt đọc giọng nói, cấu hình mô hình AI", mergeMsg)
 
         val replaceMsg = LanServer.formatSyncSuccessMessage(
             scopes = setOf("questions"),
@@ -259,7 +259,7 @@ class PeerSyncTest {
             syncedQuestions = 50,
             totalQuestions = 50
         )
-        assertEquals("已同步题库（覆盖 50 题）", replaceMsg)
+        assertEquals("Đã đồng bộ bộ đề (ghi đè 50 câu)", replaceMsg)
     }
 
     @Test
@@ -278,7 +278,7 @@ class PeerSyncTest {
             assertNull("Should reject $bad", PeerDiscovery.parseManualPeerHost(bad, localOnly = false))
         }
 
-        // EU Local-Only 仍强制限定 RFC1918 私有局域网
+        // EU Local-Only vẫn bắt buộc giới hạn trong mạng LAN riêng RFC1918
         assertNull(PeerDiscovery.parseManualPeerHost("100.64.12.34", localOnly = true))
         assertNull(PeerDiscovery.parseManualPeerHost("https://tv.myhome.example", localOnly = true))
         assertNotNull(PeerDiscovery.parseManualPeerHost("192.168.1.20:8099", localOnly = true))

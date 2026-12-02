@@ -3,47 +3,41 @@
 // Bí danh dạng câu hỏi. Key đã loại bỏ khoảng trắng, gạch dưới, gạch nối và chuyển sang chữ thường.
 export const QUESTION_TYPES: Record<string, string> = {
   single: 'single', singlechoice: 'single', radio: 'single', onechoice: 'single',
-  'trắcnghiệm1đápán': 'single', 'chọn1đápán': 'single', 'trắcnghiệm': 'single', 'mộtđápán': 'single',
-  '单选': 'single', '单选题': 'single', '单项选择': 'single', '单项选择题': 'single', '选择题': 'single',
+  'trắcnghiệm1đápán': 'single', 'chọn1đápán': 'single', 'trắcnghiệm': 'single', 'mộtđápán': 'single', 'chọn1': 'single',
   multiple: 'multiple', multichoice: 'multiple', multiplechoice: 'multiple', checkbox: 'multiple', multianswer: 'multiple',
-  'nhiềuđápán': 'multiple', 'chọnnhiều': 'multiple', 'trắcnghiệmnhiềuđápán': 'multiple',
-  '多选': 'multiple', '多选题': 'multiple', '多项选择': 'multiple', '多项选择题': 'multiple', '不定项选择': 'multiple', '不定项选择题': 'multiple',
+  'nhiềuđápán': 'multiple', 'chọnnhiều': 'multiple', 'trắcnghiệmnhiềuđápán': 'multiple', 'chọnnhiềuđápán': 'multiple',
   boolean: 'boolean', judge: 'boolean', judgement: 'boolean', truefalse: 'boolean', tf: 'boolean',
   'đúngsai': 'boolean', 'đúng/sai': 'boolean', 'phánđoán': 'boolean',
-  '判断': 'boolean', '判断题': 'boolean', '是非题': 'boolean', '对错题': 'boolean', '正误题': 'boolean',
-  text: 'text', fill: 'text', blank: 'text', fillblank: 'text', fillintheblank: 'text',
-  'điềnkhuyết': 'text', 'điềntừ': 'text', 'điềnvàochỗtrống': 'text',
-  '填空': 'text', '填空题': 'text',
-  subjective: 'subjective', essay: 'subjective', shortanswer: 'subjective', qa: 'subjective',
-  'tựluận': 'subjective', 'hỏiđáp': 'subjective', 'trảlờingắn': 'subjective',
-  '主观': 'subjective', '主观题': 'subjective', '问答': 'subjective', '问答题': 'subjective',
-  '简答': 'subjective', '简答题': 'subjective', '解答题': 'subjective', '论述题': 'subjective', '应用题': 'subjective',
+  text: 'text', fill: 'text', blank: 'text', fillblank: 'text', fillintheblank: 'text', short: 'text',
+  'điềnkhuyết': 'text', 'điềntừ': 'text', 'điềnvàochỗtrống': 'text', 'điềnđápán': 'text',
+  subjective: 'subjective', essay: 'subjective', shortanswer: 'subjective', qa: 'subjective', open: 'subjective',
+  'tựluận': 'subjective', 'hỏiđáp': 'subjective', 'trảlờingắn': 'subjective', 'câuhỏimở': 'subjective',
 };
 
-export const STEM_KEYS = ['q', 'stem', 'question', 'questionText', 'title', 'content', 'text', 'đề bài', 'câu hỏi', 'nội dung', '题干', '题目', '问题', '题目内容', '题目文字'];
-export const OPTION_KEYS = ['a', 'options', 'choices', 'opts', 'option', 'items', 'lựa chọn', 'đáp án lựa chọn', 'phương án', '选择项', '选项', '选项列表', '备选项', '答案选项'];
-export const TIP_KEYS = ['tip', 'explanation', 'explain', 'analysis', 'answerAnalysis', 'giải thích', 'lời giải', 'hướng dẫn', '解析', '解答', '说明', '讲解', '题目解析'];
-export const SUBJECT_KEYS = ['subject', 'môn học', 'môn', '学科', '科目'];
-export const LEVEL_KEYS = ['level', 'grade', 'lớp', 'cấp học', '年级', '学段'];
-export const BANK_KEYS = ['bank', 'bankName', 'ngân hàng', 'tên ngân hàng', '题库', '题库名称', '题库名'];
-export const IMAGE_KEYS = ['image', 'imageUrl', 'img', 'hình ảnh', 'ảnh', '图片', '图片地址'];
-export const IMAGES_KEYS = ['images', 'imageUrls', 'imgs', 'danh sách ảnh', 'ảnh minh họa', '配图', '图片列表'];
-export const OPTION_IMAGES_KEYS = ['optionImages', 'option_images', 'ảnh lựa chọn', '选项配图', '选项图片'];
-export const AUDIO_KEYS = ['audio', 'audioUrl', 'âm thanh', 'audio', '音频', '音频地址'];
+export const STEM_KEYS = ['q', 'stem', 'question', 'questionText', 'title', 'content', 'text', 'đề bài', 'câu hỏi', 'nội dung', 'câu'];
+export const OPTION_KEYS = ['a', 'options', 'choices', 'opts', 'option', 'items', 'lựa chọn', 'đáp án lựa chọn', 'phương án', 'các lựa chọn'];
+export const TIP_KEYS = ['tip', 'explanation', 'explain', 'analysis', 'answerAnalysis', 'giải thích', 'lời giải', 'hướng dẫn', 'gợi ý'];
+export const SUBJECT_KEYS = ['subject', 'môn học', 'môn'];
+export const LEVEL_KEYS = ['level', 'grade', 'lớp', 'cấp học', 'trình độ'];
+export const BANK_KEYS = ['bank', 'bankName', 'ngân hàng', 'tên ngân hàng', 'bộ đề'];
+export const IMAGE_KEYS = ['image', 'imageUrl', 'img', 'hình ảnh', 'ảnh'];
+export const IMAGES_KEYS = ['images', 'imageUrls', 'imgs', 'danh sách ảnh', 'ảnh minh họa'];
+export const OPTION_IMAGES_KEYS = ['optionImages', 'option_images', 'ảnh lựa chọn'];
+export const AUDIO_KEYS = ['audio', 'audioUrl', 'âm thanh'];
 // Văn bản nghe: chỉ chuyển cho đọc to, không hiện trên màn hình (chọn 1 trong 2 với audio)
-export const LISTEN_KEYS = ['listen', 'listenText', 'listening', 'bài nghe', 'văn bản nghe', 'nội dung nghe', '听力', '听力文本', '朗读文本', '听力内容'];
-export const LANGUAGE_KEYS = ['language', 'lang', 'ngôn ngữ', '语言'];
+export const LISTEN_KEYS = ['listen', 'listenText', 'listening', 'bài nghe', 'văn bản nghe', 'nội dung nghe'];
+export const LANGUAGE_KEYS = ['language', 'lang', 'ngôn ngữ'];
 
-// Trường đáp án của dự án (chỉ số bắt đầu từ 0); quy tắc đánh số của các trường khác (answer / đáp án…) phụ thuộc vào toàn bộ ngân hàng câu hỏi.
+// Trường đáp án của dự án (chỉ số bắt đầu từ 0); quy tắc đánh số của các trường khác (answer / đáp án...) phụ thuộc vào toàn bộ ngân hàng câu hỏi.
 export const OWN_ANSWER_KEYS = ['correctIndices', 'correctIndex', 'correct_index', 'k'];
-export const ANSWER_KEYS = ['answers', 'answer', 'correct', 'correctAnswer', 'correctAnswers', 'key', 'solution', 'đáp án đúng', 'đáp án', 'đáp án tham khảo', '正确答案', '答案', '正确选项', '参考答案'];
+export const ANSWER_KEYS = ['answers', 'answer', 'correct', 'correctAnswer', 'correctAnswers', 'key', 'solution', 'đáp án đúng', 'đáp án', 'đáp án tham khảo'];
 
 const BLOCK_BREAK = /<br\b[^>]*>|<\/(?:p|div|li|tr|h[1-6])\b[^>]*>/gi;
 const TAG = /<\/?(?:p|br|div|span|b|i|u|s|strong|em|sub|sup|li|ul|ol|table|tbody|tr|td|th|h[1-6])\b[^>]*>/gi;
-const OPTION_LABEL = /^\s*(?:[（(]\s*[A-Za-zＡ-Ｚ]\s*[)）]|[A-Za-zＡ-Ｚ]\s*[.、．:：)）])\s*/;
+const OPTION_LABEL = /^\s*(?:\(\s*[A-Za-z\uFF21-\uFF3A]\s*\)|[A-Za-z\uFF21-\uFF3A]\s*[.:)])\s*/;
 
 export function lookup(item: any, keys: string[]): any {
-  // Trường tên không phân biệt hoa thường: Answer / ANSWER / answer đều tính
+  // Tên trường không phân biệt hoa thường: Answer / ANSWER / answer đều tính
   const lower: Record<string, string> = {};
   for (const key of Object.keys(item)) lower[key.toLowerCase()] = key;
   for (const key of keys) {
@@ -118,10 +112,10 @@ export function optionsAndImagesOf(item: any): { options: string[]; optionImages
     raw = Object.keys(raw).sort().map((key) => raw[key]);
   }
   if (Array.isArray(raw)) return finishOptions(raw, optionImagesRawOf(item, raw));
-  // Một số ngân hàng tách lựa chọn thành optionA / optionB / 选项A
+  // Một số ngân hàng tách lựa chọn thành optionA / optionB / lựa chọn A
   const lettered: string[] = [];
   for (const letter of 'ABCDEFGH') {
-    const value = lookup(item, [`option${letter}`, `option_${letter}`, `${letter}选项`, `选项${letter}`]);
+    const value = lookup(item, [`option${letter}`, `option_${letter}`, `lựa chọn ${letter}`, `phương án ${letter}`]);
     if (value === undefined || typeof value === 'object') break;
     lettered.push(value);
   }
@@ -145,8 +139,8 @@ export function boolOf(raw: any): boolean | null {
   if (typeof raw === 'boolean') return raw;
   if (Array.isArray(raw)) return raw.length === 1 ? boolOf(raw[0]) : null;
   const s = String(raw ?? '').trim().toLowerCase();
-  if (['đúng', 'đ', 'có', '正确', '对', '是', '真', '√', '✓', 'v', 't', 'true', 'yes', 'y', '1'].includes(s)) return true;
-  if (['sai', 's', 'không', '错误', '错', '否', '假', '×', '✗', 'x', 'f', 'false', 'no', 'n', '0'].includes(s)) return false;
+  if (['đúng', 'đ', 'có', 'phải', '√', '✓', 'v', 't', 'true', 'yes', 'y', '1'].includes(s)) return true;
+  if (['sai', 's', 'không', '×', '✗', 'x', 'f', 'false', 'no', 'n', '0'].includes(s)) return false;
   return null;
 }
 
@@ -184,11 +178,13 @@ export function parseSelection(raw: any, options: string[], numbering: 'zero' | 
   else if (typeof raw === 'string') {
     const s = raw.trim();
     if (!s) return [];
-    const plain = s.replace(/[（）()【】\s]/g, '');
+    const exact = options.findIndex((option) => !!option && (option === s || option === s.replace(OPTION_LABEL, '').trim()));
+    if (exact >= 0) return [exact];
+    const plain = s.replace(/[()[\]\s]/g, '');
     // Chữ cái viết liền kiểu "ABD" / "ac"
-    if (/^[A-Za-zＡ-Ｚａ-ｚ]+$/.test(plain) && plain.length > 1) tokens = plain.split('');
-    else if (/^[A-Za-zＡ-Ｚａ-ｚ]$/.test(plain)) tokens = [plain];
-    else tokens = plain.split(/[,，、;；/|&和及]+/).filter(Boolean);
+    if (/^[A-Za-z\uFF21-\uFF3A\uFF41-\uFF5A]+$/.test(plain) && plain.length > 1) tokens = plain.split('');
+    else if (/^[A-Za-z\uFF21-\uFF3A\uFF41-\uFF5A]$/.test(plain)) tokens = [plain];
+    else tokens = s.split(/[,;/|&]+/).map((part) => part.trim()).filter(Boolean);
   } else return [];
   const indices: number[] = [];
   for (const token of tokens) {
@@ -198,8 +194,9 @@ export function parseSelection(raw: any, options: string[], numbering: 'zero' | 
     }
     const s = String(token ?? '').trim();
     // "A" hoặc "A. Hà Nội" đều nhận là lựa chọn A
+    const prefixMatch = s.match(/^\s*(?:\(\s*([A-Za-z\uFF21-\uFF3A])\s*\)|([A-Za-z\uFF21-\uFF3A])\s*[.:)])/);
     const bare = s.replace(OPTION_LABEL, '').trim();
-    const letter = letterIndex(s) >= 0 ? letterIndex(s) : letterIndex(bare);
+    const letter = letterIndex(s) >= 0 ? letterIndex(s) : letterIndex(bare) >= 0 ? letterIndex(bare) : letterIndex(prefixMatch?.[1] || prefixMatch?.[2] || '');
     if (letter >= 0) { indices.push(letter); continue; }
     if (/^\d+$/.test(s)) { const n = Number(s); indices.push(numbering === 'one' ? n - 1 : n); continue; }
     // Một số ngân hàng ghi thẳng nội dung lựa chọn vào answer (trừ lựa chọn chỉ có ảnh)
@@ -213,14 +210,15 @@ export function answerTexts(raw: any): string[] {
   if (Array.isArray(raw)) return raw.map(textOf).filter(Boolean);
   const s = clean(raw);
   if (!s) return [];
-  // Nhiều đáp án chấp nhận được thường ngăn cách bằng | / hoặc
-  return s.split(/[|｜;；]|或/).map((part) => part.trim()).filter(Boolean);
+  // Nhiều đáp án chấp nhận được thường ngăn cách bằng | hoặc ;
+  return s.split(/[|;]/).map((part) => part.trim()).filter(Boolean);
 }
 
 export function languageOf(raw: any): string {
   const s = String(raw ?? '').trim().replace(/_/g, '-').toLowerCase();
   const map: Record<string, string> = {
-    '': '', zh: 'zh-CN', 'zh-cn': 'zh-CN', 'zh-hans': 'zh-CN',
+    '': '', vi: 'vi-VN', 'vi-vn': 'vi-VN',
+    zh: 'zh-CN', 'zh-cn': 'zh-CN', 'zh-hans': 'zh-CN',
     'zh-hk': 'zh-HK', 'zh-tw': 'zh-TW', 'zh-hant': 'zh-TW',
     en: 'en-US', 'en-us': 'en-US', 'en-gb': 'en-GB',
   };
@@ -228,23 +226,23 @@ export function languageOf(raw: any): string {
 }
 
 export function difficultyOf(item: any): number {
-  const raw = lookup(item, ['difficulty', 'độ khó', '难度', 'stars', 'star']);
+  const raw = lookup(item, ['difficulty', 'độ khó', 'mức độ', 'stars', 'star']);
   const numeric = parseFloat(String(raw ?? ''));
   if (Number.isFinite(numeric)) return Math.min(5, Math.max(1, Math.round(numeric)));
   const word = String(raw ?? '').trim().toLowerCase();
-  if (['dễ', '简单', '容易', '易', 'easy', 'low'].includes(word)) return 2;
-  if (['trung bình', 'vừa', '中等', '一般', '普通', 'medium', 'normal'].includes(word)) return 3;
-  if (['khó', '困难', '难', '较难', 'high', 'hard', 'difficult'].includes(word)) return 4;
+  if (['dễ', 'easy', 'low'].includes(word)) return 2;
+  if (['trung bình', 'vừa', 'medium', 'normal'].includes(word)) return 3;
+  if (['khó', 'high', 'hard', 'difficult'].includes(word)) return 4;
   return 2;
 }
 
 export function typeOf(item: any, options: string[], answer: any, numbering: 'zero' | 'one'): string {
-  const declared = lookup(item, ['type', 'dạng câu', 'loại', '题型', '类型', 'questionType']);
+  const declared = lookup(item, ['type', 'dạng câu', 'loại', 'loại câu hỏi', 'questionType']);
   const key = String(declared ?? '').toLowerCase().replace(/[\s_\-]/g, '');
   if (key && QUESTION_TYPES[key]) return QUESTION_TYPES[key];
   if (key) {
     // Thường gặp kiểu chung chung như "choice", suy tiếp từ lựa chọn và đáp án
-    if (options.length >= 2 && ['choice', 'chọn', '选择', 'pick'].includes(key)) {
+    if (options.length >= 2 && ['choice', 'chọn', 'pick'].includes(key)) {
       return parseSelection(answer, options, numbering).length > 1 ? 'multiple' : 'single';
     }
     throw new Error(`Dạng câu hỏi không được hỗ trợ: ${declared}`);

@@ -9,7 +9,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** 设备状态、远程控制、密码/集成令牌、诊断日志与媒体文件路由。 */
+/** Route trạng thái thiết bị, điều khiển từ xa, mật khẩu/token tích hợp, nhật ký chẩn đoán và tệp phương tiện. */
 internal fun LanServer.registerDeviceRoutes() {
     router.get("/api/hello") { ctx ->
         json(ctx, 200, JSONObject()
@@ -24,7 +24,7 @@ internal fun LanServer.registerDeviceRoutes() {
             .put("needsToken", true)
             .put("passwordRequired", true))
     }
-    // 本地媒体文件：文件名本身是 64 位 SHA-256，内容不可变，无需鉴权即可给 <img src="/api/media/..."> 直接加载并长期缓存
+    // Tệp phương tiện cục bộ: tên tệp là chuỗi SHA-256 dài 64 ký tự, nội dung bất biến, không cần xác thực để <img src="/api/media/..."> tải trực tiếp và cache dài hạn
     router.prefixGet(MediaStore.PREFIX) { ctx ->
         val name = ctx.path.removePrefix(MediaStore.PREFIX)
         val mediaEtag = "\"$name\""
@@ -141,7 +141,7 @@ internal fun LanServer.registerDeviceRoutes() {
             .put("version", BuildConfig.VERSION_NAME).put("flavor", BuildConfig.FLAVOR).put("localOnly", LocalOnlyGuard.enabled).put("ip", localIp() ?: "").put("port", boundPort)
             .put("uninstallProtected", UninstallGuard.active(context)).put("deviceOwner", UninstallGuard.owner(context))
             .put("launcherHidden", LauncherIcon.hidden(context)).put("desktop", DesktopMode.state(context)).put("autostart", Watchdog.report(context)).put("monitor", GateService.diagnostics(context))
-            // 家长在别的时区时，面板要能看出「设备现在几点」到底按哪个时区算
+            // Khi phụ huynh ở múi giờ khác, trang quản trị cần hiển thị rõ "mấy giờ trên thiết bị" đang tính theo múi giờ nào
             .put("timezone", DeviceClock.describe(store, clock.millis))
             .put("deviceTime", DeviceClock.calendar(store, clock.millis).time.toString())
             .put("clockSource", clock.source.id)

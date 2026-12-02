@@ -1,188 +1,134 @@
-# 安装
+# Hướng dẫn cài đặt
 
-## 安装到手机或平板
+## Tải bộ cài APK tiếng Việt
 
-优先从 [GitHub Release](https://github.com/chadyi/StudyOnTV/releases/latest) 下载对应设备的正式 APK。无法访问 GitHub 时，可使用蒲公英备用入口：[手机 / 平板](https://www.pgyer.com/StudyOnTVMobile)、[TV](https://www.pgyer.com/StudyOnTVTV)。手机和平板直接打开 APK 安装，允许当前下载工具安装应用。手机默认竖屏，平板支持横竖屏；电视支持遥控器。
+Bạn có thể tải các file APK từ [GitHub Releases](https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/latest) hoặc tải bản build tự động mới nhất trong mục **Artifacts** (`StudyOnTV-Vietnamese-APKs`) của workflow [Build Vietnamese APK](https://github.com/drhuutrung91-art/StudyOnTV-vi/actions/workflows/build-apk.yml):
 
-首次打开先设置管理密码，随后可按需开启权限；不开权限也能进入家长设置或学习。电视无法开启无障碍时，可以使用悬浮窗管理。在另一台家长设备上扫码，输入管理密码连接。受控设备本身也可以通过连续点击标题 5 次，或短按遥控器「上」5 次，再输入密码重新打开连接页。
-
-以下为电视安装方法。
-
----
-
-## 第一步：开启 ADB 调试
-
-**1. 打开开发者选项**
-
-设置 → 关于 / 关于本机 → 连点「版本号」或「内部版本号」**7 次** → 返回上一级，出现「开发者选项」。
-
-**2. 打开调试开关**
-
-进入开发者选项 → 打开 **USB 调试**；想走无线，再把 **网络调试 / ADB over network** 打开。
-
-**3. 记下电视 IP**
-
-设置 → 网络 / 关于 → 类似 `192.168.1.100` 的地址。
-
-### 三种连接方式
-
-| 方式 | 电视上要开的 | 电脑上执行 |
+| File APK | Dành cho | Ghi chú |
 |---|---|---|
-| **无线**（推荐） | USB 调试 + 网络调试 | `adb connect 192.168.1.100:5555` |
-| **有线** | USB 调试 | USB 双公头线（A-A）连电脑与电视 → `adb devices` |
-| **配对码**（Android 11+） | 开发者选项 → 无线调试 → 使用配对码配对 | `adb pair 192.168.1.100:37861` → 输入电视上的 6 位码 → `adb connect 192.168.1.100:<端口>` |
-
-第一次连接时电视会弹「允许 USB 调试 / 允许网络调试」，**点确定**，否则后面一直是 `unauthorized`。
-
-### 各品牌开 ADB 的位置
-
-| 品牌 | 路径 |
-|---|---|
-| 小米 / Redmi | 设置 → 关于 → 连点「产品型号」→ 开发者选项 |
-| TCL / 雷鸟 | 设置 → 关于 → 本机信息 → 遥控器按「上 下 左 右」→ 底部「更多」→ ADB |
-| 索尼 | 设置 → 设备偏好设置 → 关于 → 连点「内部版本号」7 次 |
-| 海信 / Vidda | 关于页面开开发者选项，部分型号有专门菜单 |
-| 创维 / 酷开 | 关于页面或开发者菜单 |
-| 康佳 / 长虹 | 按具体型号找开发者选项 |
-| OPPO | 设置 → 系统 → 关于本机 → 设备型号 + 按键组合 |
+| `HocTruocXemSau-AndroidTV-vi.apk` | Android TV / TV Box / Máy chiếu | Bản TV tiêu chuẩn (hỗ trợ điều khiển từ xa) |
+| `HocTruocXemSau-Mobile-vi.apk` | Điện thoại & Máy tính bảng Android | Bản Mobile/Tablet tiêu chuẩn (cảm ứng, viết tay) |
+| `HocTruocXemSau-PhuHuynh-vi.apk` | Điện thoại Android của phụ huynh | Ứng dụng Phụ huynh: tự tìm thiết bị trong LAN và cài TV qua ADB không dây |
+| `HocTruocXemSau-AndroidTV-Offline-vi.apk` | Android TV / TV Box | Bản **Offline Local-Only** (`-PlocalOnly=true`), không kết nối Internet |
+| `HocTruocXemSau-Mobile-Offline-vi.apk` | Điện thoại & Máy tính bảng | Bản **Offline Local-Only** (`-PlocalOnly=true`), không kết nối Internet |
 
 ---
 
-## 第二步：装包
+## Cài đặt lên điện thoại hoặc máy tính bảng
 
-### 方式 a：交给 Agent
+1. Tải `HocTruocXemSau-Mobile-vi.apk` (hoặc `HocTruocXemSau-Mobile-Offline-vi.apk` nếu muốn hoàn toàn ngoại tuyến).
+2. Mở file APK để cài đặt (cấp quyền cài ứng dụng từ nguồn này khi hệ thống hỏi). Điện thoại mặc định hiển thị dọc; máy tính bảng hỗ trợ cả ngang và dọc.
+3. Lần đầu mở ứng dụng, đặt mật khẩu quản lý (6–64 ký tự). Các quyền hệ thống có thể bật ngay hoặc cấu hình sau.
+4. Trên điện thoại phụ huynh, có thể cài thêm `HocTruocXemSau-PhuHuynh-vi.apk` hoặc mở trình duyệt cùng mạng Wi-Fi để quét QR / nhập địa chỉ `http://<IP-thiết-bị>:8099/admin/`.
+5. Trên thiết bị của trẻ, chạm vào tiêu đề ứng dụng **5 lần** (hoặc nhấn phím điều hướng **Lên 5 lần** trên remote khi tiêu điểm ở trên cùng) rồi nhập mật khẩu để mở lại màn hình kết nối.
 
-复制下面这段发给任意能执行命令的 AI Agent（Claude Code、Cursor、Codex、通义灵码、WorkBuddy 等都行）：
+---
 
-```
-帮我在这台电视上安装 StudyOnTV。ADB 调试已经开好了。
-电视 IP：<填>
+## Cài đặt lên Android TV
 
-1. 优先从 https://github.com/chadyi/StudyOnTV/releases/latest 下载 TV APK；无法访问时再从 https://www.pgyer.com/StudyOnTVTV 下载
-2. adb connect <IP>:5555，然后 adb devices 确认设备出现；
-   没出现就等我到电视上点「允许」，还是不行再告诉我怎么处理
-3. adb install -r <刚下载的 apk>
-4. adb shell monkey -p com.studyontv.tv -c android.intent.category.LAUNCHER 1 打开应用
-5. 最后列出可以按需开启的权限：显示在其他应用上层、使用情况访问、无障碍、自启动；不要求全部开启
+### Bước 1: Bật gỡ lỗi ADB trên TV
 
-报错你先自己排查并修复；确实修不了，再把错误原文和你建议我自己动手的解决办法一起告诉我。
-```
+1. **Bật Tùy chọn nhà phát triển**: Vào *Cài đặt → Thiết bị / Giới thiệu →* bấm **7 lần** vào *Số bản dựng (Build number)* → quay lại sẽ thấy *Tùy chọn nhà phát triển*.
+2. **Bật gỡ lỗi**: Mở *Tùy chọn nhà phát triển* → bật **Gỡ lỗi USB (USB Debugging)**; nếu cài qua Wi-Fi, bật thêm **Gỡ lỗi mạng / ADB qua mạng (Network debugging)**.
+3. **Xem địa chỉ IP của TV**: *Cài đặt → Mạng* (ví dụ `192.168.1.100`).
 
-### 方式 b：手动
+| Cách kết nối | Cần bật trên TV | Lệnh trên máy tính |
+|---|---|---|
+| **Không dây (khuyên dùng)** | USB Debugging + Network Debugging | `adb connect 192.168.1.100:5555` |
+| **Có dây** | USB Debugging | Nối cáp USB A-A vào máy tính → `adb devices` |
+| **Mã ghép nối (Android 11+)** | Gỡ lỗi không dây → Ghép nối bằng mã | `adb pair 192.168.1.100:<cổng>` → nhập mã 6 số → `adb connect 192.168.1.100:<cổng>` |
+
+Lần đầu kết nối, TV sẽ hiện hộp thoại *"Cho phép gỡ lỗi USB / mạng?"* — hãy chọn **Cho phép (Luôn cho phép từ máy tính này)**.
+
+### Bước 2: Cài APK lên TV
+
+#### Cách A: Dùng ứng dụng Phụ huynh (`HocTruocXemSau-PhuHuynh-vi.apk`) — không cần máy tính
+
+1. Cài `HocTruocXemSau-PhuHuynh-vi.apk` trên điện thoại Android cùng Wi-Fi với TV.
+2. Tải sẵn `HocTruocXemSau-AndroidTV-vi.apk` (hoặc bản Offline) vào điện thoại.
+3. Mở app Phụ huynh → chọn **Cài đặt TV qua ADB không dây**, nhập IP của TV và chọn **Gói cài đặt cục bộ** trỏ tới file `.apk` đã tải.
+4. App Phụ huynh tự đẩy file, cài đặt và hỗ trợ bật các quyền cần thiết cho TV.
+
+#### Cách B: Cài thủ công bằng `adb` trên máy tính
 
 ```bash
-adb connect 192.168.1.100:5555     # 换成电视 IP
-adb devices                        # 出现 device 才算成功
-adb install -r StudyOnTV.apk       # 看到 Success 就成了
+adb connect 192.168.1.100:5555     # Thay bằng IP của TV
+adb devices                        # Đảm bảo trạng thái là device
+adb install -r HocTruocXemSau-AndroidTV-vi.apk
 adb shell monkey -p com.studyontv.tv -c android.intent.category.LAUNCHER 1
 ```
 
-装完把 ADB 调试关掉，减少暴露。
+Sau khi cài xong, nên tắt lại Gỡ lỗi ADB trên TV để tăng bảo mật.
 
-### 方式 c：现成工具（图形界面）
+#### Cách C: Cài qua USB (không cần ADB)
 
-一些把 ADB 图形化的工具，可以可视化地安装 APP。
+1. Chép file `.apk` vào thư mục gốc của USB (định dạng FAT32 hoặc NTFS tùy TV hỗ trợ).
+2. Cắm USB vào TV → mở Trình quản lý tệp → chọn file APK để cài đặt.
+3. Nếu hệ thống yêu cầu cấp quyền *Cài đặt ứng dụng không xác định*, vào Cài đặt cấp quyền rồi bấm cài lại.
 
-| 工具 | 跑在哪 | 许可 | 特点 |
-|---|---|---|---|
-| [tvhelper-docker](https://github.com/wukongdaily/tvhelper-docker) | Docker（电脑 / NAS / 软路由 / OpenWrt） | GPL-3.0 | 网页上传装包、批量装、支持 XAPK / APKM |
-| [SmartTV-Toolkit](https://github.com/xiazheteng8/SmartTV-Toolkit) | Windows | 未标注许可（只参考思路，别抄代码） | 国产电视品牌适配、扫已装应用、投屏遥控 |
-| [android-tv-toolkit](https://github.com/VictorTran1023/android-tv-toolkit) | ADB 工具箱 | MIT | 各品牌开 ADB 的路径、`adb unauthorized` 重握手、分品牌安装通道 |
-| [Android-TV-Desktop-Toolkit](https://github.com/deepsadness/Android-TV-Desktop-Toolkit) | Windows / macOS | AGPL-3.0 | 图形化装包、投屏录屏、电脑当遥控器 |
-| [TvToolsPro](https://github.com/deekshith0509/TvToolsPro) | 手机 | 实验性 | 手机无线 ADB 装包，不用电脑 |
-
-### 方式 d：U 盘（不用 ADB）
-
-1. U 盘格式化成 **NTFS**，APK 放根目录
-2. 插电视 → 打开文件管理器 / 媒体播放器 → 点 APK 安装
-3. 提示「未知来源」→ 去设置里允许，再装一次
-
-⚠️ 部分海信、创维、华为智慧屏**禁止安装第三方应用**，无法使用U 盘安装，只能用 ADB。
+> Lưu ý: Một số dòng TV bị khóa cài đặt từ USB của nhà sản xuất có thể cần cài qua ADB (Cách A hoặc Cách B).
 
 ---
 
-## 家长面板地址
+## Địa chỉ bảng quản trị phụ huynh
 
-装好后电视屏幕上会显示二维码和地址，形如 `http://192.168.1.30:8099/`。电脑 / 手机连同一个局域网，浏览器直接打开这个地址就是家长面板；`http://192.168.1.30:8099/admin`、`.../admin/` 打开的是同一个面板，几种写法都能用。电视自己的学习页只走 `127.0.0.1`，不受影响。
+Sau khi mở ứng dụng trên TV/thiết bị, màn hình sẽ hiện mã QR và địa chỉ dạng `http://192.168.1.30:8099/`. Điện thoại hoặc máy tính cùng mạng Wi-Fi mở trình duyệt vào `http://192.168.1.30:8099/` (hoặc `/admin/`) để đăng nhập bảng quản trị.
 
-**让地址一直不变**：电视重启后路由器可能分给它另一个 IP，原来的地址就打不开了。
+**Cố định địa chỉ IP để không bị đổi sau khi khởi động lại TV**:
 
-| 做法 | 适用 | 说明 |
+| Cách làm | Áp dụng | Ghi chú |
 |---|---|---|
-| 路由器里给电视固定 DHCP 租约（绑定电视的 MAC） | 所有电视，推荐 | 电视仍然用 DHCP，只是路由器每次都分同一个 IP；电视侧不用改任何设置 |
-| 电视系统里手动设静态 IP（设置 → 网络 → 高级） | 大部分电视有入口 | 改完记得填对网关和 DNS，否则电视上不了网、也检查不了更新 |
-| `adb root` 后改 Wi-Fi 配置 | 只有 root / userdebug 固件的电视 | 普通应用和普通 adb shell 都改不了系统网络配置，`adb` 本身没有设置静态 IP 的通用命令 |
+| Gán IP tĩnh theo địa chỉ MAC (DHCP Reservation) trên router Wi-Fi | Mọi dòng TV (khuyên dùng) | Router luôn cấp cùng một IP mỗi lần TV bật |
+| Đặt IP tĩnh thủ công trong *Cài đặt → Mạng → Nâng cao* trên TV | Đa số TV Android | Nhớ nhập đúng Gateway và DNS |
 
-本应用是普通应用，没有权限替电视改网络配置，所以这一步只能按上表在路由器或电视系统设置里做一次。
-
-**不在同一个网络时**（比如人在公司）：面板默认只对局域网开放，需要额外用 Tailscale、Lucky 或 frp 接出去，做法见 [远程管理电视](./remote-access.md)。
+Nếu muốn truy cập từ ngoài mạng gia đình (ví dụ khi đi làm), xem hướng dẫn qua Tailscale / Lucky / frp tại [Quản lý TV từ xa](./remote-access.md).
 
 ---
 
-## 按需开启权限
+## Cấp quyền theo nhu cầu
 
-这些权限都可以稍后设置，未开启时也可以进入学习和家长设置。
+Ứng dụng vẫn mở được màn hình học và bảng quản trị khi chưa cấp quyền nâng cao. Bật thêm các quyền dưới đây để giám sát thời gian sử dụng và khóa ứng dụng giải trí:
 
-| 权限 | 位置 | 作用 |
+| Quyền | Đường dẫn thường gặp | Tác dụng |
 |---|---|---|
-| 显示在其他应用上层 | 设置 → 应用 → 特殊权限 | 到时间后显示学习页，无需强制开启无障碍 |
-| 使用情况访问 | 设置 → 应用 → 特殊权限 → 使用情况访问 | 识别应用、准确计时，并配合悬浮窗拦截系统设置；桌面与系统设置不扣时（桌面里正在播放音视频时照常计时，覆盖部分电视把影视页放在桌面包里的情况） |
-| 无障碍服务 | 设置 → 无障碍 → 已下载的服务 → 题了个题 | 帮助及时识别应用切换，并显示学习页，可选 |
-| 自启动 / 后台白名单 | 设置 → 应用 → 自启动管理 | 减少系统清理，适合电视后台运行 |
-| 防卸载（可选） | App 权限页 → 防卸载 → 系统设备管理员授权 | 支持的系统可要求先解除管理员再卸载；家长可从设置中解除 |
+| **Hiển thị trên ứng dụng khác (Overlay)** | *Cài đặt → Ứng dụng → Quyền đặc biệt* | Hiển thị màn hình học khi hết giờ ngay cả khi không bật Trợ năng |
+| **Truy cập dữ liệu sử dụng (Usage Access)** | *Cài đặt → Ứng dụng → Quyền đặc biệt → Truy cập sử dụng* | Nhận diện chính xác app đang mở và trừ thời gian thực tế (không trừ thời gian ở màn hình chính / Cài đặt) |
+| **Dịch vụ Trợ năng (Accessibility)** | *Cài đặt → Trợ năng → Dịch vụ đã tải xuống → Học Trước Xem Sau* | Phát hiện chuyển ứng dụng nhanh và hỗ trợ chặn Cài đặt trong giờ kiểm soát (tùy chọn) |
+| **Tự khởi động & Chạy nền** | *Cài đặt → Ứng dụng → Tự khởi động / Tiết kiệm pin* | Giảm nguy cơ bị firmware TV đóng tiến trình nền |
+| **Chống gỡ cài đặt (Device Admin, tùy chọn)** | Trong trang quyền của ứng dụng | Yêu cầu tắt quyền quản trị trước khi gỡ cài đặt |
 
-只开启悬浮窗、未提供应用识别权限时，按离开学习页后的亮屏时间计时，包含桌面停留时间。未开启任何权限时，可以学习和管理题库，暂不拦截其他应用。
-
-部分电视（如创维酷开）在系统设置里精简了「显示在其他应用上层」入口，可以用 ADB 授权：
+Nếu TV ẩn mục *Hiển thị trên ứng dụng khác* trong Cài đặt, có thể cấp bằng ADB:
 
 ```bash
 adb shell appops set com.studyontv.tv SYSTEM_ALERT_WINDOW allow
 ```
 
-调试包把包名换成 `com.studyontv.tv.debug`。授权后重新打开一次 App，家长面板「设置 → 设备 → 管控能力」会列出服务、悬浮窗、使用情况和无障碍状态；如果没在计时，先看这里。Android 10+ 上如果悬浮窗被系统拒绝，App 会再尝试打开全屏学习页，并发送一条「到学习时间了」的通知作为兜底。
-
-电视把系统字体调大时（如小米电视的字体大小设置），学习页不再跟着放大，只认家长面板里的「学习页字号」。题干或选项一屏放不下会自动收紧排版，仍放不下时整页可以上下滚动。部分电视系统里没有「无障碍」入口，家长面板只会显示「未开启，可以忽略」，不影响悬浮窗和使用情况访问计时。
-
-在家长设备上扫码并输入首次安装时设置的管理密码。权限入口始终保留在家长设置中。
-
-规则中的「锁定时禁止改系统设置」默认开启，自由时段不拦截；家长在设备上验证密码后可临时进入。可靠识别与拦截需要无障碍，或悬浮窗配合使用情况访问。只有悬浮窗时无法准确区分系统设置。
-
-**开机启动：** 首次打开并完成设置后，App 接收 Android 开机、部分电视快速开机与覆盖安装广播，尝试恢复前台管理服务。请在厂商设置中允许自启动和后台运行。小米等电视的遥控器待机、关机清后台未必触发 Android 开机广播；系统强制停止或厂商禁用后台启动时，仍需重新打开 App，不能保证自动恢复。
-
-部分小米 / Redmi TV 固件没有自启动白名单入口。若「打开应用正常，回桌面数秒后手机管理页断开」，应先区分应用崩溃和厂商强制停止。日志中的 `has system window, so kill it`、`PeriodicCleaner`、`killAllThirdApp`、`Force stopping` 分别可指向系统窗口策略、周期清理、待机清理等路径（[#43](https://github.com/chadyi/StudyOnTV/issues/43)、[#48](https://github.com/chadyi/StudyOnTV/issues/48)、[#73](https://github.com/chadyi/StudyOnTV/issues/73)）。前台服务并不能保证绕过这些清理。
-
-部分报告在关闭悬浮窗、保留无障碍和使用情况访问后改善了存活，但这依赖机型；Android 10+ 的后台全屏启动也可能受限。采用该配置后，应实际验证到时能否拦截视频应用，而不能只看管理页是否在线。新规则中的「显示剩余时间角标」只控制角标，不会移除服务的 anchor 窗口，也不等同于撤销悬浮窗权限。
-
-首次设置后分别测试一次遥控器待机唤醒和断电冷启动，再在家长端「设置 → 设备」检查开机自启、服务和无障碍状态。若无障碍已授权但未连接，尝试在设备设置中关闭后重新开启；若被系统撤销，需重新授权。没有相应厂商设置界面的设备仍可能需要外部维护。当前开放问题及修复范围见 [issue 排查记录](./issue-triage.md)。需要常开电脑 / NAS 通过已授权 ADB 补救厂商强停时，见 [外部看门狗与 tv-vigil 源码分析](./background-recovery.md)。
-
-**应用更新：** 家长面板可检查更新，客户端只查蒲公英，发版时必须把 APK 传到蒲公英，否则收不到更新提示。TV 和手机 / 平板分别更新，下载后核对包名、版本和签名；覆盖安装保留本机数据。需要调整「安装未知应用」权限时，可先由家长验证后进入系统设置。
-
-Android 8 起「安装未知应用」是按应用授权的，新装的电视默认不允许应用自己装更新：更新页会直接显示「去允许安装应用」，点它进系统设置打开后再回来点一次即可。安装走系统 PackageInstaller，失败原因（系统原话）会写进诊断日志和面板的「上次安装失败」，不用再拿电脑用 ADB 装。少数定制电视会限制后台拉起安装确认页，这时自动退回系统安装器；两边都不行才需要用「手动下载」或 ADB。
-
-<img src="./screenshots/v0.3.0/setup-mobile.png" width="260" alt="手机权限页：未授权也可进入设置和学习">
-
-<img src="./screenshots/v0.3.0/setup-tv.png" width="760" alt="电视权限页：只开悬浮窗即可启用简易管理">
+(Nếu dùng bản debug, thay `com.studyontv.tv` bằng `com.studyontv.tv.debug`.)
 
 ---
 
-## 装不上
+## Cập nhật ứng dụng
 
-| 现象 | 原因 | 处理 |
+- **Bản tiêu chuẩn**: Kiểm tra bản mới qua `update.json` / [GitHub Releases](https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/latest) hoặc tải APK mới từ GitHub Actions và cài đè trực tiếp (hoặc đẩy bằng app `HocTruocXemSau-PhuHuynh-vi.apk`). **Không gỡ bản cũ trước khi cài đè** để giữ nguyên toàn bộ ngân hàng câu hỏi, quy tắc và nhật ký.
+- **Bản Offline Local-Only (`-PlocalOnly=true`)**: Tắt hoàn toàn kiểm tra cập nhật trực tuyến; khi cần nâng cấp hãy tải file APK mới rồi cài đè thủ công qua USB hoặc ADB.
+
+---
+
+## Khắc phục sự cố thường gặp
+
+| Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| 「应用未安装」/ 解析包错误 | 系统低于 Android 5.0 | 暂不支持，后续支持 |
-| 没有「未知来源」开关 | 各家菜单不同 | 设置里搜「安全」「安装」 |
-| `adb connect` 拒绝 / 超时 | 没开网络调试 / 端口不同 | 回第一步第 2 步 |
-| `adb unauthorized` 且电视不弹窗 | 厂商 adbd 公钥格式特殊 | 用 android-tv-toolkit 的重握手流程 |
-| U 盘插上没反应 | 文件管理器不认 | 换 NTFS U 盘，或改用 ADB |
-| 装上闪退 | 电视 WebView 版本过老 | 群里反馈型号 |
-| 华为鸿蒙 NEXT / 三星 Tizen / LG webOS | 不是 Android 系统 | 后续支持 |
+| *Không cài được ứng dụng* / lỗi phân tích gói | Android thấp hơn 5.0 hoặc khác chữ ký | Kiểm tra Android 5.0+; nếu chuyển từ bản khác chữ ký cần sao lưu JSON đề thi trước khi cài lại |
+| `adb connect` bị từ chối / quá thời gian | Chưa bật gỡ lỗi mạng hoặc sai cổng | Kiểm tra lại Bước 1 hoặc thử ghép nối trên cổng hiển thị ở Android 11+ |
+| TV tự tắt ứng dụng sau khi về màn hình chính | Firmware tiết kiệm pin / dọn tác vụ nền | Tắt tối ưu pin, bật tự khởi động, cấp quyền Overlay/Accessibility; xem thêm [Tương thích thiết bị](./device-compat.md) |
+| Bản Offline báo không dùng được AI đám mây | Đang cài gói `-Offline-vi.apk` | Đúng thiết kế của bản Offline Local-Only (chỉ chạy nội bộ, không kết nối Internet) |
 
 ---
 
-## 系统版本
+## Yêu cầu hệ thống
 
-| 系统 | 状态 |
+| Hệ điều hành | Trạng thái |
 |---|---|
-| Android 5.0 及以上 | ✅ 支持 |
-| Android 4.x 及以下 | ⏳ 待支持 |
-| 鸿蒙 NEXT / Tizen / webOS | ⏳ 待支持 |
+| Android 5.0 trở lên (TV, điện thoại, máy tính bảng) | ✅ Hỗ trợ đầy đủ |
+| Android 4.0–4.4 | Bản `legacy` riêng — xem [Hỗ trợ nền tảng](./platform-support.md) |
+| HarmonyOS NEXT / Tizen / webOS | ⏳ Chưa hỗ trợ ứng dụng Android gốc |

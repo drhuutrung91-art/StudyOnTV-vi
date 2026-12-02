@@ -23,14 +23,14 @@ class TimePointsMathTest {
     fun sameDayWindowIsLeftClosedRightOpen() {
         val start = TimePointsMath.minutes("19:00")!!
         val end = TimePointsMath.minutes("20:15")!!
-        val days = setOf(2) // 周三 (0=周一 .. 6=周日)
+        val days = setOf(2) // Thứ Tư (0=Thứ Hai .. 6=Chủ Nhật)
 
         assertFalse(TimePointsMath.hits(days, start, end, 2, TimePointsMath.minutes("18:59")!!))
         assertTrue(TimePointsMath.hits(days, start, end, 2, TimePointsMath.minutes("19:00")!!))
         assertTrue(TimePointsMath.hits(days, start, end, 2, TimePointsMath.minutes("20:14")!!))
         assertFalse(TimePointsMath.hits(days, start, end, 2, TimePointsMath.minutes("20:15")!!))
         assertFalse(TimePointsMath.hits(days, start, end, 3, TimePointsMath.minutes("19:30")!!))
-        // 空窗口（start == end）永不命中
+        // Khung giờ rỗng (start == end) không bao giờ khớp
         assertFalse(TimePointsMath.hits(days, start, start, 2, start))
     }
 
@@ -38,19 +38,19 @@ class TimePointsMathTest {
     fun crossMidnightWindowExtendsIntoFollowingMorningOnly() {
         val start = TimePointsMath.minutes("23:30")!!
         val end = TimePointsMath.minutes("00:30")!!
-        val fridayAndSunday = setOf(4, 6) // 周五、周日
+        val fridayAndSunday = setOf(4, 6) // Thứ Sáu, Chủ Nhật
 
-        // 周五当晚 23:30 命中，周五凌晨 00:15 不命中（周四不在集合内）
+        // Tối Thứ Sáu 23:30 khớp, rạng sáng Thứ Sáu 00:15 không khớp (Thứ Năm không nằm trong tập hợp)
         assertTrue(TimePointsMath.hits(fridayAndSunday, start, end, 4, TimePointsMath.minutes("23:30")!!))
         assertFalse(TimePointsMath.hits(fridayAndSunday, start, end, 4, TimePointsMath.minutes("00:15")!!))
 
-        // 周五安排延续到周六凌晨 00:00–00:29，00:30 结束；周六当晚 23:45 不命中
+        // Lịch Thứ Sáu kéo dài sang rạng sáng Thứ Bảy 00:00–00:29, kết thúc lúc 00:30; tối Thứ Bảy 23:45 không khớp
         assertTrue(TimePointsMath.hits(fridayAndSunday, start, end, 5, TimePointsMath.minutes("00:00")!!))
         assertTrue(TimePointsMath.hits(fridayAndSunday, start, end, 5, TimePointsMath.minutes("00:29")!!))
         assertFalse(TimePointsMath.hits(fridayAndSunday, start, end, 5, TimePointsMath.minutes("00:30")!!))
         assertFalse(TimePointsMath.hits(fridayAndSunday, start, end, 5, TimePointsMath.minutes("23:45")!!))
 
-        // 周日（day=6）跨午夜延续到周一（day=0）凌晨
+        // Chủ Nhật (day=6) qua nửa đêm nối sang rạng sáng Thứ Hai (day=0)
         assertTrue(TimePointsMath.hits(fridayAndSunday, start, end, 0, TimePointsMath.minutes("00:10")!!))
         assertFalse(TimePointsMath.hits(fridayAndSunday, start, end, 0, TimePointsMath.minutes("23:50")!!))
     }

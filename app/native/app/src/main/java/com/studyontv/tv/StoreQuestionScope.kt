@@ -5,11 +5,11 @@ import org.json.JSONObject
 
 internal fun sqlPlaceholders(count: Int): String = List(count) { "?" }.joinToString(",")
 
-/** LIKE 里的通配符要转义，否则家长搜索「100%」会当成通配符扫全库。 */
+/** Ký tự đại diện trong LIKE cần được escape, nếu không khi phụ huynh tìm "100%" sẽ bị hiểu thành wildcard quét toàn kho. */
 internal fun escapeLike(value: String): String =
     value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
-/** 规范化 config.gradeSubjects：自动过滤空年级/超长键、科目去重，保留空数组（表示该年级全部科目）。 */
+/** Chuẩn hóa config.gradeSubjects: tự lọc khối lớp rỗng/khóa quá dài, khử trùng lặp môn học, giữ lại mảng rỗng (biểu thị toàn bộ môn của khối đó). */
 internal fun normalizeGradeSubjectsImpl(raw: JSONObject?): JSONObject {
     val clean = JSONObject()
     if (raw == null) return clean
@@ -36,7 +36,7 @@ internal fun normalizeGradeSubjectsImpl(raw: JSONObject?): JSONObject {
     return clean
 }
 
-/** 将 config.gradeSubjects 解析为保序 Map<年级, 科目列表>（空列表表示该年级不限科目）。 */
+/** Phân tích config.gradeSubjects thành Map<khối lớp, danh sách môn học> giữ nguyên thứ tự (danh sách rỗng nghĩa là khối đó không giới hạn môn). */
 internal fun parseGradeSubjectsImpl(raw: JSONObject?): Map<String, List<String>> {
     val normalized = normalizeGradeSubjectsImpl(raw)
     val out = LinkedHashMap<String, List<String>>()
@@ -56,7 +56,7 @@ internal fun parseGradeSubjectsImpl(raw: JSONObject?): Map<String, List<String>>
     return out
 }
 
-/** 内存态主从范围匹配判断（与 buildScopeFilter SQL 语义严格一致）。 */
+/** Kiểm tra khớp phạm vi chính-phụ trong bộ nhớ (nhất quán nghiêm ngặt với ngữ nghĩa SQL của buildScopeFilter). */
 internal fun matchesGradeSubjectsImpl(
     level: String,
     subject: String,
@@ -74,7 +74,7 @@ internal fun matchesGradeSubjectsImpl(
 }
 
 /**
- * 构建题目范围 SQL 过滤片段（pickQuestion / pickDeck / distinctLevels / coverage 单一真理源）。
+ * Tạo đoạn lọc SQL cho phạm vi câu hỏi (nguồn chân lý duy nhất cho pickQuestion / pickDeck / distinctLevels / coverage).
  */
 internal fun buildScopeFilterImpl(
     subjects: List<String>,

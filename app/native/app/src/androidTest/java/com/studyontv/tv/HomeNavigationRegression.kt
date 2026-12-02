@@ -14,8 +14,8 @@ object HomeNavigationRegression {
         val service = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager)
             .installedAccessibilityServiceList.first { it.resolveInfo.serviceInfo.packageName == context.packageName }
         check(service.capabilities and AccessibilityServiceInfo.CAPABILITY_CAN_REQUEST_FILTER_KEY_EVENTS != 0)
-        // #162：按键过滤不再写死在 XML 里，改由 LearningNavigation 的需要在运行时开关，
-        // 避免常驻过滤影响厂商音量面板。这里只断言服务保留了申请能力。
+        // #162: Bộ lọc phím không còn gắn cứng trong XML nữa mà bật/tắt khi chạy theo nhu cầu của LearningNavigation,
+        // tránh việc lọc thường trực làm ảnh hưởng bảng âm lượng của hãng. Ở đây chỉ khẳng định dịch vụ giữ quyền yêu cầu.
         check(!LearningNavigation.allows(null, 1))
         check(!LearningNavigation.allows(LearningExitSnapshot(false, 100), 101))
         check(LearningNavigation.allows(LearningExitSnapshot(true, 100), 101))
@@ -138,7 +138,7 @@ object HomeNavigationRegression {
             engine.saveConfig(JSONObject().put("allDay", true))
             check(engine.exitSnapshot.canExit)
             val originalChild = store.activeChild()
-            val second = store.createChild("测试孩子").getString("id")
+            val second = store.createChild("Bé thử nghiệm").getString("id")
             engine.switchChild(second)
             check(!engine.exitSnapshot.canExit)
             engine.switchChild(originalChild)

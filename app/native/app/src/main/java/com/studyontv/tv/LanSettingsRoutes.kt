@@ -3,7 +3,7 @@ package com.studyontv.tv
 import org.json.JSONObject
 import java.util.Calendar
 
-/** 学习规则、节假日、朗读、AI 批改模型与应用更新设置路由。 */
+/** Route cài đặt quy tắc học tập, ngày lễ, đọc văn bản, mô hình AI chấm bài và cập nhật ứng dụng. */
 internal fun LanServer.registerSettingsRoutes() {
     router.get("/api/holidays") { ctx ->
         json(ctx, 200, HolidayService.info(context))

@@ -6,11 +6,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 艾宾浩斯 / Anki（SM-2 改良）间隔计算纯函数。
+ * Hàm thuần túy tính khoảng thời gian ôn tập Ebbinghaus / Anki (SM-2 cải tiến).
  *
- * 抽离成无副作用对象有两个原因：
- * 1. 背诵闪卡正面/背面要提前展示「重来 / 困难 / 良好 / 简单」四个按钮对应的下次复习间隔，必须和点击后实际落库的值完全一致；
- * 2. 纯 JVM 单元测试可以直接验证各评分档位的演进，不依赖 Android SQLite。
+ * Tách thành đối tượng không hiệu ứng phụ vì hai lý do:
+ * 1. Mặt trước/mặt sau flashcard cần hiển thị trước khoảng thời gian ôn lại ứng với 4 nút "Làm lại / Khó / Tốt / Dễ", phải khớp tuyệt đối với giá trị thực lưu sau khi bấm;
+ * 2. Unit test thuần JVM có thể kiểm chứng trực tiếp sự tiến triển của từng mức đánh giá mà không phụ thuộc Android SQLite.
  */
 object SpacedRepetition {
     data class State(val repetitions: Int = 0, val intervalDays: Long = 0L, val ease: Double = 2.5)
@@ -60,7 +60,7 @@ object SpacedRepetition {
     }
 }
 
-/** 间隔复习纳入范围判断（repetitionStats / studySummary / learningAnalytics 唯一真理源）。 */
+/** Kiểm tra phạm vi đưa vào ôn tập ngắt quãng (nguồn chân lý duy nhất cho repetitionStats / studySummary / learningAnalytics). */
 internal fun inSpacedScopeImpl(wrongOnly: Boolean, lastCorrect: Int, answered: Int, correct: Int): Boolean =
     !wrongOnly || lastCorrect == 0 || answered > correct
 
@@ -104,7 +104,7 @@ internal fun LocalStore.repetitionStatsImpl(child: String): JSONObject {
     }
 }
 
-/** 答题覆盖：口径是当前孩子「答对过一次」（stats.correct>0），和出题时的覆盖优先用同一套判断。 */
+/** Độ phủ trả lời: chuẩn là trẻ hiện tại "đã trả lời đúng ít nhất một lần" (stats.correct>0), dùng cùng một logic với ưu tiên độ phủ khi ra đề. */
 internal fun LocalStore.coverageImpl(
     sample: Int,
     child: String,

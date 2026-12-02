@@ -8,7 +8,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/** Android 4.x 管控 PoC 的本地配置与今日用量。 */
+/** Cấu hình cục bộ và thời lượng dùng hôm nay của bản PoC kiểm soát trên Android 4.x. */
 public final class LegacyPrefs {
     private static final String NAME = "legacy_control";
 
@@ -77,7 +77,7 @@ public final class LegacyPrefs {
         sp(context).edit().remove("used_" + dateKey()).apply();
     }
 
-    /** 支持跨午夜；格式非法时按全天可用处理。 */
+    /** Hỗ trợ qua nửa đêm; khi định dạng không hợp lệ sẽ xử lý như khả dụng cả ngày. */
     public static boolean inWindow(Context context, long now) {
         if (allDay(context)) return true;
         int start = minutesOf(windowStart(context));

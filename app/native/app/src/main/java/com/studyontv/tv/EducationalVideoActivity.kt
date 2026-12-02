@@ -16,14 +16,14 @@ import android.widget.TextView
 import android.widget.VideoView
 
 /**
- * 公益视频学习页。
+ * Trang học tập qua video công ích.
  *
- * 播放失败不能把人锁死：MP4 有声音没画面、编码不被电视支持、地址其实是个网页时，
- * `VideoView.isPlaying` 仍可能是 true，学习时长也永远不涨，界面就停在「还需观看 N 秒」
- * 上无限重播同一条视频（用户反馈）。所以这里额外看两件事：
- *  1. 播放器有没有真的把第一帧渲染出来（MEDIA_INFO_VIDEO_RENDERING_START）；
- *  2. 任务是不是还在（跨天 / 家长重设后旧任务会过期）。
- * 任何一条不成立都明确报错并停下，而不是继续循环。
+ * Phát lỗi không được để khóa chết người dùng: khi MP4 có tiếng không hình, codec không được TV hỗ trợ, hoặc địa chỉ thực chất là một trang web,
+ * `VideoView.isPlaying` vẫn có thể là true, thời lượng học cũng không bao giờ tăng, giao diện kẹt mãi ở dòng "Cần xem thêm N giây"
+ * và phát lặp vô hạn cùng một video (phản hồi từ người dùng). Do đó ở đây kiểm tra thêm hai việc:
+ *  1. Trình phát có thực sự render khung hình đầu tiên chưa (MEDIA_INFO_VIDEO_RENDERING_START);
+ *  2. Nhiệm vụ có còn tồn tại không (sau khi qua ngày mới / phụ huynh đặt lại thì nhiệm vụ cũ sẽ hết hạn).
+ * Bất kỳ điều kiện nào không thỏa đều báo lỗi rõ ràng và dừng lại, thay vì tiếp tục lặp.
  */
 class EducationalVideoActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
@@ -31,11 +31,11 @@ class EducationalVideoActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var complete: Button
     private var resumed = false
-    /** 第一帧是否已经渲染出来（黑屏检测） */
+    /** Khung hình đầu tiên đã được render ra chưa (kiểm tra màn hình đen) */
     private var renderStarted = false
     private var preparedAt = 0L
     private var openedAt = 0L
-    /** 出错后保留原因：tick 每秒会重写状态栏，不能让错误提示被覆盖掉 */
+    /** Giữ lại lý do sau khi gặp lỗi: tick mỗi giây sẽ ghi đè thanh trạng thái, không thể để thông báo lỗi bị ghi đè mất */
     private var failure = ""
     private val id get() = intent.getStringExtra("lessonId").orEmpty()
     private val tick = object : Runnable {
@@ -49,7 +49,7 @@ class EducationalVideoActivity : Activity() {
         try {
             val progress = DeviceRuntime.learning.videoProgress(id, video.isPlaying)
             if (progress.optBoolean("expired")) {
-                // 任务跨天或已被重新生成：退出播放页回到学习页，别让孩子卡在一个不会再涨的任务上
+                // Nhiệm vụ đã qua ngày hoặc được tạo lại: thoát trang phát để về trang học tập, đừng để trẻ kẹt ở nhiệm vụ không thể tăng thời lượng nữa
                 status.text = "Nhiệm vụ xem video đã được cập nhật, vui lòng bắt đầu lại"
                 Diag.info("Video", "lesson expired, leaving player id=$id")
                 finish()
@@ -61,7 +61,7 @@ class EducationalVideoActivity : Activity() {
         } catch (e: Exception) { fail(e.message ?: "Nhiệm vụ video bị lỗi") ; return false }
         return true
     }
-    /** true = 还在正常播；false = 已经报错并停住（不要继续循环） */
+    /** true = vẫn đang phát bình thường; false = đã báo lỗi và dừng lại (không lặp tiếp) */
     private fun checkPlayback(now: Long): Boolean {
         if (failure.isNotEmpty()) return false
         val playing = ::video.isInitialized && video.isPlaying
@@ -94,9 +94,9 @@ class EducationalVideoActivity : Activity() {
         status = TvUi.text(this, "Đang tải video giáo dục…", 20f)
         root.addView(status)
         video = VideoView(this).apply {
-            // 公益视频是普通媒体内容，用 USAGE_MEDIA 才能走电视的主音频输出；
-            // 部分 Amlogic 盒子（如天猫魔盒）没有独立的无障碍音频路由，用
-            // USAGE_ASSISTANCE_ACCESSIBILITY 会表现为完全无声（issue #116）。
+            // Video công ích là nội dung đa phương tiện thông thường, phải dùng USAGE_MEDIA mới đi qua đầu ra âm thanh chính của TV;
+            // một số đầu thu Amlogic (như Tmall Magic Box) không có luồng định tuyến âm thanh trợ năng riêng, dùng
+            // USAGE_ASSISTANCE_ACCESSIBILITY sẽ bị mất tiếng hoàn toàn (issue #116).
             setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
             setMediaController(MediaController(this@EducationalVideoActivity))
             setOnPreparedListener { preparedAt = SystemClock.elapsedRealtime();renderStarted = false;if (resumed) start() }
@@ -113,7 +113,7 @@ class EducationalVideoActivity : Activity() {
             }
             setOnCompletionListener {
                 when {
-                    // 画面正常、时长不够：继续播下一条，这是「看满 N 分钟」的应有行为
+                    // Hình ảnh bình thường, chưa đủ thời lượng: phát tiếp video kế tiếp, đây là hành vi đúng của "xem đủ N phút"
                     resumed && renderStarted && failure.isEmpty() && !complete.isEnabled -> start()
                     failure.isEmpty() && !renderStarted -> fail("Video không có hình, đã dừng phát lại; vui lòng đổi sang liên kết trực tiếp MP4 mã hóa H.264 hoặc nhờ phụ huynh chuyển sang chế độ làm bài")
                 }
@@ -166,12 +166,12 @@ class EducationalVideoActivity : Activity() {
 
     private companion object {
         /**
-         * 有声音没画面：再等也等不到第一帧。
-         * 依赖 `MEDIA_INFO_VIDEO_RENDERING_START`（AOSP MediaPlayer 在第一帧上屏时发出）；
-         * 万一某台电视不发这个回调，只会表现为「看到 20 秒就提示、不再自动重播」，不会锁死。
+         * Có tiếng không hình: chờ nữa cũng không đợi được khung hình đầu tiên.
+         * Phụ thuộc vào `MEDIA_INFO_VIDEO_RENDERING_START` (AOSP MediaPlayer phát ra khi khung hình đầu tiên lên màn hình);
+         * phòng khi một TV nào đó không phát callback này, nó chỉ biểu hiện là "xem tới 20 giây thì báo lỗi, không tự phát lại nữa", sẽ không bị khóa chết.
          */
         const val RENDER_TIMEOUT_MS = 20_000L
-        /** 连 prepare 都没完成 / 一直没开始播 */
+        /** Thậm chí chưa hoàn tất prepare / mãi không bắt đầu phát */
         const val LOAD_TIMEOUT_MS = 20_000L
     }
 }

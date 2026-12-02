@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chadyi.github.io/StudyOnTV/sitemap.xml
+Sitemap: https://drhuutrung91-art.github.io/StudyOnTV-vi/sitemap.xml

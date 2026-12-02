@@ -10,28 +10,28 @@ import android.provider.MediaStore
 import java.io.File
 
 /**
- * 把安装包发布到系统「下载」目录，得到一个不依赖本进程存活的 content:// URI（#206）。
+ * Xuất gói cài đặt ra thư mục "Downloads" của hệ thống để nhận một content:// URI không phụ thuộc vào vòng đời tiến trình này (#206).
  *
- * `ACTION_VIEW` 交给系统安装器时，`content://<包名>.apk/...` 依赖
- * `FLAG_GRANT_READ_URI_PERMISSION` 的临时授权，而这份授权挂在授权方（本应用）的 UID 上。
- * 实测小米电视 MiTV-MFTR0 / Android 14 会在 `startActivity` 之后几十毫秒内强制停止本应用，
- * system_server 随即撤销该 UID 的全部临时授权，安装器读 URI 时抛 SecurityException 直接崩溃，
- * 用户看到的就是「检测安装包失败」。
+ * Khi chuyển `ACTION_VIEW` cho trình cài đặt hệ thống, `content://<package>.apk/...` phụ thuộc vào
+ * quyền tạm thời `FLAG_GRANT_READ_URI_PERMISSION`, mà quyền này gắn trên UID của bên cấp quyền (ứng dụng này).
+ * Thực tế đo trên Xiaomi TV MiTV-MFTR0 / Android 14 cho thấy trong vài chục mili-giây sau `startActivity`, hệ thống sẽ buộc dừng ứng dụng này,
+ * system_server lập tức thu hồi toàn bộ quyền tạm thời của UID đó; trình cài đặt đọc URI sẽ ném SecurityException và crash ngay,
+ * người dùng chỉ thấy thông báo "Kiểm tra gói cài đặt thất bại".
  *
- * 写入 `MediaStore.Downloads` 之后，URI 属于 MediaProvider：系统安装器天生可读，
- * 本进程被杀也不影响，这条失败链路从根上断掉。同时文件落在公共「下载」目录，
- * 万一某个 ROM 连这个 URI 都不认，用户还能用文件管理手动安装。
+ * Sau khi ghi vào `MediaStore.Downloads`, URI thuộc về MediaProvider: trình cài đặt hệ thống mặc nhiên đọc được,
+ * tiến trình này bị kill cũng không ảnh hưởng, cắt đứt chuỗi lỗi từ gốc. Đồng thời tệp nằm ở thư mục "Downloads" công cộng,
+ * phòng trường hợp một số ROM không nhận URI này thì người dùng vẫn có thể mở trình quản lý tệp để cài thủ công.
  */
 object ApkExporter {
 
     const val MIME_APK = "application/vnd.android.package-archive"
 
-    /** Android 10 起写 MediaStore.Downloads 免存储权限；更老的系统返回 null，调用方退回私有 provider。 */
+    /** Từ Android 10 trở đi, ghi vào MediaStore.Downloads không cần quyền lưu trữ; hệ thống cũ hơn trả về null để bên gọi lùi về provider riêng. */
     internal fun supportsPublicDownloads(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.Q
 
     /**
-     * 「下载」目录里的文件名，带版本号，方便用户在文件管理里认出是哪一版。
-     * 版本号里的非法字符统一换成 `-`，避免 MediaStore 拒绝或生成奇怪的名字。
+     * Tên tệp trong thư mục "Downloads", kèm số phiên bản để người dùng dễ nhận biết bản nào trong trình quản lý tệp.
+     * Các ký tự không hợp lệ trong số phiên bản được đổi thống nhất thành `-` để tránh MediaStore từ chối hoặc sinh tên lạ.
      */
     internal fun downloadDisplayName(versionName: String): String {
         val clean = versionName.trim().ifEmpty { "unknown" }.replace(Regex("[^0-9A-Za-z._-]"), "-")
@@ -39,8 +39,8 @@ object ApkExporter {
     }
 
     /**
-     * 复制到公共「下载」目录并返回 media URI；任何一步失败都返回 null，
-     * 调用方据此退回 `content://<包名>.apk/...` 的老路径。
+     * Sao chép vào thư mục "Downloads" công cộng và trả về media URI; bất kỳ bước nào thất bại đều trả về null,
+     * bên gọi dựa vào đó để lùi về đường dẫn cũ `content://<package>.apk/...`.
      */
     fun publishToDownloads(ctx: Context, file: File, versionName: String): Uri? {
         if (!supportsPublicDownloads()) return null
@@ -57,8 +57,8 @@ object ApkExporter {
     private fun insert(ctx: Context, file: File, displayName: String): Uri? {
         val resolver = ctx.contentResolver
         val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-        // 同名旧条目先清掉，否则每次更新都会在「下载」里堆一份。
-        // 非本应用插入的条目删不掉会抛异常，忽略即可 —— MediaStore 会给新条目自动改名。
+        // Xóa mục cũ cùng tên trước, nếu không mỗi lần cập nhật sẽ tích thêm một bản trong "Downloads".
+        // Mục không phải do ứng dụng này chèn vào sẽ không xóa được và ném ngoại lệ, cứ bỏ qua -- MediaStore sẽ tự đổi tên mục mới.
         runCatching {
             resolver.query(
                 collection,
@@ -79,7 +79,7 @@ object ApkExporter {
             put(MediaStore.Downloads.DISPLAY_NAME, displayName)
             put(MediaStore.Downloads.MIME_TYPE, MIME_APK)
             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            // IS_PENDING=1 期间其他应用看不到这个条目，写完再置 0，避免安装器读到半个文件
+            // Trong lúc IS_PENDING=1 các ứng dụng khác không thấy mục này, ghi xong mới đặt về 0 để tránh trình cài đặt đọc phải tệp dở dang
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = resolver.insert(collection, values) ?: return null

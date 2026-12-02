@@ -18,7 +18,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** PoC 家长设置：固定 4 位 PIN，默认 1234；按菜单键或拦截层按钮进入。 */
+/** Cài đặt phụ huynh PoC: PIN 4 chữ số cố định, mặc định 1234; nhấn phím menu hoặc nút trên lớp phủ chặn để vào. */
 public class LegacySettingsActivity extends Activity {
     private EditText minutes;
     private EditText start;

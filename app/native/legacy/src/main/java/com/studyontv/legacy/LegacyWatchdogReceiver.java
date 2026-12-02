@@ -6,8 +6,8 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * 定时看门狗：服务进程被系统或第三方清理后，由系统闹钟重新拉起服务。
- * 闹钟由 LegacyService 在创建时注册；用户“强行停止”应用时系统会一并清除闹钟，这是预期行为。
+ * Watchdog định kỳ: sau khi tiến trình dịch vụ bị hệ thống hoặc bên thứ ba dọn dẹp, báo thức hệ thống sẽ kéo dịch vụ chạy lại.
+ * Báo thức được LegacyService đăng ký khi tạo; khi người dùng "Buộc dừng" ứng dụng thì hệ thống cũng xóa luôn báo thức, đây là hành vi dự kiến.
  */
 public class LegacyWatchdogReceiver extends BroadcastReceiver {
     private static final String TAG = "LegacyWatchdog";

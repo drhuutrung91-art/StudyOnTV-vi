@@ -61,7 +61,7 @@ internal fun LearningEngine.gradeImpl(reviewId: String, score: Double, feedback:
     val db = store.writableDatabase
     db.beginTransaction()
     try {
-        // 即使电视当前已切换到另一个孩子，批改奖励、错题统计、复习进度与通知也必须结清到原答题孩子名下
+        // Kể cả khi TV hiện đã chuyển sang bé khác, phần thưởng chấm bài, thống kê câu sai, tiến độ ôn tập và thông báo vẫn phải quyết toán vào đúng bé đã trả lời
         store.withChild(reviewChild) {
             val quality = when { score < threshold -> 1; score >= 90 -> 5; score >= 75 -> 4; else -> 3 }
             val result = answer(review.getJSONObject("input"), score >= threshold, quality)
@@ -70,7 +70,7 @@ internal fun LearningEngine.gradeImpl(reviewId: String, score: Double, feedback:
                 result.put("reviewId", reviewId).put("tip", listOf(
                     result.optString("tip"), "Điểm chấm: $score điểm", feedback.take(5000)
                 ).filter { it.isNotBlank() }.joinToString("\n"))
-                // 零秒也保留批改反馈，页面重建后共用自动推进并确认通知，避免再次弹出旧批改。
+                // Dù đặt 0 giây vẫn giữ phản hồi chấm bài, sau khi trang dựng lại sẽ dùng chung cơ chế tự chuyển tiếp và xác nhận thông báo để tránh bật lại kết quả chấm cũ.
                 saveHeldFeedback(result, review.getJSONObject("question"))
             }
             review.put("state", "graded").put("score", score).put("feedback", feedback.take(5000))

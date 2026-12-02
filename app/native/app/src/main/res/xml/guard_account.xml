@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 同步框架自愈的复活账户；与 GuardSync.kt 里的 ACCOUNT_TYPE 保持一致 -->
+<!-- Tài khoản hồi sinh cho cơ chế tự phục hồi qua khung đồng bộ; giữ khớp với ACCOUNT_TYPE trong GuardSync.kt -->
 <account-authenticator xmlns:android="http://schemas.android.com/apk/res/android"
     android:accountType="com.studyontv.tv"
     android:icon="@drawable/ic_launcher"

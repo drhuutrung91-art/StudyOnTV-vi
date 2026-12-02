@@ -1,8 +1,8 @@
 /*
  * GuardSync / GuardSyncService / GuardAccountService
  *
- * 同步框架自愈：适配器结构参考并改写自 Aerial TV (aerial-tv) 的 RevivalSync.kt / GuardSetup.kt，
- * 原项目：https://github.com/pengchujin/aerial-tv ，按 MIT 许可使用。
+ * Tự phục hồi qua Sync Framework: cấu trúc adapter tham khảo và viết lại từ RevivalSync.kt / GuardSetup.kt của Aerial TV (aerial-tv),
+ * dự án gốc: https://github.com/pengchujin/aerial-tv , sử dụng theo giấy phép MIT.
  *
  * MIT License
  *
@@ -51,49 +51,49 @@ import android.os.SystemClock
 import android.provider.Settings
 
 /**
- * 同步框架自愈（结构参考 Aerial TV 的 RevivalSync，MIT，出处见文件头）。
+ * Tự phục hồi qua Sync Framework (cấu trúc tham khảo RevivalSync của Aerial TV, MIT, xem nguồn ở đầu tệp).
  *
- * 小米等电视固件在待机 / 冷启动时对第三方应用执行 force-stop，系统会随之把该应用的无障碍服务
- * 从 enabled_accessibility_services 里摘掉；force-stop 同时会拦掉广播、闹钟和 JobScheduler，
- * 但**拦不住同步框架**——同步任务由 system_server 里的 SyncManager 调度，adapter 的注册信息
- * 在系统侧缓存，到点时系统会显式 bind 拉起进程执行 onPerformSync。
+ * Firmware TV như Xiaomi khi ở chế độ chờ / khởi động nguội sẽ thực thi force-stop lên ứng dụng bên thứ ba, hệ thống kéo theo việc gỡ dịch vụ trợ năng của ứng dụng đó
+ * khỏi enabled_accessibility_services; force-stop đồng thời chặn cả broadcast, báo thức (alarm) và JobScheduler,
+ * nhưng **không chặn được Sync Framework** -- tác vụ đồng bộ do SyncManager trong system_server điều phối, thông tin đăng ký của adapter
+ * được lưu đệm phía hệ thống, đến giờ hệ thống sẽ bind tường minh kéo tiến trình lên để chạy onPerformSync.
  *
- * 把 adapter 挂在系统的 "settings" authority 上有两个触发源：
- * 1. 事件同步：SettingsProvider 每次写入都带 SYNC_EXTRAS_UPLOAD 触发 LOCAL 同步。固件强停时
- *    「把自己从无障碍列表里摘掉」本身就是一次 settings 写入，等于系统杀应用的瞬间顺手触发了复活。
- * 2. 周期同步：addPeriodicSync 兜底（系统最小 15 分钟）。包处于 stopped=true 时也照样能拉起进程，
- *    而任何一次「系统主动拉起」都会自动清掉 stopped 标记，之后 BOOT_COMPLETED 才能正常送达。
+ * Gắn adapter vào authority "settings" của hệ thống có hai nguồn kích hoạt:
+ * 1. Đồng bộ theo sự kiện: mỗi lần SettingsProvider ghi đều kèm SYNC_EXTRAS_UPLOAD kích hoạt đồng bộ LOCAL. Khi firmware buộc dừng,
+ *    bản thân việc "gỡ mình khỏi danh sách trợ năng" chính là một lần ghi settings, coi như ngay khoảnh khắc hệ thống giết ứng dụng đã tiện tay kích hoạt hồi sinh.
+ * 2. Đồng bộ định kỳ: addPeriodicSync dự phòng (tối thiểu của hệ thống là 15 phút). Khi gói ở trạng thái stopped=true vẫn kéo được tiến trình lên bình thường,
+ *    và bất kỳ một lần "hệ thống chủ động kéo lên" nào cũng tự động xóa cờ stopped, sau đó BOOT_COMPLETED mới gửi tới được bình thường.
  *
- * 注意：guard_sync.xml 里 supportsUploading 必须为 true，否则 SyncManager 会直接丢弃
- * 带 SYNC_EXTRAS_UPLOAD 的 LOCAL 同步，事件通道会完全失效（只剩周期同步）。
+ * Lưu ý: trong guard_sync.xml, supportsUploading bắt buộc phải là true, nếu không SyncManager sẽ vứt bỏ thẳng
+ * đồng bộ LOCAL có SYNC_EXTRAS_UPLOAD, kênh sự kiện sẽ mất tác dụng hoàn toàn (chỉ còn đồng bộ định kỳ).
  *
- * 同步不做任何数据交换，只做自愈：修复被摘掉的无障碍服务（需要 WRITE_SECURE_SETTINGS，
- * adb 一次性授权）、并把 GateService 拉起来。未授权时 heal() 静默跳过，不影响任何功能。
+ * Việc đồng bộ không trao đổi bất kỳ dữ liệu nào, chỉ làm tự phục hồi: khôi phục dịch vụ trợ năng bị gỡ (cần WRITE_SECURE_SETTINGS,
+ * cấp quyền một lần qua adb) và kéo GateService chạy lên. Khi chưa được cấp quyền thì heal() bỏ qua âm thầm, không ảnh hưởng tính năng nào.
  */
 object GuardSync {
     const val TAG = "StudyOnTV-Guard"
     private const val AUTHORITY = "settings"
 
-    /** 必须与 res/xml/guard_account.xml、res/xml/guard_sync.xml 里的 accountType 一致 */
+    /** Bắt buộc phải khớp với accountType trong res/xml/guard_account.xml và res/xml/guard_sync.xml */
     private const val ACCOUNT_TYPE = "com.studyontv.tv"
 
-    /** 周期同步（秒）。请求 300s，系统会钳到最小值 900s。 */
+    /** Đồng bộ định kỳ (giây). Yêu cầu 300s, hệ thống sẽ kẹp về giá trị tối thiểu 900s. */
     private const val PERIODIC_SYNC_SECONDS = 300L
 
-    /** 「串在但服务没绑上」时的重绑冷却，防止写 settings → 触发同步 → 再重绑的风暴 */
+    /** Thời gian chờ tái gắn kết khi "chuỗi vẫn còn nhưng dịch vụ chưa bind được", tránh bão vòng lặp ghi settings -> kích hoạt đồng bộ -> tái gắn kết */
     internal const val REBIND_COOLDOWN_MS = 10 * 60 * 1000L
 
     @Volatile
     private var lastRebindAt = -1L
 
-    /** 首次冷启动（lastRebindAt < 0）允许立即重绑，之后严格受冷却间隔保护（ST-105） */
+    /** Lần khởi động nguội đầu tiên (lastRebindAt < 0) cho phép tái gắn kết ngay lập tức, sau đó được bảo vệ chặt bởi khoảng thời gian chờ (ST-105) */
     internal fun canRebind(lastRebindAt: Long, now: Long, cooldownMs: Long = REBIND_COOLDOWN_MS): Boolean =
         lastRebindAt < 0L || now - lastRebindAt > cooldownMs
 
-    /** 注册（或确认已注册）同步账户与周期同步。进程每次启动都调用，幂等、开销可忽略。 */
+    /** Đăng ký (hoặc xác nhận đã đăng ký) tài khoản đồng bộ và đồng bộ định kỳ. Gọi mỗi lần tiến trình khởi động, lũy đẳng, chi phí không đáng kể. */
     fun ensure(context: Context) {
         val app = context.applicationContext
-        // 未授权时什么都不注册：不在系统账户列表里留下用不到的条目（本特性默认关闭）
+        // Khi chưa cấp quyền thì không đăng ký gì cả: không để lại mục thừa trong danh sách tài khoản hệ thống (tính năng này mặc định tắt)
         if (!hasWriteSecureSettings(app)) return
         runCatching {
             val am = AccountManager.get(app)
@@ -112,7 +112,7 @@ object GuardSync {
             if (!ContentResolver.getSyncAutomatically(account, AUTHORITY)) {
                 ContentResolver.setSyncAutomatically(account, AUTHORITY, true)
             }
-            // 周期同步兜底：冷启动后进程处于 stopped、广播全被拦，也只有它能保证被拉起
+            // Đồng bộ định kỳ dự phòng: sau khởi động nguội khi tiến trình đang ở trạng thái stopped và mọi broadcast đều bị chặn, cũng chỉ có nó mới đảm bảo kéo lên được
             if (ContentResolver.getPeriodicSyncs(account, AUTHORITY).isEmpty()) {
                 ContentResolver.addPeriodicSync(account, AUTHORITY, Bundle.EMPTY, PERIODIC_SYNC_SECONDS)
             }
@@ -120,7 +120,7 @@ object GuardSync {
                 log(app, "system master sync is off; sync revival unavailable")
             }
             if (created) {
-                // 首次注册立刻走一轮，省掉最多 15 分钟的等待
+                // Lần đăng ký đầu tiên chạy ngay một lượt, đỡ phải chờ tối đa 15 phút
                 ContentResolver.requestSync(account, AUTHORITY, Bundle.EMPTY)
                 log(app, "sync account registered; sync framework can now revive the app")
             }
@@ -128,12 +128,12 @@ object GuardSync {
     }
 
     /**
-     * 修复权限 / 拉起服务（对应 Aerial 的 ensureEnabled + rebindIfStalled）：
-     * - 持有 WRITE_SECURE_SETTINGS 时，把本应用的无障碍服务补回 enabled 列表（只追加自己的段，
-     *   保留其他应用/厂商桌面守护的段），并确保无障碍总开关开启；
-     * - 串还在但服务没绑上时，摘掉再补回，逼系统重新绑定（10 分钟最多一次）；
-     * - GateService 不在运行时拉起它。
-     * 未授权时静默返回，不影响任何功能。
+     * Khôi phục quyền / kéo dịch vụ chạy lên (tương ứng ensureEnabled + rebindIfStalled của Aerial):
+     * - Khi giữ WRITE_SECURE_SETTINGS, bổ sung lại dịch vụ trợ năng của ứng dụng này vào danh sách enabled (chỉ nối thêm đoạn của mình,
+     *   giữ nguyên đoạn của ứng dụng khác / bảo vệ màn hình chính của hãng), đồng thời đảm bảo công tắc tổng trợ năng đang bật;
+     * - Khi chuỗi vẫn còn nhưng dịch vụ chưa bind được, gỡ ra rồi bổ sung lại để ép hệ thống bind lại (tối đa 10 phút một lần);
+     * - Kéo GateService lên khi nó không chạy.
+     * Khi chưa được cấp quyền thì trả về âm thầm, không ảnh hưởng tính năng nào.
      */
     fun heal(context: Context) {
         runCatching {
@@ -157,8 +157,8 @@ object GuardSync {
                     }
                     !WatchAccessibilityService.connected &&
                         canRebind(lastRebindAt, SystemClock.elapsedRealtime()) -> {
-                        // 与 Aerial 的 rebindIfStalled 相同：两次连续写入会被系统合并，
-                        // 先摘掉，1.5 秒后再补回（补回时重新读列表，不覆盖别人的段）。
+                        // Giống rebindIfStalled của Aerial: hai lần ghi liên tiếp sẽ bị hệ thống gộp lại,
+                        // gỡ ra trước, sau 1.5 giây mới bổ sung lại (khi bổ sung lại thì đọc mới danh sách, không ghi đè đoạn của ứng dụng khác).
                         lastRebindAt = SystemClock.elapsedRealtime()
                         Settings.Secure.putString(
                             resolver,
@@ -182,17 +182,17 @@ object GuardSync {
                         }, 1_500)
                     }
                 }
-                // 无障碍总开关兜底：有条件写，避免每次同步都产生新写入
+                // Dự phòng công tắc tổng trợ năng: ghi có điều kiện, tránh mỗi lần đồng bộ đều phát sinh lần ghi mới
                 if (Settings.Secure.getInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) != 1) {
                     Settings.Secure.putInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
                 }
             }
-            // 进程已被同步框架 bind 拉起，把门卫服务一并带上
+            // Tiến trình đã được Sync Framework bind kéo lên, kéo luôn cả dịch vụ Gate đi cùng
             GateService.ensureRunning(app, "guard-sync")
         }.onFailure { log(context, "heal failed: ${it.message}") }
     }
 
-    /** 诊断用：adb 是否已授予自愈所需的权限、同步账户是否已就绪 */
+    /** Dùng cho chẩn đoán: adb đã cấp quyền cần thiết cho tự phục hồi chưa, tài khoản đồng bộ đã sẵn sàng chưa */
     fun status(context: Context): String {
         val granted = hasWriteSecureSettings(context)
         val account = runCatching { AccountManager.get(context).getAccountsByType(ACCOUNT_TYPE).firstOrNull() }.getOrNull()
@@ -201,20 +201,20 @@ object GuardSync {
         return "wss=$granted account=${account != null} syncable=$syncable periodic=$periodic"
     }
 
-    /** 用 PackageManager 判断而不是 Context.checkSelfPermission：后者是 API 23+，本项目 minSdk 21 */
+    /** Dùng PackageManager kiểm tra thay vì Context.checkSelfPermission: hàm sau là API 23+, dự án này minSdk 21 */
     private fun hasWriteSecureSettings(context: Context): Boolean =
         context.packageManager.checkPermission(
             Manifest.permission.WRITE_SECURE_SETTINGS, context.packageName
         ) == PackageManager.PERMISSION_GRANTED
 
     private fun log(context: Context, message: String) {
-        // 复活往往发生在 Diag 初始化之前，logcat 也要留一条
+        // Quá trình hồi sinh thường xảy ra trước khi Diag khởi tạo, cũng cần để lại một dòng trong logcat
         android.util.Log.i(TAG, message)
         runCatching { Diag.info("Guard", message) }
     }
 }
 
-/** 同步适配器宿主服务：每次 settings 写入 / 周期到期后的本地同步都从这里进来。 */
+/** Dịch vụ lưu trữ SyncAdapter: mọi lần đồng bộ cục bộ sau khi ghi settings / đến hạn chu kỳ đều đi vào từ đây. */
 class GuardSyncService : Service() {
     private val adapter by lazy { Adapter(applicationContext) }
 
@@ -225,14 +225,14 @@ class GuardSyncService : Service() {
             account: Account, extras: Bundle, authority: String,
             provider: ContentProviderClient, result: SyncResult
         ) {
-            // 同步时机本身就是「系统还记得我们」的信号，趁机自检自愈
+            // Bản thân thời điểm đồng bộ chính là tín hiệu "hệ thống vẫn nhớ chúng ta", nhân cơ hội tự kiểm tra và tự phục hồi
             GuardSync.ensure(context)
             GuardSync.heal(context)
         }
     }
 }
 
-/** 账户类型托管服务；不提供任何真实的登录能力，只为让 SyncManager 有一个可调度的账户。 */
+/** Dịch vụ quản lý loại tài khoản; không cung cấp bất kỳ khả năng đăng nhập thực tế nào, chỉ để SyncManager có một tài khoản để điều phối. */
 class GuardAccountService : Service() {
     private val authenticator by lazy { Authenticator(this) }
 

@@ -5,7 +5,7 @@ import org.json.JSONObject
 import kotlin.math.ceil
 import kotlin.math.min
 
-/** 本轮主阶段是否已达标（nextQuestion 与 answer 的唯一真理源）。 */
+/** Giai đoạn chính của vòng này đã đạt chuẩn hay chưa (nguồn chân lý duy nhất cho nextQuestion và answer). */
 internal fun isBaseDoneImpl(round: JSONObject): Boolean {
     val target = round.optInt("target")
     return when (round.optString("mode")) {
@@ -15,24 +15,24 @@ internal fun isBaseDoneImpl(round: JSONObject): Boolean {
     }
 }
 
-/** 是否处于自主学习/非管控轮次（纯刷题模式、自由时段或主动发起的学习）。 */
+/** Có đang ở vòng tự học/không kiểm soát hay không (chế độ chỉ luyện đề, khung giờ tự do hoặc lượt học do người dùng chủ động mở). */
 internal fun isVoluntaryImpl(round: JSONObject, supervisionEnabled: Boolean): Boolean =
     round.optBoolean("voluntary") || !supervisionEnabled
 
-/** 当前轮次是否启用错题加练机制。 */
+/** Vòng hiện tại có bật cơ chế luyện thêm câu sai hay không. */
 internal fun isExtraEnabledImpl(round: JSONObject, supervisionEnabled: Boolean): Boolean {
     if (isVoluntaryImpl(round, supervisionEnabled)) return false
     if (round.optString("mode") == "count") return false
     return round.optJSONObject("rules")?.optBoolean("extraEnabled", true) ?: true
 }
 
-/** 当前是否应进入错题加练出题阶段（统一约束 extraEnabled、extraPool 与 baseDone）。 */
+/** Hiện tại có nên bước vào giai đoạn ra đề luyện thêm câu sai hay không (ràng buộc thống nhất extraEnabled, extraPool và baseDone). */
 internal fun isExtraStageImpl(round: JSONObject, extraPool: Long, supervisionEnabled: Boolean): Boolean {
     if (!isExtraEnabledImpl(round, supervisionEnabled) || extraPool <= 0L) return false
     return round.optString("mode") == "practice" || isBaseDoneImpl(round)
 }
 
-/** 从精准加练队列中挑选下一道有效题号，同时收集已失效（被删或暂停）的题号以便清理。 */
+/** Chọn ID câu hỏi hợp lệ tiếp theo từ hàng đợi luyện thêm đích danh, đồng thời thu thập các ID không còn hiệu lực (đã xóa hoặc tạm dừng) để dọn dẹp. */
 internal fun selectNextExtraQueueIdImpl(
     queueIds: List<String>,
     lastId: String?,
@@ -73,7 +73,7 @@ internal fun planClearExtraActiveRoundImpl(
     else LearningEngine.Companion.ClearExtraRoundAction.SETTLE_FAIL
 }
 
-/** ST-601：将错题库中选中的有效题目去重加入精准加练队列，并同步增加加练池计数。 */
+/** ST-601: Lọc trùng và đưa các câu hỏi hợp lệ được chọn từ sổ câu sai vào hàng đợi luyện thêm đích danh, đồng thời tăng bộ đếm kho luyện thêm. */
 internal fun LearningEngine.addWrongToExtraPoolImpl(ids: List<String>): JSONObject {
     day()
     val db = store.writableDatabase
@@ -103,7 +103,7 @@ internal fun LearningEngine.addWrongToExtraPoolImpl(ids: List<String>): JSONObje
         .put("learning", status())
 }
 
-/** ST-602：原子清空加练池、错题累积进度与精准加练队列；若当前轮次处于加练阶段则妥善收敛不卡死。 */
+/** ST-602: Xóa nguyên tử kho luyện thêm, tiến độ tích lũy câu sai và hàng đợi luyện thêm đích danh; nếu vòng hiện tại đang ở giai đoạn luyện thêm thì thu gọn ổn thỏa không để bị treo. */
 internal fun LearningEngine.clearExtraPoolImpl(): JSONObject {
     day()
     val db = store.writableDatabase

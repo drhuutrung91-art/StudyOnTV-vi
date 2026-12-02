@@ -3,7 +3,7 @@ package com.studyontv.tv
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** 解析加练队列 JSON 数组，过滤空值并保序去重。 */
+/** Phân tích mảng JSON hàng đợi luyện thêm, lọc giá trị rỗng và khử trùng lặp giữ nguyên thứ tự. */
 internal fun parseExtraQueueImpl(raw: String): List<String> {
     if (raw.isBlank()) return emptyList()
     val arr = try { JSONArray(raw) } catch (_: Exception) { return emptyList() }
@@ -15,7 +15,7 @@ internal fun parseExtraQueueImpl(raw: String): List<String> {
     return out.toList()
 }
 
-/** 将新增题号合并进加练队列（保序去重），返回合并后的队列与实际新增数。 */
+/** Gộp các mã câu hỏi mới vào hàng đợi luyện thêm (khử trùng lặp giữ nguyên thứ tự), trả về hàng đợi sau khi gộp và số lượng thực tế thêm mới. */
 internal fun mergeExtraQueueImpl(existing: List<String>, additions: List<String>): Pair<List<String>, Int> {
     val merged = LinkedHashSet<String>()
     existing.forEach { id -> id.trim().takeIf { it.isNotEmpty() }?.let { merged.add(it) } }
@@ -65,7 +65,7 @@ internal fun LocalStore.clearExtraQueueImpl(child: String) {
     rawSet(scoped("extra_queue", child), "[]")
 }
 
-/** 错题库查询（ST-601 / #159）：以 question_stats.last_correct=0 为唯一真源，按孩子隔离。 */
+/** Truy vấn kho câu sai (ST-601 / #159): lấy question_stats.last_correct=0 làm nguồn chân lý duy nhất, tách biệt theo từng trẻ. */
 internal fun LocalStore.listWrongQuestionsImpl(
     subject: String?,
     level: String?,
@@ -153,7 +153,7 @@ internal fun LocalStore.listWrongQuestionsImpl(
         .put("extraQueueIds", JSONArray(extraQueueIds))
 }
 
-/** 非破坏性“标为已掌握”：仅重置统计并移出 extra_queue，不删除原题目。 */
+/** "Đánh dấu đã nắm vững" không phá hủy dữ liệu: chỉ đặt lại thống kê và xóa khỏi extra_queue, không xóa câu hỏi gốc. */
 internal fun LocalStore.markWrongMasteredImpl(ids: List<String>, all: Boolean, child: String): Int {
     val db = writableDatabase
     var updated = 0
@@ -212,7 +212,7 @@ internal fun LocalStore.markWrongMasteredImpl(ids: List<String>, all: Boolean, c
     return updated
 }
 
-/** 供 AI 错题举一反三抽取典型薄弱题样本（优先当前错题，其次累计失误次数多的题）。 */
+/** Trích xuất mẫu câu hỏi yếu điển hình để AI tạo bài tập tương tự từ câu sai (ưu tiên câu đang sai hiện tại, sau đó đến câu sai nhiều lần tích lũy). */
 internal fun LocalStore.wrongQuestionsSampleImpl(subject: String?, limit: Int, child: String): List<JSONObject> {
     val where = StringBuilder("questions.enabled=1 AND (stats.last_correct=0 OR COALESCE(stats.answered,0)>COALESCE(stats.correct,0))")
     val args = mutableListOf(child)

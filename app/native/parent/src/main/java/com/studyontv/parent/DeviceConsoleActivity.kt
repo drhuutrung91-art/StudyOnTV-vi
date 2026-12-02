@@ -29,9 +29,9 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * 家长管理后台容器：
- * 直接加载目标电视/平板本地 HTTP 服务的 `http://<ip>:<port>/admin/`，100% 复用 `parent-ui` 全部功能，
- * 补齐原生返回键导航、文件选择器（Word/PDF/图片/题库导入）、备份导出下载、断线友好提示与一键复制网址。
+ * Khung chứa bảng quản trị phụ huynh:
+ * Nạp trực tiếp dịch vụ HTTP cục bộ `http://<ip>:<port>/admin/` của TV/máy tính bảng đích, tái sử dụng 100% tính năng của `parent-ui`,
+ * bổ sung điều hướng phím quay lại gốc, bộ chọn tệp (nhập Word/PDF/ảnh/ngân hàng câu hỏi), tải xuống bản sao lưu, thông báo mất kết nối thân thiện và sao chép địa chỉ web một chạm.
  */
 class DeviceConsoleActivity : Activity() {
     companion object {
@@ -45,10 +45,10 @@ class DeviceConsoleActivity : Activity() {
         private const val REQ_SAVE_DOWNLOAD = 4102
 
         /**
-         * 解析 WebView 文件选择器的 Intent MIME 类型：
-         * 仅当全部 accept 条目均属于同一媒体大类（image/audio/video）时才收窄类型；
-         * 文档与 JSON（.json/.docx/.pdf/.txt/application/json）在国产 ROM 上常被标成
-         * application/octet-stream 或 text/plain，若强塞 EXTRA_MIME_TYPES 会导致文件变灰无法选中。
+         * Phân tích kiểu MIME cho Intent của bộ chọn tệp WebView:
+         * Chỉ thu hẹp kiểu khi toàn bộ mục accept thuộc cùng một nhóm phương tiện lớn (image/audio/video);
+         * Tài liệu và JSON (.json/.docx/.pdf/.txt/application/json) trên nhiều ROM nội địa thường bị gắn thành
+         * application/octet-stream hoặc text/plain, nếu ép EXTRA_MIME_TYPES sẽ khiến tệp bị mờ không chọn được.
          */
         internal fun resolveFileChooserMimeType(acceptTypes: Array<String>?): String {
             val tokens = acceptTypes.orEmpty()
@@ -186,7 +186,7 @@ class DeviceConsoleActivity : Activity() {
                 }
                 val expectedHost = targetHost.ip.trim('[', ']')
                 if (scheme == targetHost.scheme && uri.host.equals(expectedHost, ignoreCase = true) && uriPort == targetHost.port) {
-                    return false // 同一目标设备内导航，留在 WebView
+                    return false // Điều hướng trong cùng thiết bị đích, giữ lại trong WebView
                 }
                 if (scheme == "https" || scheme == "http") {
                     try {

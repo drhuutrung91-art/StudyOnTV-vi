@@ -2,8 +2,13 @@
   {
     "type": "single",
     "q": "Kết quả của phép tính 28 + 37 là bao nhiêu?",
-    "a": ["55", "65", "66", "75"],
-    "k": 1,
+    "a": [
+      "65",
+      "55",
+      "66",
+      "75"
+    ],
+    "k": 0,
     "difficulty": 1,
     "tip": "8 + 7 = 15 viết 5 nhớ 1; 2 + 3 = 5 thêm 1 bằng 6. Kết quả là 65.",
     "subject": "Toán",
@@ -13,8 +18,13 @@
   {
     "type": "single",
     "q": "Kết quả của phép tính 72 - 28 là bao nhiêu?",
-    "a": ["44", "46", "54", "56"],
-    "k": 0,
+    "a": [
+      "46",
+      "44",
+      "54",
+      "56"
+    ],
+    "k": 1,
     "difficulty": 1,
     "tip": "12 - 8 = 4 viết 4 nhớ 1; 2 thêm 1 bằng 3, 7 - 3 = 4. Kết quả là 44.",
     "subject": "Toán",
@@ -24,98 +34,15 @@
   {
     "type": "single",
     "q": "100 - 36 = ?",
-    "a": ["74", "64", "66", "54"],
-    "k": 1,
-    "difficulty": 2,
-    "tip": "100 - 36 = 64.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "5 × 7 = ?",
-    "a": ["30", "32", "35", "40"],
+    "a": [
+      "74",
+      "66",
+      "64",
+      "54"
+    ],
     "k": 2,
-    "difficulty": 1,
-    "tip": "Theo bảng nhân 5: 5 × 7 = 35.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "2 × 8 = ?",
-    "a": ["14", "16", "18", "12"],
-    "k": 1,
-    "difficulty": 1,
-    "tip": "Theo bảng nhân 2: 2 × 8 = 16.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "45 : 5 = ?",
-    "a": ["7", "8", "9", "10"],
-    "k": 2,
-    "difficulty": 1,
-    "tip": "Vì 5 × 9 = 45 nên 45 : 5 = 9.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "18 : 2 = ?",
-    "a": ["6", "8", "9", "10"],
-    "k": 2,
-    "difficulty": 1,
-    "tip": "Vì 2 × 9 = 18 nên 18 : 2 = 9.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "Số liền trước của số 500 là số nào?",
-    "a": ["498", "499", "501", "409"],
-    "k": 1,
     "difficulty": 2,
-    "tip": "Số liền trước của một số thì kém số đó 1 đơn vị: 500 - 1 = 499.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "Số gồm 4 trăm, 0 chục và 7 đơn vị được viết là:",
-    "a": ["470", "407", "704", "47"],
-    "k": 1,
-    "difficulty": 2,
-    "tip": "Hàng trăm là 4, hàng chục là 0, hàng đơn vị là 7 viết là 407.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "1 m bằng bao nhiêu cm?",
-    "a": ["10 cm", "50 cm", "100 cm", "1000 cm"],
-    "k": 2,
-    "difficulty": 1,
-    "tip": "1 m = 10 dm = 100 cm.",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "3 dm 5 cm = ... cm?",
-    "a": ["8 cm", "35 cm", "53 cm", "305 cm"],
-    "k": 1,
-    "difficulty": 2,
-    "tip": "3 dm = 30 cm; 30 cm + 5 cm = 35 cm.",
+    "tip": "100 - 36 = 64 (vì 64 + 36 = 100).",
     "subject": "Toán",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -123,8 +50,13 @@
   {
     "type": "single",
     "q": "Tìm x, biết: x + 19 = 45",
-    "a": ["24", "26", "36", "64"],
-    "k": 1,
+    "a": [
+      "24",
+      "64",
+      "36",
+      "26"
+    ],
+    "k": 3,
     "difficulty": 2,
     "tip": "Muốn tìm số hạng chưa biết, lấy tổng trừ số hạng đã biết: 45 - 19 = 26.",
     "subject": "Toán",
@@ -133,44 +65,64 @@
   },
   {
     "type": "single",
-    "q": "Lớp 2A có 18 bạn nữ và 17 bạn nam. Hỏi lớp 2A có tất cả bao nhiêu học sinh?",
-    "a": ["34 học sinh", "35 học sinh", "36 học sinh", "25 học sinh"],
+    "q": "Tìm x, biết: x - 27 = 35",
+    "a": [
+      "62",
+      "52",
+      "8",
+      "72"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Muốn tìm số bị trừ, lấy hiệu cộng với số trừ: 35 + 27 = 62.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Tìm x, biết: 81 - x = 24",
+    "a": [
+      "67",
+      "57",
+      "53",
+      "105"
+    ],
     "k": 1,
     "difficulty": 2,
-    "tip": "18 + 17 = 35 (học sinh).",
+    "tip": "Muốn tìm số trừ, lấy số bị trừ trừ đi hiệu: 81 - 24 = 57.",
     "subject": "Toán",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "Một ngày có bao nhiêu giờ?",
-    "a": ["12 giờ", "20 giờ", "24 giờ", "60 giờ"],
+    "q": "Tổng của số tròn chục lớn nhất có hai chữ số và số nhỏ nhất có hai chữ số là bao nhiêu?",
+    "a": [
+      "99",
+      "109",
+      "100",
+      "110"
+    ],
     "k": 2,
-    "difficulty": 1,
-    "tip": "Một ngày có 24 giờ, tính từ 0 giờ đến hết 24 giờ.",
+    "difficulty": 3,
+    "tip": "Số tròn chục lớn nhất có hai chữ số là 90; số nhỏ nhất có hai chữ số là 10. Tổng: 90 + 10 = 100.",
     "subject": "Toán",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "Khi kim ngắn chỉ quá số 3 một chút và kim dài chỉ đúng số 6 thì đồng hồ đang chỉ mấy giờ?",
-    "a": ["3 giờ đúng", "3 giờ 15 phút", "3 giờ 30 phút", "6 giờ 15 phút"],
-    "k": 2,
+    "q": "Tính giá trị biểu thức: 46 + 27 - 18 = ?",
+    "a": [
+      "53",
+      "45",
+      "65",
+      "55"
+    ],
+    "k": 3,
     "difficulty": 2,
-    "tip": "Kim dài chỉ số 6 là 30 phút, vậy đồng hồ chỉ 3 giờ 30 phút (3 giờ rưỡi).",
-    "subject": "Toán",
-    "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam"
-  },
-  {
-    "type": "single",
-    "q": "Một hình tứ giác có mấy cạnh?",
-    "a": ["3 cạnh", "4 cạnh", "5 cạnh", "6 cạnh"],
-    "k": 1,
-    "difficulty": 1,
-    "tip": "Hình tứ giác có 4 cạnh và 4 đỉnh.",
+    "tip": "Thực hiện từ trái sang phải: 46 + 27 = 73; 73 - 18 = 55.",
     "subject": "Toán",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -178,10 +130,66 @@
   {
     "type": "multiple",
     "q": "Những phép tính nào sau đây có kết quả bằng 100?",
-    "a": ["52 + 48", "63 + 27", "150 - 50", "85 + 25"],
-    "correctIndices": [0, 2],
+    "a": [
+      "52 + 48",
+      "63 + 27",
+      "150 - 50",
+      "85 + 25"
+    ],
+    "correctIndices": [
+      0,
+      2
+    ],
     "difficulty": 3,
     "tip": "52 + 48 = 100 và 150 - 50 = 100; còn 63 + 27 = 90 và 85 + 25 = 110.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Hiệu của 92 và 47 là bao nhiêu?",
+    "a": [
+      "45",
+      "55",
+      "35",
+      "47"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "92 - 47 = 45.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Số liền trước của số 500 là số nào?",
+    "a": [
+      "498",
+      "499",
+      "501",
+      "409"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Số liền trước kém số đã cho 1 đơn vị: 500 - 1 = 499.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Số gồm 4 trăm, 0 chục và 7 đơn vị được viết là:",
+    "a": [
+      "470",
+      "704",
+      "407",
+      "47"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Hàng trăm là 4, hàng chục là 0, hàng đơn vị là 7 viết là 407.",
     "subject": "Toán",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -198,8 +206,10 @@
   },
   {
     "type": "text",
-    "q": "Tính nhẩm: 250 + 340 = ?",
-    "answers": ["590"],
+    "q": "Tính nhẩm: 250 + 340 = ? (chỉ nhập số)",
+    "answers": [
+      "590"
+    ],
     "difficulty": 2,
     "tip": "25 chục + 34 chục = 59 chục = 590.",
     "subject": "Toán",
@@ -208,11 +218,738 @@
   },
   {
     "type": "single",
-    "q": "Từ nào dưới đây là từ chỉ sự vật?",
-    "a": ["quyển vở", "chạy nhảy", "vui vẻ", "đọc sách"],
+    "q": "Số nào lớn nhất trong các số sau: 789, 798, 879, 897?",
+    "a": [
+      "789",
+      "798",
+      "879",
+      "897"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "So sánh hàng trăm trước (8 > 7), rồi đến hàng chục (9 > 7), nên 897 là số lớn nhất.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Kết quả của phép tính 425 + 362 là bao nhiêu?",
+    "a": [
+      "787",
+      "797",
+      "687",
+      "777"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "5 + 2 = 7; 2 + 6 = 8; 4 + 3 = 7. Kết quả là 787.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Kết quả của phép tính 869 - 325 là bao nhiêu?",
+    "a": [
+      "534",
+      "544",
+      "554",
+      "444"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "9 - 5 = 4; 6 - 2 = 4; 8 - 3 = 5. Kết quả là 544.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Tính: 358 + 216 = ?",
+    "a": [
+      "564",
+      "584",
+      "574",
+      "474"
+    ],
+    "k": 2,
+    "difficulty": 3,
+    "tip": "8 + 6 = 14 viết 4 nhớ 1; 5 + 1 + 1 = 7; 3 + 2 = 5. Kết quả là 574.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "5 × 7 = ?",
+    "a": [
+      "30",
+      "32",
+      "40",
+      "35"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Theo bảng nhân 5: 5 × 7 = 35.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "2 × 8 = ?",
+    "a": [
+      "16",
+      "14",
+      "18",
+      "12"
+    ],
     "k": 0,
     "difficulty": 1,
-    "tip": "\"quyển vở\" là đồ vật (từ chỉ sự vật). Các từ còn lại chỉ hoạt động hoặc trạng thái/đặc điểm.",
+    "tip": "Theo bảng nhân 2: 2 × 8 = 16.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "45 : 5 = ?",
+    "a": [
+      "7",
+      "9",
+      "8",
+      "10"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Vì 5 × 9 = 45 nên 45 : 5 = 9.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "18 : 2 = ?",
+    "a": [
+      "6",
+      "8",
+      "9",
+      "10"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Vì 2 × 9 = 18 nên 18 : 2 = 9.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Trong phép nhân 2 × 6 = 12, số 12 được gọi là gì?",
+    "a": [
+      "Thừa số",
+      "Tổng",
+      "Thương",
+      "Tích"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Trong phép nhân, các số nhân với nhau gọi là thừa số, kết quả gọi là tích.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Cô giáo có 30 quyển vở, chia đều cho 5 bạn học sinh giỏi. Hỏi mỗi bạn được mấy quyển vở?",
+    "a": [
+      "6 quyển",
+      "5 quyển",
+      "7 quyển",
+      "25 quyển"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Số vở mỗi bạn nhận được là: 30 : 5 = 6 (quyển).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "text",
+    "q": "Mỗi chiếc xe đạp có 2 bánh xe. Hỏi 9 chiếc xe đạp có tất cả bao nhiêu bánh xe? (chỉ nhập số)",
+    "answers": [
+      "18"
+    ],
+    "difficulty": 2,
+    "tip": "2 × 9 = 18 (bánh xe).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "1 m bằng bao nhiêu cm?",
+    "a": [
+      "10 cm",
+      "100 cm",
+      "50 cm",
+      "1000 cm"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "1 m = 10 dm = 100 cm.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "3 dm 5 cm = ... cm?",
+    "a": [
+      "8 cm",
+      "53 cm",
+      "35 cm",
+      "305 cm"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "3 dm = 30 cm; 30 cm + 5 cm = 35 cm.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Một hình tứ giác có mấy cạnh?",
+    "a": [
+      "3 cạnh",
+      "6 cạnh",
+      "5 cạnh",
+      "4 cạnh"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Hình tứ giác có 4 cạnh và 4 đỉnh.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Độ dài đường gấp khúc ABCD gồm ba đoạn thẳng AB = 12 cm, BC = 15 cm, CD = 13 cm là bao nhiêu?",
+    "a": [
+      "40 cm",
+      "38 cm",
+      "30 cm",
+      "42 cm"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Độ dài đường gấp khúc = 12 + 15 + 13 = 40 (cm).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Một ngày có bao nhiêu giờ?",
+    "a": [
+      "12 giờ",
+      "24 giờ",
+      "20 giờ",
+      "60 giờ"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Một ngày có 24 giờ, tính từ 0 giờ đến hết 24 giờ.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi kim ngắn chỉ quá số 3 một chút và kim dài chỉ đúng số 6 thì đồng hồ đang chỉ mấy giờ?",
+    "a": [
+      "3 giờ đúng",
+      "3 giờ 15 phút",
+      "3 giờ 30 phút",
+      "6 giờ 15 phút"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Kim dài chỉ số 6 là 30 phút, vậy đồng hồ chỉ 3 giờ 30 phút (3 giờ rưỡi).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Nếu hôm nay là Thứ Tư ngày 14 tháng 5, thì Thứ Tư tuần sau là ngày bao nhiêu?",
+    "a": [
+      "Ngày 20 tháng 5",
+      "Ngày 24 tháng 5",
+      "Ngày 22 tháng 5",
+      "Ngày 21 tháng 5"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Một tuần có 7 ngày nên Thứ Tư tuần sau là: 14 + 7 = 21 (ngày 21 tháng 5).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "multiple",
+    "q": "Những đồ vật nào dưới đây có dạng khối cầu?",
+    "a": [
+      "Quả bóng đá",
+      "Viên bi ve",
+      "Hộp sữa hình chữ nhật",
+      "Lon nước ngọt hình trụ"
+    ],
+    "correctIndices": [
+      0,
+      1
+    ],
+    "difficulty": 2,
+    "tip": "Quả bóng đá và viên bi ve tròn đều mọi phía nên có dạng khối cầu.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Lớp 2A có 18 bạn nữ và 17 bạn nam. Hỏi lớp 2A có tất cả bao nhiêu học sinh?",
+    "a": [
+      "35 học sinh",
+      "34 học sinh",
+      "36 học sinh",
+      "25 học sinh"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "18 + 17 = 35 (học sinh).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "An mua một cây bút chì giá 5.000 đồng và một cục tẩy giá 3.000 đồng. An đưa cô bán hàng tờ 10.000 đồng. Cô bán hàng phải thối lại cho An bao nhiêu tiền?",
+    "a": [
+      "1.000 đồng",
+      "2.000 đồng",
+      "3.000 đồng",
+      "8.000 đồng"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Tổng tiền hàng: 5.000 + 3.000 = 8.000 đồng. Tiền thối lại: 10.000 - 8.000 = 2.000 đồng.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Mẹ đưa cho Minh 20.000 đồng đi mua 2 gói bánh, mỗi gói giá 7.000 đồng. Minh còn thừa bao nhiêu tiền?",
+    "a": [
+      "5.000 đồng",
+      "7.000 đồng",
+      "6.000 đồng",
+      "13.000 đồng"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "2 gói bánh hết 7.000 × 2 = 14.000 đồng. Còn thừa 20.000 - 14.000 = 6.000 đồng.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Một quyển vở giá 8.000 đồng. Hỏi mua 5 quyển vở như thế hết bao nhiêu tiền?",
+    "a": [
+      "35.000 đồng",
+      "13.000 đồng",
+      "45.000 đồng",
+      "40.000 đồng"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "8.000 × 5 = 40.000 đồng (8 nghìn × 5 = 40 nghìn).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Mẹ đi chợ mua 2 kg cam và 500 g nho. Nếu tính theo gam, mẹ đã mua tất cả bao nhiêu gam hoa quả?",
+    "a": [
+      "2.500 g",
+      "1.500 g",
+      "700 g",
+      "502 g"
+    ],
+    "k": 0,
+    "difficulty": 3,
+    "tip": "1 kg = 1.000 g nên 2 kg = 2.000 g. Tổng khối lượng: 2.000 + 500 = 2.500 g.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi nấu cơm, mẹ đong nước bằng ca có dung tích 1 lít. Can nước lọc đang có 15 lít, mẹ lấy ra 4 lít để nấu canh và nấu cơm. Trong can còn lại bao nhiêu lít nước?",
+    "a": [
+      "9 lít",
+      "11 lít",
+      "10 lít",
+      "19 lít"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Số lít nước còn lại là: 15 - 4 = 11 (lít).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Bé Lan đi ngủ lúc 9 giờ tối và thức dậy lúc 6 giờ sáng hôm sau. Hỏi bé Lan đã ngủ bao nhiêu giờ?",
+    "a": [
+      "7 giờ",
+      "8 giờ",
+      "9 giờ",
+      "10 giờ"
+    ],
+    "k": 2,
+    "difficulty": 3,
+    "tip": "Từ 9 giờ tối đến 12 giờ đêm là 3 giờ; từ 12 giờ đêm đến 6 giờ sáng là 6 giờ. Tổng: 3 + 6 = 9 giờ.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Nếu em bắt đầu vào lớp học lúc 7 giờ 30 phút và đi từ nhà mất 15 phút, thì em cần ra khỏi nhà lúc 7 giờ 15 phút để đến lớp đúng giờ.",
+    "k": 0,
+    "difficulty": 2,
+    "tip": "7 giờ 15 phút + 15 phút = 7 giờ 30 phút, vừa kịp giờ vào lớp.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Violympic] Tìm số thích hợp điền vào dấu ? trong dãy số: 2, 5, 8, 11, ?, 17.",
+    "a": [
+      "13",
+      "16",
+      "15",
+      "14"
+    ],
+    "k": 3,
+    "difficulty": 3,
+    "tip": "Quy luật: mỗi số đứng sau hơn số đứng trước 3 đơn vị. 11 + 3 = 14.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Violympic] Tìm số thích hợp điền vào dấu ? trong dãy số: 5, 10, 15, 20, ?, 30.",
+    "a": [
+      "25",
+      "24",
+      "22",
+      "28"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Quy luật dãy số đếm thêm 5 (bảng nhân 5): 20 + 5 = 25.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] An có 14 viên bi, Bình có 10 viên bi. An phải cho Bình mấy viên bi để số bi của hai bạn bằng nhau?",
+    "a": [
+      "1 viên",
+      "2 viên",
+      "3 viên",
+      "4 viên"
+    ],
+    "k": 1,
+    "difficulty": 4,
+    "tip": "An hơn Bình 14 - 10 = 4 viên. Chia đôi phần hơn: 4 : 2 = 2 viên. Khi An cho Bình 2 viên, mỗi bạn đều có 12 viên.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Violympic] Các bạn xếp thành một hàng dọc. Bạn Mai đứng thứ 5 từ trên xuống và thứ 4 từ dưới lên. Hỏi hàng đó có tất cả bao nhiêu bạn?",
+    "a": [
+      "7 bạn",
+      "9 bạn",
+      "8 bạn",
+      "10 bạn"
+    ],
+    "k": 2,
+    "difficulty": 4,
+    "tip": "Nếu cộng 5 + 4 = 9 thì bạn Mai bị đếm 2 lần. Số bạn thực tế là: 5 + 4 - 1 = 8 (bạn).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Trên đĩa cân bên trái có 1 quả dưa hấu nặng 3 kg và 1 quả cân 2 kg. Đĩa cân bên phải có 1 quả bí ngô thì cân thăng bằng. Hỏi quả bí ngô nặng mấy ki-lô-gam?",
+    "a": [
+      "1 kg",
+      "4 kg",
+      "6 kg",
+      "5 kg"
+    ],
+    "k": 3,
+    "difficulty": 3,
+    "tip": "Cân thăng bằng nên khối lượng hai bên bằng nhau: 3 + 2 = 5 (kg).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "text",
+    "q": "[Violympic] Số tự nhiên lớn nhất có hai chữ số khác nhau là số nào?",
+    "answers": [
+      "98"
+    ],
+    "difficulty": 3,
+    "tip": "Chữ số hàng chục lớn nhất là 9; vì hai chữ số phải khác nhau nên hàng đơn vị lớn nhất là 8. Số đó là 98.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Một đoạn đường dài 20 m được trồng cây ở một bên đường, hai cây liên tiếp cách nhau 5 m, trồng cây ở cả hai đầu đường. Hỏi có tất cả bao nhiêu cây?",
+    "a": [
+      "5 cây",
+      "4 cây",
+      "3 cây",
+      "6 cây"
+    ],
+    "k": 0,
+    "difficulty": 4,
+    "tip": "Số khoảng cách là: 20 : 5 = 4 (khoảng). Vì trồng ở cả hai đầu nên số cây = số khoảng + 1 = 4 + 1 = 5 (cây).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào sau đây viết đúng chính tả (phân biệt ch / tr)?",
+    "a": [
+      "chường học",
+      "trường học",
+      "chường họk",
+      "trường họk"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Viết đúng là \"trường học\" (âm đầu tr và âm cuối c).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào sau đây viết đúng chính tả (phân biệt s / x)?",
+    "a": [
+      "xạch sẽ",
+      "sạch xẽ",
+      "sạch sẽ",
+      "xạch xẽ"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Viết đúng là \"sạch sẽ\" (sạch và sẽ đều viết với s).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Chọn từ viết đúng chính tả để điền vào chỗ trống: \"Bé rất chăm chỉ ... sách mỗi tối.\"",
+    "a": [
+      "đọcx",
+      "đọk",
+      "độc",
+      "đọc"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Từ đúng là \"đọc sách\".",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào dưới đây viết đúng chính tả (phân biệt l / n)?",
+    "a": [
+      "nấu cơm",
+      "lấu cơm",
+      "nòng nành",
+      "nấp lánh"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Viết đúng là \"nấu cơm\" (n), còn \"long lanh\", \"lấp lánh\" viết với l.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào dưới đây viết đúng chính tả (phân biệt r / d / gi)?",
+    "a": [
+      "ròng sông",
+      "dòng sông",
+      "giòng sông",
+      "dòng xông"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Viết đúng là \"dòng sông\".",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Theo quy tắc chính tả, âm \"ngh\" chỉ đứng trước những nguyên âm nào?",
+    "a": [
+      "a, o, u",
+      "ă, â, ô",
+      "i, e, ê",
+      "ơ, ư, y"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Âm \"ngh\" (cũng như \"k\", \"gh\") đứng trước các âm i, e, ê (ví dụ: nghỉ ngơi, nghe, nghệ sĩ).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào viết đúng chính tả trong các từ sau?",
+    "a": [
+      "ngĩ ngợi",
+      "cái gế",
+      "ghỗ lim",
+      "nghĩ ngợi"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Trước \"i\" viết \"ngh\" (nghĩ ngợi); còn \"gỗ lim\", \"cái ghế\" mới đúng.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào viết sai chính tả cần sửa lại?",
+    "a": [
+      "cây che",
+      "chú chim",
+      "bức tranh",
+      "trời xanh"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "\"cây che\" viết sai chính tả, viết đúng phải là \"cây tre\".",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Chọn từ đúng điền vào chỗ trống: \"Mặt trời mọc ở hướng ...\"",
+    "a": [
+      "Đôn",
+      "Đông",
+      "Đôngx",
+      "Đônng"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Viết đúng là \"hướng Đông\".",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào viết đúng dấu hỏi / dấu ngã?",
+    "a": [
+      "cũ kỷ",
+      "củ kỷ",
+      "cũ kỹ",
+      "củ kỹ"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Viết đúng là \"cũ kỹ\" (cả hai tiếng đều dùng dấu ngã).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "multiple",
+    "q": "Những từ nào dưới đây viết ĐÚNG chính tả?",
+    "a": [
+      "xinh xắn",
+      "sinh sắn",
+      "chim sẻ",
+      "chim xẻ"
+    ],
+    "correctIndices": [
+      0,
+      2
+    ],
+    "difficulty": 2,
+    "tip": "\"xinh xắn\" và \"chim sẻ\" viết đúng chính tả.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Từ \"con kiến\" viết đúng quy tắc chính tả vì \"k\" đứng trước nguyên âm \"i\".",
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Đúng, \"k\" đứng trước i, e, ê (kiến, kẻ, kể).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào dưới đây là từ chỉ sự vật?",
+    "a": [
+      "đọc sách",
+      "chạy nhảy",
+      "vui vẻ",
+      "quyển vở"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "\"quyển vở\" là đồ vật (từ chỉ sự vật). Các từ còn lại chỉ hoạt động hoặc đặc điểm.",
     "subject": "Tiếng Việt",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -220,10 +957,15 @@
   {
     "type": "single",
     "q": "Các từ \"viết bài, tưới cây, quét nhà\" thuộc nhóm từ chỉ gì?",
-    "a": ["Từ chỉ sự vật", "Từ chỉ hoạt động", "Từ chỉ đặc điểm", "Từ chỉ màu sắc"],
-    "k": 1,
+    "a": [
+      "Từ chỉ hoạt động",
+      "Từ chỉ sự vật",
+      "Từ chỉ đặc điểm",
+      "Từ chỉ màu sắc"
+    ],
+    "k": 0,
     "difficulty": 1,
-    "tip": "Đây đều là các việc làm, hành động của con người nên là từ chỉ hoạt động.",
+    "tip": "Đây đều là các việc làm, hành động nên là từ chỉ hoạt động.",
     "subject": "Tiếng Việt",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -231,8 +973,13 @@
   {
     "type": "single",
     "q": "Từ nào dưới đây là từ chỉ đặc điểm?",
-    "a": ["bàn học", "cô giáo", "xanh biếc", "nấu ăn"],
-    "k": 2,
+    "a": [
+      "bàn học",
+      "xanh biếc",
+      "cô giáo",
+      "nấu ăn"
+    ],
+    "k": 1,
     "difficulty": 1,
     "tip": "\"xanh biếc\" tả màu sắc, tính chất của sự vật nên là từ chỉ đặc điểm.",
     "subject": "Tiếng Việt",
@@ -241,9 +988,101 @@
   },
   {
     "type": "single",
-    "q": "Câu \"Em là học sinh lớp 2.\" thuộc kiểu câu nào?",
-    "a": ["Ai là gì?", "Ai làm gì?", "Ai thế nào?", "Câu hỏi"],
+    "q": "Từ trái nghĩa với từ \"chăm chỉ\" là từ nào?",
+    "a": [
+      "siêng năng",
+      "ngoan ngoãn",
+      "lười biếng",
+      "nhanh nhẹn"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "chăm chỉ trái nghĩa với lười biếng.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào đồng nghĩa (có nghĩa giống hoặc gần giống) với từ \"dũng cảm\"?",
+    "a": [
+      "nhút nhát",
+      "yếu đuối",
+      "lạnh lùng",
+      "gan dạ"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "\"dũng cảm\" và \"gan dạ\" đều chỉ sự can đảm, không sợ nguy hiểm.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "multiple",
+    "q": "Chọn TẤT CẢ các từ chỉ hoạt động trong danh sách sau:",
+    "a": [
+      "bơi lội",
+      "cánh đồng",
+      "nhảy dây",
+      "dịu dàng"
+    ],
+    "correctIndices": [
+      0,
+      2
+    ],
+    "difficulty": 2,
+    "tip": "\"bơi lội\" và \"nhảy dây\" là từ chỉ hoạt động; \"cánh đồng\" là sự vật; \"dịu dàng\" là đặc điểm.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "multiple",
+    "q": "Những từ nào sau đây chỉ màu sắc (từ chỉ đặc điểm)?",
+    "a": [
+      "vàng rực",
+      "trắng muốt",
+      "con bướm",
+      "đỏ thắm"
+    ],
+    "correctIndices": [
+      0,
+      1,
+      3
+    ],
+    "difficulty": 2,
+    "tip": "\"vàng rực\", \"trắng muốt\", \"đỏ thắm\" đều là từ chỉ màu sắc; \"con bướm\" là từ chỉ sự vật.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Trong câu \"Bông hoa hồng tỏa hương thơm ngát.\", từ \"thơm ngát\" là từ chỉ gì?",
+    "a": [
+      "Từ chỉ đặc điểm",
+      "Từ chỉ hoạt động",
+      "Từ chỉ sự vật",
+      "Từ chỉ người"
+    ],
     "k": 0,
+    "difficulty": 2,
+    "tip": "\"thơm ngát\" tả mùi hương đặc trưng của hoa, là từ chỉ đặc điểm.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Câu \"Em là học sinh lớp 2.\" thuộc kiểu câu nào?",
+    "a": [
+      "Ai làm gì?",
+      "Ai là gì?",
+      "Ai thế nào?",
+      "Câu hỏi"
+    ],
+    "k": 1,
     "difficulty": 2,
     "tip": "Câu giới thiệu dùng từ \"là\" thuộc kiểu câu Ai là gì?",
     "subject": "Tiếng Việt",
@@ -253,8 +1092,13 @@
   {
     "type": "single",
     "q": "Câu \"Đàn cò trắng bay lượn trên cánh đồng.\" thuộc kiểu câu nào?",
-    "a": ["Ai là gì?", "Ai làm gì?", "Ai thế nào?", "Câu cảm"],
-    "k": 1,
+    "a": [
+      "Ai là gì?",
+      "Ai thế nào?",
+      "Ai làm gì?",
+      "Câu cảm"
+    ],
+    "k": 2,
     "difficulty": 2,
     "tip": "Câu kể lại hoạt động \"bay lượn\" của đàn cò thuộc kiểu câu Ai (Con gì) làm gì?",
     "subject": "Tiếng Việt",
@@ -263,9 +1107,30 @@
   },
   {
     "type": "single",
+    "q": "Câu \"Bầu trời mùa thu trong xanh và cao vút.\" thuộc kiểu câu nào?",
+    "a": [
+      "Ai là gì?",
+      "Ai làm gì?",
+      "Câu khiến",
+      "Ai (Cái gì) thế nào?"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Câu miêu tả đặc điểm \"trong xanh và cao vút\" thuộc kiểu câu Ai (Cái gì) thế nào?",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
     "q": "Cuối một câu hỏi, ta phải đặt dấu câu nào?",
-    "a": ["Dấu chấm (.)", "Dấu phẩy (,)", "Dấu chấm hỏi (?)", "Dấu chấm than (!)"],
-    "k": 2,
+    "a": [
+      "Dấu chấm hỏi (?)",
+      "Dấu phẩy (,)",
+      "Dấu chấm (.)",
+      "Dấu chấm than (!)"
+    ],
+    "k": 0,
     "difficulty": 1,
     "tip": "Dấu chấm hỏi (?) dùng để kết thúc câu hỏi.",
     "subject": "Tiếng Việt",
@@ -274,22 +1139,42 @@
   },
   {
     "type": "single",
-    "q": "Từ nào sau đây viết đúng chính tả?",
-    "a": ["trường học", "chường học", "chường họk", "trường họk"],
-    "k": 0,
-    "difficulty": 1,
-    "tip": "Viết đúng là \"trường học\" (tr và c).",
+    "q": "Khi liệt kê nhiều đồ vật trong câu (ví dụ: \"Em có bút chì, thước kẻ, tẩy và vở.\"), ta dùng dấu gì để ngăn cách?",
+    "a": [
+      "Dấu chấm hỏi (?)",
+      "Dấu phẩy (,)",
+      "Dấu hai chấm (:)",
+      "Dấu chấm than (!)"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Dấu phẩy (,) dùng để ngăn cách các bộ phận cùng chức vụ liệt kê trong câu.",
     "subject": "Tiếng Việt",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "Từ nào sau đây viết đúng chính tả?",
-    "a": ["xạch sẽ", "sạch sẽ", "sạch xẽ", "xạch xẽ"],
-    "k": 1,
+    "q": "Tên riêng nào dưới đây viết hoa ĐÚNG quy tắc tiếng Việt?",
+    "a": [
+      "hà nội",
+      "Hà nội",
+      "Hà Nội",
+      "hà Nội"
+    ],
+    "k": 2,
     "difficulty": 1,
-    "tip": "Viết đúng là \"sạch sẽ\".",
+    "tip": "Tên riêng địa lý Việt Nam phải viết hoa chữ cái đầu của tất cả các tiếng: Hà Nội.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Câu \"Chú mèo đang sưởi nắng ngoài sân.\" là câu thuộc kiểu Ai làm gì?",
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Đúng, câu nêu hoạt động \"đang sưởi nắng\" của chú mèo.",
     "subject": "Tiếng Việt",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -299,11 +1184,11 @@
     "q": "Câu tục ngữ \"Có công mài sắt, có ngày nên kim\" khuyên chúng ta điều gì?",
     "a": [
       "Phải biết chia sẻ với bạn bè",
-      "Kiên trì, chăm chỉ thì việc khó mấy cũng làm được",
+      "Phải giữ gìn vệ sinh lớp học",
       "Phải đi ngủ đúng giờ",
-      "Phải giữ gìn vệ sinh lớp học"
+      "Kiên trì, chăm chỉ thì việc khó mấy cũng làm được"
     ],
-    "k": 1,
+    "k": 3,
     "difficulty": 2,
     "tip": "Câu tục ngữ khuyên ta chăm chỉ, kiên trì nhẫn nại sẽ đạt kết quả tốt.",
     "subject": "Tiếng Việt",
@@ -313,7 +1198,9 @@
   {
     "type": "text",
     "q": "Điền từ còn thiếu vào câu tục ngữ: \"Học thầy không tày học ...\"",
-    "answers": ["bạn"],
+    "answers": [
+      "bạn"
+    ],
     "difficulty": 2,
     "tip": "Học thầy không tày học bạn.",
     "subject": "Tiếng Việt",
@@ -323,8 +1210,13 @@
   {
     "type": "single",
     "q": "Giải câu đố: \"Mặt tròn tích tắc suốt ngày / Chỉ giờ đi học, chỉ ngày nghỉ ngơi\" là cái gì?",
-    "a": ["Cái bảng", "Đồng hồ", "Cái quạt", "Quyển sách"],
-    "k": 1,
+    "a": [
+      "Đồng hồ",
+      "Cái bảng",
+      "Cái quạt",
+      "Quyển sách"
+    ],
+    "k": 0,
     "difficulty": 1,
     "tip": "Đồng hồ kêu tích tắc và chỉ giờ giấc.",
     "subject": "Tiếng Việt",
@@ -333,36 +1225,582 @@
   },
   {
     "type": "single",
-    "q": "Khi đèn tín hiệu giao thông chuyển sang màu đỏ, người đi đường phải làm gì?",
-    "a": ["Đi nhanh qua đường", "Dừng lại trước vạch", "Rẽ trái ngay", "Bấm còi liên tục"],
+    "q": "[Trạng Nguyên] Chọn từ KHÔNG cùng nhóm với các từ còn lại: \"bút mực, thước kẻ, cặp sách, đá bóng\".",
+    "a": [
+      "bút mực",
+      "đá bóng",
+      "cặp sách",
+      "thước kẻ"
+    ],
     "k": 1,
-    "difficulty": 1,
-    "tip": "Đèn đỏ báo hiệu phải dừng lại để đảm bảo an toàn giao thông.",
-    "subject": "Tự nhiên & Xã hội",
+    "difficulty": 2,
+    "tip": "\"bút mực, thước kẻ, cặp sách\" là đồ dùng học tập (sự vật); \"đá bóng\" là từ chỉ hoạt động.",
+    "subject": "Tiếng Việt",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "Khi thấy mùi khét hoặc khói bốc lên từ ổ cắm điện trong nhà, em nên làm gì trước tiên?",
+    "q": "[Trạng Nguyên] Giải câu đố dân gian: \"Vừa bằng hạt đỗ, ăn giỗ cả làng\" là con gì?",
     "a": [
-      "Tạt nước vào ổ điện",
-      "Tự tay rút dây điện đang nóng",
-      "Tránh xa và gọi ngay người lớn giúp đỡ",
-      "Đứng sát lại để nhìn cho rõ"
+      "Con kiến",
+      "Con ong",
+      "Con ruồi",
+      "Con muỗi"
     ],
     "k": 2,
     "difficulty": 2,
-    "tip": "Tuyệt đối không dùng nước tạt vào điện và không tự chạm vào ổ điện hỏng; phải tránh xa và báo ngay cho người lớn.",
-    "subject": "An toàn",
+    "tip": "Câu đố dân gian quen thuộc chỉ con ruồi (thân nhỏ bằng hạt đỗ nhưng thường đậu vào mâm cỗ).",
+    "subject": "Tiếng Việt",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Giải câu đố: \"Cây gì thân đốt, lá sắc như gươm, ruột ngọt như đường, ép ra làm mật\"?",
+    "a": [
+      "Cây tre",
+      "Cây ngô",
+      "Cây dừa",
+      "Cây mía"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Cây mía có thân chia đốt, ruột ngọt dùng để ép nước làm đường mật.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "text",
+    "q": "[Trạng Nguyên] Điền từ còn thiếu vào câu tục ngữ: \"Gần mực thì đen, gần đèn thì ...\"",
+    "answers": [
+      "sáng",
+      "rạng"
+    ],
+    "difficulty": 2,
+    "tip": "Gần mực thì đen, gần đèn thì sáng (hoặc rạng) — nói về ảnh hưởng của môi trường xung quanh.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Câu thành ngữ \"Chân cứng đá mềm\" thường dùng để chúc hoặc động viên điều gì?",
+    "a": [
+      "Chúc sức khỏe dẻo dai, vượt qua mọi khó khăn trên đường đi",
+      "Chúc nấu ăn ngon miệng",
+      "Khuyên không đi chân đất",
+      "Khuyên tập thể dục buổi tối"
+    ],
+    "k": 0,
+    "difficulty": 3,
+    "tip": "\"Chân cứng đá mềm\" mang ý nghĩa vững vàng, khỏe mạnh để vượt qua mọi thử thách.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Tiếng nào dưới đây có thể ghép với \"học\" để tạo thành từ chỉ người đi học?",
+    "a": [
+      "tập",
+      "trò",
+      "bài",
+      "vở"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "\"học trò\" dùng để chỉ người học sinh (người đi học).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Điền chữ cái thích hợp vào chỗ trống để được từ chỉ loài hoa nở vào mùa xuân ở miền Bắc: \"hoa ...ào\"",
+    "a": [
+      "s",
+      "t",
+      "đ",
+      "m"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Hoa đào nở rộ vào dịp Tết mùa xuân ở miền Bắc.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "text",
+    "q": "Điền tiếp một chữ còn thiếu vào câu tục ngữ: \"Tốt gỗ hơn tốt nước ...\"",
+    "answers": [
+      "sơn"
+    ],
+    "difficulty": 2,
+    "tip": "Tốt gỗ hơn tốt nước sơn — đề cao giá trị phẩm chất bên trong hơn vẻ ngoài.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Trong câu \"Bé Na giúp mẹ nhặt rau\", bộ phận trả lời cho câu hỏi \"Ai?\" là \"Bé Na\".",
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Đúng, \"Bé Na\" là chủ thể thực hiện hoạt động nhặt rau.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Câu nào dưới đây dùng để BỘC LỘ CẢM XÚC (câu cảm)?",
+    "a": [
+      "Hãy giữ trật tự trong lớp.",
+      "Hôm nay cậu có đi học không?",
+      "Mẹ đang nấu cơm trong bếp.",
+      "Hôm nay trời nắng đẹp quá!"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Câu \"Hôm nay trời nắng đẹp quá!\" bộc lộ cảm xúc ngạc nhiên, thích thú và kết thúc bằng dấu chấm than.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Từ tiếng Anh nào có nghĩa là \"màu xanh dương\"?",
+    "a": [
+      "Blue",
+      "Red",
+      "Yellow",
+      "Green"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Blue: xanh dương; Red: đỏ; Yellow: vàng; Green: xanh lá.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "\"Book\" trong tiếng Việt có nghĩa là gì?",
+    "a": [
+      "Cái bút",
+      "Quyển sách",
+      "Cái bàn",
+      "Cặp sách"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Book nghĩa là quyển sách.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "text",
+    "q": "Số 15 trong tiếng Anh viết là gì?",
+    "answers": [
+      "fifteen"
+    ],
+    "difficulty": 2,
+    "tip": "15 = fifteen.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Trong tiếng Anh, \"Cat\" là con vật nào?",
+    "a": [
+      "Con chó",
+      "Con cá",
+      "Con mèo",
+      "Con chim"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Cat: con mèo; Dog: con chó; Fish: con cá; Bird: con chim.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Từ \"Mother\" dùng để chỉ ai trong gia đình?",
+    "a": [
+      "Bố",
+      "Em gái",
+      "Anh trai",
+      "Mẹ"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Mother = Mẹ; Father = Bố.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Từ nào sau đây là màu xanh lá cây trong tiếng Anh?",
+    "a": [
+      "Green",
+      "Orange",
+      "Pink",
+      "Black"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Green: xanh lá cây; Pink: hồng; Orange: cam; Black: đen.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Đồ dùng học tập \"Pencil\" có nghĩa là gì?",
+    "a": [
+      "Cục tẩy",
+      "Bút chì",
+      "Cái thước",
+      "Hộp bút"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Pencil: bút chì; Ruler: thước kẻ; Eraser/Rubber: cục tẩy.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Phép tính bằng tiếng Anh: \"Ten + Two = ?\"",
+    "a": [
+      "Eleven",
+      "Thirteen",
+      "Twelve",
+      "Fourteen"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Ten (10) + Two (2) = Twelve (12).",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Con vật nào biết bay: \"Bird\", \"Fish\", \"Tiger\", hay \"Cow\"?",
+    "a": [
+      "Cow",
+      "Fish",
+      "Tiger",
+      "Bird"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Bird là con chim (biết bay); Fish: cá; Tiger: hổ; Cow: bò.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Bộ phận cơ thể \"Eyes\" là gì?",
+    "a": [
+      "Đôi mắt",
+      "Đôi tai",
+      "Cái mũi",
+      "Cái miệng"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Eyes: đôi mắt; Ears: đôi tai; Nose: mũi; Mouth: miệng.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Khi muốn hỏi tên bạn bằng tiếng Anh, ta nói thế nào?",
+    "a": [
+      "How old are you?",
+      "What is your name?",
+      "Where are you from?",
+      "What colour is it?"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "\"What is your name?\" nghĩa là \"Tên bạn là gì?\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Bạn Lan hỏi: \"What colour is the sun?\" (Mặt trời màu gì?). Câu trả lời đúng là:",
+    "a": [
+      "It is purple.",
+      "It is blue.",
+      "It is yellow.",
+      "It is black."
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Mặt trời màu vàng: \"It is yellow.\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Chọn câu trả lời đúng cho câu hỏi: \"How many pens are there?\" (Có 4 cái bút)",
+    "a": [
+      "I have four pen.",
+      "There is four pen.",
+      "They is four pens.",
+      "There are four pens."
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Với số nhiều (4 cái bút), dùng \"There are four pens.\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Chọn từ đúng điền vào chỗ trống: \"I ___ seven years old.\"",
+    "a": [
+      "am",
+      "is",
+      "are",
+      "be"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Chủ ngữ \"I\" đi với động từ to be là \"am\": I am seven years old.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "Chọn từ đúng điền vào chỗ trống: \"Is this a ruler?\" — \"Yes, ___.\"",
+    "a": [
+      "it isn't",
+      "it is",
+      "this are",
+      "they are"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Câu trả lời khẳng định cho \"Is this...?\" là \"Yes, it is.\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "\"Can you swim?\" có nghĩa là gì?",
+    "a": [
+      "Bạn có đi học không?",
+      "Bạn có thích ăn cá không?",
+      "Bạn có biết bơi không?",
+      "Bạn có khỏe không?"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Swim là bơi; \"Can you swim?\" nghĩa là \"Bạn có biết bơi không?\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "multiple",
+    "q": "Chọn TẤT CẢ các từ chỉ ĐỘNG VẬT (Animals) trong tiếng Anh:",
+    "a": [
+      "rabbit",
+      "table",
+      "elephant",
+      "banana"
+    ],
+    "correctIndices": [
+      0,
+      2
+    ],
+    "difficulty": 2,
+    "tip": "rabbit (con thỏ) và elephant (con voi) là động vật; table (cái bàn), banana (quả chuối).",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "boolean",
+    "q": "Trong tiếng Anh, \"Good morning\" dùng để chào vào buổi sáng.",
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Đúng: Good morning (chào buổi sáng), Good afternoon (buổi chiều), Good evening (buổi tối).",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "boolean",
+    "q": "Từ \"Apple\" có nghĩa là quả cam.",
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Sai. Apple là quả táo, quả cam là Orange.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "[IOE] Odd one out (Chọn từ khác loại): \"red, blue, green, ruler\".",
+    "a": [
+      "red",
+      "blue",
+      "green",
+      "ruler"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "red, blue, green là màu sắc; ruler (thước kẻ) là đồ dùng học tập.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "[IOE] Odd one out (Chọn từ khác loại): \"father, mother, sister, classroom\".",
+    "a": [
+      "classroom",
+      "mother",
+      "sister",
+      "father"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "father, mother, sister là thành viên gia đình; classroom là phòng học.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "text",
+    "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ con voi: \"e l e p h a n _\"",
+    "answers": [
+      "t"
+    ],
+    "difficulty": 2,
+    "tip": "Từ đúng là \"elephant\" (con voi), chữ cái thiếu là \"t\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "text",
+    "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ quả chuối: \"b a n a _ a\"",
+    "answers": [
+      "n"
+    ],
+    "difficulty": 2,
+    "tip": "Từ đúng là \"banana\" (quả chuối), chữ cái thiếu là \"n\".",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "[IOE] Sắp xếp các từ sau thành câu đúng: \"is / my / This / school / .\"",
+    "a": [
+      "My school this is.",
+      "This is my school.",
+      "Is this my school.",
+      "School my is this."
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Câu đúng là \"This is my school.\" (Đây là trường của mình).",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"What is the weather like today? — It is ___.\" (Trời hôm nay có nắng)",
+    "a": [
+      "windy",
+      "rainy",
+      "sunny",
+      "cloudy"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "sunny: có nắng; rainy: có mưa; windy: có gió; cloudy: nhiều mây.",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
+  },
+  {
+    "type": "single",
+    "q": "[IOE] Sắp xếp các từ thành câu đúng: \"like / I / milk / .\"",
+    "a": [
+      "Milk like I.",
+      "I milk like.",
+      "Like I milk.",
+      "I like milk."
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Câu đúng là \"I like milk.\" (Tôi thích sữa).",
+    "subject": "Tiếng Anh",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam",
+    "language": "en-US"
   },
   {
     "type": "single",
     "q": "Ở miền Bắc nước ta, một năm có mấy mùa rõ rệt?",
-    "a": ["2 mùa", "3 mùa", "4 mùa", "5 mùa"],
-    "k": 2,
+    "a": [
+      "4 mùa",
+      "3 mùa",
+      "2 mùa",
+      "5 mùa"
+    ],
+    "k": 0,
     "difficulty": 1,
     "tip": "Một năm ở miền Bắc có 4 mùa: Xuân, Hạ (Hè), Thu, Đông.",
     "subject": "Tự nhiên & Xã hội",
@@ -372,10 +1810,231 @@
   {
     "type": "single",
     "q": "Cơ quan nào trong cơ thể giúp chúng ta hít thở không khí?",
-    "a": ["Dạ dày", "Phổi", "Xương", "Da"],
+    "a": [
+      "Dạ dày",
+      "Phổi",
+      "Xương",
+      "Da"
+    ],
     "k": 1,
     "difficulty": 2,
     "tip": "Phổi là cơ quan chính của hệ hô hấp giúp trao đổi khí.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Cơ quan nào giúp nghiền nhỏ và tiêu hóa thức ăn trong cơ thể người?",
+    "a": [
+      "Tim",
+      "Phổi",
+      "Dạ dày",
+      "Não"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Dạ dày và ruột thuộc cơ quan tiêu hóa giúp tiêu hóa thức ăn.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Bộ phận nào của cây xanh có nhiệm vụ hút nước và muối khoáng từ đất?",
+    "a": [
+      "Lá cây",
+      "Hoa",
+      "Quả",
+      "Rễ cây"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Rễ cây bám vào đất để giữ cây đứng vững và hút nước, chất khoáng nuôi cây.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "multiple",
+    "q": "Những con vật nào dưới đây sống chủ yếu ở dưới nước?",
+    "a": [
+      "Cá chép",
+      "Tôm",
+      "Chim bồ câu",
+      "Cua biển"
+    ],
+    "correctIndices": [
+      0,
+      1,
+      3
+    ],
+    "difficulty": 1,
+    "tip": "Cá chép, tôm và cua biển sống dưới nước; chim bồ câu sống trên cạn và bay trên không.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Ngày Nhà giáo Việt Nam được tổ chức vào ngày tháng nào hằng năm?",
+    "a": [
+      "Ngày 20 tháng 11",
+      "Ngày 1 tháng 6",
+      "Ngày 8 tháng 3",
+      "Ngày 22 tháng 12"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Ngày 20/11 hằng năm là Ngày Nhà giáo Việt Nam để tri ân thầy cô giáo.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Ngày Giỗ Tổ Hùng Vương (mùng 10 tháng 3 âm lịch) là dịp để nhân dân Việt Nam tưởng nhớ ai?",
+    "a": [
+      "Các anh hùng chống thiên tai",
+      "Các Vua Hùng đã có công dựng nước",
+      "Ngày khai giảng năm học mới",
+      "Ngày Tết Trung thu"
+    ],
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Giỗ Tổ Hùng Vương là lễ hội truyền thống tưởng nhớ công lao dựng nước của các Vua Hùng.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Mặt Trời mọc ở hướng nào vào buổi sáng?",
+    "a": [
+      "Hướng Tây",
+      "Hướng Nam",
+      "Hướng Đông",
+      "Hướng Bắc"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Mặt Trời luôn mọc ở hướng Đông và lặn ở hướng Tây.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Nếu đứng quay mặt về hướng Đông, thì sau lưng ta là hướng Tây.",
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Đúng! Hướng Đông và hướng Tây đối diện nhau; hướng Bắc và hướng Nam đối diện nhau.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Nghề nghiệp nào chuyên trồng lúa, trồng rau, chăn nuôi để tạo ra lương thực thực phẩm?",
+    "a": [
+      "Bác sĩ",
+      "Lính cứu hỏa",
+      "Kỹ sư xây dựng",
+      "Nông dân"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Bác nông dân làm nông nghiệp để tạo ra lúa gạo, rau củ, thực phẩm.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Em gái của bố (hoặc chị gái của bố) được gọi là gì ở miền Bắc?",
+    "a": [
+      "Bác gái hoặc Cô",
+      "Cô",
+      "Dì",
+      "Mợ"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Chị gái của bố gọi là bác gái, em gái của bố gọi là cô; còn chị em của mẹ gọi là dì.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Để bảo vệ cây xanh ở sân trường, học sinh nên làm gì?",
+    "a": [
+      "Bẻ cành, hái hoa mang về nhà",
+      "Tưới nước, nhặt lá rụng và không giẫm lên bồn hoa",
+      "Khắc tên lên thân cây",
+      "Vứt rác vào gốc cây"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Chăm sóc, tưới nước và giữ gìn bồn hoa giúp sân trường luôn xanh sạch đẹp.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Hoạt động nào giúp xương và cơ của học sinh lớp 2 phát triển khỏe mạnh?",
+    "a": [
+      "Ngồi xem tivi cả ngày không vận động",
+      "Đeo cặp sách lệch một bên vai",
+      "Tập thể dục đều đặn, ngồi học đúng tư thế và uống đủ sữa/nước",
+      "Thức khuya chơi điện thoại"
+    ],
+    "k": 2,
+    "difficulty": 1,
+    "tip": "Vận động thường xuyên, ngồi đúng tư thế và ăn uống đủ chất giúp xương chắc khỏe, tránh cong vẹo cột sống.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Nước sạch là tài nguyên vô tận nên chúng ta có thể xả nước thoải mái mà không cần tiết kiệm.",
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Sai! Nguồn nước ngọt sạch rất quý giá và có hạn, mọi người cần dùng tiết kiệm.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Tết Trung thu của thiếu nhi Việt Nam diễn ra vào ngày nào theo âm lịch?",
+    "a": [
+      "Mùng 1 tháng 1",
+      "Rằm tháng Giêng",
+      "Mùng 5 tháng 5",
+      "Rằm tháng 8 (15/8 âm lịch)"
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Tết Trung thu (Tết Thiếu nhi trông trăng, rước đèn) diễn ra vào ngày 15 tháng 8 âm lịch.",
+    "subject": "Tự nhiên & Xã hội",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Loài vật nào dưới đây giúp ích cho nhà nông vì chuyên bắt sâu bọ, chuột hại mùa màng?",
+    "a": [
+      "Chim sâu và cú mèo",
+      "Ốc bươu vàng",
+      "Châu chấu",
+      "Chuột đồng"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Chim sâu bắt sâu bọ, cú mèo bắt chuột giúp bảo vệ cây trồng.",
     "subject": "Tự nhiên & Xã hội",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
@@ -398,61 +2057,292 @@
   },
   {
     "type": "single",
-    "q": "Từ tiếng Anh nào có nghĩa là \"màu xanh dương\"?",
-    "a": ["Red", "Blue", "Yellow", "Green"],
-    "k": 1,
+    "q": "Khi vô tình làm vỡ cái cốc trong nhà, cách ứng xử nào thể hiện đức tính trung thực?",
+    "a": [
+      "Giấu mảnh vỡ đi và nói không biết",
+      "Đổ lỗi cho em nhỏ hoặc thú cưng",
+      "Thật thà nhận lỗi với bố mẹ và nhờ bố mẹ dọn mảnh vỡ an toàn",
+      "Chạy ra ngoài chơi để tránh bị mắng"
+    ],
+    "k": 2,
     "difficulty": 1,
-    "tip": "Blue: xanh dương; Red: đỏ; Yellow: vàng; Green: xanh lá.",
-    "subject": "Tiếng Anh",
+    "tip": "Trung thực nhận lỗi và nhờ người lớn dọn mảnh thủy tinh để tránh bị đứt tay là hành động đúng đắn.",
+    "subject": "Kỹ năng sống",
     "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam",
-    "language": "en-US"
+    "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "\"Book\" trong tiếng Việt có nghĩa là gì?",
-    "a": ["Cái bút", "Quyển sách", "Cái bàn", "Cặp sách"],
-    "k": 1,
+    "q": "Khi bạn cùng lớp bị rơi bút và thước kẻ xuống đất, em nên làm gì?",
+    "a": [
+      "Đá đồ của bạn ra chỗ khác",
+      "Giữ luôn làm của riêng",
+      "Cười trêu chọc bạn",
+      "Nhặt giúp bạn và đưa lại cho bạn bằng hai tay"
+    ],
+    "k": 3,
     "difficulty": 1,
-    "tip": "Book nghĩa là quyển sách.",
-    "subject": "Tiếng Anh",
+    "tip": "Biết quan tâm, giúp đỡ bạn bè là biểu hiện của học sinh ngoan.",
+    "subject": "Kỹ năng sống",
     "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam",
-    "language": "en-US"
+    "bank": "Lớp 2 Việt Nam"
   },
   {
-    "type": "text",
-    "q": "Số 15 trong tiếng Anh viết là gì?",
-    "answers": ["fifteen"],
+    "type": "single",
+    "q": "Những thời điểm nào bắt buộc phải rửa tay sạch sẽ bằng xà phòng?",
+    "a": [
+      "Trước khi ăn và sau khi đi vệ sinh",
+      "Chỉ khi nào tay dính bùn đất",
+      "Chỉ rửa trước khi đi ngủ",
+      "Không cần rửa tay nếu chỉ ăn bánh kẹo"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Rửa tay bằng xà phòng trước khi ăn, sau khi đi vệ sinh và sau khi chơi đùa giúp phòng tránh bệnh tật.",
+    "subject": "Kỹ năng sống",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "multiple",
+    "q": "Những hành động nào sau đây giúp tiết kiệm điện và nước hằng ngày?",
+    "a": [
+      "Tắt quạt và tắt đèn khi ra khỏi phòng",
+      "Khóa chặt vòi nước sau khi rửa tay xong",
+      "Mở tủ lạnh thật lâu để suy nghĩ xem ăn gì",
+      "Tận dụng ánh sáng tự nhiên ban ngày khi học bài"
+    ],
+    "correctIndices": [
+      0,
+      1,
+      3
+    ],
     "difficulty": 2,
-    "tip": "15 = fifteen.",
-    "subject": "Tiếng Anh",
+    "tip": "Mở tủ lạnh lâu làm thất thoát hơi lạnh và tốn rất nhiều điện; các việc còn lại đều giúp tiết kiệm điện nước.",
+    "subject": "Kỹ năng sống",
     "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam",
-    "language": "en-US"
+    "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "Trong tiếng Anh, \"Cat\" là con vật nào?",
-    "a": ["Con chó", "Con mèo", "Con cá", "Con chim"],
+    "q": "Trong phân loại rác tại nguồn, vỏ chuối, rau thừa và thức ăn thừa thuộc nhóm rác nào?",
+    "a": [
+      "Rác tái chế",
+      "Rác hữu cơ dễ phân hủy",
+      "Rác nguy hại (pin, bóng đèn)",
+      "Rác kim loại"
+    ],
     "k": 1,
-    "difficulty": 1,
-    "tip": "Cat: con mèo; Dog: con chó; Fish: con cá; Bird: con chim.",
-    "subject": "Tiếng Anh",
+    "difficulty": 2,
+    "tip": "Thức ăn thừa, vỏ trái cây là rác hữu cơ dễ phân hủy (có thể ủ làm phân bón).",
+    "subject": "Kỹ năng sống",
     "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam",
-    "language": "en-US"
+    "bank": "Lớp 2 Việt Nam"
   },
   {
     "type": "single",
-    "q": "Từ \"Mother\" dùng để chỉ ai trong gia đình?",
-    "a": ["Bố", "Mẹ", "Anh trai", "Em gái"],
+    "q": "Chai nhựa sạch, giấy báo cũ và vỏ lon nhôm nên bỏ vào thùng rác nào?",
+    "a": [
+      "Thùng rác hữu cơ",
+      "Thùng rác nguy hại",
+      "Thùng rác tái chế",
+      "Vứt xuống sông"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Chai nhựa, giấy, lon kim loại là rác có thể thu gom để tái chế thành đồ dùng mới.",
+    "subject": "Kỹ năng sống",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi người lớn (ông bà, bố mẹ, thầy cô) đưa đồ cho em, em nên nhận như thế nào?",
+    "a": [
+      "Giật lấy bằng một tay rồi chạy đi",
+      "Nói \"Để đấy cho con\"",
+      "Cầm lấy rồi im lặng",
+      "Đón bằng hai tay và lễ phép nói \"Cháu/Con xin ạ\" hoặc \"Con cảm ơn ạ\""
+    ],
+    "k": 3,
+    "difficulty": 1,
+    "tip": "Đón bằng hai tay và nói lời cảm ơn thể hiện sự kính trọng và lễ phép.",
+    "subject": "Kỹ năng sống",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Pin cũ hỏng có thể bỏ chung vào thùng rác hữu cơ đựng rau thừa.",
+    "k": 1,
+    "difficulty": 2,
+    "tip": "Sai! Pin chứa hóa chất độc hại, phải thu gom riêng vào điểm thu hồi pin cũ hoặc thùng rác nguy hại.",
+    "subject": "Kỹ năng sống",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Buổi tối sau khi học bài xong, việc làm nào giúp em chuẩn bị tốt cho ngày mai?",
+    "a": [
+      "Xếp sách vở gọn gàng theo thời khóa biểu ngày mai rồi đi ngủ sớm",
+      "Để sách vở bừa bãi trên bàn",
+      "Chờ sáng mai dậy mới tìm sách vở",
+      "Thức đến 12 giờ đêm xem hoạt hình"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Chuẩn bị cặp sách từ tối hôm trước và ngủ sớm giúp hôm sau đi học đúng giờ, tỉnh táo.",
+    "subject": "Kỹ năng sống",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi đèn tín hiệu giao thông chuyển sang màu đỏ, người đi đường phải làm gì?",
+    "a": [
+      "Đi nhanh qua đường",
+      "Dừng lại trước vạch",
+      "Rẽ trái ngay",
+      "Bấm còi liên tục"
+    ],
     "k": 1,
     "difficulty": 1,
-    "tip": "Mother = Mẹ; Father = Bố.",
-    "subject": "Tiếng Anh",
+    "tip": "Đèn đỏ báo hiệu phải dừng lại trước vạch dừng để đảm bảo an toàn giao thông.",
+    "subject": "An toàn",
     "level": "Lớp 2",
-    "bank": "Lớp 2 Việt Nam",
-    "language": "en-US"
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi thấy mùi khét hoặc khói bốc lên từ ổ cắm điện trong nhà, em nên làm gì trước tiên?",
+    "a": [
+      "Tạt nước vào ổ điện",
+      "Tự tay rút dây điện đang nóng",
+      "Tránh xa và gọi ngay người lớn giúp đỡ",
+      "Đứng sát lại để nhìn cho rõ"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Tuyệt đối không tạt nước vào điện và không chạm vào ổ điện hỏng; phải tránh xa và báo ngay cho người lớn.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Biển báo giao thông hình tròn, viền đỏ, nền trắng, bên trong có vạch ngang màu trắng là biển báo gì?",
+    "a": [
+      "Biển báo đường một chiều",
+      "Biển báo đường dành cho xe đạp",
+      "Biển báo nơi đỗ xe",
+      "Biển báo cấm đi ngược chiều"
+    ],
+    "k": 3,
+    "difficulty": 2,
+    "tip": "Biển tròn nền đỏ (hoặc viền đỏ) gạch ngang trắng ở giữa là biển báo cấm đi ngược chiều.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Biển báo hình tam giác đều, viền đỏ, nền vàng, bên trong có hình người đi bộ trên vạch kẻ là biển báo gì?",
+    "a": [
+      "Biển báo nguy hiểm: Đường người đi bộ cắt ngang",
+      "Biển cấm người đi bộ",
+      "Biển chỉ dẫn công viên",
+      "Biển báo trạm xe buýt"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Biển tam giác đều, viền đỏ, nền vàng là biển cảnh báo nguy hiểm — nhắc lái xe chú ý người đi bộ sang đường.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi ngồi sau xe máy của bố mẹ tham gia giao thông, trẻ em cần làm gì để an toàn?",
+    "a": [
+      "Đứng lên yên xe cho mát",
+      "Đội mũ bảo hiểm cài quai đúng quy cách và ôm chắc người lái",
+      "Thò chân ra ngoài khi xe đang chạy",
+      "Không cần đội mũ nếu đi quãng đường ngắn"
+    ],
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Luôn đội mũ bảo hiểm cài quai đúng quy cách và ngồi ngay ngắn khi đi xe máy.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Số điện thoại khẩn cấp để gọi lực lượng Cảnh sát Phòng cháy chữa cháy và Cứu nạn cứu hộ ở Việt Nam là số nào?",
+    "a": [
+      "113",
+      "115",
+      "114",
+      "111"
+    ],
+    "k": 2,
+    "difficulty": 2,
+    "tip": "Ở Việt Nam: 113 gọi Công an; 114 gọi Cứu hỏa/Cứu nạn; 115 gọi Cấp cứu y tế; 111 Tổng đài bảo vệ trẻ em.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Nếu không may xảy ra hỏa hoạn có nhiều khói trong phòng, em nên di chuyển thoát nạn như thế nào?",
+    "a": [
+      "Chạy vào nhà vệ sinh đóng kín cửa chờ",
+      "Trốn vào tủ quần áo",
+      "Đứng thẳng chạy thật nhanh không che mũi",
+      "Cúi thấp người hoặc bò sát mặt sàn, dùng khăn ẩm che mũi miệng và đi theo lối thoát hiểm"
+    ],
+    "k": 3,
+    "difficulty": 3,
+    "tip": "Khói độc bay lên cao, không khí sạch hơn ở sát sàn nhà; dùng khăn ẩm che mũi miệng và cúi thấp người để thoát ra ngoài.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "Khi bị lạc bố mẹ ở siêu thị hoặc công viên đông người, em nên làm gì?",
+    "a": [
+      "Đứng yên ở nơi dễ thấy hoặc nhờ nhân viên mặc đồng phục / chú bảo vệ gọi loa tìm bố mẹ",
+      "Đi theo một người lạ bảo sẽ dẫn đi tìm bố mẹ",
+      "Chạy khắp nơi ra ngoài đường lớn tự đi về",
+      "Khóc to rồi trốn vào góc khuất"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Không đi theo người lạ; hãy nhờ nhân viên siêu thị hoặc bảo vệ có đồng phục hỗ trợ liên lạc với gia đình.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Khi đi bộ qua đường, em phải đi trên vạch kẻ dành cho người đi bộ, quan sát cả hai bên trái – phải trước khi bước sang.",
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Đúng! Luôn đi trên vạch kẻ đường, chờ đèn xanh cho người đi bộ (nếu có) và quan sát kỹ hai bên.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "boolean",
+    "q": "Khi tay đang ướt nước, em vẫn có thể tự cắm phích điện quạt máy vào ổ cắm bình thường.",
+    "k": 1,
+    "difficulty": 1,
+    "tip": "Sai! Nước dẫn điện rất nguy hiểm, tuyệt đối không chạm vào ổ cắm hay thiết bị điện khi tay đang ướt.",
+    "subject": "An toàn",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
   }
 ]

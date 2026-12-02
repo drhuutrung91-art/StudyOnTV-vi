@@ -15,28 +15,28 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * 题目音频播放与云端朗读播放管线：
- * 统一管理 AudioTrack PCM 流式播放（绕开华为等设备 MediaPlayer 播 WAV 失败）、MediaPlayer 及下一段预取线程。
+ * Pipeline phát âm thanh câu hỏi và đọc văn bản từ đám mây:
+ * Quản lý thống nhất phát luồng AudioTrack PCM (tránh lỗi MediaPlayer phát WAV trên thiết bị Huawei, v.v.), MediaPlayer và luồng tải trước đoạn tiếp theo.
  */
 internal object SpeechAudioPlayer {
     private val worker = Executors.newSingleThreadExecutor()
-    /** 下一分段的预合成放到独立线程，绝不堵塞当前分段在 worker 上的 PCM 播放。 */
+    /** Đưa việc tổng hợp trước phân đoạn tiếp theo sang luồng riêng, tuyệt đối không làm nghẽn việc phát PCM của phân đoạn hiện tại trên worker. */
     private val prefetchWorker = Executors.newSingleThreadExecutor()
     private var player: MediaPlayer? = null
-    /** stopNow 暂停打断，playPcm 的 finally 唯一负责释放 AudioTrack */
+    /** stopNow tạm dừng ngắt ngang, khối finally của playPcm là nơi duy nhất chịu trách nhiệm giải phóng AudioTrack */
     private val trackLock = Any()
     @Volatile private var track: AudioTrack? = null
     private var audioFile: File? = null
-    /** 最近一次因 STREAM_MUSIC 被静音而使用备用音频流播放的时间（elapsedRealtime） */
+    /** Thời điểm gần nhất phải dùng luồng âm thanh dự phòng do STREAM_MUSIC bị tắt tiếng (elapsedRealtime) */
     @Volatile private var lastFallbackRouteAt = 0L
 
     /**
-     * 决定朗读/听力播放所使用的 AudioAttributes.USAGE：
-     * - 平时走 USAGE_MEDIA，确保华为智慧屏、TCL 等电视经扬声器 / HDMI 正常出声；
-     * - 当 MediaPause 因后台播放器无视暂停键而静音 STREAM_MUSIC 时（#196），
-     *   动态切到当前设备有声且未静音的独立音频流，避免连带把答题朗读和听力也静音；
-     * - 海信 VIDAA 上启用 STREAM_ACCESSIBILITY 容易导致系统音量面板退回 AOSP 白卡片（#209），
-     *   优先改走闹钟 / 通知流（并按原媒体音量比例衰减响度），仅在两者均不可听时兜底回无障碍流。
+     * Quyết định AudioAttributes.USAGE dùng cho phát đọc câu hỏi / nghe hiểu:
+     * - Bình thường dùng USAGE_MEDIA để đảm bảo Smart TV Huawei, TCL, v.v. phát ra loa / HDMI bình thường;
+     * - Khi MediaPause tắt tiếng STREAM_MUSIC do trình phát nền phớt lờ phím tạm dừng (#196),
+     *   tự động chuyển sang một luồng âm thanh độc lập hiện có tiếng và chưa bị tắt trên thiết bị, tránh tắt tiếng lây sang phần đọc và nghe hiểu;
+     * - Trên Hisense VIDAA, bật STREAM_ACCESSIBILITY dễ khiến bảng âm lượng hệ thống tụt về thẻ trắng AOSP (#209),
+     *   ưu tiên chuyển sang luồng báo thức / thông báo (và giảm độ lớn theo tỷ lệ âm lượng media gốc), chỉ quay về luồng trợ năng khi cả hai đều không nghe được.
      */
     internal fun resolveAudioUsage(
         musicMuted: Boolean,
@@ -56,7 +56,7 @@ internal object SpeechAudioPlayer {
         return AudioAttributes.USAGE_MEDIA
     }
 
-    /** 朗读正占用非媒体备用流（或其结束后短暂窗口内），供悬浮层把音量键定向到 STREAM_MUSIC（#209） */
+    /** Phần đọc đang dùng luồng dự phòng phi media (hoặc trong khoảng ngắn sau khi kết thúc), để lớp phủ hướng phím âm lượng về STREAM_MUSIC (#209) */
     internal fun fallbackStreamRecentlyActive(graceMs: Long = 5_000L): Boolean {
         if (!MediaPause.levelMuted) return false
         val at = lastFallbackRouteAt
@@ -78,8 +78,8 @@ internal object SpeechAudioPlayer {
     internal data class PlaybackRoute(val attributes: AudioAttributes, val usage: Int, val gain: Float)
 
     /**
-     * 切到备用音频流时按原媒体流与备用流的音量比做软件衰减，
-     * 防止 STREAM_ALARM 等系统流档位偏高导致换题时朗读突然震耳。
+     * Khi chuyển sang luồng âm thanh dự phòng, giảm âm lượng bằng phần mềm theo tỷ lệ giữa luồng media gốc và luồng dự phòng,
+     * tránh mức âm của các luồng hệ thống như STREAM_ALARM quá cao gây chói tai đột ngột khi đổi câu.
      */
     internal fun computeFallbackGain(usage: Int, musicRatio: Float?, fallbackRatio: Float?): Float {
         if (usage == AudioAttributes.USAGE_MEDIA) return 1f
@@ -212,7 +212,7 @@ internal object SpeechAudioPlayer {
                         }
                     }
                 }
-                // DeepSeek 返回 WAV：自己解析 PCM 并归一化响度，再用 AudioTrack 直接在内存播放，绕开华为等设备 MediaPlayer 兼容问题
+                // DeepSeek trả về WAV: tự phân tích PCM và chuẩn hóa độ lớn, sau đó phát trực tiếp trong bộ nhớ bằng AudioTrack để tránh lỗi tương thích MediaPlayer trên thiết bị Huawei, v.v.
                 val pcm = if (mode == "deepseek") WavAudio.parse(bytes)?.let { WavAudio.normalizePcm(it) } else null
                 if (mode == "deepseek" && pcm == null && !WavAudio.isWave(bytes)) {
                     throw IllegalStateException("Dịch vụ đọc đám mây không trả về âm thanh: ${CloudSpeechProviders.bodySnippet(bytes)}")
@@ -305,7 +305,7 @@ internal object SpeechAudioPlayer {
         throw IllegalStateException("AudioTrack.write failed (code=$written)")
     }
 
-    /** 直接播放 16 位 PCM WAV（DeepSeek 朗读），顺序在 worker 线程执行。 */
+    /** Phát trực tiếp PCM WAV 16-bit (đọc bằng DeepSeek), thực thi tuần tự trên luồng worker. */
     private fun playPcm(
         context: Context,
         pcm: WavAudio.Pcm,
@@ -354,7 +354,7 @@ internal object SpeechAudioPlayer {
                     if (advance == 0) break
                     offset += advance
                 }
-                // 等缓冲区里的最后一段播完再进入下一句；playbackHeadPosition 是无符号 32 位帧计数
+                // Chờ đoạn cuối trong bộ đệm phát xong rồi mới sang câu tiếp theo; playbackHeadPosition là bộ đếm frame 32-bit không dấu
                 val durationMs = pcm.frames * 1000L / pcm.sampleRate.coerceAtLeast(1)
                 val deadline = System.currentTimeMillis() + durationMs + 3000L
                 while (request == SpeechReader.currentGeneration() &&

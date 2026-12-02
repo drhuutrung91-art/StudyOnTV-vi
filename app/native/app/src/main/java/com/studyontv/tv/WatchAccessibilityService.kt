@@ -9,16 +9,16 @@ import android.view.accessibility.AccessibilityEvent
 class WatchAccessibilityService : AccessibilityService() {
     private var gate: GateOverlay? = null
     private val navigationKeys = NavigationKeyFilter { LearningNavigation.shouldBlockHome() }
-    /** 当前的按键过滤状态；只在需要拦 Home / 任务键时打开（#162） */
+    /** Trạng thái lọc phím hiện tại; chỉ bật khi cần chặn Home / phím Đa nhiệm (#162) */
     private var keyFilterOn = false
     private var keyFilterApplied = false
 
     /**
-     * 打开 / 关闭系统级按键过滤。
+     * Bật / tắt bộ lọc phím mức hệ thống.
      *
-     * `FLAG_REQUEST_FILTER_KEY_EVENTS` 是 Android 全局全键开关，无法排除音量键；
-     * 海信 VIDAA 上只要打开它，按键（含音量键）会改走无障碍通路，厂商音量面板失效并退回 AOSP 白卡片（#162 / #209）。
-     * 因此普通机型仅在学习页拦 Home 时开启，海信 VIDAA 全程保持关闭（靠悬浮层常驻与切窗即时拉回防绕过）。
+     * `FLAG_REQUEST_FILTER_KEY_EVENTS` là công tắc toàn cục cho mọi phím trên Android, không thể loại trừ phím âm lượng;
+     * trên Hisense VIDAA chỉ cần bật cờ này là các phím (gồm cả phím âm lượng) sẽ đi qua luồng Trợ năng, khiến thanh âm lượng của hãng mất tác dụng và lùi về thẻ trắng AOSP (#162 / #209).
+     * Vì vậy các máy thường chỉ bật khi trang học cần chặn phím Home, còn Hisense VIDAA giữ tắt hoàn toàn (chống thoát bằng lớp phủ thường trực và kéo lại ngay khi chuyển cửa sổ).
      */
     fun setKeyFilter(enabled: Boolean) {
         val effective = shouldRequestKeyFilter(enabled)
@@ -66,14 +66,14 @@ class WatchAccessibilityService : AccessibilityService() {
             }
             val rawCls = event.className?.toString()
             if (shouldIgnoreOverlayWindow(pkg, rawCls, SystemSettingsGuard.isVendorSecurityCenter(pkg))) return
-            // anchor / countdown / gate 悬浮窗不代表应用 Activity 在前台（#96）。
+            // Lớp phủ anchor / countdown / gate không đại diện cho Activity của ứng dụng đang ở tiền cảnh (#96).
             val ownOverlay = pkg == packageName && !Foreground.hasResumedActivity()
             if (!ownOverlay && (!GateService.hasGate() || pkg != packageName)) {
                 val cls = rawCls?.takeIf { it.isNotBlank() }
                 Foreground.update(pkg, cls)
                 SystemSettingsGuard.onExternalWindowChanged(this, pkg)
             }
-            // 无障碍服务由系统常驻，顺便充当看门狗：管理服务被系统清理后在下一次切换应用时拉起
+            // Dịch vụ Trợ năng được hệ thống giữ chạy thường trực nên kiêm luôn watchdog: nếu dịch vụ quản lý bị hệ thống dọn, kéo lại ngay ở lần chuyển ứng dụng tiếp theo
             if (!GateService.running) GateService.ensureRunning(this, "accessibility")
             if (!ownOverlay) GateService.onForegroundChanged(this, pkg)
         }
@@ -81,8 +81,8 @@ class WatchAccessibilityService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     /**
-     * 被解绑（用户/系统关掉无障碍、或服务自身出问题被系统摘掉）时先走这里，
-     * 留下一条记录，#120 这类「无障碍自己关闭」才能分清是解绑还是进程被杀（进程被杀不会走到任何回调）。
+     * Khi bị ngắt kết nối (người dùng/hệ thống tắt Trợ năng, hoặc dịch vụ tự lỗi bị hệ thống gỡ) sẽ đi qua đây trước,
+     * để lại một bản ghi để trường hợp #120 "Trợ năng tự tắt" phân biệt được là bị unbind hay tiến trình bị kill (tiến trình bị kill sẽ không đi qua callback nào).
      */
     override fun onUnbind(intent: android.content.Intent?): Boolean {
         navigationKeys.reset()
@@ -100,7 +100,7 @@ class WatchAccessibilityService : AccessibilityService() {
             performGlobalAction(GLOBAL_ACTION_HOME)
         }
         GateService.ensureRunning(this, "accessibility")
-        // 连接时按当前状态定一次：升级前 XML 里写死的按键过滤要在这里清掉（#162）
+        // Khi kết nối đặt lại theo trạng thái hiện tại một lần: bộ lọc phím cố định trong XML trước khi nâng cấp cần được xóa ở đây (#162)
         keyFilterApplied = false
         setKeyFilter(LearningNavigation.shouldBlockHome())
     }
@@ -140,7 +140,7 @@ class WatchAccessibilityService : AccessibilityService() {
         return isSelfUninstallPrompt(cls, merged, labels)
     }
 
-    /** 有界广度优先收集窗口节点文本与内容描述，防止深层树阻塞回调并兼容 API < 34 节点回收 */
+    /** Duyệt BFS có giới hạn để thu thập văn bản và contentDescription của node cửa sổ, tránh cây quá sâu làm nghẽn callback và tương thích việc recycle node trên API < 34 */
     @Suppress("DEPRECATION")
     private fun collectNodeTexts(
         root: android.view.accessibility.AccessibilityNodeInfo,
@@ -180,14 +180,14 @@ class WatchAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        private val DEFAULT_SELF_LABELS = setOf("Học Trước Xem Sau", "StudyOnTV", "题了个题")
+        private val DEFAULT_SELF_LABELS = setOf("Học Trước Xem Sau", "StudyOnTV")
 
         /**
-         * 过滤非前台应用的浮层/吐司窗口（ST-001 / GitHub #187）：
-         * - Toast / PopupWindow / 输入法窗口不代表前台应用切换；
-         * - 国产安全中心（如 com.miui.securitycenter）常在微信等正常应用上方弹出隐私提示条、
-         *   剪贴板横幅、游戏加速等非 Activity 浮层，若不拦截会污染前台并触发 reason=settings 循环锁屏；
-         *   真正进入安全中心/应用管理/权限设置时其 className 含 Activity 或 Dialog。
+         * Lọc cửa sổ nổi / toast không phải ứng dụng tiền cảnh (ST-001 / GitHub #187):
+         * - Cửa sổ Toast / PopupWindow / bộ gõ IME không đại diện cho chuyển đổi ứng dụng tiền cảnh;
+         * - Trung tâm bảo mật của các hãng nội địa (như com.miui.securitycenter) hay bật thanh nhắc quyền riêng tư,
+         *   banner clipboard, tăng tốc trò chơi không phải Activity phía trên ứng dụng bình thường; nếu không chặn sẽ làm bẩn tiền cảnh và kích hoạt vòng lặp khóa reason=settings;
+         *   khi thực sự vào trung tâm bảo mật / quản lý ứng dụng / cài đặt quyền thì className chứa Activity hoặc Dialog.
          */
         internal fun shouldIgnoreOverlayWindow(
             pkg: String?,
@@ -215,8 +215,8 @@ class WatchAccessibilityService : AccessibilityService() {
         }
 
         /**
-         * 判断 packageinstaller 窗口是否正在卸载本应用（ST-106）：
-         * 同时兼容中文/英文卸载提示、通用 AlertDialog 类名以及本应用本地化名称。
+         * Kiểm tra cửa sổ packageinstaller có đang gỡ cài đặt ứng dụng này hay không (ST-106):
+         * Tương thích đồng thời thông báo gỡ cài đặt tiếng Việt/Trung/Anh, tên lớp AlertDialog chung và tên ứng dụng đã bản địa hóa.
          */
         internal fun isSelfUninstallPrompt(
             className: String,
@@ -236,7 +236,7 @@ class WatchAccessibilityService : AccessibilityService() {
                 texts.any {
                     it.contains("gỡ cài đặt", ignoreCase = true) ||
                         it.contains("xóa ứng dụng", ignoreCase = true) ||
-                        it.contains("卸载") ||
+                        it.contains("\u5378\u8f7d") ||
                         it.contains("uninstall", ignoreCase = true)
                 }
         }
@@ -258,7 +258,7 @@ class WatchAccessibilityService : AccessibilityService() {
             g.lastError.ifEmpty { "accessibility gate attached but not visible kind=${g.lastErrorKind}" }
         } ?: ""
         fun showNavigationBlocked(): Boolean = instance?.gate?.showNavigationBlocked() == true
-        /** 只在需要拦 Home / 任务键且非海信 VIDAA 时申请按键过滤（#162 / #209），由 GateService 每个 tick 同步 */
+        /** Chỉ yêu cầu lọc phím khi cần chặn Home / Đa nhiệm và không phải Hisense VIDAA (#162 / #209), được GateService đồng bộ mỗi tick */
         fun setHomeFilter(enabled: Boolean) { instance?.setKeyFilter(enabled) }
         internal fun isHisenseVendor(
             manufacturer: String = android.os.Build.MANUFACTURER.orEmpty(),
@@ -282,9 +282,9 @@ class WatchAccessibilityService : AccessibilityService() {
         internal const val WINDOW_TYPE_APPLICATION = 1
 
         /**
-         * 校验 rootInActiveWindow 读到的窗口是否可作为前台应用（ST-109）：
-         * - 排除自身、临时窗口、输入法及非 TYPE_APPLICATION 的系统浮层窗口；
-         * - 国产安全中心必须明确为 TYPE_APPLICATION，防止隐私横幅/安全浮层穿透污染前台。
+         * Kiểm tra cửa sổ đọc được từ rootInActiveWindow có thể dùng làm ứng dụng tiền cảnh không (ST-109):
+         * - Loại trừ chính ứng dụng này, cửa sổ tạm thời, bộ gõ IME và cửa sổ nổi hệ thống không phải TYPE_APPLICATION;
+         * - Trung tâm bảo mật của các hãng nội địa bắt buộc phải là TYPE_APPLICATION rõ ràng, tránh banner riêng tư / lớp nổi bảo mật lọt qua làm sai lệch tiền cảnh.
          */
         internal fun isAcceptableActiveWindow(
             pkg: String?,
@@ -300,7 +300,7 @@ class WatchAccessibilityService : AccessibilityService() {
             return true
         }
 
-        /** 实时读取当前活动窗口包名：同一应用停留超过 30 分钟无切窗事件时用于续命，避免白名单应用误掉回 pkg=null */
+        /** Đọc trực tiếp tên gói của cửa sổ đang hoạt động hiện tại: dùng để gia hạn khi ở một ứng dụng quá 30 phút không có sự kiện chuyển cửa sổ, tránh ứng dụng trong whitelist bị rơi về pkg=null */
         @Suppress("DEPRECATION")
         fun activeWindowPackage(context: Context): String? {
             val svc = instance ?: return null

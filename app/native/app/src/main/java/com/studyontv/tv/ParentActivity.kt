@@ -69,8 +69,8 @@ class ParentActivity : Activity() {
         column.addView(text(if (setup) "Vui lòng đặt mật khẩu từ 6–64 ký tự. Khi kết nối lại, mở bảng quản trị và API đều cần xác minh." else "Vui lòng nhập mật khẩu quản lý", 15f, TvUi.muted(this)))
         val secret = EditText(this).apply {
             hint = if (changing) "Mật khẩu mới" else "Mật khẩu quản lý"
-            // 注意顺序：isSingleLine 内部会重设 inputType，必须放在最前面，
-            // 否则密码类型和遮罩都会被清掉，密码就明文显示了（issue #65）
+            // Chú ý thứ tự: bên trong isSingleLine sẽ đặt lại inputType, bắt buộc phải đặt lên trước cùng,
+            // nếu không kiểu mật khẩu và mặt nạ che sẽ bị xóa sạch, mật khẩu sẽ hiện dạng văn bản thuần (issue #65)
             isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
@@ -141,7 +141,7 @@ class ParentActivity : Activity() {
     }
 
     private fun connection() {
-        // 权限设置 / 修改密码 / 返回答题都放在网页里，方便遥控器在同一个页面里移动焦点
+        // Cài đặt quyền / đổi mật khẩu / quay lại làm bài đều đặt trong trang web để điều khiển từ xa dễ di chuyển tiêu điểm trên cùng một trang
         currentFocus?.let { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(it.windowToken, 0) }
         releaseWeb()
         val shell = WebShell(this).apply {
@@ -257,7 +257,7 @@ class ParentActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        // 去系统权限页转一圈回来不用重新输密码；选文件期间不超时重建，避免丢失已选文件回调
+        // Sang trang quyền hệ thống rồi quay lại không cần nhập lại mật khẩu; trong lúc chọn tệp không quá hạn dựng lại để tránh mất callback tệp đã chọn
         if (!awaitingFileChooser && verified && stoppedAt > 0 && android.os.SystemClock.elapsedRealtime() - stoppedAt > 60000) {
             verified = false
             releaseWeb()

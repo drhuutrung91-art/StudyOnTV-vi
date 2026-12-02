@@ -2,9 +2,9 @@ package com.studyontv.tv
 
 import org.json.JSONObject
 
-/** 学习状态、答题流程、统计分析、历史记录与多孩子管理路由。 */
+/** Route trạng thái học tập, quy trình trả lời câu hỏi, thống kê phân tích, lịch sử và quản lý nhiều bé. */
 internal fun LanServer.registerQuizRoutes() {
-    // 学习页轮询只取页面需要的数据，保留家长面板完整的 /api/state。
+    // Polling ở trang học tập chỉ lấy dữ liệu trang cần, giữ nguyên /api/state đầy đủ cho trang phụ huynh.
     router.get("/api/learning/state") { ctx ->
         if (!ctx.deviceAccess) return@get json(ctx, 403, err("forbidden"))
         val config = store.config()

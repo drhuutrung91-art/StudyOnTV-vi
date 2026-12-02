@@ -14,8 +14,7 @@ body {
   min-height: 100vh;
   background: #08080A;
   color: #F2F2F4;
-  font-family: "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC",
-               "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: rgba(0,0,0,0);
@@ -449,16 +448,16 @@ html:not(.tv-device) .qr-box { box-shadow:none;border:1px solid #edece6; }
 
 #lockDesc{white-space:pre-line;max-height:32vh;overflow-y:auto}
 
-/* ---- 遥控器体验补充 ---- */
-/* 电视 GPU 较弱：关闭背景光晕的循环动画 */
+/* ---- Bổ sung trải nghiệm điều khiển từ xa ---- */
+/* GPU trên TV yếu: tắt hoạt ảnh lặp của quầng sáng nền */
 html.tv-device .glow { -webkit-animation: none; animation: none; }
-/* 长题干 / 长选项自动缩小，避免在固定高度的电视画面里被裁掉 */
+/* Tự động thu nhỏ đề bài / lựa chọn dài để không bị cắt trên màn hình TV có chiều cao cố định */
 .question.long { font-size: 4.4rem; line-height: 1.35; margin-bottom: 3.6rem; }
 .question.longer { font-size: 3.4rem; line-height: 1.45; margin-bottom: 3rem; }
 .options.wordy .option { font-size: 2.5rem; padding: 2.2rem 2.8rem; }
 .options.many .option { padding: 1.8rem 2.6rem; margin-bottom: 1.6rem; }
 .options.many .option .letter { width: 4.2rem; height: 4.2rem; line-height: 4.2rem; }
-/* 遥控器选中输入框 / 更新提示时要有明显焦点 */
+/* Ô nhập liệu / thông báo cập nhật cần hiển thị tiêu điểm rõ ràng khi điều khiển từ xa chọn */
 .written-answer.focusable { cursor: default; border-color: #3A3A42; }
 .written-answer.focused { border-color: #FFB020; -webkit-box-shadow: 0 0 0 .45rem rgba(255,176,32,.32); box-shadow: 0 0 0 .45rem rgba(255,176,32,.32); }
 .update-btn.focused, .update-close.focused { -webkit-box-shadow: 0 0 0 .35rem rgba(255,176,32,.55); box-shadow: 0 0 0 .35rem rgba(255,176,32,.55); outline: none; }
@@ -467,7 +466,7 @@ html.tv-device .glow { -webkit-animation: none; animation: none; }
 #screen-pair .lock-actions .btn { padding: 1.8rem 3.6rem; }
 html.tv-device .hint { display: -webkit-flex; display: flex; }
 
-/* ---- 答题反馈条（参考多邻国：答完在底部给出结果，孩子按“继续”进入下一题） ---- */
+/* ---- Thanh phản hồi sau khi trả lời (hiện kết quả ở đáy màn hình, bé nhấn "Tiếp tục" để sang câu kế tiếp) ---- */
 .feedback {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
   display: none; -webkit-align-items: center; align-items: center;
@@ -511,17 +510,17 @@ html:not(.tv-device) .feedback .fb-read-btn { min-width: auto; padding: 14px 16p
 
 
 /* =====================================================================
- * 电视界面（参考 Apple TV / Netflix 的遥控器交互）
- * - 未选中：低调的半透明灰；选中：白色卡片“浮起”+ 放大 + 阴影（深色）/ 深色反白（浅色）
- * - 大字号、宽安全边距、只用系统语义色（绿 = 对，红 = 错，蓝 = 已选）
- * - 不使用 CSS 变量，旧电视 WebView 也能得到同样的效果
- * 深色为默认；html[data-mode=light] 为浅色
+ * Giao diện TV (tham khảo tương tác điều khiển từ xa kiểu Apple TV / Netflix)
+ * - Chưa chọn: xám bán trong suốt dịu mắt; Đang chọn: thẻ nổi + phóng to + đổ bóng
+ * - Cỡ chữ lớn, lề an toàn rộng, dùng màu ngữ nghĩa rõ ràng (xanh = đúng, đỏ = sai, xám/xanh = đã chọn)
+ * - Không dùng biến CSS để WebView TV cũ vẫn hiển thị đồng nhất
+ * Mặc định là chế độ tối; html[data-mode=light] là chế độ sáng
  * ===================================================================== */
-html.tv-device body { background: #141414; color: #E8E8E8; font-family: "SF Pro Display", "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif; }
+html.tv-device body { background: #141414; color: #E8E8E8; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 html.tv-device .bg { background: #141414; background: -webkit-radial-gradient(50% -20%, ellipse, #242424 0%, #141414 60%); background: radial-gradient(ellipse at 50% -20%, #242424 0%, #141414 60%); }
 html.tv-device .glow, html.tv-device .grain { display: none; }
 
-/* 顶栏 */
+/* Thanh tiêu đề trên */
 html.tv-device .topbar { height: 10rem; padding: 0 9rem; }
 html.tv-device .logo { width: 3.6rem; height: 3.6rem; border-radius: 1rem; background: #E8E8E8; }
 html.tv-device .logo i { border-left-color: #141414; }
@@ -530,7 +529,7 @@ html.tv-device .pill { font-size: 1.8rem; color: #A3A3A3; background: rgba(255,2
 html.tv-device .clock { font-size: 2.2rem; font-weight: 500; color: #A3A3A3; }
 html.tv-device #stage { height: calc(100vh - 10rem); padding: 1rem 9rem 7rem; }
 
-/* 题目 */
+/* Câu hỏi */
 html.tv-device .crumb-main { font-size: 1.9rem; font-weight: 500; color: #A3A3A3; letter-spacing: .02em; }
 html.tv-device .counter { font-size: 1.9rem; color: #6E6E6E; }
 html.tv-device .counter b { font-size: 2.8rem; font-weight: 700; color: #E8E8E8; }
@@ -558,7 +557,7 @@ html.tv-device .option.answered { opacity: .4; }
 html.tv-device .option.answered.right, html.tv-device .option.answered.wrong { opacity: 1; }
 html.tv-device .pool-status { color: #A3A3A3; font-size: 2rem; margin-top: 1.4rem; }
 
-/* 按钮：未选中是灰色胶囊，选中变白并放大 */
+/* Nút bấm: chưa chọn nền xám, khi có tiêu điểm chuyển sáng và phóng to */
 html.tv-device .btn { padding: 2rem 4.4rem; margin-right: 2.4rem; border: 0; border-radius: 1.6rem; font-size: 2.4rem; font-weight: 600; color: #E8E8E8; background: #2E2E2E;
   -webkit-box-shadow: none; box-shadow: none;
   -webkit-transition: -webkit-transform .2s cubic-bezier(.2,.8,.2,1), background .18s ease, color .18s ease; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .18s ease, color .18s ease; }
@@ -566,13 +565,13 @@ html.tv-device .btn-primary { background: #333333; }
 html.tv-device .btn.focused, html.tv-device .btn-ghost.focused { background: #E8E8E8; color: #141414; -webkit-transform: scale(1.06); transform: scale(1.06);
   -webkit-box-shadow: 0 1.8rem 4.4rem rgba(0,0,0,.55); box-shadow: 0 1.8rem 4.4rem rgba(0,0,0,.55); }
 
-/* 底部按键提示 */
+/* Gợi ý phím bấm ở chân trang */
 html.tv-device .quiz-foot { bottom: -2rem; }
 html.tv-device .hint { font-size: 1.7rem; color: #6E6E6E; }
 html.tv-device .kbd { min-width: 0; padding: .5rem 1.1rem; margin-right: .8rem; font-size: 1.5rem; color: #A3A3A3; background: rgba(255,255,255,.08); border: 0; border-radius: .8rem; }
 html.tv-device .hint .hint-text { margin-right: 2.8rem; }
 
-/* 锁定 / 完成 / 等待批改 */
+/* Khóa / Hoàn thành / Chờ chấm bài */
 html.tv-device .lock-wrap { max-width: 120rem; }
 html.tv-device .lock-badge { width: 12.5rem; height: 12.5rem; line-height: 12.5rem; margin-bottom: 3rem; color: #E8E8E8; border-radius: 50%; background: rgba(255,255,255,.08); background: #222222; -webkit-flex-shrink: 0; flex-shrink: 0; }
 html.tv-device .lock-badge:before { display: none; }
@@ -583,7 +582,7 @@ html.tv-device .lock-desc { font-size: 2.6rem; color: #A3A3A3; margin-bottom: 3.
 html.tv-device .lock-desc b { color: #E8E8E8; font-weight: 600; }
 html.tv-device .lock-note { font-size: 1.9rem; color: #6E6E6E; margin-top: 3.4rem; -webkit-flex-shrink: 0; flex-shrink: 0; }
 
-/* 连接家长手机（参考 Netflix“用手机登录”页：左边步骤，右边二维码） */
+/* Kết nối điện thoại phụ huynh (bên trái các bước, bên phải mã QR) */
 .pair-wrap { width: 100%; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; }
 .pair-copy { -webkit-flex: 1; flex: 1; min-width: 0; padding-right: 8rem; }
 .pair-eyebrow { font-size: 2rem; font-weight: 600; color: #A3A3A3; letter-spacing: .04em; margin: 0 0 1.6rem; }
@@ -607,7 +606,7 @@ html:not(.tv-device) .pair-wrap .qr-box { margin: 0 auto 24px; }
 html:not(.tv-device) .pair-wrap .lock-actions { -webkit-justify-content: center; justify-content: center; }
 body.on-pair .pill { display: none; }
 
-/* 答题反馈：底部半透明面板 */
+/* Phản hồi trả lời: bảng bán trong suốt ở đáy màn hình */
 html.tv-device .feedback { padding: 3.4rem 9rem 4rem; border-top: 0; background: #1C1C1C; -webkit-box-shadow: 0 -2rem 6rem rgba(0,0,0,.5); box-shadow: 0 -2rem 6rem rgba(0,0,0,.5); }
 html.tv-device .feedback.is-wrong { background: #1C1C1C; }
 html.tv-device .fb-icon { width: 7.6rem; height: 7.6rem; line-height: 7.6rem; background: #86B98C; color: #16251A; }
@@ -619,7 +618,7 @@ html.tv-device .fb-tip { font-size: 2.1rem; color: #A3A3A3; }
 html.tv-device .feedback .btn, html.tv-device .feedback.is-right .btn-primary, html.tv-device .btn-danger { background: #333333; color: #E8E8E8; min-width: 24rem; }
 html.tv-device .feedback .btn.focused { background: #E8E8E8; color: #141414; }
 
-/* 输入框、提示、更新卡片 */
+/* Ô nhập liệu, gợi ý, thẻ cập nhật */
 html.tv-device .written-answer { background: #222222; color: #E8E8E8; border: 0; border-radius: 2rem; padding: 3rem; font-size: 3rem; -webkit-box-shadow: none; box-shadow: none; }
 html.tv-device .written-answer.focused { background: #E8E8E8; color: #141414; -webkit-box-shadow: 0 2.4rem 5rem rgba(0,0,0,.5); box-shadow: 0 2.4rem 5rem rgba(0,0,0,.5); }
 html.tv-device .written-answer::-webkit-input-placeholder { color: #8E8E93; }
@@ -630,7 +629,7 @@ html.tv-device .update-btn { background: #333333; color: #E8E8E8; padding: 1.1re
 html.tv-device .update-close { background: #2E2E2E; color: #A3A3A3; }
 html.tv-device .update-btn.focused, html.tv-device .update-close.focused { background: #E8E8E8; color: #141414; -webkit-box-shadow: none; box-shadow: none; -webkit-transform: scale(1.08); transform: scale(1.08); }
 
-/* ---------- 浅色模式 ---------- */
+/* ---------- Chế độ sáng ---------- */
 html.tv-device[data-mode="light"] body, html.tv-device[data-mode="light"] .bg { background: #F4F4F4; color: #1E1E1E; }
 html.tv-device[data-mode="light"] .bg { background: -webkit-radial-gradient(50% -20%, ellipse, #FFFFFF 0%, #F4F4F4 60%); background: radial-gradient(ellipse at 50% -20%, #FFFFFF 0%, #F4F4F4 60%); }
 html.tv-device[data-mode="light"] .logo { background: #1E1E1E; }
@@ -663,7 +662,7 @@ html.tv-device[data-mode="light"] .qr-box { -webkit-box-shadow: 0 2rem 6rem rgba
 html:not(.tv-device) .lock-badge svg { width: 56px; height: 56px; margin-top: 0; }
 
 
-/* ---------- 焦点（方案 B，参考 Netflix）：底色几乎不变，选中项加一圈柔和的浅灰描边并放大 5%，文字颜色不变 ---------- */
+/* ---------- Tiêu điểm (Phương án B): giữ nền gần như không đổi, thêm viền sáng dịu và phóng to 5% ---------- */
 html.tv-device .logo { background: #B3B3B3; }
 html.tv-device .logo i { border-left-color: #141414; }
 html.tv-device .lock-badge, html.tv-device .pair-steps li b { color: #CFCFCF; }
@@ -698,8 +697,8 @@ html.tv-device[data-mode="light"] .option.selected .letter { background: #666666
 html.tv-device[data-mode="light"] .toast { background: #333333; color: #F4F4F4; }
 
 /* =====================================================================
- * 手机 / 平板学习页（与电视方案 B 同一套中性灰配色），支持深色 / 浅色
- * 手机 WebView 都较新，这里使用 CSS 变量
+ * Trang học tập trên điện thoại / máy tính bảng (cùng bảng màu xám trung tính), hỗ trợ chế độ tối / sáng
+ * WebView trên điện thoại đều khá mới nên dùng biến CSS
  * ===================================================================== */
 html:not(.tv-device) {
   --m-bg: #F4F4F4; --m-surface: #FFFFFF; --m-surface-2: #E9E9E9; --m-line: rgba(0,0,0,.08);
@@ -714,7 +713,7 @@ html:not(.tv-device)[data-mode="dark"] {
   --m-primary: #E8E8E8; --m-primary-ink: #141414; --m-ring: rgba(229,229,229,.72);
   color-scheme: dark;
 }
-html:not(.tv-device) body, html:not(.tv-device) .bg { background: var(--m-bg); color: var(--m-text); font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+html:not(.tv-device) body, html:not(.tv-device) .bg { background: var(--m-bg); color: var(--m-text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 html:not(.tv-device) .topbar { padding: 18px 20px 8px; min-height: 0; }
 html:not(.tv-device) .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--m-primary); }
 html:not(.tv-device) .logo i { border-left-color: var(--m-primary-ink); }
@@ -771,7 +770,7 @@ html:not(.tv-device) .pair-steps li { color: var(--m-text-2); }
 html:not(.tv-device) .pair-steps li b, html:not(.tv-device) .pair-url { background: var(--m-surface); color: var(--m-text); }
 
 /* =====================================================================
- * 对错配色（设计稿方案 2「淡雅色调」）：面板是接近白色的淡绿 / 淡红，标题和按钮用中等饱和度的绿 / 红
+ * Bảng màu đúng/sai dịu mắt: nền xanh nhạt / đỏ nhạt, tiêu đề và nút bấm dùng xanh / đỏ độ bão hòa vừa
  * ===================================================================== */
 html.tv-device .option.right { background: #1E2A23; color: #E8E8E8; -webkit-box-shadow: inset 0 0 0 .3rem #5DB07A; box-shadow: inset 0 0 0 .3rem #5DB07A; }
 html.tv-device .option.right .letter { background: #5DB07A; color: #FFFFFF; }
@@ -805,7 +804,7 @@ html.tv-device[data-mode="light"] .feedback.is-wrong .btn, html.tv-device[data-m
 html.tv-device[data-mode="light"] .feedback .btn.focused { -webkit-box-shadow: 0 0 0 .3rem #EEF6F0, 0 0 0 .55rem rgba(30,30,30,.5); box-shadow: 0 0 0 .3rem #EEF6F0, 0 0 0 .55rem rgba(30,30,30,.5); }
 html.tv-device[data-mode="light"] .feedback.is-wrong .btn.focused { -webkit-box-shadow: 0 0 0 .3rem #FBEEEE, 0 0 0 .55rem rgba(30,30,30,.5); box-shadow: 0 0 0 .3rem #FBEEEE, 0 0 0 .55rem rgba(30,30,30,.5); }
 
-/* 手机 / 平板 */
+/* Điện thoại / Máy tính bảng */
 html:not(.tv-device) { --m-ok: #3B9A5A; --m-ok-strong: #2F8A4E; --m-ok-bg: #EEF6F0; --m-ok-opt: #F3F9F4; --m-ok-ink: #FFFFFF; --m-bad: #D2544C; --m-bad-strong: #C04840; --m-bad-bg: #FBEEEE; --m-bad-opt: #FDF3F2; --m-bad-ink: #FFFFFF; }
 html:not(.tv-device)[data-mode="dark"] { --m-ok: #5DB07A; --m-ok-strong: #7BC294; --m-ok-bg: #1B2620; --m-ok-opt: #1E2A23; --m-ok-ink: #FFFFFF; --m-bad: #E07870; --m-bad-strong: #EB8E87; --m-bad-bg: #2C1D1C; --m-bad-opt: #2F2120; --m-bad-ink: #FFFFFF; }
 html:not(.tv-device) .option.right { background: var(--m-ok-opt); box-shadow: inset 0 0 0 2px var(--m-ok); border-color: transparent; }
@@ -821,7 +820,7 @@ html:not(.tv-device) .is-wrong .fb-title { color: var(--m-bad-strong); }
 html:not(.tv-device) .feedback .btn, html:not(.tv-device) .feedback.is-right .btn-primary { background: var(--m-ok); color: var(--m-ok-ink); font-weight: 700; }
 html:not(.tv-device) .feedback.is-wrong .btn, html:not(.tv-device) .btn-danger { background: var(--m-bad); color: var(--m-bad-ink); font-weight: 700; }
 
-/* 平板（宽度 ≥ 900px）：放大字号和点按区域，内容整体下移，不再缩在左上角 */
+/* Máy tính bảng (rộng >= 900px): tăng cỡ chữ và vùng chạm, đẩy nội dung xuống giữa, không dồn góc trên trái */
 @media (min-width: 900px) {
   html:not(.tv-device) .topbar { max-width: 1180px; padding: 28px 40px 8px; }
   html:not(.tv-device) #stage { max-width: 1180px; padding: 4vh 40px 180px; }
@@ -845,9 +844,9 @@ html:not(.tv-device) .feedback.is-wrong .btn, html:not(.tv-device) .btn-danger {
   html:not(.tv-device) .feedback .btn { min-width: 200px; }
 }
 
-/* #141：系统字体被调大（WebView 已经用 textZoom=100 挡住一遍）或家长把「学习页字号」调到 150–200% 时，
-   题干会被顶到页头后面、选项超出屏幕。fitQuiz() 量过之后按需要加这两档更紧凑的排版，
-   仍然放不下就整页滚动——所以 #stage 在电视上要允许竖向滚动。 */
+/* #141: Khi cỡ chữ hệ thống tăng lớn hoặc phụ huynh đặt cỡ chữ trang học 150–200%,
+   đề bài có thể bị đẩy lên sau thanh tiêu đề hoặc lựa chọn tràn màn hình. fitQuiz() sẽ đo và gắn 2 mức bố cục gọn hơn,
+   nếu vẫn không vừa thì cuộn cả trang qua #stage. */
 html.tv-device #stage { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
 html.tv-device .quiz-wrap.compact .question { font-size: 4.4rem; margin-bottom: 3rem; }
@@ -860,7 +859,7 @@ html.tv-device .quiz-wrap.compact-2 .option { padding: 1.5rem 2.2rem; font-size:
 html.tv-device .quiz-wrap.compact-2 .option .letter { width: 3.6rem; height: 3.6rem; line-height: 3.6rem; margin-right: 1.6rem; font-size: 1.6rem; }
 html.tv-device .quiz-wrap.compact-2 .btn { padding: 1.3rem 2.8rem; font-size: 1.9rem; }
 
-/* 不再垂直居中 / 拉伸：内容从页头下面开始排，超出的部分交给 #stage 滚 */
+/* Không căn giữa dọc nữa: sắp xếp từ dưới thanh tiêu đề, phần tràn giao cho #stage cuộn */
 html.tv-device .quiz-wrap.scroll { height: auto; min-height: 100%; padding-top: 1rem; padding-bottom: 6rem;
   -webkit-align-self: flex-start; align-self: flex-start;
   -webkit-justify-content: flex-start; justify-content: flex-start; }
@@ -868,35 +867,35 @@ html.tv-device .quiz-wrap.scroll .quiz-head { position: static; margin-bottom: 2
 html.tv-device .quiz-wrap.scroll .quiz-foot { position: static; margin-top: 2rem; }
 
 /* =====================================================================
- * 电视端学习页交互补充
+ * Bổ sung tương tác trang học tập trên TV
  * ===================================================================== */
 
-/* 选项卡片：Grid 两列，彻底解决 5 个以上选项换行后右边距错位。
-   极老 WebView 不支持 Grid 时 JS 会给 .options 加 .no-grid，退回原来的两列 flex */
+/* Thẻ lựa chọn: Grid 2 cột, khắc phục lệch lề phải khi có từ 5 lựa chọn trở lên.
+   Khi WebView quá cũ không hỗ trợ Grid, JS sẽ thêm .no-grid vào .options để lùi về flex 2 cột */
 html.tv-device .options:not(.no-grid) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
 }
 html.tv-device .options:not(.no-grid) .option { width: 100%; margin: 0; }
-/* 只有 1 个选项时铺满一行 */
+/* Khi chỉ có 1 lựa chọn thì trải rộng cả hàng */
 html.tv-device .options.solo:not(.no-grid) { grid-template-columns: 1fr; }
-/* 输入框 / 工具条 / 操作提示 / 配图 / 按钮永远占满整行 */
+/* Ô nhập liệu / thanh công cụ / gợi ý / hình minh họa / nút bấm luôn chiếm trọn hàng */
 html.tv-device .options:not(.no-grid) > .written-answer,
 html.tv-device .options:not(.no-grid) > .input-tools,
 html.tv-device .options:not(.no-grid) > .tv-input-hint,
 html.tv-device .options:not(.no-grid) > .drawing-preview,
 html.tv-device .options:not(.no-grid) > .btn { grid-column: 1 / -1; margin-left: 0; margin-right: 0; }
 
-/* Grid 降级：保留原来的两列 flex 与右边距 */
+/* Dự phòng khi không có Grid: giữ nguyên flex 2 cột và lề phải */
 html.tv-device .options.no-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
 html.tv-device .options.no-grid .option { width: 47.5%; margin: 0 5% 2.2rem 0; }
 html.tv-device .options.no-grid .option:nth-child(2n) { margin-right: 0; }
 
-/* 电视端语音按钮加麦克风提示；极老 WebView 不显示 emoji 时只剩文字，不影响使用 */
+/* Nút giọng nói trên TV thêm biểu tượng mic; WebView cũ không hiện emoji vẫn còn chữ bình thường */
 html.tv-device .input-tools .btn[data-action="voice"]::before { content: "🎤 "; }
 
-/* 填空题输入框下方的常驻操作提示（有草稿时 placeholder 不显示，所以需要这条） */
+/* Gợi ý thao tác cố định dưới ô nhập điền khuyết (khi đã có nháp thì placeholder ẩn nên cần dòng này) */
 .tv-input-hint { display: none; }
 html.tv-device .tv-input-hint {
   display: block;
@@ -907,13 +906,13 @@ html.tv-device .tv-input-hint {
 html.tv-device .written-answer.focused + .tv-input-hint { color: #A3A3A3; }
 html.tv-device[data-mode="light"] .tv-input-hint { color: #8A8A8A; background: rgba(0,0,0,.04); }
 
-/* 「朗读」按钮固定在页脚，不占用选项区，避免遥控器在选项之间误选 */
+/* Nút "Đọc to" cố định ở chân trang, không chiếm khu vực lựa chọn để tránh bấm nhầm bằng điều khiển */
 .quiz-foot-right { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
 html.tv-device .read-aloud-btn { font-size: 1.8rem; padding: 1rem 2rem; margin-right: 2.4rem; opacity: .6; }
 html.tv-device .read-aloud-btn.focused { opacity: 1; }
-/* 手机 / 平板也保留「朗读」按钮：家长常用于让孩子重听题干（以前这里把整个页脚右侧连同按钮一起隐藏了） */
+/* Điện thoại / máy tính bảng cũng giữ nút "Đọc to" để phụ huynh cho bé nghe lại đề bài */
 html:not(.tv-device) .read-aloud-btn { font-size: 1.5rem; padding: .8rem 1.8rem; margin-left: 1.2rem; }
-/* 反馈条内的「朗读」保持次按钮样式，不与主操作「继续」抢视觉焦点 */
+/* Nút "Đọc to" trong thanh phản hồi giữ kiểu nút phụ, không tranh tiêu điểm với nút chính "Tiếp tục" */
 html.tv-device .feedback .fb-read-btn, html.tv-device .feedback.is-wrong .fb-read-btn { min-width: auto; background: #2E2E2E; color: #E8E8E8; }
 html.tv-device .feedback .fb-read-btn.focused, html.tv-device .feedback.is-wrong .fb-read-btn.focused { background: #3A3A3A; color: #FFFFFF; }
 html.tv-device[data-mode="light"] .feedback .fb-read-btn, html.tv-device[data-mode="light"] .feedback.is-wrong .fb-read-btn { background: #E4E4E4; color: #1E1E1E; }

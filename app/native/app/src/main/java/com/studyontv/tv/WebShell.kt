@@ -46,9 +46,9 @@ class WebShell(private val context: Context) {
         s.setSupportZoom(false)
         s.builtInZoomControls = false
         s.displayZoomControls = false
-        // #141：电视把系统字体调大后，WebView 会把学习页的字再放大一遍，题干被顶出屏幕；
-        // 同时解除 WebView 默认 8px 最小字号下限，由页面按统一逻辑画布（128rem × 72rem）
-        // 与家长设置的「学习页字号」精确等比缩放，消除不同 DPI 电视间 8px 地板导致的比例不一致。
+        // #141: Sau khi TV tăng cỡ chữ hệ thống, WebView lại phóng to chữ trang học thêm một lần nữa khiến đề bài bị đẩy tràn khỏi màn hình;
+        // đồng thời gỡ bỏ giới hạn cỡ chữ tối thiểu mặc định 8px của WebView để trang tự co giãn theo đúng tỷ lệ trên khung vẽ logic thống nhất (128rem × 72rem)
+        // cùng thiết lập "Cỡ chữ trang học" của phụ huynh, loại bỏ sự lệch tỷ lệ do sàn 8px gây ra giữa các TV có DPI khác nhau.
         s.textZoom = 100
         s.minimumFontSize = 1
         s.minimumLogicalFontSize = 1
@@ -95,8 +95,8 @@ class WebShell(private val context: Context) {
     }
 
     /**
-     * 安全创建 WebView：部分精简 ROM 电视盒子（如 Android 6.0.1 运营商盒子）缺失系统 WebView 包，
-     * 捕获 MissingWebViewPackageException / UnsatisfiedLinkError，避免 Activity/Service 无限闪退。
+     * Tạo WebView an toàn: một số TV Box ROM rút gọn (như box nhà mạng Android 6.0.1) bị thiếu gói WebView hệ thống,
+     * bắt MissingWebViewPackageException / UnsatisfiedLinkError để tránh Activity/Service văng lặp vô hạn.
      */
     fun createOrNull(url: String): WebView? = try {
         create(url)
@@ -150,8 +150,8 @@ class WebShell(private val context: Context) {
             raw.replace(Regex("[^a-zA-Z0-9._-]"), "_").take(64).ifEmpty { "sub" }
 
         /**
-         * ST-613：Android 9+（API 28+）下，在任何 WebView 初始化之前隔离非主进程数据目录，
-         * 避免多进程或旧僵尸进程占锁导致 Using WebView from more than one process 崩溃。
+         * ST-613: Trên Android 9+ (API 28+), cô lập thư mục dữ liệu của các tiến trình không phải tiến trình chính trước mọi lần khởi tạo WebView,
+         * tránh đa tiến trình hoặc tiến trình zombie cũ giữ khóa gây sập Using WebView from more than one process.
          */
         private fun ensureDataDirectory(context: Context) {
             if (dataDirChecked || Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
@@ -189,15 +189,15 @@ class WebShell(private val context: Context) {
             }
         }
 
-        /** 识别「系统缺少/损坏/正在更新 WebView」异常链，用于降级纯原生提示页而不是闪退循环。 */
+        /** Nhận diện chuỗi ngoại lệ "hệ thống thiếu / hỏng / đang cập nhật WebView", dùng để hạ cấp sang trang thông báo thuần native thay vì vòng lặp văng ứng dụng. */
         internal fun isWebViewUnavailable(t: Throwable): Boolean {
             var cur: Throwable? = t
             var depth = 0
             while (cur != null && depth++ < 8) {
                 val name = cur.javaClass.name
                 val msg = cur.message.orEmpty()
-                // 部分精简 ROM（实测 HarmonyOS SDK 28）缺少 WebView Provider 时不会抛 MissingWebViewPackageException，
-                // 而是直接在 WebView.ensureProviderCreated 读取空的 PackageInfo.packageName 抛 NPE
+                // Một số ROM rút gọn (đo thực tế trên HarmonyOS SDK 28) khi thiếu WebView Provider sẽ không ném MissingWebViewPackageException,
+                // mà đọc thẳng PackageInfo.packageName rỗng trong WebView.ensureProviderCreated rồi ném NPE
                 val providerNpe = cur is NullPointerException && (
                     msg.contains("PackageInfo.packageName", ignoreCase = true) ||
                         cur.stackTrace.any {
@@ -223,7 +223,7 @@ class WebShell(private val context: Context) {
             return false
         }
 
-        /** 缺少系统 WebView 时的纯原生降级页：不依赖 WebView，告知原因、局域网管理地址并提供重试/退出入口。 */
+        /** Trang hạ cấp thuần native khi thiếu WebView hệ thống: không phụ thuộc WebView, thông báo nguyên nhân, địa chỉ quản trị LAN và cung cấp nút thử lại/thoát. */
         fun buildUnavailableView(
             context: Context,
             title: String,
@@ -280,10 +280,10 @@ class WebShell(private val context: Context) {
         }
 
         /**
-         * 解析 WebView 文件选择器的 Intent MIME 类型：
-         * 仅当全部 accept 条目均属于同一媒体大类（image/audio/video）时才收窄类型；
-         * 文档与 JSON（.json/.docx/.pdf/.txt/application/json）在国产 ROM 上常被标成
-         * application/octet-stream 或 text/plain，一律使用通配类型避免文件变灰无法选中。
+         * Phân tích kiểu Intent MIME của bộ chọn tệp WebView:
+         * Chỉ thu hẹp kiểu khi toàn bộ mục accept cùng thuộc một nhóm media lớn (image/audio/video);
+         * tài liệu và JSON (.json/.docx/.pdf/.txt/application/json) trên các ROM nội địa thường bị gắn nhãn
+         * application/octet-stream hoặc text/plain, thống nhất dùng kiểu đại diện để tránh tệp bị xám không chọn được.
          */
         internal fun resolveFileChooserMimeType(acceptTypes: Array<String>?): String {
             val tokens = acceptTypes.orEmpty()

@@ -6,10 +6,10 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * 家庭自动化（Home Assistant 等）用的独立令牌。
- * - 默认关闭，只能由家长面板生成、修改权限或吊销；
- * - 只保存令牌的 SHA-256，明文只在生成时返回一次；
- * - 权限分「只读」和「控制」：只读可看学习状态，控制可远程解锁 / 暂停。
+ * Token độc lập dùng cho tự động hóa nhà thông minh (Home Assistant, v.v.).
+ * - Mặc định tắt, chỉ có thể tạo, sửa quyền hoặc thu hồi từ trang phụ huynh;
+ * - Chỉ lưu mã băm SHA-256 của token, bản rõ chỉ trả về một lần khi tạo;
+ * - Phân quyền gồm "chỉ đọc" và "điều khiển": chỉ đọc xem được trạng thái học tập, điều khiển có thể mở khóa / tạm dừng từ xa.
  */
 object IntegrationAuth {
     private val random = SecureRandom()
@@ -46,7 +46,7 @@ object IntegrationAuth {
         edit.commit()
     }
 
-    /** 生成新令牌，旧令牌立即失效。明文只在这里返回一次。 */
+    /** Tạo token mới, token cũ mất hiệu lực ngay lập tức. Bản rõ chỉ trả về một lần tại đây. */
     @Synchronized
     fun issue(context: Context, read: Boolean, control: Boolean): String {
         val token = PREFIX + hex(ByteArray(32).also { random.nextBytes(it) })
@@ -64,7 +64,7 @@ object IntegrationAuth {
         prefs(context).edit().remove("hash").remove("hint").remove("created_at").putBoolean("enabled", false).commit()
     }
 
-    /** 校验令牌并返回权限；未启用、没有令牌或不匹配都返回 null。 */
+    /** Xác thực token và trả về quyền hạn; nếu chưa bật, không có token hoặc không khớp đều trả về null. */
     @Synchronized
     fun verify(context: Context, token: String?): Scope? {
         if (token == null || token.length !in 16..128 || !token.startsWith(PREFIX)) return null
@@ -76,7 +76,7 @@ object IntegrationAuth {
         return Scope(p.getBoolean("read", true), p.getBoolean("control", false))
     }
 
-    /** 简单的总量限流：令牌已经足够随机，这里只防脚本反复刷接口。 */
+    /** Giới hạn lưu lượng tổng đơn giản: token đã đủ ngẫu nhiên, ở đây chỉ để chống script gọi lặp API liên tục. */
     @Synchronized
     fun takeBudget(): Boolean {
         val now = System.currentTimeMillis()

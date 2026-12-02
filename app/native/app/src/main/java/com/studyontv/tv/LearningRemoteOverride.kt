@@ -2,13 +2,13 @@ package com.studyontv.tv
 
 import org.json.JSONObject
 
-/** 判定 TV 深度休眠（STR）生效的最小 CPU 挂起增量：亮屏期间内核持有唤醒锁，该差值接近 0 */
+/** Mức chênh lệch tạm ngừng CPU tối thiểu để xác định chế độ ngủ sâu (STR) trên TV đã có hiệu lực: khi sáng màn hình nhân hệ điều hành giữ wake lock nên hiệu số này gần bằng 0 */
 internal const val TV_DEEP_SLEEP_THRESHOLD_MS = 2_000L
 
 /**
- * 计算定时临时解锁 / 临时锁定的剩余毫秒数：
- * 仅在设备提供可靠 boot_count（>= 0）且单调时钟未回退时使用单调时钟，
- * 避免 Android 5/6（boot_count 恒为 -1）重启后 elapsedRealtime 归零导致解锁跨天残留。
+ * Tính số mili-giây còn lại của mở khóa tạm thời / khóa tạm thời có hẹn giờ:
+ * Chỉ dùng đồng hồ đơn điệu khi thiết bị cung cấp boot_count đáng tin cậy (>= 0) và đồng hồ đơn điệu không bị lùi lại,
+ * tránh việc trên Android 5/6 (boot_count luôn là -1) sau khi khởi động lại elapsedRealtime về 0 khiến trạng thái mở khóa còn sót sang ngày hôm sau.
  */
 internal fun computeRemoteOverrideLeftMs(
     record: JSONObject,
@@ -21,11 +21,11 @@ internal fun computeRemoteOverrideLeftMs(
 }
 
 /**
- * 判断「到本次关机（untilShutdown）」临时解锁是否已失效：
- * - 所有设备：mode 异常、boot_count 不可用或变化、单调时钟回退（真关机 / 断电 / 重启）均失效；
- * - TV 端（standbyEnds=true）：额外在经历息屏待机（sleepSeq 变化）或 STR 深度休眠
- *   （elapsedRealtime - uptimeMillis 增量 >= 2s）后失效，适配国产智能电视遥控器假关机；
- * - 手机/平板（standbyEnds=false）：待机、锁屏、熄屏不失效，避免误锁屏冲掉临时解锁。
+ * Kiểm tra mở khóa tạm thời "đến lần tắt máy này (untilShutdown)" đã hết hiệu lực hay chưa:
+ * - Mọi thiết bị: mode bất thường, boot_count không khả dụng hoặc thay đổi, đồng hồ đơn điệu lùi lại (tắt máy thật / mất điện / khởi động lại) đều mất hiệu lực;
+ * - Phía TV (standbyEnds=true): ngoài ra sau khi trải qua chế độ chờ tắt màn hình (sleepSeq thay đổi) hoặc ngủ sâu STR
+ *   (mức tăng elapsedRealtime - uptimeMillis >= 2s) cũng mất hiệu lực, tương thích với thao tác tắt máy giả bằng điều khiển từ xa trên smart TV;
+ * - Điện thoại/máy tính bảng (standbyEnds=false): chờ, khóa màn hình, tắt màn hình không mất hiệu lực, tránh bấm nhầm khóa màn hình làm mất mở khóa tạm thời.
  */
 internal fun isUntilShutdownExpired(
     record: JSONObject,
@@ -56,9 +56,9 @@ internal fun LearningEngine.currentDeepSleepMs(elapsed: Long = elapsedRealtime()
     (elapsed - uptimeMillis()).coerceAtLeast(0L)
 
 /**
- * 记录设备级亮屏 / 息屏转换：
- * 仅在由亮屏（或未知态）进入息屏时递增 tv_sleep_seq，避免服务在息屏期反复重启时重复递增
- * 而误清「息屏期间由家长远程解锁」的新解锁记录。
+ * Ghi nhận chuyển đổi sáng màn hình / tắt màn hình ở mức thiết bị:
+ * Chỉ tăng tv_sleep_seq khi chuyển từ sáng màn hình (hoặc trạng thái chưa rõ) sang tắt màn hình, tránh việc service khởi động lại nhiều lần trong lúc tắt màn hình làm tăng lặp lại
+ * gây xóa nhầm bản ghi mở khóa mới "do phụ huynh mở khóa từ xa trong lúc tắt màn hình".
  */
 internal fun LearningEngine.recordAwakeTransition(awake: Boolean) {
     if (!awake) {
@@ -71,7 +71,7 @@ internal fun LearningEngine.recordAwakeTransition(awake: Boolean) {
     }
 }
 
-/** 收到快速开机或离线息屏后点亮广播时直接推进待机代次，兜底进程在息屏期未存活的场景 */
+/** Khi nhận broadcast khởi động nhanh hoặc sáng màn hình lại sau khi tắt ngoại tuyến thì tăng thẳng thế hệ chờ, dự phòng trường hợp tiến trình không còn sống trong lúc tắt màn hình */
 internal fun LearningEngine.recordStandbyTransition() {
     store.set("tv_sleep_seq", (currentSleepSeq() + 1L).toString())
 }
@@ -82,7 +82,7 @@ internal fun LearningEngine.overrideImpl(): JSONObject? {
     val until = o.optLong("until")
     val mode = o.optString("mode")
     val elapsed = elapsedRealtime()
-    // 持久化到本次关机：应用重建不失效；断电/重启以及 TV 端遥控器息屏待机/STR 假关机后自动恢复规则。
+    // Lưu bền vững đến lần tắt máy này: không mất hiệu lực khi ứng dụng khởi tạo lại; tự động khôi phục quy tắc sau khi mất điện/khởi động lại hoặc tắt màn hình chờ/tắt máy giả STR bằng điều khiển TV.
     if (o.optBoolean("untilShutdown")) {
         val boot = store.bootCount()
         if (isUntilShutdownExpired(o, boot, elapsed, currentSleepSeq(), currentDeepSleepMs(elapsed))) {
@@ -125,7 +125,7 @@ internal fun LearningEngine.remoteImpl(action: String, minutes: Int, source: Str
             val record = JSONObject().put("mode", action).put("minutes", minutes)
                 .put("at", wall).put("source", source).put("boot", boot)
                 .put("untilShutdown", untilShutdown).put("atElapsed", elapsed)
-                // 防止旧版把本次开机解锁误读为无期限。
+                // Ngăn bản cũ hiểu nhầm mở khóa cho lần bật máy này thành vô thời hạn.
                 .put("until", if (untilShutdown) -1L else if (ms == 0L) 0L else wall + ms)
                 .put("untilElapsed", if (untilShutdown) -1L else if (ms == 0L) 0L else elapsed + ms)
             if (untilShutdown) {

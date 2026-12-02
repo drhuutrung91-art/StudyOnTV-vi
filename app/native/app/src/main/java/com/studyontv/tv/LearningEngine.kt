@@ -14,7 +14,7 @@ class LearningEngine(
 ) {
     companion object {
         internal val SECRET_QUESTION_FIELDS = listOf("k", "answers", "correctIndices", "tip", "modelAnswer", "rubric")
-        /** 单次扣时安全封顶（60 分钟），避免 OEM 后台节流吞掉真实活跃时长 */
+        /** Mức trần an toàn cho một lần trừ thời gian (60 phút), tránh cơ chế bóp nền của OEM làm mất thời lượng hoạt động thực tế */
         internal const val MAX_SINGLE_CONSUME_MS = 60 * 60 * 1000L
 
         internal data class UsageDeduction(
@@ -64,7 +64,7 @@ class LearningEngine(
             isValid: (String) -> Boolean
         ): Pair<String?, List<String>> = selectNextExtraQueueIdImpl(queueIds, lastId, isValid)
 
-        /** 清空加练池时对进行中轮次的收敛动作，防止电视端卡在「加练中 0/0」。 */
+        /** Thao tác thu gọn vòng học đang diễn ra khi xóa sạch kho luyện thêm, ngăn phía TV bị kẹt ở trạng thái "Đang luyện thêm 0/0". */
         internal enum class ClearExtraRoundAction { NONE, SETTLE_PASS, SETTLE_FAIL, CLEAR_EXTRA_FLAG }
 
         internal fun planClearExtraActiveRound(round: JSONObject?, supervisionEnabled: Boolean): ClearExtraRoundAction =
@@ -116,10 +116,10 @@ class LearningEngine(
     internal var lastLoggedRollbackDay: Long? = null
     internal var pendingUsageMs = 0L
 
-    /** 测试可以固定时钟（例如验证跨午夜窗口）；生产环境统一由 DeviceClock 取时。 */
+    /** Bài kiểm thử có thể cố định đồng hồ (ví dụ kiểm tra khung giờ qua nửa đêm); môi trường thực tế thống nhất lấy giờ từ DeviceClock. */
     internal var now: () -> Calendar = { DeviceClock.calendar(store) }
 
-    /** 导航快照刷新失败不应把已提交的业务操作变成错误。 */
+    /** Việc làm mới snapshot điều hướng bị lỗi không được biến thao tác nghiệp vụ đã commit thành lỗi. */
     internal fun publishNavigation() {
         try {
             if (!store.writableDatabase.inTransaction()) status()
@@ -152,7 +152,7 @@ class LearningEngine(
         publishNavigation()
     }
 
-    /** 电视收到息屏 / 关机 / 快速开机等事件时递增全局待机代次，使所有孩子的「到本次关机」解锁失效 */
+    /** Khi TV nhận sự kiện tắt màn hình / tắt nguồn / khởi động nhanh, tăng bộ đếm thế hệ chờ toàn cục để vô hiệu hóa mở khóa "đến lần tắt máy này" của tất cả các bé */
     @Synchronized
     fun recordStandby() {
         recordStandbyTransition()
@@ -175,7 +175,7 @@ class LearningEngine(
 
     @Synchronized fun consume(milliseconds: Long) = consumeImpl(milliseconds)
 
-    /** 扣时并直接返回最新状态：消除 GateService 单 tick 内 publishNavigation() + status() 的重复查库 */
+    /** Trừ thời gian và trả về ngay trạng thái mới nhất: loại bỏ việc truy vấn DB trùng lặp giữa publishNavigation() + status() trong một tick của GateService */
     @Synchronized fun consumeAndStatus(milliseconds: Long): JSONObject = consumeAndStatusImpl(milliseconds)
 
     @Synchronized fun consumeRecovered(milliseconds: Long) = consumeRecoveredImpl(milliseconds)

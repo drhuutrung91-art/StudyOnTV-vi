@@ -26,20 +26,20 @@ object ApkInstaller {
         private set
 
     /**
-     * 最近一次发布到公共「下载」目录的 media URI（#206）。
+     * Media URI gần nhất đã xuất bản ra thư mục công cộng "Downloads" (#206).
      *
-     * 非空时 [installView] 优先用它，因为它的生命周期属于 MediaProvider，
-     * 不随本进程被杀而失效；为空表示当前系统不支持或发布失败，退回私有 provider。
+     * Khi khác null, [installView] sẽ ưu tiên dùng URI này vì vòng đời của nó thuộc MediaProvider,
+     * không bị mất hiệu lực khi tiến trình hiện tại bị kill; nếu null nghĩa là hệ thống không hỗ trợ hoặc xuất bản thất bại, sẽ lùi về provider riêng.
      */
     @Volatile var lastPublicUri: Uri? = null
         private set
 
     /**
-     * 取一个 PackageInfo 里所有能读到的证书指纹。
+     * Lấy tất cả dấu vân tay chứng chỉ đọc được trong một PackageInfo.
      *
-     * 部分电视 ROM（实测小米 MiTV / Android 9）对 `getPackageArchiveInfo` 只填 `signingInfo`、
-     * 不填 `signatures`，而某些系统版本/签名方案下 `signingCertificateHistory` 也可能为空；
-     * 只取其中一个字段会把同签名的安装包误判成「签名不一致」。这里把两侧字段全部合并。
+     * Một số ROM TV (thực tế đo trên Xiaomi MiTV / Android 9) khi gọi `getPackageArchiveInfo` chỉ điền `signingInfo`
+     * mà không điền `signatures`, còn ở một số phiên bản hệ thống/phương án ký thì `signingCertificateHistory` cũng có thể rỗng;
+     * chỉ lấy một trường sẽ nhận nhầm gói cài đặt cùng chữ ký thành "chữ ký không khớp". Ở đây gộp cả hai phía lại.
      */
     @Suppress("DEPRECATION")
     private fun signatures(info: android.content.pm.PackageInfo?): Set<String> {
@@ -61,14 +61,14 @@ object ApkInstaller {
         return out
     }
 
-    /** 当部分 Android 9/10 ROM 的 getPackageArchiveInfo 未填充签名时，直接从 APK JAR 条目读取证书兜底 */
+    /** Khi một số ROM Android 9/10 không điền chữ ký cho getPackageArchiveInfo, đọc trực tiếp chứng chỉ từ mục JAR của APK để dự phòng */
     private fun jarSignatures(file: File): Set<String> {
         return try {
             java.util.jar.JarFile(file, true).use { jar ->
                 val entry = jar.getJarEntry("AndroidManifest.xml") ?: return emptySet()
                 jar.getInputStream(entry).use { stream ->
                     val buf = ByteArray(8192)
-                    while (stream.read(buf) > 0) { /* 必须读完流 JarEntry.certificates 才会填充 */ }
+                    while (stream.read(buf) > 0) { /* Phải đọc hết luồng thì JarEntry.certificates mới được điền */ }
                 }
                 val certs = entry.certificates ?: return emptySet()
                 val md = java.security.MessageDigest.getInstance("SHA-256")
@@ -80,10 +80,10 @@ object ApkInstaller {
     }
 
     /**
-     * 只做「能读到且确实不同」的提前拒绝。
+     * Chỉ từ chối sớm khi "đọc được và chắc chắn khác nhau".
      *
-     * 读不到证书时不能挡住更新：真正的签名校验由系统安装器完成，
-     * 误报会让所有合法更新都装不上（见 #189）。
+     * Khi không đọc được chứng chỉ thì không được chặn cập nhật: việc kiểm tra chữ ký thực sự do trình cài đặt hệ thống đảm nhiệm,
+     * báo nhầm sẽ khiến mọi bản cập nhật hợp lệ đều không cài được (xem #189).
      */
     internal fun signatureVerdict(mine: Set<String>, theirs: Set<String>): String? {
         if (mine.isEmpty() || theirs.isEmpty()) return null
@@ -110,7 +110,7 @@ object ApkInstaller {
         return "Gói cài đặt không khớp với ứng dụng này (hiện tại $currentPkg, gói cài đặt $archivePkg)"
     }
 
-    /** 包名一致、版本更高、签名与当前安装的版本一致（无副作用，返回错误文案，null 表示通过） */
+    /** Cùng tên gói, phiên bản cao hơn, chữ ký khớp với bản đang cài (không tác dụng phụ, trả về thông báo lỗi, null là đạt) */
     @Suppress("DEPRECATION")
     private fun validateArchive(ctx: Context, file: File): String? {
         val flags = if (Build.VERSION.SDK_INT >= 28) {
@@ -136,7 +136,7 @@ object ApkInstaller {
         return f.exists() && (sizeHint <= 0 || f.length() == sizeHint) && validateArchive(ctx, f) == null
     }
 
-    /** 依次尝试直连和各个加速镜像，任一线路成功即返回；若蒲公英签名链接过期返回 HTML，自动刷新一次下载地址重试 */
+    /** Thử lần lượt các URL tải xuống, thành công một nguồn sẽ trả về ngay. */
     fun download(ctx: Context, url: String, sha256: String, onSource: (String) -> Unit, onProgress: (Int) -> Unit): File? {
         checkLocalOnlyBlocked()?.let { lastError = it; return null }
         lastError = ""
@@ -145,18 +145,6 @@ object ApkInstaller {
             val file = downloadFrom(ctx, candidate, sha256, onProgress)
             if (file != null) { Prefs.setUpdateLastSource(ctx, name); return file }
             if (lastError.contains("chữ ký", ignoreCase = true) || lastError.contains("xác thực", ignoreCase = true)) android.util.Log.w("StudyOnTV", "Rejected update from $name: $lastError")
-        }
-        // #183：蒲公英 downloadURL 带有时效签名（?sig=...），缓存过期后会返回 HTML 网页；自动重新检查一次拿到新直链再试
-        if (url.contains("pgyer.com/", ignoreCase = true) && !lastError.contains("Chữ ký gói cài đặt không khớp")) {
-            val refreshed = try { Updater.checkNow(ctx).first } catch (_: Exception) { null }
-            val freshUrl = refreshed?.url.orEmpty()
-            if (freshUrl.isNotEmpty() && freshUrl != url) {
-                Diag.info("Update", "Pgyer download url refreshed after failure ($lastError), retrying")
-                lastError = ""
-                onSource("Pgyer (đã làm mới)")
-                val retryFile = downloadFrom(ctx, freshUrl, refreshed?.sha256.orEmpty().ifEmpty { sha256 }, onProgress)
-                if (retryFile != null) { Prefs.setUpdateLastSource(ctx, "Pgyer"); return retryFile }
-            }
         }
         return null
     }
@@ -167,28 +155,18 @@ object ApkInstaller {
         var conn: HttpURLConnection? = null
         try {
             var currentUrl = URL(url)
-            val cookies = LinkedHashMap<String, String>()
             var redirectCode = 0
             var redirectCount = 0
             while (true) {
                 conn?.disconnect()
                 conn = (currentUrl.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 12000
-                    readTimeout = 60000   // 蒲公英 APK 文件大，慢网需要更长时间
+                    readTimeout = 60000
                     instanceFollowRedirects = false
-                    setRequestProperty("User-Agent", Pgyer.USER_AGENT)
+                    setRequestProperty("User-Agent", Updater.USER_AGENT)
                     setRequestProperty("Accept", "*/*")
-                    if (cookies.isNotEmpty() && currentUrl.host.endsWith("pgyer.com", ignoreCase = true)) {
-                        setRequestProperty("Cookie", cookies.entries.joinToString("; ") { "${it.key}=${it.value}" })
-                    }
                 }
                 redirectCode = conn!!.responseCode
-                // 记录同域跳转的 Cookie（如蒲公英 WAF / 会话 Cookie）
-                conn!!.headerFields["Set-Cookie"]?.forEach { raw ->
-                    val pair = raw.substringBefore(';').trim()
-                    val eq = pair.indexOf('=')
-                    if (eq > 0) cookies[pair.substring(0, eq).trim()] = pair.substring(eq + 1).trim()
-                }
                 if (redirectCode in listOf(301, 302, 303, 307, 308) && redirectCount++ < 6) {
                     val loc = conn!!.getHeaderField("Location") ?: break
                     val nextUrl = URL(currentUrl, loc)
@@ -220,7 +198,7 @@ object ApkInstaller {
                     while (input.read(buf).also { read = it } > 0) {
                         if (!checkedMagic) {
                             checkedMagic = true
-                            // APK 必然以 ZIP 魔数 PK (0x50 0x4B) 开头，若返回 HTML 立即中止
+                            // APK chắc chắn bắt đầu bằng magic number ZIP là PK (0x50 0x4B); nếu trả về HTML thì dừng ngay
                             if (read < 2 || buf[0] != 0x50.toByte() || buf[1] != 0x4B.toByte()) {
                                 lastError = "Nội dung tải về không phải gói cài đặt APK hợp lệ (có thể liên kết đã hết hạn)"
                                 Diag.warn("Update", "download rejected non-zip magic from ${currentUrl.host}")
@@ -263,16 +241,16 @@ object ApkInstaller {
             return false
         }
         if (!canInstall(ctx)) {
-            // Android 8 起「安装未知应用」是按应用授权的，没开的话调起安装器只会失败，先把话说清楚
+            // Từ Android 8 trở đi, quyền "Cài đặt ứng dụng không xác định" được cấp theo từng ứng dụng; chưa bật thì mở trình cài đặt cũng thất bại nên báo rõ trước
             lastError = "Hệ thống chưa cho phép «Học Trước Xem Sau» cài đặt ứng dụng"
             Diag.warn("Install", "canRequestPackageInstalls=false, install not started")
             return false
         }
         GateService.allowInstallPage()
-        // #206：交付前先把包发布到公共「下载」目录，拿到不依赖本进程存活的 URI。
-        // 小米电视会在 startActivity 之后几十毫秒内停掉本应用，挂在 UID 上的临时 URI 授权
-        // 会被 system_server 同步撤销，安装器读不到文件就崩溃 —— 用户看到「检测安装包失败」。
-        // 这一步失败不算错，后面仍可退回私有 provider，只是失去这层保护。
+        // #206: Trước khi bàn giao, xuất bản gói vào thư mục công cộng "Downloads" để lấy URI không phụ thuộc vào việc tiến trình này còn sống.
+        // TV Xiaomi sẽ dừng ứng dụng này sau vài chục mili-giây kể từ startActivity; quyền URI tạm thời gắn với UID
+        // sẽ bị system_server thu hồi đồng bộ, khiến trình cài đặt không đọc được tệp và bị crash -> người dùng thấy lỗi kiểm tra gói.
+        // Bước này thất bại cũng không sao, phía sau vẫn có thể lùi về provider riêng, chỉ là mất lớp bảo vệ này.
         lastPublicUri = ApkExporter.publishToDownloads(ctx, file, archiveVersionName(ctx, file))
         if (confirmInstallActivityAvailable(ctx) && installSession(ctx, file)) return true
         return installView(ctx, file)
@@ -288,9 +266,9 @@ object ApkInstaller {
         }
 
     /**
-     * 会话 commit 会让系统 force-stop 当前应用；ROM 缺少 CONFIRM_INSTALL 确认页时，
-     * 事后再退回 ACTION_VIEW，provider 的临时授权已经随 force-stop 清空（#201）。
-     * 因此 commit 前先确认系统能展示确认页；探测异常时直接走 ACTION_VIEW，至少不会先提交会话。
+     * Phiên commit sẽ khiến hệ thống force-stop ứng dụng hiện tại; khi ROM thiếu trang xác nhận CONFIRM_INSTALL,
+     * nếu sau đó mới lùi về ACTION_VIEW thì quyền tạm của provider đã bị xóa theo force-stop (#201).
+     * Do đó trước khi commit cần xác nhận hệ thống có thể hiển thị trang xác nhận; nếu dò gặp ngoại lệ thì đi thẳng ACTION_VIEW, ít nhất không commit phiên trước.
      */
     internal fun confirmProbeResult(resolve: () -> Boolean): Boolean = try {
         resolve()
@@ -302,12 +280,12 @@ object ApkInstaller {
         ctx.packageManager.resolveActivity(Intent(ACTION_CONFIRM_INSTALL), android.content.pm.PackageManager.MATCH_SYSTEM_ONLY) != null
     }
 
-    /** Android 8+ 需要「允许安装未知应用」；Device Owner 或更老的版本直接放行 */
+    /** Android 8+ cần bật "Cho phép cài đặt ứng dụng không xác định"; Device Owner hoặc phiên bản cũ hơn cho qua trực tiếp */
     fun canInstall(ctx: Context): Boolean = try {
         UninstallGuard.owner(ctx) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ctx.packageManager.canRequestPackageInstalls()
     } catch (_: Exception) { true }
 
-    /** 「允许安装未知应用」的系统设置页；各家电视入口不同，失败就退到本应用详情页 */
+    /** Trang cài đặt hệ thống "Cho phép cài đặt ứng dụng không xác định"; mỗi hãng TV có đường dẫn khác nhau, thất bại thì lùi về trang chi tiết ứng dụng */
     fun permissionIntent(ctx: Context): Intent {
         val direct = Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
             .setData(Uri.parse("package:" + ctx.packageName))
@@ -317,8 +295,8 @@ object ApkInstaller {
     }
 
     /**
-     * 优先走 PackageInstaller 会话：安装结果会回调到 [UpdateInstallReceiver]，失败原因能落到日志和面板里。
-     * 少数定制电视的 PackageInstaller 有问题（创建会话抛异常），这时退回 ACTION_VIEW 交给系统安装器。
+     * Ưu tiên dùng phiên PackageInstaller: kết quả cài đặt sẽ callback về [UpdateInstallReceiver], nguyên nhân lỗi có thể ghi vào log và bảng điều khiển.
+     * Một số ít TV tùy biến có PackageInstaller lỗi (ném ngoại lệ khi tạo phiên), khi đó lùi về ACTION_VIEW giao cho trình cài đặt hệ thống.
      */
     private fun installSession(ctx: Context, file: File): Boolean {
         var sessionId = -1
@@ -356,7 +334,7 @@ object ApkInstaller {
         }
     }
 
-    /** 会话走不通时（例如电视限制了后台拉起确认页）退回系统安装器 */
+    /** Khi phiên cài đặt không thông (ví dụ TV chặn mở trang xác nhận từ nền) thì lùi về trình cài đặt hệ thống */
     fun fallbackToView(ctx: Context): Boolean {
         checkLocalOnlyBlocked()?.let { lastError = it; return false }
         val file = apkFile(ctx)
@@ -364,7 +342,7 @@ object ApkInstaller {
         return installView(ctx, file)
     }
 
-    /** 老路径：把安装包交给系统安装器。没有安装结果的回调，只能保证「已调起」 */
+    /** Luồng cũ: giao gói cài đặt cho trình cài đặt hệ thống. Không có callback kết quả cài đặt, chỉ đảm bảo "đã gọi mở" */
     private fun installView(ctx: Context, file: File): Boolean {
         return try {
             val public = lastPublicUri
@@ -390,6 +368,6 @@ object ApkInstaller {
 
     const val ACTION_INSTALL_RESULT = "com.studyontv.tv.INSTALL_RESULT"
 
-    // PackageInstaller.ACTION_CONFIRM_INSTALL 是系统隐藏 API，这里按 Android 源码中的固定 action 字符串探测
+    // PackageInstaller.ACTION_CONFIRM_INSTALL là API ẩn của hệ thống, ở đây dò theo chuỗi action cố định trong mã nguồn Android
     private const val ACTION_CONFIRM_INSTALL = "android.content.pm.action.CONFIRM_INSTALL"
 }

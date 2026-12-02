@@ -34,29 +34,29 @@ assert.equal(isValidPeerHostInput('localhost:8099'), false);
 assert.equal(isValidPeerHostInput(''), false);
 assert.equal(isValidPeerHostInput('not a host!'), false);
 
-let saved = upsertSavedPeer([], { host: '192.168.1.20:8099', name: '卧室电视', isTv: true, questions: 42 });
+let saved = upsertSavedPeer([], { host: '192.168.1.20:8099', name: 'TV phòng ngủ', isTv: true, questions: 42 });
 assert.equal(saved.length, 1);
-saved = upsertSavedPeer(saved, { host: 'http://192.168.1.20:8099/', name: '卧室大电视', version: '0.5.7' });
+saved = upsertSavedPeer(saved, { host: 'http://192.168.1.20:8099/', name: 'TV lớn phòng ngủ', version: '0.5.7' });
 assert.equal(saved.length, 1);
-assert.equal(saved[0].name, '卧室大电视');
+assert.equal(saved[0].name, 'TV lớn phòng ngủ');
 assert.equal(saved[0].isTv, true);
 assert.equal(saved[0].version, '0.5.7');
 
 const merged = mergePeers(
   [
-    { id: 'self-id', host: '192.168.1.10:8099', name: '客厅电视', isTv: true, online: true },
-    { id: 'bed-id', host: '192.168.1.20:8099', name: '卧室电视(实时)', version: '0.5.8', isTv: true, questions: 60, online: true },
+    { id: 'self-id', host: '192.168.1.10:8099', name: 'TV phòng khách', isTv: true, online: true },
+    { id: 'bed-id', host: '192.168.1.20:8099', name: 'TV phòng ngủ (trực tuyến)', version: '0.5.8', isTv: true, questions: 60, online: true },
   ],
   [
-    { host: '192.168.1.20:8099', name: '卧室旧名', addedAt: 1000 },
-    { host: '192.168.1.30:8099', name: '书房平板', isTv: false, questions: 25, addedAt: 2000 },
+    { host: '192.168.1.20:8099', name: 'Tên cũ phòng ngủ', addedAt: 1000 },
+    { host: '192.168.1.30:8099', name: 'Máy tính bảng phòng học', isTv: false, questions: 25, addedAt: 2000 },
   ],
   ['192.168.1.10:8099'],
 );
 
 assert.equal(merged.length, 2);
 assert.equal(merged[0].host, '192.168.1.20:8099');
-assert.equal(merged[0].name, '卧室电视(实时)');
+assert.equal(merged[0].name, 'TV phòng ngủ (trực tuyến)');
 assert.equal(merged[0].discovered, true);
 assert.equal(merged[0].saved, true);
 assert.equal(merged[0].online, true);
@@ -66,15 +66,15 @@ assert.equal(merged[1].saved, true);
 assert.equal(merged[1].online, false);
 
 const probed = extractProbedPeer(
-  { ok: true, peer: { host: '192.168.1.30:8099', name: '书房 MatePad', version: '0.5.8', isTv: false, questions: 88 } },
+  { ok: true, peer: { host: '192.168.1.30:8099', name: 'MatePad phòng học', version: '0.5.8', isTv: false, questions: 88 } },
   '192.168.1.30:8099',
 );
-assert.equal(probed.name, '书房 MatePad');
+assert.equal(probed.name, 'MatePad phòng học');
 assert.equal(probed.isTv, false);
 assert.equal(probed.questions, 88);
 
 const flatProbed = extractProbedPeer(
-  { ok: true, name: '儿童房电视', flavor: 'tv', version: '0.5.7', questions: 12 },
+  { ok: true, name: 'TV phòng trẻ em', flavor: 'tv', version: '0.5.7', questions: 12 },
   '192.168.1.31:8099',
 );
 assert.equal(flatProbed.host, '192.168.1.31:8099');

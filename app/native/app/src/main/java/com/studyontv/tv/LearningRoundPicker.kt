@@ -19,7 +19,7 @@ internal fun LearningEngine.healPendingReview(round: JSONObject?) {
     Diag.warn("Quiz", "pendingReview đã hết hiệu lực ($state), tự động khôi phục id=$id")
 }
 
-/** 家长删题或暂停题目后修补进行中的一轮：孩子手上的题失效时立刻换成可用题目并升高 quiz_generation。 */
+/** Vá lại vòng học đang diễn ra sau khi phụ huynh xóa hoặc tạm dừng câu hỏi: khi câu hỏi trên tay bé hết hiệu lực thì đổi ngay sang câu khả dụng và tăng quiz_generation. */
 internal fun LearningEngine.repairActiveRound(removed: Set<String>, allCleared: Boolean): Boolean {
     val round = active() ?: return false
     val question = round.optJSONObject("question")
@@ -185,7 +185,7 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
         val unseen = random(seen)
         val question = unseen ?: random(setOfNotNull(last)) ?: random(emptySet())
         if (question != null) {
-            // 范围用尽后开启下一轮遍历；仍保留刚答错题，防止新循环连续出同题。
+            // Sau khi duyệt hết phạm vi thì bắt đầu lượt duyệt tiếp theo; vẫn giữ lại câu vừa trả lời sai để tránh vòng mới ra liên tiếp cùng một câu.
             if (unseen == null) round.put("presentedIds", JSONArray(listOfNotNull(last)))
             present(question)
             return
@@ -193,7 +193,7 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
         throw IllegalArgumentException("Phạm vi làm bài hiện tại không có câu hỏi nào, vui lòng nhờ phụ huynh thêm câu hỏi hoặc điều chỉnh phạm vi")
     }
 
-    // 「先背再测」进入小测阶段后，按刚背过的卡组逐题考查；只有触发错题加练后才回到题库随机补题
+    // Sau khi chế độ "học trước kiểm tra sau" bước vào giai đoạn kiểm tra nhanh, kiểm tra lần lượt từng câu theo bộ thẻ vừa học; chỉ khi kích hoạt luyện thêm câu sai mới quay lại ngân hàng đề lấy bù ngẫu nhiên
     val deck = round.optJSONArray("studyDeck")
     if (!extraStage && round.optString("studyPhase") == "quiz" && deck != null && deck.length() > 0) {
         var idx = round.optInt("deckIndex", -1) + 1
@@ -209,7 +209,7 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
         }
     }
 
-    // ST-601：加练阶段优先从家长精准加入的 extra_queue 取有效题目，自动清理已删或已暂停的失效项
+    // ST-601: Ở giai đoạn luyện thêm, ưu tiên lấy câu hỏi hợp lệ từ extra_queue do phụ huynh thêm đích danh, tự động dọn bỏ các mục không còn hiệu lực đã bị xóa hoặc tạm dừng
     var queuedQuestion: JSONObject? = null
     if (extraStage) {
         val queueIds = store.extraQueue()

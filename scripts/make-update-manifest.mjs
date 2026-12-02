@@ -1,6 +1,6 @@
-// 生成 update.json：GitHub API 不可用时，客户端会通过 raw.githubusercontent / jsDelivr / 加速镜像读取它。
-// 用法：node scripts/make-update-manifest.mjs [APK 所在目录，默认 release-artifacts] [--notes "更新说明"] [--force]
-// 生成后把 update.json 和 Release 一起提交到 main 分支（jsDelivr 缓存最长约 12 小时）。
+// Tạo update.json: khi GitHub API không khả dụng, ứng dụng đọc tệp này qua raw.githubusercontent / jsDelivr.
+// Cách dùng: node scripts/make-update-manifest.mjs [thư mục chứa APK, mặc định release-artifacts] [--notes "Ghi chú cập nhật"] [--force]
+// Sau khi tạo xong, commit update.json cùng bản Release lên nhánh main.
 import {createHash} from 'node:crypto';
 import {readFileSync,readdirSync,writeFileSync,statSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
@@ -15,12 +15,12 @@ const dir=resolve(root,args[0]||'release-artifacts');
 const gradle=readFileSync(join(root,'app/native/app/build.gradle.kts'),'utf8');
 const version=gradle.match(/versionName\s*=\s*"([^"]+)"/)?.[1];
 const versionCode=Number(gradle.match(/versionCode\s*=\s*(\d+)/)?.[1]);
-if(!version)throw new Error('build.gradle.kts 里找不到 versionName');
+if(!version)throw new Error('Không tìm thấy versionName trong build.gradle.kts');
 const files=readdirSync(dir).filter(f=>f.endsWith(`-v${version}.apk`)&&!f.includes('-EU-'));
 const pick=marker=>files.find(f=>f.includes(marker));
-const asset=name=>{if(!name)return undefined;const path=join(dir,name);return{name,url:`https://github.com/chadyi/StudyOnTV/releases/download/v${version}/${name}`,sha256:createHash('sha256').update(readFileSync(path)).digest('hex'),size:statSync(path).size};};
+const asset=name=>{if(!name)return undefined;const path=join(dir,name);return{name,url:`https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v${version}/${name}`,sha256:createHash('sha256').update(readFileSync(path)).digest('hex'),size:statSync(path).size};};
 const assets={tv:asset(pick('-TV-')),mobile:asset(pick('-Mobile-')),parent:asset(pick('-Parent-'))};
-if(!assets.tv&&!assets.mobile)throw new Error(`${dir} 里没有 *-TV-v${version}.apk / *-Mobile-v${version}.apk`);
+if(!assets.tv&&!assets.mobile)throw new Error(`Không tìm thấy *-TV-v${version}.apk / *-Mobile-v${version}.apk trong ${dir}`);
 const manifest={version,versionCode,force:force||notes.includes('[force]'),notes,publishedAt:new Date().toISOString(),assets};
 writeFileSync(join(root,'update.json'),JSON.stringify(manifest,null,2)+'\n');
-console.log(`update.json → v${version}`,Object.entries(assets).filter(([,a])=>a).map(([k,a])=>`${k}: ${a.name}`).join(', '));
+console.log(`update.json -> v${version}`,Object.entries(assets).filter(([,a])=>a).map(([k,a])=>`${k}: ${a.name}`).join(', '));

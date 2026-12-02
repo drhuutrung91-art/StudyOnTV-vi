@@ -1,5 +1,5 @@
 :root {
-  /* 容器用 8px，控件用 4px（见 @theme inline 的 radius 映射） */
+  /* Khung chứa dùng 8px, điều khiển dùng 4px (xem ánh xạ radius trong @theme inline) */
   --radius: 0.5rem;
   --background: oklch(0.985 0.002 255);
   --foreground: oklch(0.21 0.012 255);
@@ -7,7 +7,7 @@
   --card-foreground: oklch(0.21 0.012 255);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.012 255);
-  /* 全站唯一强调色：蓝 */
+  /* Màu nhấn duy nhất toàn trang: Xanh dương */
   --primary: oklch(0.546 0.215 263);
   --primary-foreground: oklch(0.985 0.002 247);
   --secondary: oklch(0.965 0.004 255);
@@ -43,7 +43,7 @@
   --card-foreground: oklch(0.95 0.003 255);
   --popover: oklch(0.215 0.008 255);
   --popover-foreground: oklch(0.95 0.003 255);
-  /* 深色下用更亮的蓝，文字用深色保证对比度 */
+  /* Ở chế độ tối dùng xanh dương sáng hơn, chữ dùng màu tối để đảm bảo độ tương phản */
   --primary: oklch(0.65 0.17 259);
   --primary-foreground: oklch(0.16 0.012 255);
   --secondary: oklch(0.255 0.008 255);
@@ -67,9 +67,9 @@
 }
 
 @theme inline {
-  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* 常规控件 4px，容器 8px */
+  /* Điều khiển thông thường 4px, khung chứa 8px */
   --radius-sm: 0.25rem;
   --radius-md: 0.25rem;
   --radius-lg: var(--radius);

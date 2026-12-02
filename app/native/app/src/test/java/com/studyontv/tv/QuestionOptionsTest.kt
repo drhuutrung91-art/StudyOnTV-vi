@@ -11,37 +11,37 @@ class QuestionOptionsTest {
     fun singleChoiceKeepsOptionsOptionImagesAndAnswerAligned() {
         val original = JSONObject()
             .put("type", "single")
-            .put("q", "选出小猫")
-            .put("a", JSONArray(listOf("小狗", "小猫", "小鸟", "小鱼")))
+            .put("q", "Chọn con mèo")
+            .put("a", JSONArray(listOf("Con chó", "Con mèo", "Con chim", "Con cá")))
             .put("optionImages", JSONArray(listOf("/api/media/dog.png", "/api/media/cat.png", "", "/api/media/fish.png")))
             .put("k", 1)
 
         val permuted = QuestionOptions.permute(original, listOf(3, 1, 0, 2))
-        assertEquals("小鱼", permuted.getJSONArray("a").getString(0))
-        assertEquals("小猫", permuted.getJSONArray("a").getString(1))
-        assertEquals("小狗", permuted.getJSONArray("a").getString(2))
-        assertEquals("小鸟", permuted.getJSONArray("a").getString(3))
+        assertEquals("Con cá", permuted.getJSONArray("a").getString(0))
+        assertEquals("Con mèo", permuted.getJSONArray("a").getString(1))
+        assertEquals("Con chó", permuted.getJSONArray("a").getString(2))
+        assertEquals("Con chim", permuted.getJSONArray("a").getString(3))
         assertEquals("/api/media/fish.png", permuted.getJSONArray("optionImages").getString(0))
         assertEquals("/api/media/cat.png", permuted.getJSONArray("optionImages").getString(1))
         assertEquals("/api/media/dog.png", permuted.getJSONArray("optionImages").getString(2))
         assertEquals("", permuted.getJSONArray("optionImages").getString(3))
         assertEquals(1, permuted.getInt("k"))
-        // 原题库快照不能被原地污染
-        assertEquals("小狗", original.getJSONArray("a").getString(0))
+        // Ảnh chụp câu hỏi gốc không bị thay đổi tại chỗ
+        assertEquals("Con chó", original.getJSONArray("a").getString(0))
 
-        // 随机洗牌 30 次均验证文本、图片与正确答案一一对应
+        // Trộn ngẫu nhiên 30 lần để kiểm tra văn bản, hình ảnh và đáp án đúng luôn khớp nhau
         val expectedImgByOption = mapOf(
-            "小狗" to "/api/media/dog.png",
-            "小猫" to "/api/media/cat.png",
-            "小鸟" to "",
-            "小鱼" to "/api/media/fish.png"
+            "Con chó" to "/api/media/dog.png",
+            "Con mèo" to "/api/media/cat.png",
+            "Con chim" to "",
+            "Con cá" to "/api/media/fish.png"
         )
         repeat(30) {
             val shuffled = QuestionOptions.shuffled(original)
             val opts = shuffled.getJSONArray("a")
             val imgs = shuffled.getJSONArray("optionImages")
             val k = shuffled.getInt("k")
-            assertEquals("小猫", opts.getString(k))
+            assertEquals("Con mèo", opts.getString(k))
             assertEquals("/api/media/cat.png", imgs.getString(k))
             for (i in 0 until opts.length()) {
                 assertEquals(expectedImgByOption[opts.getString(i)], imgs.getString(i))
@@ -53,7 +53,7 @@ class QuestionOptionsTest {
     fun multipleChoiceKeepsCorrectIndicesSortedAndOptionImagesAligned() {
         val original = JSONObject()
             .put("type", "multiple")
-            .put("q", "选出偶数")
+            .put("q", "Chọn số chẵn")
             .put("a", JSONArray(listOf("1", "2", "3", "4")))
             .put("optionImages", JSONArray(listOf("img1", "img2", "img3", "img4")))
             .put("correctIndices", JSONArray(listOf(1, 3)))
@@ -80,7 +80,7 @@ class QuestionOptionsTest {
 
     @Test
     fun nonChoiceTypesReturnUnchanged() {
-        val booleanQ = JSONObject().put("type", "boolean").put("a", JSONArray(listOf("正确", "错误"))).put("k", 0)
+        val booleanQ = JSONObject().put("type", "boolean").put("a", JSONArray(listOf("Đúng", "Sai"))).put("k", 0)
         val textQ = JSONObject().put("type", "text").put("answers", JSONArray(listOf("42")))
         assertSame(booleanQ, QuestionOptions.shuffled(booleanQ))
         assertSame(textQ, QuestionOptions.shuffled(textQ))

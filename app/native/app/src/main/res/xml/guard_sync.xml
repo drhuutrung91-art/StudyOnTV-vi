@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  挂在系统 settings provider 上的本地同步：设置每次被写动（包括固件强停时把自己从无障碍列表里摘掉）
-  都会触发一次 LOCAL 同步，SyncManager 随之显式 bind 拉起进程（stopped 状态也拦不住）。
+  Đồng bộ cục bộ gắn trên settings provider của hệ thống: mỗi khi cài đặt bị ghi thay đổi (bao gồm việc firmware buộc dừng và tự gỡ ứng dụng khỏi danh sách Trợ năng)
+  đều sẽ kích hoạt một lần đồng bộ LOCAL, theo đó SyncManager sẽ bind tường minh để kéo tiến trình lên (kể cả ở trạng thái stopped cũng không chặn được).
 
-  supportsUploading 必须为 true：SettingsProvider 的写入带 SYNC_EXTRAS_UPLOAD，
-  SyncManager 会直接丢弃发给 supportsUploading="false" 适配器的 upload 同步。
+  supportsUploading bắt buộc phải là true: thao tác ghi của SettingsProvider có kèm SYNC_EXTRAS_UPLOAD,
+  SyncManager sẽ bỏ qua ngay các lượt đồng bộ upload gửi tới adapter có supportsUploading="false".
 -->
 <sync-adapter xmlns:android="http://schemas.android.com/apk/res/android"
     android:contentAuthority="settings"

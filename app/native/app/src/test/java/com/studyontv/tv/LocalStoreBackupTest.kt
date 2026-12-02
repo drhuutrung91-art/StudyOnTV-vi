@@ -98,9 +98,9 @@ class LocalStoreBackupTest {
             val largeDataUrl = "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(largeBytes)
             val largeQ = JSONObject()
                 .put("id", "q_large")
-                .put("q", "看图作答")
+                .put("q", "Nhìn hình trả lời")
                 .put("type", "single")
-                .put("a", JSONArray(listOf("甲", "乙")))
+                .put("a", JSONArray(listOf("A", "B")))
                 .put("k", 0)
                 .put("image", largeDataUrl)
 
@@ -111,9 +111,9 @@ class LocalStoreBackupTest {
             // Broken image/images/optionImages/audio refs must be stripped cleanly without aborting restore.
             val brokenQ = JSONObject()
                 .put("id", "q_broken")
-                .put("q", "含失效媒体的旧备份题目")
+                .put("q", "Câu hỏi sao lưu cũ chứa tệp media lỗi")
                 .put("type", "single")
-                .put("a", JSONArray(listOf("", "有效选项")))
+                .put("a", JSONArray(listOf("", "Đáp án hợp lệ")))
                 .put("k", 1)
                 .put("image", "file:///sdcard/deleted.png")
                 .put("images", JSONArray(listOf("javascript:alert(1)", "https://example.com/ok.png")))
@@ -127,7 +127,7 @@ class LocalStoreBackupTest {
             assertEquals("https://example.com/ok.png", cleanedBroken.getJSONArray("images").getString(0))
             assertEquals(2, cleanedBroken.getJSONArray("optionImages").length())
             assertEquals("", cleanedBroken.getJSONArray("optionImages").getString(0))
-            assertEquals("（配图已失效）", cleanedBroken.getJSONArray("a").getString(0))
+            assertEquals("(Hình minh họa không còn hiệu lực)", cleanedBroken.getJSONArray("a").getString(0))
             assertEquals("", cleanedBroken.getString("audio"))
         } finally {
             dir.deleteRecursively()

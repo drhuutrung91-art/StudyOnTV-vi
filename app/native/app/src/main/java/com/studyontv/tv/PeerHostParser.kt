@@ -3,10 +3,10 @@ package com.studyontv.tv
 import java.util.Locale
 
 /**
- * 手动添加多设备地址解析器：
- * - 自动扫描（UDP 18099）仍严格限定 RFC1918 私有局域网；
- * - 手动添加允许任意非回环/非链路本地 IPv4（含 Tailscale 100.64.x、VPN、公网 IP）、方括号 IPv6 及任意域名（支持 http/https）；
- * - EU 仅本地隐私版（localOnly = true）仍强制退回 RFC1918 私有局域网校验。
+ * Trình phân tích địa chỉ thêm thủ công nhiều thiết bị:
+ * - Quét tự động (UDP 18099) vẫn giới hạn nghiêm ngặt trong mạng LAN riêng RFC1918;
+ * - Thêm thủ công cho phép mọi IPv4 không phải loopback/link-local (gồm Tailscale 100.64.x, VPN, IP công cộng), IPv6 trong ngoặc vuông và mọi tên miền (hỗ trợ http/https);
+ * - Phiên bản riêng tư chỉ cục bộ EU (localOnly = true) vẫn bắt buộc lùi về kiểm tra mạng LAN riêng RFC1918.
  */
 internal object PeerHostParser {
     fun formatHostPort(host: String, port: Int, scheme: String = "http"): String =

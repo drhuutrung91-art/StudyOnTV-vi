@@ -3,7 +3,7 @@ package com.studyontv.tv
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** 题库管理、错题本与加练池、在线题库广场/自动同步以及主观题批改路由。 */
+/** Route quản lý ngân hàng câu hỏi, sổ câu sai và kho luyện thêm, kho đề trực tuyến/tự động đồng bộ và chấm bài tự luận. */
 internal fun LanServer.registerQuestionRoutes() {
     router.post("/api/questions/generate") { ctx ->
         val input = try { JSONObject(ctx.body.ifEmpty { "{}" }) } catch (_: Exception) { return@post json(ctx, 200, err("bad_json")) }
@@ -134,7 +134,7 @@ internal fun LanServer.registerQuestionRoutes() {
     }
     router.get("/api/reviews") { ctx ->
         val items = store.reviews(ctx.query["state"] ?: "pending", ctx.query["child"]?.takeIf { it.isNotEmpty() })
-        // 手写图已经以 /api/media/<sha256>.png 短路径落盘，summary 视图直接标上 hasDrawing 并去掉路径字段
+        // Ảnh viết tay đã được lưu ra đĩa với đường dẫn ngắn /api/media/<sha256>.png; chế độ xem summary chỉ cần đánh dấu hasDrawing và bỏ trường đường dẫn
         if (ctx.query["view"] == "summary") for (i in 0 until items.length()) {
             val input = items.getJSONObject(i).optJSONObject("input") ?: continue
             if (input.optString("drawing").isNotEmpty()) input.put("hasDrawing", true)

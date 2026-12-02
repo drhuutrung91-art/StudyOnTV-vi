@@ -5,14 +5,14 @@ import android.os.SystemClock
 import org.json.JSONObject
 
 /**
- * 本轮「厂商问题分析」（docs/vendor-issues-analysis.md）里判定成我们自己的 bug 的回归验证：
+ * Kiểm thử hồi quy cho các bug được xác định là lỗi của chúng ta trong vòng "Phân tích vấn đề hãng thiết bị" (docs/vendor-issues-analysis.md):
  *
- *  #17 强制休息死区 + 无权限静默失效 → 面板显示还有时间却一毫秒都扣不动
- *  #93 前台识别回落到自身 / 陈旧包名 → exempt() 恒真，计时与拦截同时失效
- *  #92 长虹「悬浮窗已开仍提示未开启」→ 只信 Settings.canDrawOverlays，从不真实 addView
+ *  #17 Vùng chết nghỉ bắt buộc + mất hiệu lực im lặng khi không có quyền -> bảng điều khiển hiển thị còn thời gian nhưng không trừ được một mili-giây nào
+ *  #93 Nhận diện tiền cảnh rơi về chính mình / tên gói cũ -> exempt() luôn đúng, tính giờ và chặn cùng mất hiệu lực
+ *  #92 Changhong "đã bật cửa sổ nổi nhưng vẫn báo chưa bật" -> chỉ tin Settings.canDrawOverlays, không bao giờ addView thật
  *
- * 只用独立数据库（跑完删掉），不碰家庭题库，也不依赖任何第三方测试库。
- * 入口：由 [RegressionInstrumentation] 调用 `VendorFixRegression.run(targetContext)`。
+ * Chỉ dùng cơ sở dữ liệu độc lập (chạy xong xóa), không chạm bộ đề gia đình, cũng không phụ thuộc thư viện kiểm thử bên thứ ba.
+ * Điểm vào: do [RegressionInstrumentation] gọi `VendorFixRegression.run(targetContext)`.
  */
 object VendorFixRegression {
     fun run(context: Context) {
@@ -24,7 +24,7 @@ object VendorFixRegression {
         diagnostics(context)
     }
 
-    // ------------------------------------------------------------------ #17 休息死区
+    // ------------------------------------------------------------------ #17 Vùng chết nghỉ ngơi
 
     private fun drain(engine: LearningEngine, store: LocalStore, calls: Int = 120): Long {
         var total = 0L
@@ -44,8 +44,8 @@ object VendorFixRegression {
     }
 
     /**
-     * status() 显示的额度必须等于 consume() 真正能扣掉的额度，且不得出现
-     * `beforeRest()==0 && restLeft()==0` 的死区（#17：显示还有时间、永远不减少）。
+     * Hạn mức hiển thị của status() phải bằng hạn mức thực sự trừ được của consume(), và không được xuất hiện
+     * vùng chết `beforeRest()==0 && restLeft()==0` (#17: hiển thị còn thời gian, mãi không giảm).
      */
     private fun checkNoContradiction(engine: LearningEngine, store: LocalStore, label: String) {
         val status = engine.status()
@@ -54,18 +54,18 @@ object VendorFixRegression {
         val reported = (status.getLong("remainingSeconds") + status.getLong("freeQuotaSeconds")) * 1000
         val calls = 120
         val drained = drain(engine, store, calls)
-        val capped = drained >= calls * 1000L     // 扣到测试上限还没扣完：不需要精确比较
+        val capped = drained >= calls * 1000L     // Trừ tới giới hạn kiểm thử mà chưa hết: không cần so sánh chính xác
         if (rest > 0) {
-            check(reason == "rest") { "$label: 休息中 reason 必须是 rest，实际是 $reason（$status）" }
-            check(reported == 0L) { "$label: 休息中不能再显示可扣额度：显示 ${reported}ms，与 consume() 口径矛盾" }
-            check(drained == 0L) { "$label: 休息中不应该再扣时长，实际扣了 ${drained}ms" }
+            check(reason == "rest") { "$label: Đang nghỉ ngơi thì reason phải là rest, thực tế là $reason ($status)" }
+            check(reported == 0L) { "$label: Đang nghỉ ngơi không được hiển thị hạn mức có thể trừ nữa: hiển thị ${reported}ms, mâu thuẫn với tiêu chí consume()" }
+            check(drained == 0L) { "$label: Đang nghỉ ngơi không được trừ thời lượng nữa, thực tế đã trừ ${drained}ms" }
         } else {
-            check(reason != "rest") { "$label: 没有休息却报 reason=rest（rest 状态和 rest_deadline 不一致）" }
-            check(drained <= reported + 1000) { "$label: 实际扣了 $drained ms，比面板显示的 $reported ms 还多" }
+            check(reason != "rest") { "$label: Không nghỉ ngơi mà lại báo reason=rest (trạng thái rest và rest_deadline không khớp)" }
+            check(drained <= reported + 1000) { "$label: Thực tế trừ $drained ms, nhiều hơn $reported ms hiển thị trên bảng điều khiển" }
             if (!capped) check(reported - drained <= 1000) {
-                "$label: 面板显示 ${reported}ms 但只能扣 $drained ms —— 这就是 #17 的「有余额却扣不动」死区"
+                "$label: Bảng điều khiển hiển thị ${reported}ms nhưng chỉ trừ được $drained ms -- đây chính là vùng chết \"có số dư nhưng không trừ được\" của #17"
             }
-            if (reported > 0) check(drained > 0) { "$label: 面板显示还有 ${reported}ms，却一毫秒都扣不动（#17 死区）" }
+            if (reported > 0) check(drained > 0) { "$label: Bảng điều khiển hiển thị còn ${reported}ms, nhưng không trừ nổi một mili-giây nào (vùng chết #17)" }
         }
     }
 
@@ -81,43 +81,43 @@ object VendorFixRegression {
                 .put("restWatchMinutes", 40).put("restMinutes", 10))
             engine.remote("credit", 30, "regression")
             check(store.get("rest_watched_ms").isEmpty() || store.get("rest_watched_ms") == "0")
-            // 正常扣 1 分钟观看量（阈值还是 40 分钟，不会进入休息）
+            // Trừ bình thường 1 phút thời lượng xem (ngưỡng vẫn là 40 phút, chưa vào nghỉ ngơi)
             repeat(12) { engine.consume(5000) }
-            check(store.get("rest_watched_ms") == "60000") { "前置条件：应已累计 1 分钟观看量，实际 ${store.get("rest_watched_ms")}" }
+            check(store.get("rest_watched_ms") == "60000") { "Điều kiện tiên quyết: phải đã tích lũy 1 phút thời lượng xem, thực tế ${store.get("rest_watched_ms")}" }
             check(engine.status().getLong("restSeconds") == 0L)
 
-            // 家长把 restWatchMinutes 从 40 调到 1：观看量已到阈值但还没有 rest_deadline
-            // → 旧代码这里 beforeRest()==0 且 restLeft()==0，一毫秒都扣不动（#17 死区）
+            // Phụ huynh chỉnh restWatchMinutes từ 40 xuống 1: thời lượng xem đã chạm ngưỡng nhưng chưa có rest_deadline
+            // -> Mã cũ ở đây beforeRest()==0 và restLeft()==0, không trừ nổi 1 mili-giây (vùng chết #17)
             engine.saveConfig(JSONObject().put("restWatchMinutes", 1))
             val due = engine.status()
             check(due.getString("reason") == "rest") {
-                "#17: 达到阈值但没有休息记录时必须立即进入休息，实际 reason=${due.getString("reason")}（$due）"
+                "#17: Đạt ngưỡng nhưng chưa có bản ghi nghỉ ngơi phải vào nghỉ ngay, thực tế reason=${due.getString("reason")} ($due)"
             }
-            check(due.getLong("restSeconds") > 0) { "#17: 死区自愈后必须给出 restSeconds>0" }
-            check(store.get("rest_deadline").isNotEmpty()) { "#17: 死区自愈必须写入 rest_deadline" }
-            checkNoContradiction(engine, store, "阈值调小（死区自愈）")
+            check(due.getLong("restSeconds") > 0) { "#17: Sau khi tự phục hồi vùng chết phải đưa ra restSeconds>0" }
+            check(store.get("rest_deadline").isNotEmpty()) { "#17: Sau khi tự phục hồi vùng chết phải ghi rest_deadline" }
+            checkNoContradiction(engine, store, "Giảm ngưỡng (tự phục hồi vùng chết)")
 
-            // 跨天：休息还在进行时不能因为跨天重置出现「显示有余额却扣不动」或幽灵休息
+            // Sang ngày mới: khi vẫn đang nghỉ ngơi không được vì reset qua ngày mà xuất hiện "hiển thị có số dư nhưng không trừ được" hoặc nghỉ ma
             store.set("usage_day", "0")
-            checkNoContradiction(engine, store, "跨天")
-            check(engine.status().getLong("restSeconds") > 0) { "跨天不能把正在进行的休息弄丢（会变成「显示有余额却不动」）" }
+            checkNoContradiction(engine, store, "Sang ngày mới")
+            check(engine.status().getLong("restSeconds") > 0) { "Sang ngày mới không được làm mất kỳ nghỉ đang diễn ra (sẽ thành \"hiển thị có số dư nhưng đứng im\")" }
 
-            // 休息过期后必须能正常扣时（跨天重置已把余额清零，重新发一点奖励时间）
+            // Sau khi hết thời gian nghỉ phải trừ giờ bình thường được (reset sang ngày mới đã xóa số dư về 0, cấp lại một ít thời gian thưởng)
             expire(store, "rest_deadline")
             engine.remote("credit", 20, "regression")
             val recovered = engine.status()
-            check(recovered.getLong("restSeconds") == 0L) { "休息结束后 restSeconds 必须归零" }
-            check(store.get("rest_watched_ms") == "0") { "休息结束后观看量必须归零（否则立刻又进入休息）" }
+            check(recovered.getLong("restSeconds") == 0L) { "Sau khi hết nghỉ ngơi restSeconds phải về 0" }
+            check(store.get("rest_watched_ms") == "0") { "Sau khi hết nghỉ ngơi thời lượng xem phải về 0 (nếu không sẽ lập tức vào nghỉ lại)" }
             val usedBefore = store.get("used_ms").toLongOrNull() ?: 0L
             engine.consume(5000)
-            check((store.get("used_ms").toLongOrNull() ?: 0L) > usedBefore) { "#17: 休息结束后必须能正常扣时" }
-            checkNoContradiction(engine, store, "休息结束后恢复")
+            check((store.get("used_ms").toLongOrNull() ?: 0L) > usedBefore) { "#17: Sau khi hết nghỉ ngơi phải trừ giờ bình thường được" }
+            checkNoContradiction(engine, store, "Khôi phục sau khi hết nghỉ ngơi")
 
-            // 阈值调大：不能凭空进入休息，余额仍然要能扣
+            // Tăng ngưỡng lên: không được tự nhiên vào nghỉ ngơi, số dư vẫn phải trừ được
             expire(store, "rest_deadline")
             engine.saveConfig(JSONObject().put("restWatchMinutes", 40))
-            check(engine.status().getLong("restSeconds") == 0L) { "阈值调大后不应残留休息" }
-            checkNoContradiction(engine, store, "阈值调大")
+            check(engine.status().getLong("restSeconds") == 0L) { "Sau khi tăng ngưỡng không được còn sót nghỉ ngơi" }
+            checkNoContradiction(engine, store, "Tăng ngưỡng")
         } finally {
             store.close()
             context.deleteDatabase(name)
@@ -136,27 +136,27 @@ object VendorFixRegression {
                 .put("restWatchMinutes", 1).put("restMinutes", 5))
             engine.remote("credit", 30, "regression")
             repeat(12) { engine.consume(5000) }
-            check(engine.status().getString("reason") == "rest") { "前置条件：观看满 1 分钟应进入休息" }
+            check(engine.status().getString("reason") == "rest") { "Điều kiện tiên quyết: xem đủ 1 phút phải vào nghỉ ngơi" }
 
-            // 关掉休息：不能留下幽灵休息，也不能留下死区
+            // Tắt nghỉ ngơi: không được để lại nghỉ ma, cũng không được để lại vùng chết
             engine.saveConfig(JSONObject().put("restEnabled", false))
             val off = engine.status()
-            check(off.getLong("restSeconds") == 0L) { "关掉休息后不能残留 restSeconds" }
-            check(store.get("rest_deadline").isEmpty()) { "关掉休息后必须清除 rest_deadline" }
-            check(store.get("rest_watched_ms") == "0") { "关掉休息后必须清除观看量" }
-            checkNoContradiction(engine, store, "关掉 restEnabled")
+            check(off.getLong("restSeconds") == 0L) { "Sau khi tắt nghỉ ngơi không được còn sót restSeconds" }
+            check(store.get("rest_deadline").isEmpty()) { "Sau khi tắt nghỉ ngơi phải xóa rest_deadline" }
+            check(store.get("rest_watched_ms") == "0") { "Sau khi tắt nghỉ ngơi phải xóa thời lượng xem" }
+            checkNoContradiction(engine, store, "Tắt restEnabled")
 
-            // 重新打开：观看量已归零，不能立刻又进入休息
+            // Bật lại: thời lượng xem đã về 0, không được lập tức vào nghỉ lại
             engine.saveConfig(JSONObject().put("restEnabled", true))
-            check(engine.status().getLong("restSeconds") == 0L) { "重新打开休息后不能立刻进入休息（观看量已归零）" }
-            checkNoContradiction(engine, store, "重新打开 restEnabled")
+            check(engine.status().getLong("restSeconds") == 0L) { "Sau khi bật lại nghỉ ngơi không được lập tức vào nghỉ (thời lượng xem đã về 0)" }
+            checkNoContradiction(engine, store, "Bật lại restEnabled")
         } finally {
             store.close()
             context.deleteDatabase(name)
         }
     }
 
-    /** 解析倒计时期间 consume() 直接返回：面板显示的额度也必须为 0（同一类「两套口径」） */
+    /** Trong thời gian đếm ngược giải thích, consume() trả về ngay: hạn mức bảng điều khiển hiển thị cũng phải bằng 0 (cùng một loại "hai tiêu chuẩn") */
     private fun feedbackNoContradiction(context: Context) {
         val name = "vendor-fix-feedback.db"
         context.deleteDatabase(name)
@@ -173,98 +173,98 @@ object VendorFixRegression {
             store.set("feedback_deadline", JSONObject().put("boot", boot).put("atElapsed", now)
                 .put("untilElapsed", now + 60000).put("until", System.currentTimeMillis() + 60000).toString())
             val held = engine.status()
-            check(held.getString("reason") == "feedback") { "前置条件：解析倒计时期间 reason 必须是 feedback，实际 ${held.getString("reason")}" }
+            check(held.getString("reason") == "feedback") { "Điều kiện tiên quyết: trong lúc đếm ngược giải thích thì reason phải là feedback, thực tế ${held.getString("reason")}" }
             check(held.getLong("remainingSeconds") == 0L && held.getLong("freeQuotaSeconds") == 0L) {
-                "解析倒计时期间 consume() 不扣时，面板不能再显示可扣额度：$held"
+                "Trong lúc đếm ngược giải thích consume() không trừ giờ, bảng điều khiển không được hiển thị hạn mức có thể trừ nữa: $held"
             }
             val before = store.get("used_ms").toLongOrNull() ?: 0L
             engine.consume(5000)
-            check((store.get("used_ms").toLongOrNull() ?: 0L) == before) { "解析倒计时期间不应该扣时" }
-            checkNoContradiction(engine, store, "解析倒计时")
+            check((store.get("used_ms").toLongOrNull() ?: 0L) == before) { "Trong lúc đếm ngược giải thích không được trừ giờ" }
+            checkNoContradiction(engine, store, "Đếm ngược giải thích")
         } finally {
             store.close()
             context.deleteDatabase(name)
         }
     }
 
-    // ------------------------------------------------------------------ #93 前台识别
+    // ------------------------------------------------------------------ #93 Nhận diện tiền cảnh
 
     private fun foregroundNeverSelf(context: Context) {
         val self = context.packageName
         val identifiable = WatchAccessibilityService.connected || Foreground.hasUsageAccess(context)
         Foreground.clearExternal()
-        check(Foreground.current(context) != self) { "#93: 什么都识别不到时不能返回自身包名（应返回 null）" }
+        check(Foreground.current(context) != self) { "#93: Khi không nhận diện được gì không được trả về tên gói của chính mình (phải trả về null)" }
 
-        // 自身的 Activity / 悬浮窗事件（#96）不得被当成「孩子正在用的应用」
+        // Sự kiện Activity / cửa sổ nổi của chính mình (#96) không được coi là "ứng dụng bé đang dùng"
         Foreground.update(self, "com.studyontv.tv.MainActivity")
-        check(Foreground.lastPackage == self) { "前置条件：自身包名事件应已进入缓存" }
-        check(Foreground.current(context) != self) { "#93: 自身包名必须是 null 或被过滤，不能当成前台应用" }
-        check(Foreground.lastReal() != self) { "#93: 自身包名不能进「最近真正的前台应用」" }
+        check(Foreground.lastPackage == self) { "Điều kiện tiên quyết: sự kiện tên gói của chính mình phải đã vào cache" }
+        check(Foreground.current(context) != self) { "#93: Tên gói của chính mình phải là null hoặc bị lọc, không được coi là ứng dụng tiền cảnh" }
+        check(Foreground.lastReal() != self) { "#93: Tên gói của chính mình không được vào \"ứng dụng tiền cảnh thực gần nhất\"" }
 
-        // 外部应用仍然要被正常识别（没有其它可识别信号时以最近事件为准）
+        // Ứng dụng bên ngoài vẫn phải được nhận diện bình thường (khi không có tín hiệu nhận diện nào khác thì lấy theo sự kiện gần nhất)
         Foreground.update("com.example.player", "com.example.player.PlayerActivity")
         val external = Foreground.current(context)
-        check(external != self) { "#93: 外部应用场景下返回了自身包名" }
-        if (!identifiable) check(external == "com.example.player") { "外部应用应能被识别，实际 $external" }
+        check(external != self) { "#93: Ở kịch bản ứng dụng bên ngoài lại trả về tên gói của chính mình" }
+        if (!identifiable) check(external == "com.example.player") { "Ứng dụng bên ngoài phải nhận diện được, thực tế $external" }
 
-        // 明显陈旧的缓存不能被直接采信（无障碍事件早就停了）
+        // Cache quá cũ rõ ràng không được tin dùng trực tiếp (sự kiện trợ năng đã dừng từ lâu)
         Foreground.backdateCaches(Foreground.STALE_MS + 60_000)
         val stale = Foreground.current(context)
-        check(stale != self) { "#93: 陈旧缓存场景下返回了自身包名" }
-        check(stale != "com.example.player") { "#93: 超过 30 分钟没更新的缓存不能被当成当前前台" }
+        check(stale != self) { "#93: Ở kịch bản cache cũ lại trả về tên gói của chính mình" }
+        check(stale != "com.example.player") { "#93: Cache hơn 30 phút chưa cập nhật không được coi là tiền cảnh hiện tại" }
 
         Foreground.clearExternal()
-        check(Foreground.lastPackage == null && Foreground.lastReal() == null) { "clearExternal 之后缓存必须清空" }
-        check(Foreground.current(context) != self) { "clearExternal 之后仍然不能返回自身包名" }
+        check(Foreground.lastPackage == null && Foreground.lastReal() == null) { "Sau clearExternal phải xóa sạch cache" }
+        check(Foreground.current(context) != self) { "Sau clearExternal vẫn không được trả về tên gói của chính mình" }
     }
 
-    /** 家长面板 / 诊断导出读的就是这些字段：#17 要知道「现在识别不到前台应用」，#92 要知道探测失败原因 */
+    /** Bảng phụ huynh / xuất chẩn đoán đọc chính những trường này: #17 cần biết "hiện không nhận diện được ứng dụng tiền cảnh", #92 cần biết nguyên nhân thăm dò thất bại */
     private fun diagnostics(context: Context) {
         val diag = GateService.diagnostics(context)
         for (key in listOf("foregroundPackage", "foregroundIdentified", "ownActivityForeground", "monitoringCapability",
             "overlayProbeOk", "overlayProbeError", "overlayProbeErrorKind", "overlayProbeAgeSeconds")) {
-            check(diag.has(key)) { "#17/#92: 诊断缺少字段 $key（$diag）" }
+            check(diag.has(key)) { "#17/#92: Chẩn đoán thiếu trường $key ($diag)" }
         }
         if (!OverlayAccess.settingsCanDraw(context)) {
-            check(diag.getString("overlayProbeError").isNotEmpty()) { "#92: 悬浮窗探测失败原因必须进诊断（$diag）" }
-            check(diag.getString("overlayProbeErrorKind").isNotEmpty()) { "#92: 悬浮窗探测失败必须分类（$diag）" }
+            check(diag.getString("overlayProbeError").isNotEmpty()) { "#92: Nguyên nhân thất bại thăm dò cửa sổ nổi phải vào chẩn đoán ($diag)" }
+            check(diag.getString("overlayProbeErrorKind").isNotEmpty()) { "#92: Thất bại thăm dò cửa sổ nổi phải được phân loại ($diag)" }
             check(diag.getString("overlay").isNotEmpty())
         }
     }
 
-    // ------------------------------------------------------------------ #92 悬浮窗探针
+    // ------------------------------------------------------------------ #92 Thăm dò cửa sổ nổi
 
     private fun overlayProbe(context: Context) {
         val settings = OverlayAccess.settingsCanDraw(context)
         val accessible = GateOverlay.canDraw(context)
         if (settings) {
-            // 这台设备本来就授权了：只保证不抛异常、结论一致（探针在 Settings 为 true 时不会执行）
-            check(accessible) { "Settings 允许时 canDraw() 必须为 true" }
+            // Thiết bị này vốn đã cấp quyền: chỉ đảm bảo không ném ngoại lệ, kết luận nhất quán (thăm dò không chạy khi Settings là true)
+            check(accessible) { "Khi Settings cho phép thì canDraw() phải là true" }
             return
         }
         check(OverlayAccess.lastProbeAt > 0) {
-            "#92: Settings.canDrawOverlays=false 时必须真的尝试过一次 addView 探针"
+            "#92: Khi Settings.canDrawOverlays=false phải từng thử thật một lần thăm dò addView"
         }
-        check(!accessible) { "#92: 系统真的不允许时 canDraw() 必须仍然是 false" }
-        check(OverlayAccess.lastProbeError.isNotEmpty()) { "#92: 探测失败必须记录可读原因（异常类名 + 窗口类型）" }
+        check(!accessible) { "#92: Khi hệ thống thực sự không cho phép thì canDraw() vẫn phải là false" }
+        check(OverlayAccess.lastProbeError.isNotEmpty()) { "#92: Khi thăm dò thất bại phải ghi lại nguyên nhân đọc được (tên lớp ngoại lệ + loại cửa sổ)" }
         check(OverlayAccess.lastProbeError.contains("TYPE_")) {
-            "#92: 探测失败原因必须写明窗口类型，实际：${OverlayAccess.lastProbeError}"
+            "#92: Nguyên nhân thăm dò thất bại phải ghi rõ loại cửa sổ, thực tế: ${OverlayAccess.lastProbeError}"
         }
         check(OverlayAccess.lastProbeError.contains("Exception") || OverlayAccess.lastProbeError.contains("Security")) {
-            "#92: 探测失败原因必须写明异常类名，实际：${OverlayAccess.lastProbeError}"
+            "#92: Nguyên nhân thăm dò thất bại phải ghi rõ tên lớp ngoại lệ, thực tế: ${OverlayAccess.lastProbeError}"
         }
-        check(OverlayAccess.lastProbeErrorKind.isNotEmpty()) { "#92: 探测失败必须分类（permission / bad-token / …）" }
-        // 不许把探测做成每秒一次
+        check(OverlayAccess.lastProbeErrorKind.isNotEmpty()) { "#92: Thăm dò thất bại phải phân loại (permission / bad-token / ...)" }
+        // Không được biến thăm dò thành chạy mỗi giây một lần
         check(SystemClock.elapsedRealtime() - OverlayAccess.lastProbeAt < OverlayAccess.RETRY_MS) {
-            "刚探测过就必须复用结果（不允许每次 canDraw 都 addView）"
+            "Vừa thăm dò xong phải dùng lại kết quả (không cho phép mỗi lần canDraw đều addView)"
         }
 
-        // 探测失败必须把窗口移除干净：再来一次结论必须一致，且不能报「已经被添加过」
+        // Thăm dò thất bại phải gỡ bỏ cửa sổ sạch sẽ: thử lại lần nữa kết luận phải nhất quán, và không được báo "đã được thêm rồi"
         OverlayAccess.invalidate()
         val again = GateOverlay.canDraw(context)
-        check(again == accessible) { "重复探测的结论必须一致（残留窗口会让第二次探测失败）" }
+        check(again == accessible) { "Kết luận của các lần thăm dò lặp lại phải nhất quán (cửa sổ còn sót sẽ làm lần thăm dò thứ hai thất bại)" }
         check(!OverlayAccess.lastProbeError.contains("already been added", true)) {
-            "探针窗口必须被移除干净，不能残留：${OverlayAccess.lastProbeError}"
+            "Cửa sổ thăm dò phải được gỡ sạch, không được để sót: ${OverlayAccess.lastProbeError}"
         }
     }
 }

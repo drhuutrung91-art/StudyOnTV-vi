@@ -7,13 +7,13 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 /**
- * AI 批改与 AI 出题（支持从错题本自动提取薄弱考点生成「举一反三」变式题）。
+ * Chấm bài AI và tạo đề AI (hỗ trợ tự động trích xuất điểm kiến thức yếu từ sổ câu sai để tạo câu hỏi biến thể tương tự).
  */
 object GradingService {
     private val pool = Executors.newFixedThreadPool(2)
     private val running = mutableSetOf<String>()
 
-    /** 常用 OpenAI 兼容服务商。模型名会变化，面板里可以“获取模型列表”后选择 */
+    /** Nhà cung cấp tương thích OpenAI phổ biến. Tên model có thể thay đổi, có thể "Lấy danh sách model" trong bảng điều khiển rồi chọn */
     fun providers(): JSONArray = JSONArray().apply {
         fun p(id: String, name: String, base: String, model: String, vision: String = "", note: String = "", keyUrl: String = "") = put(JSONObject()
             .put("id", id).put("name", name).put("baseUrl", base).put("model", model).put("visionModel", vision).put("note", note).put("keyUrl", keyUrl))
@@ -55,7 +55,7 @@ object GradingService {
         fun apply(body: JSONObject, error: String?): String? = GradingClient.applyRequestFallback(body, error)
     }
 
-    /** 先清空旧 apiKey，再写入本次显式提交的新 apiKey，确保 clearKey 与新值同传时幂等一致。 */
+    /** Xóa apiKey cũ trước rồi mới ghi apiKey mới được gửi tường minh lần này, đảm bảo lũy đẳng nhất quán khi truyền đồng thời clearKey và giá trị mới. */
     internal fun applyApiKeyMutation(next: JSONObject, input: JSONObject) {
         if (input.optBoolean("clearKey")) next.remove("apiKey")
         if (input.optString("apiKey").isNotBlank()) next.put("apiKey", input.getString("apiKey").trim())
@@ -126,7 +126,7 @@ object GradingService {
         JSONObject().put("ok", false).put("items", JSONArray()).put("message", e.message ?: "Lấy danh sách thất bại, có thể tự nhập tên mô hình")
     }
 
-    /** 由已配置的 AI 生成题库候选题；支持从当前孩子错题本自动抓取薄弱点，生成同考点变式巩固题。 */
+    /** Tạo câu hỏi ứng viên cho ngân hàng đề bằng AI đã cấu hình; hỗ trợ tự động lấy điểm yếu từ sổ câu sai của trẻ hiện tại để tạo câu hỏi củng cố biến thể cùng trọng tâm. */
     fun generateQuestions(store: LocalStore, input: JSONObject): JSONObject {
         val config = settings(store, true)
         require(config.optString("endpoint").isNotBlank() && config.optString("model").isNotBlank()) { "Vui lòng cấu hình dịch vụ chấm bài AI trong phần cài đặt trước" }
@@ -202,8 +202,8 @@ Khi có công thức toán, lý, hóa, ưu tiên dùng cú pháp LaTeX chuẩn (
             .put(JSONObject().put("role", "system").put("content", system))
             .put(JSONObject().put("role", "user").put("content", userContent))
         val started = System.currentTimeMillis()
-        // 思考模型（deepseek-flash、kimi-k3 等）的 reasoning_content 也占用 max_tokens，
-        // 给足预算并在超上限时由 GradingClient 自动按上游范围降档重试；同时放宽读超时兼容慢速推理模型。
+        // Trường reasoning_content của mô hình suy luận (deepseek-flash, kimi-k3 v.v.) cũng chiếm max_tokens,
+        // cấp đủ ngân sách và khi vượt giới hạn trên thì để GradingClient tự động hạ mức thử lại theo phạm vi phía upstream; đồng thời nới rộng timeout đọc để tương thích mô hình suy luận chậm.
         val maxTokens = maxOf(12000, count * 1200).coerceAtMost(16384)
         val reply = try { extractJson(GradingClient.chat(config, messages, maxTokens, 180000)) } catch (e: Exception) {
             Diag.warn("AI", "questions/generate failed=${e.javaClass.simpleName} count=$count elapsed=${System.currentTimeMillis() - started}ms detail=${(e.message ?: "").take(160)}")
@@ -284,7 +284,7 @@ Khi có công thức toán, lý, hóa, ưu tiên dùng cú pháp LaTeX chuẩn (
                 if (config.getString("mode") != "ai") return@execute
                 val input = review.getJSONObject("input")
                 val rawDrawing = input.optString("drawing")
-                // 本地存的是 /api/media/<sha256>.png，发给公网多模态大模型前必须还原成 Data URL
+                // Cục bộ lưu dạng /api/media/<sha256>.png, trước khi gửi tới mô hình đa phương thức công cộng bắt buộc phải chuyển lại thành Data URL
                 val drawingDataUrl = if (rawDrawing.isEmpty()) "" else MediaStore.toDataUrl(store.mediaDir, rawDrawing)
                 if (rawDrawing.isNotEmpty() && drawingDataUrl.isEmpty()) {
                     review.put("feedback", "Thiếu tệp ảnh viết tay, vui lòng để phụ huynh chấm bài")

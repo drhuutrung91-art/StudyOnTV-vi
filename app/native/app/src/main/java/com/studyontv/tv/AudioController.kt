@@ -4,11 +4,11 @@ import android.content.Context
 import android.os.SystemClock
 
 /**
- * 「静音」与「弹窗」同源的执行端（issue #110）。
+ * Phía thực thi đồng nguồn giữa "tắt tiếng" và "bật màn hình chặn" (issue #110).
  *
- * 判定本身是 [GatePresentation] 里的纯函数，这里只负责执行：Gate 真的可见才允许继续静音，
- * 弹窗失败 / 被收起就立刻解除，并在诊断日志里留下「静音了多久、为什么没弹出来」。
- * 跨 tick 的时间戳放在这里，GateService 只做协调。
+ * Bản thân logic phán đoán là hàm thuần trong [GatePresentation], ở đây chỉ lo thực thi: chỉ khi Gate thực sự hiển thị mới cho phép tiếp tục tắt tiếng,
+ * nếu bật cửa sổ thất bại / bị thu gọn thì lập tức bỏ tắt tiếng, đồng thời ghi vào nhật ký chẩn đoán "đã tắt tiếng bao lâu, vì sao không bật lên được".
+ * Các mốc thời gian qua nhiều tick đặt ở đây, GateService chỉ điều phối.
  */
 object AudioController {
     private var muteMismatchSince = -1L
@@ -19,24 +19,24 @@ object AudioController {
     val mismatchSince: Long get() = muteMismatchSince
     val lastMismatchAt: Long get() = lastMuteMismatchAt
 
-    /** 服务重建时清掉上一轮的时间戳（与原来实例字段的生命周期一致） */
+    /** Xóa mốc thời gian của vòng trước khi dịch vụ được tạo lại (khớp vòng đời với trường instance trước đây) */
     fun reset() {
         muteMismatchSince = -1L
         lastMuteMismatchAt = -1L
         lastMuteMismatchLogAt = 0L
     }
 
-    /** 静音是否允许：Gate 可见，或答题输入页在前台 */
+    /** Có cho phép tắt tiếng không: Gate đang hiển thị, hoặc trang nhập câu trả lời đang ở foreground */
     fun allowed(gateVisible: Boolean, free: Boolean): Boolean =
         GatePresentation.muteAllowed(gateVisible = gateVisible, inputActive = InputSupport.active, free = free)
 
-    /** 学习页是唯一需要暂停音视频的自家页面；其他应用由 MediaPause.enforce 兜底 */
+    /** Trang học tập là trang duy nhất của ứng dụng cần tạm dừng âm thanh/video; các ứng dụng khác do MediaPause.enforce dự phòng */
     fun syncLearningActivity(free: Boolean, gateExpected: Boolean) {
         if (free) return
         Foreground.learningActivity()?.let { if (gateExpected) MediaPause.pause(it) else MediaPause.release(it) }
     }
 
-    /** 静音与弹窗不同源：立即解除静音，并留下可读的一笔（issue #110） */
+    /** Tắt tiếng và hiển thị Gate không đồng nguồn: lập tức bỏ tắt tiếng và ghi lại một dòng dễ đọc (issue #110) */
     fun releaseWithoutGate(service: Context, source: String, gate: Boolean, visible: Boolean,
                            gateFailures: Int, lastGateError: String) {
         val now = SystemClock.elapsedRealtime()

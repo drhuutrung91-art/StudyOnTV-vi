@@ -62,7 +62,7 @@ export const labels:{[key:string]:string}={single:'Chọn 1',multiple:'Chọn nh
 export const dot:{[key:string]:string}={single:'bg-teal-600 dark:bg-teal-400',multiple:'bg-blue-600 dark:bg-blue-400',boolean:'bg-amber-600 dark:bg-amber-400',text:'bg-violet-600 dark:bg-violet-400',subjective:'bg-rose-600 dark:bg-rose-400'};
 
 /** Biểu mẫu trống khi thêm câu hỏi mới (ghi đè bằng trường câu hỏi khi chỉnh sửa) */
-export const blank={id:'',type:'single',q:'',opts:['','','',''],optionImages:['','','',''],correct:[0],accepted:'',difficulty:2,tip:'',modelAnswer:'',rubric:'',subject:'',level:'',bank:'Bộ đề mặc định',image:'',images:[] as string[],audio:'',listen:'',listenTimes:'5',listenRequired:false,listenRate:'',language:'zh-CN'};
+export const blank={id:'',type:'single',q:'',opts:['','','',''],optionImages:['','','',''],correct:[0],accepted:'',difficulty:2,tip:'',modelAnswer:'',rubric:'',subject:'',level:'',bank:'Bộ đề mặc định',image:'',images:[] as string[],audio:'',listen:'',listenTimes:'5',listenRequired:false,listenRate:'',language:''};
 
 export function Stars({n}:{n:number}){
  const level=Math.min(5,Math.max(0,Math.round(Number(n)||0)));

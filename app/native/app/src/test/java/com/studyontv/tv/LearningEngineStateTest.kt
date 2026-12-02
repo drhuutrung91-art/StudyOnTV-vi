@@ -34,13 +34,13 @@ class LearningEngineStateTest {
             LearningEngine.planFlashcardRate(round, "r-stale", "q1", 4)
             fail("Expected IllegalArgumentException for mismatched roundId")
         } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("任务已更新"))
+            assertTrue(e.message!!.contains("Nhiệm vụ đã được cập nhật"))
         }
         try {
             LearningEngine.planFlashcardRate(null, "r-stale", "q1", 4)
             fail("Expected IllegalArgumentException when no active round exists")
         } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("任务已更新"))
+            assertTrue(e.message!!.contains("Nhiệm vụ đã được cập nhật"))
         }
     }
 
@@ -51,7 +51,7 @@ class LearningEngineStateTest {
             LearningEngine.planFlashcardRate(round, "r-1", "q999", 4)
             fail("Expected IllegalArgumentException for question outside deck")
         } catch (e: IllegalArgumentException) {
-            assertTrue(e.message!!.contains("不在当前闪卡轮次"))
+            assertTrue(e.message!!.contains("không nằm trong lượt thẻ ghi nhớ hiện tại"))
         }
     }
 
@@ -189,7 +189,7 @@ class LearningEngineStateTest {
 
     @Test
     fun planUsageDeductionRemovesFiveSecondCapAndSpillsRemainderToCredit() {
-        // 大步长 12_000ms 与 25_000ms 不再被 5 秒硬截断
+        // Bước lớn 12_000ms và 25_000ms không còn bị cắt cứng ở 5 giây
         val creditOnly12s = LearningEngine.planUsageDeduction(
             requestedMs = 12_000L,
             availableMs = 600_000L,
@@ -212,7 +212,7 @@ class LearningEngineStateTest {
         assertEquals(25_000L, creditOnly25s.creditConsumed)
         assertEquals(25_000L, creditOnly25s.totalConsumed)
 
-        // freeQuota 耗尽后，余数无缝继续扣减 bootQuota 与 credit_ms（不丢尾数）
+        // Sau khi freeQuota cạn, phần dư tiếp tục trừ vào bootQuota và credit_ms (không bỏ sót số lẻ)
         val spillover = LearningEngine.planUsageDeduction(
             requestedMs = 25_000L,
             availableMs = 600_000L,
@@ -225,7 +225,7 @@ class LearningEngineStateTest {
         assertEquals(18_000L, spillover.creditConsumed)
         assertEquals(25_000L, spillover.totalConsumed)
 
-        // 受 availableMs 与 MAX_SINGLE_CONSUME_MS 双重安全封顶
+        // Bị giới hạn an toàn kép bởi availableMs và MAX_SINGLE_CONSUME_MS
         val cappedByMax = LearningEngine.planUsageDeduction(
             requestedMs = LearningEngine.MAX_SINGLE_CONSUME_MS + 60_000L,
             availableMs = LearningEngine.MAX_SINGLE_CONSUME_MS * 2,

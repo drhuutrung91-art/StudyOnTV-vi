@@ -21,14 +21,14 @@ android {
         testInstrumentationRunner = "com.studyontv.tv.RegressionInstrumentation"
         versionCode = 66
         versionName = "0.5.19"
-        // 带电视桌面的包在 desktop 这个 buildType 里改成 true
+        // Gói có màn hình chính TV được bật true trong buildType desktop
         buildConfigField("boolean", "DESKTOP", "false")
-        // 仅本地隐私版（EU Local-Only，Issue #175）：通过 -PlocalOnly=true 构建，彻底关闭一切公网连接与上报
+        // Phiên bản riêng tư chỉ cục bộ (EU Local-Only, Issue #175): truyền -PlocalOnly=true để tắt hoàn toàn kết nối/báo cáo ra Internet
         val localOnly = (project.findProperty("localOnly")?.toString()?.toBoolean() == true) ||
             (System.getenv("LOCAL_ONLY")?.equals("true", ignoreCase = true) == true)
         buildConfigField("boolean", "LOCAL_ONLY", localOnly.toString())
-        // 崩溃上报的默认地址/令牌：从 local.properties 或环境变量注入（都不入库），
-        // 留空表示不内置——设备只在本机保留日志，家长可在面板里自己填。
+        // Địa chỉ/token mặc định để gửi log lỗi: lấy từ local.properties hoặc biến môi trường (không lưu vào repo),
+        // để trống nghĩa là không cài sẵn — thiết bị chỉ giữ log cục bộ hoặc phụ huynh tự điền trong bảng quản trị.
         val crashEndpoint = if (localOnly) "" else (localProps.getProperty("CRASH_ENDPOINT") ?: System.getenv("CRASH_ENDPOINT") ?: "")
         val crashToken = if (localOnly) "" else (localProps.getProperty("CRASH_TOKEN") ?: System.getenv("CRASH_TOKEN") ?: "")
         buildConfigField("String", "CRASH_ENDPOINT", "\"$crashEndpoint\"")
@@ -69,14 +69,13 @@ android {
             val cfg = signingConfigs.getByName("release")
             if (cfg.storeFile != null) signingConfig = cfg
         }
-        // 带电视桌面的包：默认发的包不声明 HOME（有的电视商店因此拒装），
-        // 需要桌面的人从 GitHub Release 下这个包。源码在 src/desktop/。
-        // 包名、版本号和普通包一致，两个包可以互相覆盖安装，家长数据不会丢。
+        // Gói có màn hình chính TV: gói mặc định không khai báo HOME (một số kho ứng dụng TV từ chối cài đặt),
+        // người dùng cần màn hình chính có thể tải bản desktop trên GitHub Release (mã nguồn ở src/desktop/).
+        // Package và versionCode trùng với bản thường để có thể cài đè qua lại mà không mất dữ liệu phụ huynh.
         create("desktop") {
             initWith(getByName("release"))
             matchingFallbacks += listOf("release")
-            // 内测包：版本号和图标名都带标记，家长一眼能和默认包区分；
-            // 版本号带 -beta 后，蒲公英上的正式版也不会把内测包判成「有新版本」
+            // Gói thử nghiệm nội bộ: gắn hậu tố phiên bản và nhãn biểu tượng để phụ huynh dễ phân biệt với bản mặc định
             versionNameSuffix = "-beta"
             buildConfigField("boolean", "DESKTOP", "true")
         }
@@ -100,7 +99,7 @@ android {
     }
 
     testOptions {
-        // 让纯 JVM 单元测试碰到未调用的 Android SDK 空壳方法时返回默认值而非抛 RuntimeException("Stub!")
+        // Để các unit test thuần JVM trả về giá trị mặc định khi gặp phương thức rỗng của Android SDK thay vì ném RuntimeException("Stub!")
         unitTests.isReturnDefaultValues = true
     }
 }
@@ -110,7 +109,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-// 把网页和题库同步进 assets（仓库里只维护 app/web、admin、data/seed.json 三份源）
+// Đồng bộ trang web và ngân hàng câu hỏi vào assets (repo chỉ duy trì các nguồn gốc app/web, admin, data/seed.json, data/holidays)
 val repoRoot = rootProject.projectDir.parentFile.parentFile
 val syncWebAssets by tasks.registering(Sync::class) {
     from(File(repoRoot, "app/web")) { into("web") }

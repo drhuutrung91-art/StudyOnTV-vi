@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 
 /**
- * 防卸载（Issue #4）：激活为“设备管理应用”后，系统不允许直接卸载，孩子在“我的应用”里删除会失败。
- * 家长需要先在系统设置的“设备管理应用”里关闭，才能卸载。不申请任何管理策略。
+ * Chống gỡ cài đặt (Issue #4): sau khi kích hoạt làm "Ứng dụng quản trị thiết bị", hệ thống không cho phép gỡ trực tiếp; trẻ xóa trong "Ứng dụng của tôi" sẽ thất bại.
+ * Phụ huynh cần tắt trước trong mục "Ứng dụng quản trị thiết bị" của Cài đặt hệ thống mới gỡ được. Không xin bất kỳ chính sách quản trị nào.
  */
 class UninstallGuard : DeviceAdminReceiver() {
     override fun onEnabled(context: Context, intent: Intent) {

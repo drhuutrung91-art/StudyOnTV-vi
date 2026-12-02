@@ -20,8 +20,8 @@
   function syncTheme() {
     var dark = root.getAttribute('data-theme') === 'dark';
     if (themeButton) {
-      themeButton.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
-      themeButton.setAttribute('title', dark ? '切换到浅色模式' : '切换到深色模式');
+      themeButton.setAttribute('aria-label', dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối');
+      themeButton.setAttribute('title', dark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối');
     }
     var lightMeta = document.getElementById('theme-color-light');
     var darkMeta = document.getElementById('theme-color-dark');

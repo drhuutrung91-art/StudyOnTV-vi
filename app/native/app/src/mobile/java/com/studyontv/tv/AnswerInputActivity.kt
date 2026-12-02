@@ -27,13 +27,13 @@ class AnswerInputActivity : Activity() {
     private lateinit var ink: InkView
     private lateinit var status: TextView
     private lateinit var voiceButton: Button
-    /** DeepSeek 录音识别（家长面板填了 Key 才有）；为空时走系统识别器 */
+    /** Nhận dạng ghi âm DeepSeek (chỉ có khi phụ huynh điền Key trong bảng điều khiển); để trống thì dùng bộ nhận dạng hệ thống */
     private var capture: VoiceCapture.Session? = null
     private var delivered = false
     private var voicePending = false
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val voiceTimeout = Runnable { if (voicePending && !hasWindowFocus()) finish() }
-    /** 家长密码模式（#201）：单行掩码输入，不显示语音 / 手写 */
+    /** Chế độ mật khẩu phụ huynh (#201): nhập ẩn một dòng, không hiện giọng nói / viết tay */
     private val passwordMode get() = intent.getBooleanExtra("passwordMode", false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,7 +44,7 @@ class AnswerInputActivity : Activity() {
             setBackgroundColor(TvUi.background(this@AnswerInputActivity))
         }
         root.addView(TvUi.text(this, if (passwordMode) "Xác minh phụ huynh" else "Nhập đáp án", 26f, bold = true).apply { paint.isFakeBoldText = true })
-        // 手机版与电视版对齐（#81）：把题干带过来并显示，长题干截断
+        // Đồng bộ bản điện thoại với bản TV (#81): mang đề bài sang để hiển thị, đề bài dài sẽ cắt bớt
         val prompt = intent.getStringExtra("prompt").orEmpty()
         if (prompt.isNotBlank()) root.addView(TextView(this).apply {
             text = if (prompt.length > 200) prompt.take(200) + "…" else prompt
@@ -104,8 +104,8 @@ class AnswerInputActivity : Activity() {
     }
 
     /**
-     * 语音输入：家长面板填了 DeepSeek Key 就自己录音上传识别（不依赖系统识别服务），
-     * 没填还是走系统识别器。录着的时候再按一次就停止并开始识别。
+     * Nhập giọng nói: nếu bảng điều khiển phụ huynh đã điền DeepSeek Key thì tự ghi âm tải lên nhận dạng (không phụ thuộc dịch vụ nhận dạng hệ thống),
+     * nếu chưa điền vẫn dùng bộ nhận dạng hệ thống. Khi đang ghi âm bấm thêm lần nữa để dừng và bắt đầu nhận dạng.
      */
     private fun voice() {
         if (passwordMode) return
@@ -176,7 +176,7 @@ class AnswerInputActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
-        // 录音 / 识别期间不退出页面（否则结果回不来）
+        // Không thoát trang trong lúc đang ghi âm / nhận dạng (nếu không kết quả sẽ không trả về được)
         if (!voicePending && capture == null && !isChangingConfigurations && !isFinishing) finish()
     }
 

@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""本地 OpenAI 兼容 mock 服务，用于验证 #106（自定义 AI 接口）。
+"""Dịch vụ mock tương thích OpenAI cục bộ, dùng để kiểm thử API AI tùy chỉnh (#106).
 
-用法：
+Cách dùng:
     python scripts/mock-openai-server.py --port 18080
-    python scripts/mock-openai-server.py --port 18080 --slow 12   # 每次 chat/completions 延迟 12 秒
+    python scripts/mock-openai-server.py --port 18080 --slow 12   # Làm chậm 12 giây mỗi lần gọi chat/completions
 
-运行时也可以切换“慢响应”模式（不需要重启）：
+Có thể bật/tắt chế độ phản hồi chậm khi đang chạy:
     curl "http://127.0.0.1:18080/__control/slow?seconds=12"
     curl "http://127.0.0.1:18080/__control/slow?seconds=0"
-    curl "http://127.0.0.1:18080/__control/slowModels?seconds=20"   # GET /v1/models 也变慢
+    curl "http://127.0.0.1:18080/__control/slowModels?seconds=20"   # Làm chậm cả GET /v1/models
 
-实现的标准接口：
-    POST /v1/chat/completions   OpenAI chat completions（支持/不支持 response_format 两种）
-    POST /chat/completions      兼容直接填完整地址的服务
-    GET  /v1/models             模型列表
-    GET  /models                同上
-    GET  /                     简单说明 + 请求计数
-    GET  /__requests            最近的请求记录（JSON），便于核对设备到底发了什么
+Các endpoint hỗ trợ:
+    POST /v1/chat/completions   OpenAI chat completions (hỗ trợ cả có/không có response_format)
+    POST /chat/completions      Tương thích dịch vụ nhập thẳng đường dẫn đầy đủ
+    GET  /v1/models             Danh sách mô hình
+    GET  /models                Tương tự
+    GET  /                      Thông tin tóm tắt + bộ đếm yêu cầu
+    GET  /__requests            Nhật ký các yêu cầu gần đây (JSON)
 
-只依赖 Python 标准库。
+Chỉ sử dụng thư viện chuẩn Python.
 """
 import argparse
 import json
@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
                 COUNTER["models"] += 1
                 slow = SLOW_MODELS_SECONDS
             if slow > 0:
-                print("[mock-openai] 慢响应模式（models）：延迟 %s 秒" % slow, flush=True)
+                print("[mock-openai] Che do phan hoi cham (models): tre %s giay" % slow, flush=True)
                 time.sleep(slow)
             record({"method": "GET", "path": self.path, "auth": self.headers.get("Authorization", ""),
                     "user_agent": self.headers.get("User-Agent", "")})
@@ -118,18 +118,15 @@ class Handler(BaseHTTPRequestHandler):
                     "model": body.get("model"), "response_format": body.get("response_format"),
                     "slowSeconds": slow, "messages": body.get("messages")})
             if REJECT_RESPONSE_FORMAT and "response_format" in body:
-                # 模拟不支持 response_format 的服务商：返回 400，设备端应去掉该字段重试
+                # Mô phỏng dịch vụ không hỗ trợ response_format: trả 400 để thiết bị tự thử lại không kèm trường này
                 return self._json({"error": {"message": "response_format is not supported"}}, 400)
             if slow > 0:
                 with LOCK:
                     COUNTER["slow"] += 1
-                print("[mock-openai] 慢响应模式：延迟 %s 秒" % slow, flush=True)
+                print("[mock-openai] Che do phan hoi cham: tre %s giay" % slow, flush=True)
                 time.sleep(slow)
                 if not self._client_alive(slow):
-                    # 客户端已超时断开；服务端仍然返回，写失败时忽略
                     pass
-            # 兼容不支持 response_format 的服务商分支：
-            # 请求里带了 response_format 就按 JSON 模式返回；不带（或服务商忽略）也返回同样的内容。
             content = json.dumps(ANSWER, ensure_ascii=False)
             return self._json({
                 "id": "chatcmpl-mock",
@@ -146,7 +143,6 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": {"message": "not found"}}, 404)
 
     def _client_alive(self, waited):
-        # 尽力探测：真实客户端已断开时 write 会抛异常，由 _json 外层吞掉
         return True
 
 
@@ -154,8 +150,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=18080)
-    parser.add_argument("--slow", type=int, default=0, help="chat/completions 延迟秒数（0=关闭）")
-    parser.add_argument("--slow-models", type=int, default=0, help="GET /v1/models 延迟秒数（0=关闭）")
+    parser.add_argument("--slow", type=int, default=0, help="So giay tre cho chat/completions (0=tat)")
+    parser.add_argument("--slow-models", type=int, default=0, help="So giay tre cho GET /v1/models (0=tat)")
     args = parser.parse_args()
     global SLOW_SECONDS, SLOW_MODELS_SECONDS, REJECT_RESPONSE_FORMAT
     SLOW_SECONDS = args.slow

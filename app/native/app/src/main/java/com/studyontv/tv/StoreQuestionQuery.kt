@@ -116,7 +116,7 @@ internal fun LocalStore.pickDeckImpl(
         args.add(excludeId)
     }
     if (excludeIds.isNotEmpty()) {
-        // 持续练习可能超过旧版 SQLite 的 999 个绑定参数上限，集合值由平台统一转义。
+        // Luyện tập liên tục có thể vượt giới hạn 999 tham số bind của SQLite cũ, giá trị tập hợp được escape thống nhất bởi nền tảng.
         where.append(" AND questions.id NOT IN (${excludeIds.joinToString(",") { DatabaseUtils.sqlEscapeString(it) }})")
     }
     if (onlyWrong) {
@@ -208,7 +208,7 @@ internal fun LocalStore.questionsImpl(
     )
 }
 
-/** 题目行的统一映射：出题、题库页、导出共用，保证返回字段口径一致。 */
+/** Ánh xạ thống nhất cho dòng câu hỏi: dùng chung khi ra đề, trang kho đề và xuất dữ liệu, đảm bảo chuẩn trường trả về nhất quán. */
 internal fun LocalStore.readQuestions(sql: String, args: Array<String>): JSONArray {
     val out = JSONArray()
     readableDatabase.rawQuery(sql, args).use { c ->
@@ -291,7 +291,7 @@ internal fun LocalStore.questionPageImpl(
     return JSONObject().put("items", items).put("total", total).put("offset", start).put("limit", page)
 }
 
-/** 题库页的筛选项和计数：题库名 / 科目 / 年级 + 总题数、启用、暂停、当前孩子的错题数。 */
+/** Các mục lọc và bộ đếm của trang kho đề: tên kho đề / môn học / khối lớp + tổng số câu, đang bật, tạm dừng, số câu sai của trẻ hiện tại. */
 internal fun LocalStore.questionMetaImpl(child: String): JSONObject {
     val banks = sortedSetOf<String>()
     val subjects = sortedSetOf<String>()

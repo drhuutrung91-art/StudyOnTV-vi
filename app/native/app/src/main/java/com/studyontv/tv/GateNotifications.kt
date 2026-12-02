@@ -9,7 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 
-/** 尽早进入前台服务：Android 8+ 要求 startForegroundService 后 5 秒内必须调用 startForeground，绝不能放在数据库初始化后面（#166） */
+/** Vào foreground service sớm nhất có thể: Android 8+ yêu cầu phải gọi startForeground trong vòng 5 giây sau startForegroundService, tuyệt đối không được đặt sau bước khởi tạo cơ sở dữ liệu (#166) */
 internal fun GateService.enterForegroundNotification() {
     val channelId = "sotv_gate"
     if (Build.VERSION.SDK_INT >= 26 && !foregroundChannelCreated) {
@@ -41,8 +41,8 @@ internal fun GateService.enterForegroundNotification() {
 }
 
 /**
- * #17 次要项：悬浮窗 / 无障碍 / 使用情况访问全部缺失时，计时和拦截都不会生效。
- * 连续 CAPABILITY_GRACE_MS 没有任何监控能力才提示一次，权限恢复后清除通知。
+ * Mục phụ #17: Khi thiếu toàn bộ quyền cửa sổ nổi / Trợ năng / Truy cập sử dụng, việc tính giờ và chặn đều không hoạt động.
+ * Chỉ nhắc một lần sau khi mất hoàn toàn khả năng giám sát liên tục CAPABILITY_GRACE_MS, xóa thông báo sau khi khôi phục quyền.
  */
 internal fun GateService.trackCapabilityImpl(monitoring: Boolean, now: Long) {
     if (monitoring) {
@@ -94,7 +94,6 @@ internal fun GateService.checkOverlayPermissionImpl() {
         GatePresentation.OverlayAlertAction.NOTIFY_REVOKED -> {
             p.edit().putBoolean("overlay_was_granted", false).apply()
             Diag.warn("Gate", "overlay permission was revoked by system")
-            BuglyInit.reportPermissionLost("SYSTEM_ALERT_WINDOW", "revoked by system firmware")
             try {
                 val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val channelId = "sotv_gate_alert"
@@ -140,7 +139,6 @@ internal fun GateService.checkAccessibilityLostImpl() {
         Prefs.setAccessibilityLostCount(this, lostCount)
         Prefs.setAccessibilityLostAt(this, System.currentTimeMillis())
         Diag.warn("Gate", "accessibility permission lost, notified parent count=$lostCount")
-        BuglyInit.reportPermissionLost("ACCESSIBILITY_SERVICE", "permission removed during monitoring or restart")
     } catch (e: Exception) { Diag.error("Gate", "cannot notify accessibility lost", e) }
 }
 
@@ -154,7 +152,7 @@ internal fun GateService.notifyGateFallbackImpl(reason: String) {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("reason", reason)
         val pi = PendingIntent.getActivity(this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
-        // 失败原因的人话版进通知正文：家长能看到“为什么没弹”而不用去导诊断日志
+        // Đưa lời giải thích nguyên nhân thất bại dễ hiểu vào nội dung thông báo để phụ huynh thấy được vì sao chưa bật trang học mà không cần xuất nhật ký chẩn đoán
         val why = GatePresentation.failureSummary(OverlayAccess.canDraw(this), WatchAccessibilityService.connected, Build.VERSION.SDK_INT)
         manager.notify(1002, builder.setContentTitle("Đã đến giờ học rồi")
             .setContentText("Chưa tự động mở trang học ($why), nhấn vào đây để bắt đầu làm bài")

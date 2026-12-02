@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.text.Normalizer
 import java.util.Locale
 
-/** 把题目正确答案格式化成闪卡背面可直接阅读的答案文本。 */
+/** Định dạng đáp án đúng của câu hỏi thành văn bản đáp án có thể đọc trực tiếp ở mặt sau thẻ ghi nhớ. */
 internal fun formatAnswerDisplayImpl(question: JSONObject): String = when (question.optString("type", "single")) {
     "boolean" -> {
         val opts = question.optJSONArray("a")
@@ -40,8 +40,8 @@ private fun isCjkChar(c: Char): Boolean =
     c in '\u4E00'..'\u9FFF' || c in '\u3400'..'\u4DBF' || c in '\uF900'..'\uFAFF'
 
 /**
- * 去掉两个汉字之间的空白字符。
- * 纯字符区间循环实现，避免 Android ICU 正则不支持 OpenJDK 的 `\p{IsHan}` 导致 `<clinit>` 闪退（ST-608）。
+ * Xóa khoảng trắng giữa hai chữ Hán.
+ * Triển khai bằng vòng lặp dải ký tự thuần túy, tránh việc regex ICU của Android không hỗ trợ `\p{IsHan}` của OpenJDK gây crash `<clinit>` (ST-608).
  */
 internal fun collapseCjkSpacesImpl(text: String): String {
     if (text.isEmpty()) return ""
@@ -72,7 +72,7 @@ internal fun normalizeTextExactImpl(value: String): String =
         .replace(Regex("\\s+"), " ")
 
 /**
- * 简答/填空判分归一化：排除自然语言标点，同时保留小数点与数学语义符号，避免误伤数值/公式答案。
+ * Chuẩn hóa chấm điểm câu trả lời ngắn/điền khuyết: loại bỏ dấu câu ngôn ngữ tự nhiên nhưng vẫn giữ dấu thập phân và ký hiệu toán học để tránh chấm nhầm đáp án số/công thức.
  */
 internal fun normalizeTextIgnoringPunctuationImpl(value: String): String {
     val base = normalizeTextExactImpl(value)

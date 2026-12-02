@@ -19,11 +19,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 家长端首页：
- * 1. 自动扫描并记住家里运行「题了个题」的电视与平板（支持按 deviceId 自动跟进 IP 变化）；
- * 2. 一键打开任意设备的 `/admin/` 家长管理后台；
- * 3. 一键进入「无线 ADB 一键装电视 / 修权限」向导；
- * 4. 支持手动输入局域网 IP 探测与复制电脑管理网址。
+ * Trang chủ ứng dụng phụ huynh:
+ * 1. Tự động quét và ghi nhớ TV cùng máy tính bảng đang chạy "Học Trước Xem Sau" trong nhà (hỗ trợ tự cập nhật khi IP thay đổi theo deviceId);
+ * 2. Mở nhanh trang quản trị phụ huynh `/admin/` của bất kỳ thiết bị nào chỉ với một chạm;
+ * 3. Vào nhanh trình hướng dẫn "Cài TV / Sửa quyền một chạm qua ADB không dây";
+ * 4. Hỗ trợ nhập thủ công IP mạng LAN để dò thiết bị và sao chép địa chỉ quản trị trên máy tính.
  */
 class ParentHomeActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
@@ -75,7 +75,7 @@ class ParentHomeActivity : Activity() {
         }
         scroll.addView(root)
 
-        // 顶部标题栏
+        // Thanh tiêu đề trên cùng
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -113,7 +113,7 @@ class ParentHomeActivity : Activity() {
 
         root.addView(ParentUi.spacer(this, 14))
 
-        // 顶部快捷操作栏：扫描 / 添加 IP / 无线安装，设备列表紧跟在下方首屏可见
+        // Thanh thao tác nhanh trên cùng: Quét / Thêm IP / Cài không dây; danh sách thiết bị hiển thị ngay bên dưới ở màn hình đầu tiên
         val actionsRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
@@ -137,7 +137,7 @@ class ParentHomeActivity : Activity() {
         })
         root.addView(actionsRow)
 
-        // 设备列表标题 & 扫描状态
+        // Tiêu đề danh sách thiết bị & trạng thái quét
         val listHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -194,12 +194,12 @@ class ParentHomeActivity : Activity() {
         }
         io.execute {
             try {
-                // 1. UDP 广播发现
+                // 1. Dò tìm qua broadcast UDP
                 val udpFound = LanNet.discoverStudyOnTvDevices(timeoutMs = 1200L)
                 val foundMap = LinkedHashMap<String, LanNet.DiscoveredDevice>()
                 for (d in udpFound) foundMap[d.id] = d
 
-                // 2. 对已保存但未响应 UDP 的设备做一次 HTTP/HTTPS /api/hello 探测（兼容跨 AP 与手动添加的远程/域名设备）
+                // 2. Thăm dò HTTP/HTTPS /api/hello một lần với các thiết bị đã lưu nhưng không phản hồi UDP (tương thích thiết bị khác AP hoặc thiết bị từ xa/tên miền thêm thủ công)
                 val savedSnapshot = DeviceStore.load(this)
                 for (saved in savedSnapshot) {
                     if (saved.id in foundMap) continue
@@ -278,7 +278,7 @@ class ParentHomeActivity : Activity() {
         val hasSession = DeviceStore.hasSessionToken(this, dev.id)
         val card = ParentUi.card(this, p, paddingDp = 15)
 
-        // 第一行：名称 + 状态徽章 + 菜单
+        // Dòng đầu tiên: tên + huy hiệu trạng thái + menu
         val topRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL

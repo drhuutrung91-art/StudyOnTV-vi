@@ -53,7 +53,7 @@ internal fun LocalStore.upsertQuestionImpl(item: JSONObject): String {
     val rawAudio = item.optString("audio").trim()
     require(rawAudio.isEmpty() || ((rawAudio.startsWith("https://") || rawAudio.startsWith("http://")) && rawAudio.length <= 2048)) { "Địa chỉ hình ảnh hoặc âm thanh không hợp lệ" }
     details.put("audio", rawAudio)
-    // 听力题：listen 只交给朗读，屏幕上不显示，与音频地址二选一
+    // Câu hỏi nghe hiểu: trường listen chỉ giao cho phần đọc, không hiển thị trên màn hình, chỉ chọn một trong hai với địa chỉ âm thanh
     val listen = item.optString("listen").trim()
     require(listen.isEmpty() || listen.length <= 1000) { "Văn bản nghe hiểu không được vượt quá 1000 ký tự" }
     require(listen.isEmpty() || rawAudio.isEmpty()) { "Chỉ được chọn một trong hai: văn bản nghe hiểu hoặc địa chỉ âm thanh" }
@@ -80,8 +80,8 @@ internal fun LocalStore.upsertQuestionImpl(item: JSONObject): String {
             details.put("image", validImages.getString(0))
         }
     }
-    val language = item.optString("language", "zh-CN")
-    require(language in SpeechReader.LANGUAGES) { "Ngôn ngữ đọc/nhận dạng cần là tiếng Trung, tiếng Quảng Đông hoặc tiếng Anh; để trống nếu theo hệ thống" }
+    val language = item.optString("language", "")
+    require(language in SpeechReader.LANGUAGES) { "Ngôn ngữ đọc/nhận dạng cần là tiếng Việt, tiếng Anh hoặc tiếng Trung; để trống nếu theo hệ thống" }
     details.put("language", language)
     val enabled = if (!item.has("enabled") || item.optBoolean("enabled", true)) 1 else 0
     val createdAt = item.optLong("createdAt", System.currentTimeMillis())
@@ -96,9 +96,9 @@ internal fun LocalStore.upsertQuestionImpl(item: JSONObject): String {
     return id
 }
 
-/** 题干去重用的归一化：忽略空白、常见标点和大小写，避免同一道题反复导入 */
+/** Chuẩn hóa để khử trùng lặp đề bài: bỏ qua khoảng trắng, dấu câu phổ biến và chữ hoa/thường nhằm tránh nhập trùng cùng một câu hỏi */
 private fun stemKey(stem: String): String =
-    stem.lowercase().replace(Regex("[\\s，。？?！!、；;：:（）()\"'“”‘’《》<>]"), "")
+    stem.lowercase().replace(Regex("[\\s,.?!;:()\"'<>\uff0c\u3002\uff1f\uff01\u3001\uff1b\uff1a\uff08\uff09\u201c\u201d\u2018\u2019\u300a\u300b]"), "")
 
 internal fun LocalStore.importQuestionsImpl(items: JSONArray, skipDuplicates: Boolean): JSONObject {
     require(items.length() in 1..50000) { "Mỗi lần nhập 1–50000 câu hỏi" }

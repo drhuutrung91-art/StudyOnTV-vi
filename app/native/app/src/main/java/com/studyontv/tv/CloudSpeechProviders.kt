@@ -17,10 +17,10 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * 云端语音合成（DeepSeek / Edge / Azure / 阿里云）、DeepSeek 语音识别及合成音频的内存与磁盘缓存。
+ * Tổng hợp giọng nói đám mây (DeepSeek / Edge / Azure / Aliyun), nhận diện giọng nói DeepSeek và bộ nhớ đệm RAM/đĩa cho âm thanh đã tổng hợp.
  */
 internal object CloudSpeechProviders {
-    /** 题目重绘或回填草稿会反复触发自动朗读，内存保留最近几段避免重复计费。 */
+    /** Việc vẽ lại câu hỏi hoặc điền lại bản nháp sẽ kích hoạt đọc tự động lặp lại, giữ vài đoạn gần nhất trong RAM để tránh tính phí trùng. */
     private val synthCache = object : LinkedHashMap<String, ByteArray>(4, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>?): Boolean = size > 6
     }
@@ -111,7 +111,7 @@ internal object CloudSpeechProviders {
         return "DeepSeek $what thất bại (HTTP $code)$extra"
     }
 
-    /** DeepSeek 语音识别：上传 16 位 PCM WAV（≤8 MiB），阻塞调用需在后台线程执行。 */
+    /** Nhận diện giọng nói DeepSeek: tải lên WAV PCM 16-bit (<= 8 MiB), lời gọi chặn (blocking) cần chạy trên luồng nền. */
     fun transcribe(key: String, wav: ByteArray): String {
         requireCloudHttpAllowed("nhận dạng giọng nói")
         require(key.isNotEmpty()) { "Vui lòng nhập DeepSeek API Key trước" }
@@ -277,7 +277,7 @@ internal object CloudSpeechProviders {
         }
     }
 
-    /** 云端返回体不是音频时，把开头一小段带进错误消息，家长至少能看到接口说了什么 */
+    /** Khi phản hồi từ đám mây không phải âm thanh, đưa một đoạn ngắn ở đầu vào thông báo lỗi để phụ huynh ít nhất thấy được API đã trả về gì */
     fun bodySnippet(bytes: ByteArray): String =
         try {
             String(bytes, 0, minOf(bytes.size, 200), Charsets.UTF_8).replace(Regex("\\s+"), " ").trim().take(160)

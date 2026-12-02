@@ -23,7 +23,7 @@ internal fun GateService.handleScreenBroadcast(intent: Intent?) {
                 wasUsing = false
                 beatWatchImpl(false)
             }
-            // 立即落盘息屏状态：智能电视 STR 待机往往在几百毫秒内冻结或清理进程，不能等到下一秒 tick
+            // Lưu ngay trạng thái tắt màn hình xuống đĩa: chế độ chờ STR của Smart TV thường đóng băng hoặc dọn tiến trình trong vài trăm mili-giây, không thể đợi đến tick giây tiếp theo
             if (lastAwake != false) {
                 lastAwake = false
                 try { DeviceRuntime.learning.awake(false) } catch (_: Exception) { }
@@ -44,7 +44,7 @@ internal fun GateService.handleScreenBroadcast(intent: Intent?) {
 }
 
 /**
- * 系统解析出来的 HOME 包：仅做 10 秒短缓存，避免用户换默认桌面或固件升级后失效（issue #66）。
+ * Gói HOME được hệ thống phân giải ra: chỉ lưu đệm ngắn 10 giây, tránh mất hiệu lực khi người dùng đổi màn hình chính mặc định hoặc nâng cấp firmware (issue #66).
  */
 internal fun GateService.launcherPackage(): String? {
     val now = SystemClock.elapsedRealtime()
@@ -59,7 +59,7 @@ internal fun GateService.launcherPackage(): String? {
 }
 
 /**
- * 「厂商把播放器塞进了 HOME 包」的情况：桌面本身不算在用，但桌面里在放影音时算（#99 / TCL）。
+ * Trường hợp "hãng nhét trình phát vào trong gói HOME": bản thân màn hình chính không tính là đang sử dụng, nhưng khi bên trong màn hình chính đang phát âm thanh/video thì tính (#99 / TCL).
  */
 internal fun GateService.launcherPlaying(pkg: String): Boolean {
     if (pkg != launcherPackage() && !Foreground.isLauncher(pkg)) return false
@@ -69,12 +69,12 @@ internal fun GateService.launcherPlaying(pkg: String): Boolean {
     return Playback.hasActive(this)
 }
 
-/** 显示是否亮着；部分电视「关机」时 PowerManager 仍是 interactive，需要再确认一次 */
+/** Màn hình có đang sáng không; một số TV khi "tắt máy" thì PowerManager vẫn báo interactive, cần xác nhận lại một lần nữa */
 internal fun GateService.displayOn(): Boolean = try {
     val manager = getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager
     @Suppress("DEPRECATION")
     val state = manager.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.state
-    // 拿不到显示状态时按亮着处理，避免误停计时
+    // Khi không lấy được trạng thái hiển thị thì xử lý như đang sáng, tránh dừng đếm giờ nhầm
     state == null || state != android.view.Display.STATE_OFF
 } catch (_: Exception) { true }
 
@@ -82,17 +82,17 @@ internal fun GateService.exempt(pkg: String, includeLauncher: Boolean = true): B
     if (pkg == packageName || pkg == "com.android.systemui" || pkg == "android" || pkg.contains("packageinstaller")) return true
     if (pkg.contains("permissioncontroller") || pkg.contains("inputmethod") || pkg.contains("keyboard")) return true
     if (SystemSettingsGuard.isSettings(this, pkg) || pkg in setOf("com.google.android.dialer", "com.android.dialer", "com.android.phone", "com.android.server.telecom", "com.android.emergency")) return true
-    // 家长指定不计时的应用（屏保 / 网课）：不扣时长、不弹题，也不静音
+    // Ứng dụng do phụ huynh chỉ định không đếm giờ (bảo vệ màn hình / học trực tuyến): không trừ thời lượng, không bật câu hỏi, cũng không tắt tiếng
     if (pkg in whitelistNow) return true
     if (!includeLauncher) return false
     val launcher = launcherPackage()
     return pkg == launcher || Foreground.isLauncher(pkg)
 }
 
-/** 学习状态可能未初始化（仅看设备能力时），诊断不能因此报错 */
+/** Trạng thái học tập có thể chưa được khởi tạo (khi chỉ xem năng lực thiết bị), chẩn đoán không được báo lỗi vì điều này */
 private fun gateFreeState(): Boolean = try { DeviceRuntime.learning.status().optBoolean("free") } catch (_: Throwable) { false }
 
-/** 家长面板里的能力自检；不依赖服务是否在运行 */
+/** Tự kiểm tra năng lực trong bảng điều khiển phụ huynh; không phụ thuộc dịch vụ có đang chạy hay không */
 internal fun buildGateDiagnostics(context: Context, service: GateService?): JSONObject {
     val now = SystemClock.elapsedRealtime()
     val overlay = service?.overlayOrNull()
@@ -123,13 +123,13 @@ internal fun buildGateDiagnostics(context: Context, service: GateService?): JSON
         .put("accessibilityLost", !WatchAccessibilityService.enabled(context) && context.getSharedPreferences("sotv", Context.MODE_PRIVATE).getBoolean("accessibility_lost", false))
         .put("notificationListener", RevivalListener.enabled(context))
         .put("notificationListenerConnected", RevivalListener.connected)
-        // === #120 红米电视：无障碍被系统清理连带关掉、进程被反复杀，给出可数的证据 ===
+        // === #120 Redmi TV: trợ năng bị hệ thống dọn dẹp tắt lây, tiến trình bị kill lặp đi lặp lại, đưa ra bằng chứng đếm được ===
         .put("accessibilityLostCount", Prefs.accessibilityLostCount(context))
         .put("uncleanRestarts", ProcessHealth.uncleanRestarts(context))
         .put("gate", GateService.hasGate())
         .put("lastTickSeconds", if (service == null) -1 else ((SystemClock.elapsedRealtime() - service.lastTickElapsed) / 1000))
         .put("lastError", service?.lastGateError ?: "")
-        // === #110 “静音了但弹不出来”的可读诊断（只新增，不删旧字段） ===
+        // === #110 Chẩn đoán dễ đọc cho tình huống "đã tắt tiếng nhưng không bật lên được" (chỉ thêm mới, không xóa trường cũ) ===
         .put("gateExpected", gateExpected)
         .put("gateVisible", gateVisible)
         .put("gateFailures", service?.gateFailures ?: 0)
@@ -145,9 +145,9 @@ internal fun buildGateDiagnostics(context: Context, service: GateService?): JSON
         .put("overlayProbeError", OverlayAccess.lastProbeError)
         .put("overlayProbeErrorKind", OverlayAccess.lastProbeErrorKind)
         .put("overlayProbeAgeSeconds", if (OverlayAccess.lastProbeAt < 0) -1 else (now - OverlayAccess.lastProbeAt) / 1000)
-        // === #122 悬浮窗「存在但被视频层压住」的诊断 ===
+        // === #122 Chẩn đoán cửa sổ nổi "tồn tại nhưng bị lớp video đè lên" ===
         .put("overlayProbeOnly", OverlayAccess.probeOnly(context))
-        // 回归测试里 DeviceRuntime 可能还没初始化，这里不能抛
+        // Trong kiểm thử hồi quy, DeviceRuntime có thể chưa được khởi tạo, ở đây không được ném ngoại lệ
         .put("forceFullscreenGate", try { DeviceRuntime.store.config().optBoolean("forceFullscreenGate", false) } catch (_: Exception) { false })
         .put("lastPauseHadAudio", MediaPause.lastPauseHadAudio)
         .put("fullscreenGateAgeSeconds", if (service == null || service.lastFullscreenAt <= 0) -1 else (now - service.lastFullscreenAt) / 1000)

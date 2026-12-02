@@ -27,15 +27,15 @@ class WatchGapTest {
 
     @Test
     fun excludesDeepSleepAndRejectsRebootOrInvalidBeat() {
-        // 息屏深睡 30 分钟，但 CPU 仅清醒 2 分钟 -> 只补 2 分钟
+        // Tắt màn hình ngủ sâu 30 phút nhưng CPU chỉ thức 2 phút -> chỉ bù 2 phút
         assertEquals(
             2 * 60 * 1000L,
             WatchGap.recoverMs(100_000L, 100_000L, 100_000L + 30 * 60 * 1000L, 100_000L + 2 * 60 * 1000L)
         )
-        // 设备重启：单调时钟回退 -> 返回 0
+        // Thiết bị khởi động lại: đồng hồ đơn điệu lùi -> trả về 0
         assertEquals(0L, WatchGap.recoverMs(100_000L, 100_000L, 30_000L, 100_000L))
         assertEquals(0L, WatchGap.recoverMs(100_000L, 100_000L, 100_000L, 30_000L))
-        // 无效心跳 -> 返回 0
+        // Nhịp tim không hợp lệ -> trả về 0
         assertEquals(0L, WatchGap.recoverMs(0L, 100_000L, 200_000L, 200_000L))
         assertEquals(0L, WatchGap.recoverMs(100_000L, 0L, 200_000L, 200_000L))
     }

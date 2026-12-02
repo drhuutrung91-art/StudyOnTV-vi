@@ -8,58 +8,58 @@ import android.os.SystemClock
 import android.provider.Settings
 
 /**
- * 系统设置与厂商「应用管理 / 手机管家」的识别与放行。
+ * Nhận diện và cho phép đi qua Cài đặt hệ thống cùng "Quản lý ứng dụng / Trình quản lý thiết bị" của hãng.
  *
- * 安卓平板开启普通设备管理员「防卸载」后，桌面无法直删，但若能进入系统设置或厂商管家里的
- * 「应用管理 / 设备管理应用」，孩子仍可取消激活并卸载；此外在「自由时段」或家长点击「临时解锁」
- * 给孩子看平板期间，同样需要守住系统设置入口（仅在关闭总管控、无限时关闭管控或家长刚验证密码时放行）。
+ * Sau khi bật "Chống gỡ cài đặt" bằng Device Admin thông thường trên máy tính bảng Android, không thể xóa trực tiếp từ màn hình chính, nhưng nếu vào được
+ * "Quản lý ứng dụng / Ứng dụng quản trị thiết bị" trong Cài đặt hệ thống hoặc trình quản lý của hãng, trẻ vẫn có thể hủy kích hoạt rồi gỡ cài đặt; ngoài ra trong "Khung giờ tự do" hoặc khi phụ huynh bấm "Mở khóa tạm thời"
+ * cho trẻ xem máy tính bảng, vẫn cần canh giữ lối vào Cài đặt hệ thống (chỉ cho qua khi tắt tổng kiểm soát, tắt kiểm soát không giới hạn hoặc phụ huynh vừa xác thực mật khẩu).
  */
 object SystemSettingsGuard {
-    /** 原生/电视系统设置核心包名 */
+    /** Tên gói lõi của Cài đặt hệ thống gốc / TV */
     private val CORE_SETTINGS = setOf(
         "com.android.settings",
         "com.android.tv.settings",
         "com.google.android.tv.settings",
-        // 三星
+        // Samsung
         "com.samsung.accessibility"
     )
 
-    /** 国产平板/手机厂商的「应用管理 / 安全中心 / 手机管家」包名（常在其他应用上方弹出非 Activity 隐私浮层，需区分真实页面与浮层） */
+    /** Tên gói "Quản lý ứng dụng / Trung tâm bảo mật / Quản lý điện thoại" của các hãng máy tính bảng/điện thoại Trung Quốc (thường bật lớp phủ riêng tư không phải Activity đè lên ứng dụng khác, cần phân biệt trang thật với lớp phủ) */
     private val VENDOR_SECURITY_CENTERS = setOf(
-        // 小米 / 红米（MIUI / HyperOS）：应用详情与应用管理实际运行在手机管家
+        // Xiaomi / Redmi (MIUI / HyperOS): chi tiết ứng dụng và quản lý ứng dụng thực tế chạy trong Security Center
         "com.miui.securitycenter",
         "com.miui.guardprovider",
-        // OPPO / 一加 / 真我（ColorOS）
+        // OPPO / OnePlus / realme (ColorOS)
         "com.coloros.safecenter",
         "com.oplus.safecenter",
         "com.oplus.appdetail",
-        // vivo / iQOO（OriginOS）
+        // vivo / iQOO (OriginOS)
         "com.vivo.permissionmanager",
         "com.iqoo.secure",
-        // 华为 / 荣耀（HarmonyOS / MagicOS）
+        // Huawei / Honor (HarmonyOS / MagicOS)
         "com.huawei.systemmanager",
         "com.hihonor.systemmanager",
-        // 联想拯救者 / 小新平板（ZUI）
+        // Lenovo Legion / Xiaoxin Pad (ZUI)
         "com.zui.safecenter"
     )
 
-    /** 系统设置及主流电视 / 国产平板手机的「应用管理 / 安全中心」包名 */
+    /** Tên gói Cài đặt hệ thống và "Quản lý ứng dụng / Trung tâm bảo mật" trên TV / máy tính bảng, điện thoại phổ biến */
     private val KNOWN = CORE_SETTINGS + VENDOR_SECURITY_CENTERS
 
     fun isVendorSecurityCenter(pkg: String?): Boolean = pkg != null && pkg in VENDOR_SECURITY_CENTERS
     const val GRACE_MS = 120_000L
     const val TAMPER_CLEAR_GUARD_MS = 1_500L
-    /** 仅悬浮窗（无法识别前台包名 pkg == null）模式下防卸载锁的最长存活时间，避免永久锁死 */
+    /** Thời gian tồn tại tối đa của khóa chống gỡ cài đặt ở chế độ chỉ có cửa sổ nổi (không nhận diện được gói tiền cảnh pkg == null), tránh khóa chết vĩnh viễn */
     const val TAMPER_MAX_DURATION_MS = 60_000L
 
     @Volatile private var resolved = false
     private var resolvedPackage: String? = null
     private var resolvedPackages: Set<String> = emptySet()
 
-    /** 家长确认身份后的放行截止时间（elapsedRealtime） */
+    /** Thời hạn cho phép đi qua sau khi phụ huynh xác nhận danh tính (elapsedRealtime) */
     @Volatile private var until = 0L
 
-    /** 检测到取消激活设备管理员或卸载本应用时的拦截时间戳（>0 表示待拦截，由 grant/revoke 或切走应用清除） */
+    /** Dấu thời gian chặn khi phát hiện hủy kích hoạt quản trị thiết bị hoặc gỡ cài đặt ứng dụng này (>0 nghĩa là đang chờ chặn, được xóa bởi grant/revoke hoặc khi chuyển sang ứng dụng khác) */
     @Volatile private var tamperAt = 0L
 
     fun active(now: Long = SystemClock.elapsedRealtime()): Boolean = until > 0L && now < until
@@ -107,21 +107,21 @@ object SystemSettingsGuard {
         tamperAt = 0L
     }
 
-    /** 周期同步当前前台包名与 tamper 状态：离开设置/安装器满 1.5s 自动清除，无包名识别能力时超上限自动过期 */
+    /** Đồng bộ định kỳ tên gói tiền cảnh hiện tại và trạng thái tamper: tự động xóa sau khi rời Cài đặt/Trình cài đặt đủ 1.5s, tự hết hạn khi quá giới hạn nếu không có khả năng nhận diện tên gói */
     fun syncForeground(context: Context, pkg: String?, now: Long = SystemClock.elapsedRealtime()) {
         if (tamperAt <= 0L) return
         val isSettingsPkg = !pkg.isNullOrEmpty() && isSettings(context, pkg)
         syncTamperState(pkg, context.packageName, isSettingsPkg, now)
     }
 
-    /** 切换到其它正常外部应用超过 1.5s 后清除卸载/取消激活拦截标记，避免残留在桌面上 */
+    /** Xóa cờ chặn gỡ cài đặt/hủy kích hoạt sau khi chuyển sang ứng dụng ngoài bình thường quá 1.5s, tránh sót lại trên màn hình chính */
     fun onExternalWindowChanged(context: Context, pkg: String?, now: Long = SystemClock.elapsedRealtime()) {
         syncForeground(context, pkg, now)
     }
 
     /**
-     * 设备管理员收到取消激活请求，或无障碍捕获到卸载本应用弹窗时调用。
-     * 即使平板未授予无障碍 / 使用情况访问（仅开了悬浮窗），也能立刻拉起系统设置密码锁。
+     * Được gọi khi Device Admin nhận yêu cầu hủy kích hoạt, hoặc dịch vụ trợ năng bắt được hộp thoại gỡ cài đặt ứng dụng này.
+     * Ngay cả khi máy tính bảng chưa cấp quyền Trợ năng / Truy cập sử dụng (chỉ bật cửa sổ nổi), vẫn có thể dựng ngay khóa mật khẩu Cài đặt hệ thống.
      */
     fun onPotentialTamper(context: Context): Boolean = try {
         DeviceRuntime.ensure(context)
@@ -168,7 +168,7 @@ object SystemSettingsGuard {
         }
     }
 
-    /** 系统「设置」主应用的包名 */
+    /** Tên gói ứng dụng chính "Cài đặt" của hệ thống */
     fun settingsPackage(context: Context): String? {
         ensureResolved(context)
         return resolvedPackage
@@ -196,8 +196,8 @@ object SystemSettingsGuard {
     }
 
     /**
-     * 管控开启期间（含答题后可用时长、自由时段、家长临时解锁）是否要把系统设置与应用管理挡回去。
-     * 仅在家长开启了「无限时关闭管控」（`unlimited = true`）、关闭此开关、或刚刚验证过管理密码时放行。
+     * Trong thời gian bật kiểm soát (gồm thời lượng dùng sau khi trả lời câu hỏi, khung giờ tự do, mở khóa tạm thời của phụ huynh), có chặn Cài đặt hệ thống và Quản lý ứng dụng lại hay không.
+     * Chỉ cho qua khi phụ huynh đã bật "Tắt kiểm soát không giới hạn" (`unlimited = true`), tắt công tắc này, hoặc vừa xác thực mật khẩu quản trị.
      */
     fun blocked(
         context: Context,

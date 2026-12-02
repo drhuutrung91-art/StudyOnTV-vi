@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.GZIPOutputStream
 
 /**
- * 局域网静态资源服务：负责学习页与家长面板构建产物的路径映射、ETag 协商与 Gzip 内存缓存。
+ * Dịch vụ tài nguyên tĩnh mạng LAN: phụ trách ánh xạ đường dẫn bản build trang học tập và trang phụ huynh, đàm phán ETag và bộ nhớ đệm Gzip trong RAM.
  */
 internal class LanStaticAssets(
     private val context: Context,

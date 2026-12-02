@@ -33,23 +33,23 @@ class GateOverlay(
     val isShowing: Boolean get() = attached
     @Volatile var lastError: String = ""
         private set
-    /** 失败分类：permission / window / layout / ""（空=没失败）。诊断里直接可读。 */
+    /** Phân loại lỗi: permission / window / layout / "" (rỗng = không lỗi). Đọc được trực tiếp trong chẩn đoán. */
     @Volatile var lastErrorKind: String = ""
         private set
-    /** addView 成功 != 真的能看到：随后校验窗口尺寸与可见性（部分电视会接受窗口却给 0 尺寸） */
+    /** addView thành công != thực sự nhìn thấy được: ngay sau đó kiểm tra kích thước và khả năng hiển thị của cửa sổ (một số TV chấp nhận cửa sổ nhưng cấp kích thước 0) */
     @Volatile var verifiedVisible: Boolean = false
         private set
-    /** 悬浮页的 document.readyState 是否 complete（黑屏 / 本地服务没起来的诊断依据） */
+    /** document.readyState của trang nổi có complete hay không (căn cứ chẩn đoán màn hình đen / dịch vụ cục bộ chưa khởi chạy) */
     @Volatile var pageReady: Boolean = false
         private set
     private var attachAt = 0L
     private var verifyAttempts = 0
 
     /**
-     * Gate 是否真的在屏幕上。
+     * Gate có thực sự đang trên màn hình không.
      *
-     * addView 刚返回时还不知道会不会被系统剔除 / 是不是 0 尺寸，所以留一个
-     * [GatePresentation.VISIBILITY_GRACE_MS] 的宽限期；超过宽限期还没校验通过就不算弹出来了。
+     * Khi addView vừa trả về vẫn chưa biết có bị hệ thống loại bỏ / kích thước có bằng 0 hay không, nên để một
+     * khoảng ân hạn [GatePresentation.VISIBILITY_GRACE_MS]; quá thời hạn mà vẫn chưa kiểm tra đạt thì không tính là đã bật lên.
      */
     fun presenting(now: Long = SystemClock.elapsedRealtime()): Boolean =
         GatePresentation.presenting(attached, verifiedVisible, now - attachAt)
@@ -57,9 +57,9 @@ class GateOverlay(
     fun windowTypeName(): String = windowTypeName(windowType)
 
     /**
-     * addView 之后的自检：0 尺寸 / isShown=false 都说明窗口没真正上屏。
-     * 共试 3 次（1.0s / 1.9s / 2.8s）：大屏第一次创建 WebView 可能慢，
-     * 不能因为一次布局没完成就把刚弹出的学习页当成失败。
+     * Tự kiểm tra sau addView: kích thước 0 / isShown=false đều chứng tỏ cửa sổ chưa thực sự lên màn hình.
+     * Thử tổng cộng 3 lần (1.0s / 1.9s / 2.8s): màn hình lớn tạo WebView lần đầu có thể chậm,
+     * không thể chỉ vì một lần bố cục chưa xong mà coi trang học tập vừa bật lên là thất bại.
      */
     private val probePageTask = Runnable { if (attached) probePage() }
 
@@ -89,7 +89,7 @@ class GateOverlay(
         }
     }
 
-    /** 本地页面没加载完就只会有黑屏：记一条诊断，便于区分「弹窗没弹」和「弹了但是黑的」 */
+    /** Trang cục bộ chưa tải xong sẽ chỉ có màn hình đen: ghi một dòng chẩn đoán để phân biệt "cửa sổ chưa bật" và "đã bật nhưng bị đen" */
     private fun probePage() {
         val view = web ?: return
         try {
@@ -107,7 +107,7 @@ class GateOverlay(
 
     fun show(reason: String): Boolean {
         if (attached) {
-            // 已经挂载时管控原因变化（例如答题页中途跳进系统设置变成 settings，或恢复为 timeup）也要切换目标路由
+            // Khi đã gắn vào màn hình mà lý do kiểm soát thay đổi (ví dụ đang ở trang làm bài giữa chừng nhảy vào cài đặt hệ thống thành settings, hoặc khôi phục về timeup) cũng phải chuyển route đích
             if (reason != currentReason) {
                 currentReason = reason
                 dismissInlineInput(notifyCancel = true)
@@ -119,7 +119,7 @@ class GateOverlay(
             }
             return true
         }
-        // 没有悬浮窗权限时直接给出可读的失败原因，不去创建 WebView（创建了也挂不上去）。
+        // Khi chưa có quyền cửa sổ nổi thì trả luôn lý do lỗi dễ đọc, không tạo WebView nữa (tạo xong cũng không gắn lên được).
         if (windowType == applicationWindowType() && !canDraw(context)) {
             fail("permission", "permission-denied canDraw=false type=${windowTypeName()}")
             Diag.warn("Gate", "overlay refused: $lastError")
@@ -139,8 +139,8 @@ class GateOverlay(
             created.setOnKeyListener { _, _, event ->
                 handleFallbackVolumeKey(event) || remote.handle(created, event)
             }
-            // 老电视（斐讯 T1 等）在 WebView 还没 attach 时就开始加载，挂到悬浮层后容易一直是黑屏。
-            // 先创建空的 WebView，addView 成功后再 loadUrl；必要时用软件层兜底。
+            // TV đời cũ (Phicomm T1 v.v.) nếu bắt đầu tải khi WebView chưa attach thì sau khi gắn lên lớp phủ rất dễ bị màn hình đen mãi.
+            // Tạo WebView trống trước, sau khi addView thành công mới loadUrl; khi cần thiết dùng lớp phần mềm (software layer) dự phòng.
             if (Build.VERSION.SDK_INT < 26) created.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
             web = created
             created
@@ -221,15 +221,15 @@ class GateOverlay(
     private val release = Runnable { destroy() }
 
     /**
-     * 收起悬浮学习页。WebView 先保留 60 秒再销毁：孩子刚解锁又很快到时、或者家长调整规则时，
-     * 再次弹出不必重新加载整页（以前每次都黑屏重载 1–2 秒）。
+     * Thu gọn trang học tập nổi. Giữ WebView lại 60 giây trước khi hủy: khi trẻ vừa mở khóa lại nhanh chóng hết giờ, hoặc khi phụ huynh điều chỉnh quy tắc,
+     * lần bật lại không cần tải lại toàn bộ trang (trước đây mỗi lần đều đen màn hình tải lại 1-2 giây).
      */
     private var releaseScheduled = false
 
     fun hide() {
         if (web == null) return
         suspend()
-        // hideAll() 每秒都会调用，只在第一次收起时安排销毁，否则计时会被不断推迟
+        // hideAll() được gọi mỗi giây, chỉ đặt lịch hủy ở lần thu gọn đầu tiên, nếu không bộ đếm giờ sẽ bị đẩy lùi liên tục
         if (!releaseScheduled) { releaseScheduled = true; handler.postDelayed(release, 60000) }
     }
 
@@ -252,9 +252,9 @@ class GateOverlay(
     fun showNavigationBlocked(): Boolean = presenting() && LearningNavigation.showBlockedNotice(web)
 
     /**
-     * 悬浮窗不属于 Activity，无法设置 volumeControlStream；朗读占用非媒体备用流期间若不指定，
-     * PhoneFallbackEventHandler 会按 USE_DEFAULT_STREAM_TYPE 把音量键路由到无障碍/闹钟流并顶出 AOSP 音量卡片（#209）。
-     * 仅在备用流活跃窗口内把音量上下键定向到 STREAM_MUSIC，平时完全不截获硬件音量键。
+     * Cửa sổ nổi không thuộc Activity nên không đặt được volumeControlStream; trong lúc đọc âm thanh chiếm luồng dự phòng không phải media nếu không chỉ định,
+     * PhoneFallbackEventHandler sẽ theo USE_DEFAULT_STREAM_TYPE định tuyến phím âm lượng sang luồng trợ năng/báo thức và đẩy thẻ âm lượng AOSP lên (#209).
+     * Chỉ định hướng phím tăng/giảm âm lượng sang STREAM_MUSIC trong khoảng cửa sổ thời gian luồng dự phòng hoạt động, bình thường hoàn toàn không chặn phím âm lượng cứng.
      */
     private fun handleFallbackVolumeKey(event: KeyEvent): Boolean {
         val code = event.keyCode
@@ -305,7 +305,7 @@ class GateOverlay(
                 hide()
                 GateService.hideGates()
                 if (target == null || target == context.packageName || Foreground.isLauncher(target)) return@post
-                // 悬浮层收起后系统通常会把原应用带回前台；没回来就主动拉起
+                // Sau khi thu gọn lớp phủ nổi, hệ thống thường đưa ứng dụng gốc quay lại foreground; nếu chưa quay lại thì chủ động kéo lên
                 handler.postDelayed({
                     if (!canExitNow()) return@postDelayed
                     val now = try { Foreground.current(context) } catch (_: Exception) { null }
@@ -323,13 +323,13 @@ class GateOverlay(
         }
         @JavascriptInterface fun readAloud(text: String) = SpeechReader.read(context, text, "", ::speechNotice)
         @JavascriptInterface fun readInLanguage(text: String, language: String) = SpeechReader.read(context, text, language, ::speechNotice)
-        /** 听力题：按题指定语速朗读（listenRate），rate 传 -1 表示跟随全局语速 */
+        /** Câu hỏi nghe: đọc theo tốc độ chỉ định của câu hỏi (listenRate), truyền rate = -1 nghĩa là theo tốc độ đọc chung */
         @JavascriptInterface fun readWithRate(text: String, language: String, rate: Double) = SpeechReader.read(context, text, language, ::speechNotice, rate)
         @JavascriptInterface fun stopReading() = SpeechReader.stop()
         @JavascriptInterface fun playAudio(url: String) = SpeechReader.playAudio(context, url, ::speechNotice)
-        /** 最近一次朗读 / 音频播放的结果（失败时 reason/message/degraded 有值，#87 不再静默） */
+        /** Kết quả của lần đọc / phát âm thanh gần nhất (khi thất bại sẽ có giá trị reason/message/degraded, #87 không còn im lặng) */
         @JavascriptInterface fun speechStatus(): String = SpeechReader.status().toString()
-        /** 失败信息推给网页：页面里装了 window.SOTV_SPEECH_NOTICE 就能显示提示 */
+        /** Đẩy thông báo lỗi sang trang web: trang nào gắn window.SOTV_SPEECH_NOTICE sẽ hiển thị được nhắc nhở */
         private fun speechNotice(payload: org.json.JSONObject) {
             val view = web ?: return
             view.post { try { view.evaluateJavascript("window.SOTV_SPEECH_NOTICE&&SOTV_SPEECH_NOTICE($payload)", null) } catch (_: Throwable) { } }
@@ -415,7 +415,7 @@ class GateOverlay(
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     } catch (e: Exception) {
-                        // 华为智慧屏、部分小米电视的桌面声明了厂商私有权限，外部 startActivity(HOME) 会抛 SecurityException
+                        // Màn hình chính của Huawei Smart Screen và một số Xiaomi TV khai báo quyền riêng của hãng, bên ngoài gọi startActivity(HOME) sẽ ném SecurityException
                         Diag.warn("Gate", "exitToLauncher startActivity failed: ${e.javaClass.simpleName} ${e.message ?: ""}")
                     }
                 }
@@ -437,11 +437,11 @@ class GateOverlay(
         }
 
         /**
-         * 能否绘制悬浮窗。
+         * Có thể vẽ cửa sổ nổi hay không.
          *
-         * 旧实现只读 `Settings.canDrawOverlays()`，厂商把它映射到别的 AppOps 时永远读到 false，
-         * `show()` 因此永不尝试 addView（issue #92 长虹）。现在交给 [OverlayAccess]：
-         * 设置 API / AppOps / 一次真实 1×1 addView 探针（结果会话内缓存）。
+         * Cách triển khai cũ chỉ đọc `Settings.canDrawOverlays()`, khi hãng ánh xạ nó sang AppOps khác thì mãi mãi đọc ra false,
+         * nên `show()` không bao giờ thử addView (issue #92 Changhong). Nay giao cho [OverlayAccess]:
+         * API cài đặt / AppOps / một phép thăm dò addView 1x1 thực tế (kết quả lưu đệm trong phiên).
          */
         fun canDraw(context: Context): Boolean = OverlayAccess.canDraw(context)
     }

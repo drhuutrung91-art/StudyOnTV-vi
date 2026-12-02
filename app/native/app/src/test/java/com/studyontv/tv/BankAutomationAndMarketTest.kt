@@ -29,8 +29,8 @@ class BankAutomationAndMarketTest {
             current = "0.5.3",
             force = false,
             notes = "notes",
-            url = "https://www.pgyer.com/app/installUpdate/abc",
-            source = "蒲公英"
+            url = "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v9.9.9/StudyOnTV-Android-TV-v9.9.9.apk",
+            source = "GitHub Release"
         )
         assertNull(Updater.effectiveCachedInfo(stale, localOnly = true))
         assertEquals(stale, Updater.effectiveCachedInfo(stale, localOnly = false))
@@ -39,28 +39,28 @@ class BankAutomationAndMarketTest {
     @Test
     fun bankAutomationFormatFailureMessagePreservesRootCauseDetail() {
         val withDetail = BankAutomation.formatFailureMessage(
-            "同步失败",
-            "本地题库已保留",
-            IllegalArgumentException("远程题库存在重复 ID 或题干")
+            "Đồng bộ thất bại",
+            "bộ đề cục bộ đã được giữ lại",
+            IllegalArgumentException("Bộ đề từ xa có ID hoặc đề bài bị trùng lặp")
         )
-        assertTrue(withDetail.contains("远程题库存在重复 ID 或题干"))
-        assertTrue(withDetail.contains("本地题库已保留"))
+        assertTrue(withDetail.contains("Bộ đề từ xa có ID hoặc đề bài bị trùng lặp"))
+        assertTrue(withDetail.contains("bộ đề cục bộ đã được giữ lại"))
 
         val withoutDetail = BankAutomation.formatFailureMessage(
-            "自动补题失败",
-            "已有题目保留",
+            "Tự động bổ sung câu hỏi thất bại",
+            "câu hỏi hiện có vẫn được giữ lại",
             RuntimeException()
         )
-        assertEquals("自动补题失败，已有题目保留", withoutDetail)
+        assertEquals("Tự động bổ sung câu hỏi thất bại, câu hỏi hiện có vẫn được giữ lại", withoutDetail)
     }
 
     @Test
     fun bankAutomationDetectsPermanentFailuresAndBacksOffTransientErrors() {
-        assertTrue(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("API Key 无效或没有权限，请检查密钥是否填写正确")))
-        assertTrue(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("账户余额不足，请先到服务商平台充值后再试")))
-        assertTrue(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("接口地址或模型名称不存在（HTTP 404）")))
-        assertFalse(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("连接 api.deepseek.com 超时")))
-        assertFalse(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("模型没有按要求返回 JSON：")))
+        assertTrue(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("API Key không hợp lệ hoặc không có quyền, vui lòng kiểm tra lại khóa đã nhập")))
+        assertTrue(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("Tài khoản không đủ số dư, vui lòng nạp tiền trên nền tảng nhà cung cấp dịch vụ rồi thử lại")))
+        assertTrue(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("Địa chỉ API hoặc tên mô hình không tồn tại (HTTP 404)")))
+        assertFalse(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("Kết nối api.deepseek.com quá thời gian")))
+        assertFalse(BankAutomation.isPermanentAutoAiFailure(IllegalStateException("Mô hình không trả về JSON đúng yêu cầu:")))
 
         assertEquals(15 * 60_000L, BankAutomation.computeAutoAiBackoffMs(1))
         assertEquals(30 * 60_000L, BankAutomation.computeAutoAiBackoffMs(2))
@@ -76,26 +76,26 @@ class BankAutomationAndMarketTest {
             android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
             "INSTALL_FAILED_USER_RESTRICTED: Failed INSTALL_CANCELED_BY_USER"
         )
-        assertTrue("Expected cancel prompt, got: $canceled", canceled.contains("取消") || canceled.contains("权限"))
-        assertFalse("Must not falsely claim incompatible: $canceled", canceled.contains("不兼容"))
+        assertTrue("Expected cancel prompt, got: $canceled", canceled.contains("hủy") || canceled.contains("quyền"))
+        assertFalse("Must not falsely claim incompatible: $canceled", canceled.contains("không tương thích"))
 
         val rejected = UpdateInstallReceiver.formatInstallFailure(
             android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED,
             "INSTALL_FAILED_ABORTED: User rejected permissions"
         )
-        assertTrue(rejected.contains("取消") || rejected.contains("权限"))
+        assertTrue(rejected.contains("hủy") || rejected.contains("quyền"))
 
         val permDenied = UpdateInstallReceiver.formatInstallFailure(
             1,
             "INSTALL_FAILED_INTERNAL_ERROR: Permission Denied"
         )
-        assertTrue(permDenied.contains("未知来源") || permDenied.contains("权限"))
+        assertTrue(permDenied.contains("không rõ nguồn gốc") || permDenied.contains("quyền"))
 
         val realIncompat = UpdateInstallReceiver.formatInstallFailure(
             android.content.pm.PackageInstaller.STATUS_FAILURE_INCOMPATIBLE,
             "INSTALL_FAILED_NO_MATCHING_ABIS"
         )
-        assertTrue(realIncompat.contains("不兼容"))
+        assertTrue(realIncompat.contains("không tương thích"))
     }
 
     @Test
@@ -105,7 +105,7 @@ class BankAutomationAndMarketTest {
         assertTrue(WebShell.isWebViewUnavailable(wrapped))
         assertTrue(WebShell.isWebViewUnavailable(UnsatisfiedLinkError("libwebviewchromium.so")))
 
-        // HarmonyOS SDK 28 缺少 WebView Provider 时在 ensureProviderCreated 读取空 PackageInfo.packageName 抛 NPE
+        // HarmonyOS SDK 28 thiếu WebView Provider gây NPE khi đọc PackageInfo.packageName trong ensureProviderCreated
         val harmonyNpe = NullPointerException(
             "Attempt to read from field 'java.lang.String android.content.pm.PackageInfo.packageName' on a null object reference"
         )

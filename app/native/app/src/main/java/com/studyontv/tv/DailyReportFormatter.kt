@@ -10,8 +10,8 @@ import javax.crypto.spec.SecretKeySpec
 import kotlin.math.roundToInt
 
 /**
- * 每日学习日报 Webhook 的纯协议与内容渲染模块：
- * 渠道识别、URL 安全与脱敏、钉钉 HMAC-SHA256 加签、多渠道载荷编码、返回码校验与防重调度判定。
+ * Module thuần giao thức và kết xuất nội dung cho Webhook báo cáo học tập hằng ngày:
+ * nhận diện kênh, bảo mật & ẩn thông tin nhạy cảm URL, ký HMAC-SHA256 cho DingTalk, mã hóa payload đa kênh, kiểm tra mã trả về và phán đoán lịch chống gửi trùng.
  */
 internal object DailyReportFormatter {
     internal const val MAX_DAILY_RETRIES = 3
@@ -58,7 +58,7 @@ internal object DailyReportFormatter {
         return if (clean.isEmpty() || clean == "auto" || clean !in CHANNELS) detectChannel(rawUrl) else clean
     }
 
-    /** 校验 Webhook 地址：公网必须 HTTPS，HTTP 仅限局域网/本机；EU 隐私版严格禁止公网地址。 */
+    /** Kiểm tra địa chỉ Webhook: mạng công cộng bắt buộc HTTPS, HTTP chỉ giới hạn trong LAN/cục bộ; bản riêng tư EU nghiêm cấm địa chỉ công cộng. */
     fun validateUrl(raw: String, localOnly: Boolean = LocalOnlyGuard.enabled): URL {
         val trimmed = raw.trim()
         require(trimmed.isNotEmpty() && trimmed.length <= 2048) { "Vui lòng nhập địa chỉ Webhook hợp lệ" }
@@ -77,7 +77,7 @@ internal object DailyReportFormatter {
         return url
     }
 
-    /** 对前端只展示协议 + 主机 + 脱敏占位，绝不回显包含 Token/Key 的路径或查询参数。 */
+    /** Chỉ hiển thị giao thức + máy chủ + phần che giấu cho frontend, tuyệt đối không trả lại đường dẫn hoặc tham số truy vấn chứa Token/Key. */
     fun maskUrl(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return ""
@@ -90,7 +90,7 @@ internal object DailyReportFormatter {
         }
     }
 
-    /** 钉钉加签（HMAC-SHA256）：无 secret 时原样返回。 */
+    /** Ký DingTalk (HMAC-SHA256): giữ nguyên nếu không có secret. */
     fun signDingTalkUrl(rawUrl: String, secret: String, timestampMs: Long): String {
         val key = secret.trim()
         if (key.isEmpty()) return rawUrl
@@ -161,7 +161,7 @@ internal object DailyReportFormatter {
         }
     }
 
-    /** 校验各推送渠道的 HTTP 与业务返回码；成功返回 null，失败返回可读中文提示。 */
+    /** Kiểm tra mã HTTP và mã nghiệp vụ của từng kênh đẩy; thành công trả về null, thất bại trả về thông báo dễ đọc. */
     fun verifyProviderResponse(channel: String, httpCode: Int, responseBody: String): String? {
         val body = responseBody.trim()
         if (httpCode !in 200..299) {
@@ -194,7 +194,7 @@ internal object DailyReportFormatter {
         }
     }
 
-    /** 纯调度判定：保证每天只成功发送一次；失败按退避间隔最多重试 3 次。 */
+    /** Phán đoán lập lịch thuần: đảm bảo mỗi ngày chỉ gửi thành công một lần; thất bại sẽ thử lại tối đa 3 lần theo khoảng giãn cách lùi dần. */
     fun shouldTriggerScheduledPush(
         enabled: Boolean,
         hasUrl: Boolean,

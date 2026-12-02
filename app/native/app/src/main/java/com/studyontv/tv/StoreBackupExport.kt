@@ -3,7 +3,7 @@ package com.studyontv.tv
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** 整机备份导出：含多孩子、规则、题库内联媒体与学习记录，自动脱敏密钥。 */
+/** Xuất bản sao lưu toàn máy: gồm nhiều hồ sơ trẻ, quy tắc, media nhúng trong ngân hàng đề và lịch sử học tập, tự động ẩn khóa bảo mật. */
 internal fun LocalStore.exportBackupImpl(includeQuestions: Boolean): JSONObject {
     ensureDefaultChild()
     val kvObj = JSONObject()

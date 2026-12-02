@@ -26,7 +26,7 @@ class SystemSettingsGuardTest {
         SystemSettingsGuard.flagTamperAttempt(t0)
         assertTrue(SystemSettingsGuard.tamperActive(t0))
 
-        // 500ms 内退回桌面：仍在 1.5s 保护窗口内，不立即清除
+        // Quay lại màn hình chính trong 500ms: vẫn trong cửa sổ bảo vệ 1.5s, chưa xóa ngay
         assertTrue(
             SystemSettingsGuard.evaluateBlocked(
                 awake = true,
@@ -42,7 +42,7 @@ class SystemSettingsGuardTest {
         )
         assertTrue(SystemSettingsGuard.tamperActive(t0 + 500L))
 
-        // 停留在桌面超过 1.5s 后经周期同步自动清除，不再永久锁死
+        // Ở lại màn hình chính quá 1.5s sẽ tự động xóa qua đồng bộ định kỳ, tránh khóa vĩnh viễn
         assertFalse(
             SystemSettingsGuard.evaluateBlocked(
                 awake = true,
@@ -64,7 +64,7 @@ class SystemSettingsGuardTest {
         val t0 = 20_000L
         SystemSettingsGuard.flagTamperAttempt(t0)
 
-        // 停留在系统设置超过 1.5s 甚至超过 60s 仍持续拦截
+        // Ở lại Cài đặt hệ thống quá 1.5s hoặc hơn 60s vẫn tiếp tục chặn
         assertTrue(
             SystemSettingsGuard.evaluateBlocked(
                 awake = true,
@@ -80,7 +80,7 @@ class SystemSettingsGuardTest {
         )
         assertTrue(SystemSettingsGuard.tamperActive(t0 + SystemSettingsGuard.TAMPER_MAX_DURATION_MS + 5_000L, hasForegroundPackage = true))
 
-        // 停留在卸载确认页（packageinstaller）超过 1.5s 仍持续拦截
+        // Ở lại trang xác nhận gỡ cài đặt (packageinstaller) quá 1.5s vẫn tiếp tục chặn
         assertTrue(
             SystemSettingsGuard.evaluateBlocked(
                 awake = true,
@@ -102,7 +102,7 @@ class SystemSettingsGuardTest {
         val t0 = 30_000L
         SystemSettingsGuard.flagTamperAttempt(t0)
 
-        // 仅悬浮窗模式（pkg == null）：最大保护期内仍拦截
+        // Chế độ chỉ cửa sổ nổi (pkg == null): vẫn chặn trong thời gian bảo vệ tối đa
         assertTrue(
             SystemSettingsGuard.evaluateBlocked(
                 awake = true,
@@ -117,7 +117,7 @@ class SystemSettingsGuardTest {
             )
         )
 
-        // 超过最大保护期后自动过期，防止无包名能力设备永久锁死
+        // Sau thời gian bảo vệ tối đa tự hết hạn, tránh khóa vĩnh viễn trên thiết bị không lấy được tên gói
         assertFalse(
             SystemSettingsGuard.evaluateBlocked(
                 awake = true,

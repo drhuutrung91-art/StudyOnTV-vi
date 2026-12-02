@@ -12,7 +12,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 /**
- * 家长管理后台容器页视图构建器，包含顶部工具栏、加载进度条、WebView 与断线提示遮罩。
+ * Trình dựng giao diện cho trang khung chứa bảng quản trị phụ huynh, gồm thanh công cụ trên cùng, thanh tiến độ tải, WebView và lớp phủ báo mất kết nối.
  */
 internal class DeviceConsoleViews(
     private val activity: Activity,

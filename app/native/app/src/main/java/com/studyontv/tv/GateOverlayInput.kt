@@ -17,8 +17,8 @@ import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * 悬浮层内部原生输入框：不拉起新 Activity、不卸载悬浮层，
- * 避免部分电视系统（如 Android 14）在切 Activity 时触发后台清理导致进程被杀或答案丢失。
+ * Ô nhập liệu native bên trong lớp phủ nổi: không kéo Activity mới lên, không gỡ lớp phủ nổi,
+ * tránh một số hệ thống TV (như Android 14) kích hoạt dọn dẹp nền khi chuyển Activity dẫn đến tiến trình bị kill hoặc mất câu trả lời.
  */
 internal class GateOverlayInput(private val context: Context) {
     private var panel: View? = null

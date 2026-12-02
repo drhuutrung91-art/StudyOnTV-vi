@@ -35,12 +35,12 @@ class VoiceCaptureTest {
         val pcm = ByteArray(16000)
         session.transcribeAndDeliver(
             bytes = pcm,
-            transcriber = { _, _ -> "答案是 42" },
+            transcriber = { _, _ -> "Đáp án là 42" },
             postMain = { it() }
         )
 
         assertEquals(listOf("checking"), states)
-        assertEquals(listOf("答案是 42"), results)
+        assertEquals(listOf("Đáp án là 42"), results)
         assertTrue(errors.isEmpty())
         assertFalse(session.active)
     }
@@ -62,7 +62,7 @@ class VoiceCaptureTest {
             bytes = pcm,
             transcriber = { _, _ ->
                 session.cancel()
-                "旧语音结果"
+                "Kết quả cũ"
             },
             postMain = { it() }
         )
@@ -113,7 +113,7 @@ class VoiceCaptureTest {
         val pcm = ByteArray(16000)
         session.transcribeAndDeliver(
             bytes = pcm,
-            transcriber = { _, _ -> "延迟结果" },
+            transcriber = { _, _ -> "Kết quả trễ" },
             postMain = { queued.add(it) }
         )
 

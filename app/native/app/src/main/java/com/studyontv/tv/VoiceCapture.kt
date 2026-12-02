@@ -8,19 +8,19 @@ import android.os.Looper
 import java.io.ByteArrayOutputStream
 
 /**
- * 录音 → 16 kHz 单声道 16 位 WAV → DeepSeek 语音识别。
+ * Ghi âm -> WAV 16-bit mono 16 kHz -> nhận diện giọng nói DeepSeek.
  *
- * 电视上的「语音输入」原来只走系统识别器（RecognizerIntent），华为智慧屏、TCL 这类没装语音助手的机器上
- * 根本没有可用的识别器，点了一直没反应。这里改成自己录音、上传给 DeepSeek（家长面板填了 Key 才启用，
- * 没填仍然走系统识别器）。接口限制：≤8 MiB、≤120 秒，见 https://api-docs.deepseek.com/zh-cn/guides/asr
+ * Tính năng "nhập giọng nói" trên TV trước đây chỉ đi qua bộ nhận diện của hệ thống (RecognizerIntent); trên các máy không cài trợ lý giọng nói như Huawei Smart Screen hay TCL
+ * hoàn toàn không có bộ nhận diện khả dụng, bấm vào không phản hồi. Nay đổi sang tự ghi âm rồi tải lên DeepSeek (chỉ bật khi bảng phụ huynh đã nhập Key,
+ * chưa nhập vẫn dùng bộ nhận diện hệ thống). Giới hạn API: <= 8 MiB, <= 120 giây, xem https://api-docs.deepseek.com/zh-cn/guides/asr
  */
 object VoiceCapture {
     private const val RATE = 16000
-    /** 录到 60 秒自动停，留足 8 MiB / 120 秒的余量 */
+    /** Ghi đến 60 giây tự động dừng, chừa đủ khoảng an toàn cho giới hạn 8 MiB / 120 giây */
     private const val MAX_SECONDS = 60
     private const val MAX_BYTES = RATE * 2 * MAX_SECONDS
 
-    /** 有没有可用的麦克风（没权限 / 没硬件时返回 false，调用方回落到系统识别器） */
+    /** Có micro khả dụng hay không (thiếu quyền / thiếu phần cứng trả về false để bên gọi lùi về bộ nhận diện hệ thống) */
     fun recorder(): AudioRecord? {
         for (source in listOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC, MediaRecorder.AudioSource.DEFAULT)) {
             val min = try { AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT) } catch (_: Exception) { -1 }
@@ -32,7 +32,7 @@ object VoiceCapture {
         return null
     }
 
-    /** 16 位单声道 PCM 套 WAV 头（DeepSeek 按文件内容判断格式，扩展名无所谓） */
+    /** PCM 16-bit mono bọc header WAV (DeepSeek nhận diện định dạng theo nội dung tệp, phần mở rộng không quan trọng) */
     fun wav(pcm: ByteArray, rate: Int = RATE): ByteArray {
         val out = ByteArrayOutputStream(pcm.size + 44)
         fun le32(value: Int) { out.write(value and 0xff); out.write((value ushr 8) and 0xff); out.write((value ushr 16) and 0xff); out.write((value ushr 24) and 0xff) }
@@ -44,9 +44,9 @@ object VoiceCapture {
     }
 
     /**
-     * 一次录音 + 识别。回调都在主线程：
-     * - `onState("recording")` 开始录，`onState("checking")` 已停止、正在等识别结果；
-     * - `onResult(文字)` 识别成功；`onError(原因)` 失败（附带可读的中文原因）。
+     * Một lượt ghi âm + nhận diện. Mọi callback đều chạy trên main thread:
+     * - `onState("recording")` bắt đầu ghi, `onState("checking")` đã dừng và đang chờ kết quả nhận diện;
+     * - `onResult(text)` nhận diện thành công; `onError(reason)` thất bại (kèm lý do dễ đọc).
      */
     class Session(
         private val key: String,
@@ -63,7 +63,7 @@ object VoiceCapture {
         @Volatile var active = false
             private set
 
-        /** 开始录音；没有麦克风时返回 false（调用方回落到系统识别器） */
+        /** Bắt đầu ghi âm; trả về false nếu không có micro (bên gọi lùi về bộ nhận diện hệ thống) */
         fun start(): Boolean {
             if (active) return true
             val rec = VoiceCapture.recorder() ?: return false
@@ -119,10 +119,10 @@ object VoiceCapture {
             }
         }
 
-        /** 停止录音并开始识别 */
+        /** Dừng ghi âm và bắt đầu nhận diện */
         fun stop() { running = false }
 
-        /** 放弃这次录音（退出页面 / 取消），不识别也不回调 */
+        /** Hủy bỏ lượt ghi âm này (thoát trang / hủy), không nhận diện và không gọi callback */
         fun cancel() {
             cancelled = true
             running = false

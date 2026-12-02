@@ -7,11 +7,11 @@ import java.util.Calendar
 import java.util.TimeZone
 
 /**
- * 业务日期、时间及使用者时区。
+ * Ngày nghiệp vụ, thời gian và múi giờ người dùng.
  *
- * 默认跟随设备时区；设备时区不对时（国内买的电视搬到国外、系统时间固定在中国时区、
- * 或者家长在另一个时区看规则）可以在家长面板「学习规则 → 时区」里手动指定。
- * 可用时段、全天可用、「今天」的重置与统计都按这个时区算。
+ * Mặc định theo múi giờ thiết bị; khi múi giờ thiết bị sai (TV mua nội địa mang ra nước ngoài, giờ hệ thống cố định ở múi giờ Trung Quốc,
+ * hoặc phụ huynh xem quy tắc ở múi giờ khác) có thể chỉ định thủ công trong bảng điều khiển phụ huynh "Quy tắc học tập -> Múi giờ".
+ * Khung giờ khả dụng, khả dụng cả ngày, đặt lại và thống kê của "hôm nay" đều tính theo múi giờ này.
  */
 object DeviceClock {
     enum class Source(val id: String) { NETWORK("network"), SYSTEM("system") }
@@ -36,7 +36,7 @@ object DeviceClock {
         }
     }
 
-    /** 面板可选项；空字符串表示跟随设备 */
+    /** Tùy chọn trên bảng điều khiển; chuỗi rỗng nghĩa là theo thiết bị */
     val ZONES = listOf(
         "", "UTC",
         "Asia/Shanghai", "Asia/Hong_Kong", "Asia/Taipei", "Asia/Tokyo", "Asia/Seoul", "Asia/Singapore", "Asia/Dubai",
@@ -47,24 +47,24 @@ object DeviceClock {
 
     fun setting(store: LocalStore): String = try { store.config().optString("timezone").trim() } catch (_: Exception) { "" }
 
-    /** 配置里存的是 IANA 名称；留空或认不出来时用设备时区 */
+    /** Cấu hình lưu tên IANA; khi để trống hoặc không nhận diện được thì dùng múi giờ thiết bị */
     fun zone(store: LocalStore): TimeZone {
         val id = setting(store)
         if (id.isEmpty()) return TimeZone.getDefault()
         val zone = TimeZone.getTimeZone(id)
-        // getTimeZone 认不出来会给 GMT，不能因为一个拼错的 id 把用户的时间整体平移
+        // getTimeZone không nhận diện được sẽ trả về GMT, không thể vì một id gõ sai mà làm lệch toàn bộ thời gian của người dùng
         return if (zone.id == "GMT" && id != "GMT" && id != "UTC") TimeZone.getDefault() else zone
     }
 
     fun calendar(store: LocalStore, millis: Long = store.clockReading().millis): Calendar =
         Calendar.getInstance(zone(store)).apply { timeInMillis = millis }
 
-    /** 孩子端「下次可用」用配置的时区显示，免得设备时区不对时和家长的设置对不上 */
+    /** Phía trẻ em hiển thị "Lần khả dụng tiếp theo" theo múi giờ đã cấu hình, tránh lệch với thiết lập của phụ huynh khi múi giờ thiết bị sai */
     fun format(millis: Long, store: LocalStore): String {
         val zone = zone(store)
         val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale("vi", "VN")).apply { timeZone = zone }
             .format(java.util.Date(millis))
-        // 今明两天说「今天 / 明天」，孩子不用换算日期（Issue #147）
+        // Hôm nay và ngày mai nói "Hôm nay / Ngày mai" để trẻ không phải tự quy đổi ngày (Issue #147)
         val now = calendar(store)
         val target = Calendar.getInstance(zone).apply { timeInMillis = millis }
         if (sameDay(now, target)) return "Hôm nay $time"
@@ -77,7 +77,7 @@ object DeviceClock {
     private fun sameDay(a: Calendar, b: Calendar): Boolean =
         a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
 
-    /** 面板展示用：当前生效时区与 UTC 偏移，例如 "Asia/Shanghai (UTC+08:00)" */
+    /** Dùng hiển thị trên bảng điều khiển: múi giờ đang có hiệu lực và độ lệch UTC, ví dụ "Asia/Shanghai (UTC+08:00)" */
     fun describe(store: LocalStore, millis: Long = store.clockReading().millis): String {
         val zone = zone(store)
         val offset = zone.getOffset(millis)

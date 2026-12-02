@@ -5,8 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 逐行迁移历史库里的内联 `data:image/`：
- * 用 `LIKE '%data:image%'` 跳过纯文字行，且每次 `LIMIT 1` 读取单行，避免多张大图撑爆 2MB CursorWindow。
+ * Di trú từng dòng `data:image/` nhúng trong cơ sở dữ liệu cũ:
+ * Dùng `LIKE '%data:image%'` để bỏ qua dòng thuần văn bản và mỗi lần đọc 1 dòng bằng `LIMIT 1`, tránh nhiều ảnh lớn làm tràn CursorWindow 2MB.
  */
 internal fun LocalStore.migrateInlineMedia(db: SQLiteDatabase) {
     val updateQ = db.compileStatement("UPDATE questions SET details=? WHERE id=?")
@@ -78,7 +78,7 @@ internal fun LocalStore.migrateDataUrlField(raw: String): String {
     return try {
         MediaStore.saveDataUrl(mediaDir, trimmed, 2_000_000)
     } catch (_: Exception) {
-        // 历史脏数据无法解码时清空坏图引用，绝不让数据库升级抛异常卡死启动
+        // Khi dữ liệu bẩn cũ không giải mã được thì xóa tham chiếu ảnh hỏng, tuyệt đối không để nâng cấp cơ sở dữ liệu ném ngoại lệ làm kẹt khởi động
         ""
     }
 }
@@ -145,7 +145,7 @@ internal fun LocalStore.migrateReviewPayloadJson(raw: String): String? = try {
     if (changed) obj.toString() else null
 } catch (_: Exception) { null }
 
-/** 扫描所有仍在被引用的本地媒体文件并删除孤儿图片。只应在数据库最外层事务提交后调用。 */
+/** Quét tất cả tệp media cục bộ còn đang được tham chiếu và xóa ảnh mồ côi. Chỉ nên gọi sau khi transaction ngoài cùng của cơ sở dữ liệu đã commit. */
 internal fun LocalStore.pruneMediaImpl(): Int {
     if (!mediaDir.exists()) return 0
     val referenced = HashSet<String>()

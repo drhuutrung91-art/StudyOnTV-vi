@@ -6,8 +6,8 @@ import org.json.JSONObject
 import java.util.Locale
 
 /**
- * 家长端设备清单持久化：
- * 按 `deviceId` 自动跟踪路由器重启后变化的局域网 IP，支持收藏置顶与离线保留。
+ * Lưu trữ bền vững danh sách thiết bị ở ứng dụng phụ huynh:
+ * Tự động theo dõi IP mạng LAN thay đổi sau khi router khởi động lại theo `deviceId`, hỗ trợ ghim yêu thích và giữ lại khi ngoại tuyến.
  */
 object DeviceStore {
     private const val PREF_NAME = "sotv_parent_devices"
@@ -73,10 +73,10 @@ object DeviceStore {
     }
 
     /**
-     * 纯函数合并逻辑：
-     * - 同 `id` 的设备发现新 IP 时自动更新地址，保留用户的 `pinned` 状态；
-     * - 不同 `id` 但占用了同一地址时清理旧条目（例如设备重装）；
-     * - 排序规则：置顶优先 -> 最近活跃优先 -> 名称字母序。
+     * Logic hợp nhất thuần hàm:
+     * - Khi phát hiện IP mới cho thiết bị cùng `id`, tự động cập nhật địa chỉ và giữ nguyên trạng thái `pinned` của người dùng;
+     * - Khi khác `id` nhưng chiếm cùng địa chỉ sẽ dọn mục cũ (ví dụ thiết bị cài lại ứng dụng);
+     * - Quy tắc sắp xếp: ưu tiên ghim -> ưu tiên hoạt động gần nhất -> theo thứ tự chữ cái tên thiết bị.
      */
     internal fun mergeDiscovered(
         existing: List<SavedDevice>,
@@ -157,7 +157,7 @@ object DeviceStore {
         return updated
     }
 
-    /** 按 deviceId 持久化 30 天免密会话令牌（不存明文密码），路由器换 IP 后依然免重登。 */
+    /** Lưu bền vững token phiên đăng nhập miễn mật khẩu trong 30 ngày theo deviceId (không lưu mật khẩu thuần), đổi IP sau khi router khởi động lại vẫn không cần đăng nhập lại. */
     fun saveSessionToken(context: Context, deviceId: String, token: String) {
         val key = deviceId.trim()
         if (key.isEmpty()) return

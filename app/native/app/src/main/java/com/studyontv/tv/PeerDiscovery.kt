@@ -12,10 +12,10 @@ import java.net.SocketTimeoutException
 import java.util.Locale
 
 /**
- * 局域网多设备自动发现（ST-611 / GitHub #171）。
+ * Tự động phát hiện nhiều thiết bị trong mạng LAN (ST-611 / GitHub #171).
  *
- * 100% 零第三方依赖，仅使用 Java 标准库 `DatagramSocket` 在局域网 UDP 18099 端口做轻量广播探测，
- * 绝不访问外网，EU 纯本地隐私版（`-PlocalOnly=true`）同样正常工作。
+ * 100% không phụ thuộc thư viện bên thứ ba, chỉ dùng `DatagramSocket` của thư viện chuẩn Java để phát broadcast thăm dò nhẹ qua cổng UDP 18099 trong mạng LAN,
+ * tuyệt đối không truy cập mạng ngoài, phiên bản riêng tư chỉ cục bộ EU (`-PlocalOnly=true`) cũng hoạt động bình thường.
  */
 object PeerDiscovery {
     const val DISCOVERY_PORT = 18099
@@ -67,7 +67,7 @@ object PeerDiscovery {
     }
 
     /**
-     * 线程安全的局域网设备发现表：按设备 `id` 去重、自动过滤本机、按 TTL 清理超时离线项。
+     * Bảng phát hiện thiết bị mạng LAN an toàn đa luồng: khử trùng theo `id` thiết bị, tự động lọc máy cục bộ, dọn các mục ngoại tuyến quá hạn theo TTL.
      */
     internal class PeerRegistry(
         private val ttlMs: Long = DEFAULT_PEER_TTL_MS
@@ -115,9 +115,9 @@ object PeerDiscovery {
     }
 
     /**
-     * 严格校验是否为 RFC1918 私有局域网 IPv4 字面量（零 DNS 解析，防 SSRF）。
-     * 仅允许 `10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`；
-     * 明确拒绝公网 IP、`127.x`（回环）、`169.254.x`（链路本地/云元数据）、前导零八进制伪装与非法字符。
+     * Kiểm tra nghiêm ngặt xem có phải chuỗi IPv4 mạng LAN riêng RFC1918 hay không (không phân giải DNS, chống SSRF).
+     * Chỉ cho phép `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`;
+     * từ chối dứt khoát IP công cộng, `127.x` (loopback), `169.254.x` (link-local/cloud metadata), dạng bát phân có số 0 đứng đầu giả mạo và ký tự không hợp lệ.
      */
     fun isPrivateLanIp(ip: String): Boolean {
         if (ip.isEmpty() || ip.length > 15) return false
@@ -141,8 +141,8 @@ object PeerDiscovery {
     }
 
     /**
-     * 解析并校验 `ip` 或 `ip:port` 为合法私有局域网目标地址。
-     * 端口必须位于 `1024..65535`，拒绝协议头、路径、用户信息、空白或任意非法字符。
+     * Phân tích và kiểm tra `ip` hoặc `ip:port` là địa chỉ đích mạng LAN riêng hợp lệ.
+     * Cổng phải nằm trong `1024..65535`, từ chối scheme, đường dẫn, thông tin người dùng, khoảng trắng hoặc bất kỳ ký tự không hợp lệ nào.
      */
     fun parsePrivateLanHost(hostOrIp: String, defaultPort: Int = DEFAULT_HTTP_PORT): ParsedLanHost? {
         if (defaultPort !in 1024..65535) return null
@@ -166,11 +166,11 @@ object PeerDiscovery {
     }
 
     /**
-     * 纯函数 SSRF 防护入口：仅允许 RFC1918 私有局域网 IPv4 及 `1024..65535` 端口。
+     * Đầu vào bảo vệ SSRF bằng hàm thuần túy: chỉ cho phép IPv4 mạng LAN riêng RFC1918 và cổng `1024..65535`.
      */
     fun isPrivateLanHost(hostOrIp: String): Boolean = parsePrivateLanHost(hostOrIp) != null
 
-    /** 手动添加多设备入口：标准版支持任意网段/域名（含 Tailscale/HTTPS），EU 仅本地隐私版仅允许私有局域网。 */
+    /** Đầu vào thêm thủ công nhiều thiết bị: bản tiêu chuẩn hỗ trợ mọi dải mạng/tên miền (gồm Tailscale/HTTPS), bản riêng tư chỉ cục bộ EU chỉ cho phép mạng LAN riêng. */
     fun parseManualPeerHost(
         rawInput: String,
         defaultPort: Int = DEFAULT_HTTP_PORT,
@@ -306,7 +306,7 @@ object PeerDiscovery {
                 isDaemon = true
                 start()
             }
-            // 启动后异步广播一次自身存在并探测局域网设备
+            // Sau khi khởi động, phát broadcast bất đồng bộ một lần để báo sự hiện diện của bản thân và thăm dò thiết bị trong mạng LAN
             Thread({
                 try {
                     broadcastPacket(sock, buildSelfPacket())
@@ -335,8 +335,8 @@ object PeerDiscovery {
     }
 
     /**
-     * 主动发送局域网 UDP 广播探测并等待回包（默认 700ms）。
-     * 即使 18099 监听端口因权限/占用降级，也能通过临时 UDP 端口完成主动扫描。
+     * Chủ động gửi broadcast thăm dò UDP trong mạng LAN và chờ gói phản hồi (mặc định 700ms).
+     * Ngay cả khi cổng lắng nghe 18099 bị hạ cấp do quyền/chiếm dụng, vẫn có thể hoàn tất quét chủ động qua cổng UDP tạm thời.
      */
     fun scan(timeoutMs: Long = 700L): List<PeerInfo> {
         val waitMs = timeoutMs.coerceIn(100L, 3000L)

@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-/** 只累计播放器实际报告播放期间的单调时间；跳转播放位置不能直接兑换奖励。 */
+/** Chỉ cộng dồn thời gian đơn điệu trong lúc trình phát thực sự báo đang phát; tua vị trí phát không thể quy đổi thẳng thành phần thưởng. */
 class VideoLessons(private val store: LocalStore) {
     companion object {
         fun open(context: android.content.Context) {
@@ -26,9 +26,9 @@ class VideoLessons(private val store: LocalStore) {
         val existing = store.get("video_lesson")
         if (existing.isNotBlank()) {
             val lesson = try { JSONObject(existing) } catch (_: Exception) { null }
-            // 只有「同一天 + 地址还在家长填写的列表里」才复用旧任务。
-            // 家长改「每次视频学习分钟」必须立刻生效：以前这里直接返回旧任务，改时长等于没改；
-            // 已经看过的部分按新时长截断后保留，不让改时长把进度清零、也不让人白看。
+            // Chỉ dùng lại nhiệm vụ cũ khi "cùng một ngày + đường dẫn vẫn nằm trong danh sách phụ huynh đã nhập".
+            // Khi phụ huynh sửa "Số phút học video mỗi lần" phải có hiệu lực ngay: trước đây đoạn này trả về thẳng nhiệm vụ cũ khiến đổi thời lượng như không đổi;
+            // phần đã xem được cắt giữ theo thời lượng mới, không để việc đổi thời lượng làm mất sạch tiến độ hay cho xem miễn phí.
             if (lesson != null && lesson.optLong("day") == store.startOfToday() && inList(lesson.optString("url"), urls)) {
                 lesson.put("requiredMs", requiredMs).put("watchedMs", lesson.optLong("watchedMs").coerceIn(0, requiredMs))
                     .put("playing", false).put("tick", SystemClock.elapsedRealtime())
@@ -48,8 +48,8 @@ class VideoLessons(private val store: LocalStore) {
     fun progress(id: String, playing: Boolean): JSONObject {
         val raw = store.get("video_lesson")
         val lesson = if (raw.isBlank()) null else try { JSONObject(raw) } catch (_: Exception) { null }
-        // 任务被清掉 / 跨天 / 已经换成新任务：返回过期标记让播放页自己退出，
-        // 不要每秒抛一次异常——那会把孩子卡在「还需观看 N 秒」的黑屏播放页上出不来。
+        // Nhiệm vụ bị xóa / qua ngày / đã đổi sang nhiệm vụ mới: trả về cờ hết hạn để trang phát tự thoát,
+        // đừng mỗi giây ném một ngoại lệ - điều đó sẽ làm trẻ bị kẹt ở màn hình đen "Còn cần xem N giây" không thoát ra được.
         if (lesson == null || lesson.optString("id") != id || lesson.optLong("day") != store.startOfToday()) return expired()
         val now = SystemClock.elapsedRealtime()
         val elapsed = (now - lesson.optLong("tick")).coerceIn(0, 2500)
@@ -68,6 +68,6 @@ class VideoLessons(private val store: LocalStore) {
     private fun public(lesson: JSONObject): JSONObject = JSONObject().put("id", lesson.getString("id")).put("url", lesson.getString("url"))
         .put("requiredSeconds", (lesson.optLong("requiredMs") + 999) / 1000)
         .put("remainingSeconds", (lesson.optLong("requiredMs") - lesson.optLong("watchedMs") + 999) / 1000)
-    /** 过期任务：不带 remainingSeconds，避免被当成「已完成」而发放奖励 */
+    /** Nhiệm vụ hết hạn: không kèm remainingSeconds để tránh bị hiểu nhầm là "đã hoàn thành" rồi cấp thưởng */
     private fun expired(): JSONObject = JSONObject().put("expired", true)
 }

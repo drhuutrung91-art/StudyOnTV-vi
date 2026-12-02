@@ -1,10 +1,10 @@
-// 外部题库导入：字段名、答案写法、选项写法各不相同，都要能转成本项目的 q / a / k。
-// 坏题只跳过自己并带题号，不能因为一道题让整批导入报「请填写题干」。
+// Nhập ngân hàng câu hỏi ngoài: tên trường, cách ghi đáp án, lựa chọn khác nhau đều phải chuẩn hóa về q / a / k của dự án.
+// Câu lỗi chỉ tự bỏ qua kèm số thứ tự, không làm cả lô báo lỗi chung chung.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {normalizeBank,parseBankJson} from './question-import.ts';
 
-// 1. 本项目自己的示例题库原样通过（导出的 JSON 再导入不能被改坏）
+// 1. Ngân hàng mẫu của dự án đi qua nguyên vẹn (JSON xuất ra nhập lại không bị sai lệch)
 const bank:any=JSON.parse(readFileSync(new URL('../../data/banks/open-play.json',import.meta.url),'utf8'));
 const own=normalizeBank(bank);
 assert.equal(own.total,bank.items.length);
@@ -14,8 +14,8 @@ for(let i=0;i<bank.items.length;i++){
  assert.equal(after.q,before.q);
  assert.equal(after.type,before.type);
  assert.equal(after.difficulty,before.difficulty??2);
- // 判断题的选项固定为「正确 / 错误」，题库里可以省略
- assert.deepEqual(after.a,before.a??(before.type==='boolean'?['正确','错误']:undefined));
+ // Câu Đúng/Sai cố định lựa chọn ['Đúng', 'Sai'], trong file ngân hàng có thể bỏ qua
+ assert.deepEqual(after.a,before.a??(before.type==='boolean'?['Đúng','Sai']:undefined));
  assert.equal(after.k,before.k);
  assert.deepEqual(after.correctIndices,before.correctIndices);
  assert.deepEqual(after.answers,before.answers);
@@ -26,97 +26,98 @@ for(let i=0;i<bank.items.length;i++){
  assert.equal(after.language,before.language??undefined);
 }
 
-// 2. 中文字段名
-assert.deepEqual(normalizeBank([{题目:'中国的首都是？',选项:['北京','上海','广州'],答案:'A',题型:'单选题',解析:'首都是北京',难度:1}]).items[0],
- {q:'中国的首都是？',type:'single',difficulty:1,a:['北京','上海','广州'],k:0,tip:'首都是北京'});
+// 2. Tên trường tiếng Việt
+assert.deepEqual(normalizeBank([{'Câu hỏi':'Thủ đô của Việt Nam là gì?','Lựa chọn':['Hà Nội','Huế','Đà Nẵng'],'Đáp án':'A','Dạng câu':'Trắc nghiệm 1 đáp án','Giải thích':'Thủ đô là Hà Nội','Độ khó':1}]).items[0],
+ {q:'Thủ đô của Việt Nam là gì?',type:'single',difficulty:1,a:['Hà Nội','Huế','Đà Nẵng'],k:0,tip:'Thủ đô là Hà Nội'});
 
-// 3. 英文字段名 + 对象选项，没写题型时按选项和答案判断
+// 3. Tên trường tiếng Anh + lựa chọn dạng object, tự suy luận dạng câu khi không ghi type
 assert.equal(normalizeBank([{question:'2 + 2 = ?',options:[{text:'3'},{text:'4'}],answer:'B'}]).items[0].k,1);
 
-// 4. 序号从 1 开始（有答案等于选项个数，只可能是 1 起）
+// 4. Đánh số từ 1 (có đáp án bằng tổng số lựa chọn thì chắc chắn bắt đầu từ 1)
 const oneBased=normalizeBank([{question:'a',options:['x','y','z'],answer:3},{question:'b',options:['x','y'],answer:1}]).items;
 assert.deepEqual(oneBased.map(q=>q.k),[2,0]);
 
-// 5. 序号从 0 开始（出现 0 就按 0 起）
+// 5. Đánh số từ 0 (xuất hiện 0 thì tính từ 0)
 const zeroBased=normalizeBank([{question:'a',options:['x','y'],answer:0},{question:'b',options:['x','y'],answer:1}]).items;
 assert.deepEqual(zeroBased.map(q=>q.k),[0,1]);
 
-// 6. 多选：字母、顿号、连写都认
-for(const answer of ['A、C','AC','A,C','a c'])assert.deepEqual(normalizeBank([{question:'选出偶数',options:['1','2','3','4'],answer}]).items[0].correctIndices,[0,2],`答案写法：${answer}`);
+// 6. Nhiều đáp án: chữ cái, dấu phẩy, viết liền đều nhận
+for(const answer of ['A;C','AC','A,C','a c'])assert.deepEqual(normalizeBank([{question:'Chọn số chẵn',options:['1','2','3','4'],answer}]).items[0].correctIndices,[0,2],`Cách ghi đáp án: ${answer}`);
 
-// 7. 判断题
-assert.equal(normalizeBank([{题目:'地球是圆的',答案:'正确'}]).items[0].k,0);
-assert.equal(normalizeBank([{题目:'地球是方的',答案:'×'}]).items[0].k,1);
-assert.equal(normalizeBank([{题目:'太阳从东边升起',答案:true}]).items[0].type,'boolean');
+// 7. Câu Đúng/Sai
+assert.equal(normalizeBank([{'Câu hỏi':'Trái Đất hình tròn','Đáp án':'Đúng'}]).items[0].k,0);
+assert.equal(normalizeBank([{'Câu hỏi':'Trái Đất hình vuông','Đáp án':'×'}]).items[0].k,1);
+assert.equal(normalizeBank([{'Câu hỏi':'Mặt Trời mọc ở hướng Đông','Đáp án':true}]).items[0].type,'boolean');
 
-// 8. 填空题：多个可接受答案
-assert.deepEqual(normalizeBank([{题目:'长江又称',答案:'扬子江|大江'}]).items[0].answers,['扬子江','大江']);
+// 8. Câu điền khuyết: nhiều đáp án chấp nhận
+assert.deepEqual(normalizeBank([{'Câu hỏi':'Thủ đô Việt Nam','Đáp án':'Hà Nội|Ha Noi'}]).items[0].answers,['Hà Nội','Ha Noi']);
 
-// 9. 选项自带 "A." 前缀、题干带 HTML
-const messy=normalizeBank([{题目:'<p>1 + 1 = ?</p>',选项:['A. 1','B. 2'],答案:'B'}]).items[0];
+// 9. Lựa chọn có tiền tố "A.", đề bài có thẻ HTML
+const messy=normalizeBank([{'Câu hỏi':'<p>1 + 1 = ?</p>','Lựa chọn':['A. 1','B. 2'],'Đáp án':'B'}]).items[0];
 assert.equal(messy.q,'1 + 1 = ?');
 assert.deepEqual(messy.a,['1','2']);
 
-// 10. 坏题只跳过自己，并按题号报告
+// 10. Câu lỗi chỉ tự bỏ qua và báo đúng số thứ tự
 const mixed=normalizeBank([
- {question:'能导入的题',options:['对','错'],answer:'A'},
- {name:'没有题干'},
- {question:'既没有选项也没有答案'},
- {题目:'也能导入',答案:'填空答案'}
+ {question:'Câu nhập được',options:['Đúng','Sai'],answer:'A'},
+ {name:'Thiếu đề bài'},
+ {question:'Không có lựa chọn lẫn đáp án'},
+ {'Câu hỏi':'Cũng nhập được','Đáp án':'Đáp án điền khuyết'}
 ]);
 assert.equal(mixed.items.length,2);
 assert.deepEqual(mixed.issues.map(i=>i.index),[2,3]);
-assert.match(mixed.issues[0].reason,/题干/);
-assert.match(mixed.issues[1].reason,/选项和答案/);
+assert.match(mixed.issues[0].reason,/đề bài/i);
+assert.match(mixed.issues[1].reason,/lựa chọn và đáp án/);
 
-// 11. 常见外层包装
+// 11. Các lớp bọc JSON phổ biến
 assert.equal(normalizeBank({version:2,items:[{question:'a',options:['x','y'],answer:'A'}]}).items.length,1);
 assert.equal(normalizeBank({data:{questions:[{question:'a',options:['x','y'],answer:'A'}]}}).items.length,1);
-const banks=normalizeBank({banks:[{name:'三年级数学',questions:[{question:'a',options:['x','y'],answer:'A'},{question:'b',options:['x','y'],answer:'B'}]}]});
-assert.deepEqual(banks.items.map(q=>q.bank),['三年级数学','三年级数学']);
+const banks=normalizeBank({banks:[{name:'Toán lớp 3',questions:[{question:'a',options:['x','y'],answer:'A'},{question:'b',options:['x','y'],answer:'B'}]}]});
+assert.deepEqual(banks.items.map(q=>q.bank),['Toán lớp 3','Toán lớp 3']);
 
-// 12. 只给一个对象（不是数组）也能导入
+// 12. Truyền vào một đối tượng đơn lẻ (không phải mảng) vẫn nhập được
 assert.equal(normalizeBank({question:'a',options:['x','y'],answer:'A'}).items.length,1);
 
-// 13. 解析：JSON、JSONL、错误提示
+// 13. Phân tích JSON, JSONL và thông báo lỗi
 assert.equal(parseBankJson('[{"q":"a"}]').length,1);
 assert.equal(parseBankJson('{"q":"a"}\n{"q":"b"}').length,2);
 assert.throws(()=>parseBankJson('{oops'),/JSON/);
 
-// 14. 题型写错时要说明，而不是悄悄当成单选
-assert.match(normalizeBank([{question:'a',options:['x','y'],answer:'A',type:'排序题'}]).issues[0].reason,/排序题/);
+// 14. Dạng câu sai phải báo rõ tên dạng đó, không âm thầm đổi thành chọn 1
+assert.match(normalizeBank([{question:'a',options:['x','y'],answer:'A',type:'Sắp xếp'}]).issues[0].reason,/Sắp xếp/);
 
-// 15. 选项拆成 optionA / optionB 字段，答案写成选项原文
-const lettered=normalizeBank([{question:'中国的首都',optionA:'北京',optionB:'上海',optionC:'广州',answer:'A. 北京'}]).items[0];
-assert.deepEqual(lettered.a,['北京','上海','广州']);
+// 15. Lựa chọn tách thành optionA / optionB, đáp án ghi nguyên văn lựa chọn
+const lettered=normalizeBank([{question:'Thủ đô Việt Nam',optionA:'Hà Nội',optionB:'Huế',optionC:'Đà Nẵng',answer:'A. Hà Nội'}]).items[0];
+assert.deepEqual(lettered.a,['Hà Nội','Huế','Đà Nẵng']);
 assert.equal(lettered.k,0);
 
-// 16. 语言字段：合法值保留，奇怪的值退回跟随系统
+// 16. Trường ngôn ngữ: giữ giá trị hợp lệ, giá trị lạ chuyển về theo hệ thống
+assert.equal(normalizeBank([{question:'a',options:['x','y'],answer:'A',language:'vi_VN'}]).items[0].language,'vi-VN');
 assert.equal(normalizeBank([{question:'a',options:['x','y'],answer:'A',language:'zh_TW'}]).items[0].language,'zh-TW');
 assert.equal(normalizeBank([{question:'a',options:['x','y'],answer:'A',language:'klingon'}]).items[0].language,'');
 
-// 17. 导出 -> 再导入往返一致性：保留多行富文本列表、最多 4 张配图、纯图片选项与暂停状态 enabled: false
+// 17. Khứ hồi xuất -> nhập lại: giữ xuống dòng rich text, tối đa 4 ảnh, lựa chọn chỉ có ảnh và trạng thái tạm dừng enabled: false
 const roundTripInput={
  version:2,
  items:[
   {
    id:'q-rich-1',
    type:'single',
-   q:'阅读下面条件：\r\n- **甲** 比 **乙** 大 2 岁\r\n- ==两人年龄之和== 为 $18$',
+   q:'Đọc các dữ kiện sau:\r\n- **An** hơn **Bình** 2 tuổi\r\n- ==Tổng số tuổi hai bạn== là $18$',
    a:['','',''],
    optionImages:['data:image/webp;base64,AAA','data:image/webp;base64,BBB','/api/media/opt-c.webp'],
    k:1,
    difficulty:3,
-   tip:'解题步骤：\n- 设乙为 $x$\n- 则 $2x+2=18$',
+   tip:'Các bước giải:\n- Gọi tuổi Bình là $x$\n- Ta có $2x+2=18$',
    images:['/api/media/1.webp','https://example.com/2.png','data:image/jpeg;base64,333','https://example.com/4.png','https://example.com/5-ignored.png'],
    enabled:false
   },
   {
    id:'q-subj-1',
    type:'subjective',
-   q:'证明勾股定理：\n- 画出直角三角形\n- 写出推导过程',
-   modelAnswer:'第一步：构造正方形\r\n第二步：面积恒等式 $a^2+b^2=c^2$',
-   rubric:'图形正确 40 分\n推导严密 60 分',
+   q:'Chứng minh định lý Py-ta-go:\n- Vẽ tam giác vuông\n- Viết các bước suy luận',
+   modelAnswer:'Bước 1: Dựng hình vuông\r\nBước 2: Đẳng thức diện tích $a^2+b^2=c^2$',
+   rubric:'Vẽ đúng hình 40 điểm\nChứng minh chặt chẽ 60 điểm',
    difficulty:4,
    enabled:true
   }
@@ -126,30 +127,30 @@ const roundTrip=normalizeBank(parseBankJson(JSON.stringify(roundTripInput)));
 assert.deepEqual(roundTrip.issues,[]);
 assert.equal(roundTrip.items.length,2);
 const rt0=roundTrip.items[0];
-assert.equal(rt0.q,'阅读下面条件：\n- **甲** 比 **乙** 大 2 岁\n- ==两人年龄之和== 为 $18$');
+assert.equal(rt0.q,'Đọc các dữ kiện sau:\n- **An** hơn **Bình** 2 tuổi\n- ==Tổng số tuổi hai bạn== là $18$');
 assert.deepEqual(rt0.a,['','','']);
 assert.deepEqual(rt0.optionImages,['data:image/webp;base64,AAA','data:image/webp;base64,BBB','/api/media/opt-c.webp']);
 assert.equal(rt0.k,1);
-assert.equal(rt0.tip,'解题步骤：\n- 设乙为 $x$\n- 则 $2x+2=18$');
+assert.equal(rt0.tip,'Các bước giải:\n- Gọi tuổi Bình là $x$\n- Ta có $2x+2=18$');
 assert.equal(rt0.images.length,4);
 assert.equal(rt0.image,'/api/media/1.webp');
 assert.equal(rt0.enabled,false);
 
 const rt1=roundTrip.items[1];
-assert.equal(rt1.q,'证明勾股定理：\n- 画出直角三角形\n- 写出推导过程');
-assert.equal(rt1.modelAnswer,'第一步：构造正方形\n第二步：面积恒等式 $a^2+b^2=c^2$');
-assert.equal(rt1.rubric,'图形正确 40 分\n推导严密 60 分');
+assert.equal(rt1.q,'Chứng minh định lý Py-ta-go:\n- Vẽ tam giác vuông\n- Viết các bước suy luận');
+assert.equal(rt1.modelAnswer,'Bước 1: Dựng hình vuông\nBước 2: Đẳng thức diện tích $a^2+b^2=c^2$');
+assert.equal(rt1.rubric,'Vẽ đúng hình 40 điểm\nChứng minh chặt chẽ 60 điểm');
 assert.equal(rt1.enabled,undefined);
 
-// 12. 听力文本（TTS）：中文键名也认；和音频地址同时出现时保留听力文本，设备端不接受两者并存
-const listenItem=normalizeBank([{题目:'听录音，选出正确的答语。',选项:['It is next to the bank.','By bus.'],答案:'A',
- 听力文本:'Where is the bookstore?',音频地址:'https://example.com/a.mp3',播放次数:3,必须播放:true}]).items[0];
+// 18. Văn bản nghe (TTS): nhận cả tên trường tiếng Việt; nếu có cùng lúc audio thì ưu tiên văn bản nghe vì thiết bị không nhận cả hai
+const listenItem=normalizeBank([{'Câu hỏi':'Nghe và chọn câu trả lời đúng.','Lựa chọn':['It is next to the bank.','By bus.'],'Đáp án':'A',
+ 'Văn bản nghe':'Where is the bookstore?','Âm thanh':'https://example.com/a.mp3','Số lần phát':3,'Bắt buộc phát':true}]).items[0];
 assert.equal(listenItem.listen,'Where is the bookstore?');
 assert.equal(listenItem.audio,undefined);
 assert.equal(listenItem.listenTimes,3);
 assert.equal(listenItem.listenRequired,true);
-// 语速在 0.7–1.5 之外不带走，免得设备端校验整批失败
-assert.equal(normalizeBank([{题目:'听音选词',选项:['x','y'],答案:'B',listen:'sheep',listenRate:1.1}]).items[0].listenRate,1.1);
-assert.equal(normalizeBank([{题目:'听音选词',选项:['x','y'],答案:'B',listen:'sheep',listenRate:3}]).items[0].listenRate,undefined);
+// Tốc độ đọc ngoài khoảng 0.7-1.5 sẽ bị loại để tránh lỗi xác thực toàn lô trên thiết bị
+assert.equal(normalizeBank([{'Câu hỏi':'Nghe và chọn từ','Lựa chọn':['x','y'],'Đáp án':'B',listen:'sheep',listenRate:1.1}]).items[0].listenRate,1.1);
+assert.equal(normalizeBank([{'Câu hỏi':'Nghe và chọn từ','Lựa chọn':['x','y'],'Đáp án':'B',listen:'sheep',listenRate:3}]).items[0].listenRate,undefined);
 
 console.log('question-import tests passed');

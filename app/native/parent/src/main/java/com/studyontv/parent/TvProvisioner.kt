@@ -5,11 +5,11 @@ import java.io.IOException
 import java.util.Locale
 
 /**
- * 无线 ADB 一键装机 & 权限自动配置引擎。
- * 全程采用幂等、非破坏性命令：
- * - 无障碍列表与电视已有服务做集合并集（绝不覆盖/破坏 TalkBack 或电视语音助手）；
- * - 每项权限单独执行、逐项反馈（部分厂商 ROM 限制某项权限时不会中断其余关键授权）；
- * - 推送的安装包在 `finally` 中强制清理 `/data/local/tmp/studyontv-install.apk`。
+ * Bộ máy cài đặt một chạm & tự động cấu hình quyền qua ADB không dây.
+ * Toàn bộ quy trình dùng lệnh lũy đẳng, không phá hủy dữ liệu:
+ * - Danh sách Trợ năng được hợp nhất tập hợp với các dịch vụ có sẵn trên TV (tuyệt đối không ghi đè/làm hỏng TalkBack hay trợ lý giọng nói TV);
+ * - Từng quyền được thực thi riêng lẻ và phản hồi từng mục (khi một số ROM hãng giới hạn quyền nào đó sẽ không làm gián đoạn các quyền quan trọng còn lại);
+ * - Gói cài đặt đẩy lên sẽ bị ép dọn dẹp tại `/data/local/tmp/studyontv-install.apk` trong khối `finally`.
  */
 object TvProvisioner {
     const val PKG_TV = "com.studyontv.tv"
@@ -26,11 +26,10 @@ object TvProvisioner {
     enum class TargetFlavor(
         val label: String,
         val pkg: String,
-        val pgyerKey: String,
         val manifestKey: String
     ) {
-        TV("Bản TV / TV Box", PKG_TV, "5c78c116f305ded2cd7f34edb69a70ec", "tv"),
-        MOBILE("Bản Điện thoại / Máy tính bảng", PKG_MOBILE, "9fa3ea546ca7601e842e3ead0be1679c", "mobile")
+        TV("Bản TV / TV Box", PKG_TV, "tv"),
+        MOBILE("Bản Điện thoại / Máy tính bảng", PKG_MOBILE, "mobile")
     }
 
     enum class StepState { RUNNING, OK, WARN, FAIL }
@@ -79,10 +78,10 @@ object TvProvisioner {
     private val SAFE_A11Y_REGEX = Regex("^[A-Za-z0-9._/$-]+$")
 
     /**
-     * 非破坏性合并 `enabled_accessibility_services`：
-     * - 清洗 `null` / 空串 / 多余冒号；
-     * - 保留所有既有服务顺序；
-     * - 兼容简写与全限定类名去重（如 `pkg/.WatchAccessibilityService` 与 `pkg/com.studyontv.tv.WatchAccessibilityService`）。
+     * Hợp nhất `enabled_accessibility_services` theo cách không phá hủy:
+     * - Làm sạch `null` / chuỗi rỗng / dấu hai chấm thừa;
+     * - Giữ nguyên thứ tự toàn bộ dịch vụ hiện có;
+     * - Hỗ trợ khử trùng lặp giữa tên rút gọn và tên đầy đủ (như `pkg/.WatchAccessibilityService` và `pkg/com.studyontv.tv.WatchAccessibilityService`).
      */
     internal fun mergeAccessibilityServices(existingRaw: String?, targetComponent: String): String {
         val cleanedTarget = targetComponent.trim()
@@ -196,7 +195,7 @@ object TvProvisioner {
     }
 
     /**
-     * 执行完整的无线 ADB 装机 / 权限修复流程（必须在后台线程调用）。
+     * Thực thi toàn bộ quy trình cài máy / sửa quyền qua ADB không dây (bắt buộc gọi trên luồng nền).
      */
     fun provision(
         ip: String,
@@ -232,7 +231,7 @@ object TvProvisioner {
         try {
             emit(listener, "connect", "Đã kết nối thiết bị", StepState.OK)
 
-            // 1. 探测设备型号、SDK 与已安装形态
+            // 1. Dò mẫu thiết bị, SDK và phiên bản đã cài
             emit(listener, "probe", "Đang nhận diện thiết bị", StepState.RUNNING)
             deviceInfo = probeDeviceInfo(client)
             val targetPkg = resolveTargetPackage(mode, preferredFlavor, deviceInfo)
@@ -244,7 +243,7 @@ object TvProvisioner {
             val flavorLabel = if (targetPkg == PKG_TV) "Bản TV" else "Bản Điện thoại / Máy tính bảng"
             emit(listener, "probe", "Đã nhận diện: ${deviceInfo.displayName}", StepState.OK, "$flavorLabel · Android API ${deviceInfo.sdk}")
 
-            // 2. 推送并安装 APK（安装/升级模式）
+            // 2. Đẩy và cài đặt APK (chế độ cài đặt/nâng cấp)
             if (mode == Mode.INSTALL_AND_CONFIGURE) {
                 val localApk = apkFile ?: throw IOException("Thiếu gói cài đặt")
                 val sizeMb = String.format(Locale.US, "%.1f MB", localApk.length() / (1024.0 * 1024.0))
@@ -266,7 +265,7 @@ object TvProvisioner {
                 okCount++
             }
 
-            // 3. 读取现有无障碍服务并逐项授权
+            // 3. Đọc dịch vụ Trợ năng hiện có và cấp từng quyền một
             val existingA11y = try { client.shell("settings get secure enabled_accessibility_services", 10_000) } catch (_: Exception) { "" }
             val mergedA11y = mergeAccessibilityServices(existingA11y, "$targetPkg/$A11Y_SERVICE_CLASS")
             for (spec in buildPermissionPlan(targetPkg, deviceInfo.sdk, mergedA11y)) {
@@ -284,7 +283,7 @@ object TvProvisioner {
                 }
             }
 
-            // 4. 重启并启动应用（确保部分电视重新读取刚授予的 AppOps），再探测 /api/hello
+            // 4. Khởi động lại và mở ứng dụng (đảm bảo một số TV đọc lại AppOps vừa cấp), sau đó dò /api/hello
             emit(listener, "launch", "Đang khởi chạy ứng dụng", StepState.RUNNING)
             try { client.shell("am force-stop $targetPkg", 10_000) } catch (_: Exception) {}
             val startOut = safeShell(client, "am start -n $targetPkg/$MAIN_ACTIVITY_CLASS")
@@ -348,7 +347,7 @@ object TvProvisioner {
         if (mode == Mode.INSTALL_AND_CONFIGURE) {
             return preferredFlavor?.pkg ?: if (info.isTv) PKG_TV else PKG_MOBILE
         }
-        // FIX_PERMISSIONS_ONLY：优先匹配设备上实际已安装的包
+        // FIX_PERMISSIONS_ONLY: ưu tiên khớp gói thực tế đã cài trên thiết bị
         if (preferredFlavor != null) {
             if (preferredFlavor == TargetFlavor.TV && info.tvInstalled) return PKG_TV
             if (preferredFlavor == TargetFlavor.MOBILE && info.mobileInstalled) return PKG_MOBILE

@@ -10,7 +10,7 @@ class GatePresentationTest {
     @Test
     fun fullscreenDecisionWaitsDuringCooldownWithoutOverlayBreakthrough() {
         val t0 = 10_000L
-        // 首次触发（lastFullscreenAt == 0）直接拉起全屏学习页
+        // Lần kích hoạt đầu tiên (lastFullscreenAt == 0) mở ngay trang học toàn màn hình
         assertEquals(
             GatePresentation.FullscreenDecision.LAUNCH_FULLSCREEN,
             GatePresentation.fullscreenDecision(
@@ -21,7 +21,7 @@ class GatePresentationTest {
                 lastFullscreenAt = 0L
             )
         )
-        // T0 + 2s：已超过 VISIBLE_RETRY_MS(1.8s) 但仍在 FULLSCREEN_COOLDOWN_MS(5s) 冷却期内，严禁穿透到悬浮窗
+        // T0 + 2s: đã vượt VISIBLE_RETRY_MS (1.8s) nhưng vẫn trong thời gian chờ FULLSCREEN_COOLDOWN_MS (5s), cấm lọt xuống cửa sổ nổi
         assertEquals(
             GatePresentation.FullscreenDecision.WAIT_COOLDOWN,
             GatePresentation.fullscreenDecision(
@@ -32,7 +32,7 @@ class GatePresentationTest {
                 lastFullscreenAt = t0
             )
         )
-        // 恰好 5s 边界仍在冷却期内
+        // Đúng mốc 5s vẫn còn trong thời gian chờ
         assertEquals(
             GatePresentation.FullscreenDecision.WAIT_COOLDOWN,
             GatePresentation.fullscreenDecision(
@@ -43,7 +43,7 @@ class GatePresentationTest {
                 lastFullscreenAt = t0
             )
         )
-        // 超过 5s 后允许再次拉起全屏学习页
+        // Sau 5s cho phép mở lại trang học toàn màn hình
         assertEquals(
             GatePresentation.FullscreenDecision.LAUNCH_FULLSCREEN,
             GatePresentation.fullscreenDecision(
@@ -90,13 +90,13 @@ class GatePresentationTest {
     fun fullscreenLaunchBlockedDuringPowerExitGraceOrShutdown() {
         val t0 = 50_000L
         val exitUntil = t0 + GatePresentation.POWER_EXIT_GRACE_MS
-        // 正常状态允许拉起
+        // Trạng thái bình thường cho phép mở
         assertTrue(GatePresentation.fullscreenLaunchAllowed(interactive = true, screenOn = true, shuttingDown = false, now = t0, powerExitUntil = 0L))
-        // 电源键退出宽限期内禁止重拉
+        // Trong thời gian ân hạn thoát bằng phím nguồn không cho mở lại
         assertFalse(GatePresentation.fullscreenLaunchAllowed(interactive = true, screenOn = true, shuttingDown = false, now = t0 + 1_000L, powerExitUntil = exitUntil))
-        // 宽限期结束后恢复允许
+        // Sau thời gian ân hạn cho phép mở lại
         assertTrue(GatePresentation.fullscreenLaunchAllowed(interactive = true, screenOn = true, shuttingDown = false, now = exitUntil, powerExitUntil = exitUntil))
-        // 收到关机广播或非交互/熄屏时一律禁止
+        // Khi nhận broadcast tắt máy hoặc không tương tác / tắt màn hình thì cấm hoàn toàn
         assertFalse(GatePresentation.fullscreenLaunchAllowed(interactive = true, screenOn = true, shuttingDown = true, now = exitUntil + 1_000L, powerExitUntil = 0L))
         assertFalse(GatePresentation.fullscreenLaunchAllowed(interactive = false, screenOn = true, shuttingDown = false, now = t0, powerExitUntil = 0L))
         assertFalse(GatePresentation.fullscreenLaunchAllowed(interactive = true, screenOn = false, shuttingDown = false, now = t0, powerExitUntil = 0L))
@@ -104,22 +104,22 @@ class GatePresentationTest {
 
     @Test
     fun overlayPermissionAlertActionTracksRevokeAndRecovery() {
-        // 首次未授权时不误报
+        // Lần đầu chưa cấp quyền không báo nhầm
         assertEquals(
             GatePresentation.OverlayAlertAction.NONE,
             GatePresentation.overlayPermissionAlertAction(supervisionEnabled = true, wasGranted = false, nowGranted = false)
         )
-        // 曾授权后运行期被撤回 -> 触发告警通知 1003
+        // Đã từng cấp quyền nhưng bị thu hồi khi đang chạy -> gửi thông báo cảnh báo 1003
         assertEquals(
             GatePresentation.OverlayAlertAction.NOTIFY_REVOKED,
             GatePresentation.overlayPermissionAlertAction(supervisionEnabled = true, wasGranted = true, nowGranted = false)
         )
-        // 重新授权 -> 取消旧告警通知 1003
+        // Cấp quyền lại -> hủy thông báo cảnh báo cũ 1003
         assertEquals(
             GatePresentation.OverlayAlertAction.CANCEL_ALERT,
             GatePresentation.overlayPermissionAlertAction(supervisionEnabled = true, wasGranted = false, nowGranted = true)
         )
-        // 总管控关闭 -> 取消告警，不误报
+        // Tắt giám sát tổng -> hủy cảnh báo, không báo nhầm
         assertEquals(
             GatePresentation.OverlayAlertAction.CANCEL_ALERT,
             GatePresentation.overlayPermissionAlertAction(supervisionEnabled = false, wasGranted = true, nowGranted = false)

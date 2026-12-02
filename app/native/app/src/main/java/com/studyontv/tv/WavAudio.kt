@@ -1,11 +1,11 @@
 package com.studyontv.tv
 
 /**
- * 解析 PCM WAV，用于云端朗读（DeepSeek 返回的就是 WAV）。
+ * Phân tích PCM WAV, dùng cho đọc văn bản đám mây (DeepSeek trả về đúng định dạng WAV).
  *
- * 华为 / EMUI 等设备上 MediaPlayer 对这类文件可能直接报
- * `IOException: Prepare failed.: status=0x1`（家长反馈：扣了钱却读不出来），
- * 因此自己解析 PCM 交给 AudioTrack 播放，不依赖系统解码器；解析不了时调用方仍回退 MediaPlayer。
+ * Trên thiết bị Huawei / EMUI, v.v., MediaPlayer đối với loại tệp này có thể báo thẳng
+ * `IOException: Prepare failed.: status=0x1` (phụ huynh phản ánh: bị trừ tiền nhưng không đọc ra tiếng),
+ * vì vậy tự phân tích PCM đưa cho AudioTrack phát, không phụ thuộc bộ giải mã hệ thống; khi không phân tích được bên gọi vẫn lùi về MediaPlayer.
  */
 object WavAudio {
     class Pcm(val sampleRate: Int, val channels: Int, val bitsPerSample: Int, val data: ByteArray) {
@@ -13,7 +13,7 @@ object WavAudio {
         val frames: Long get() = if (frameBytes > 0) data.size.toLong() / frameBytes else 0
     }
 
-    /** WAVE_FORMAT_EXTENSIBLE (0xFFFE) 对应的标准线性 PCM SubFormat GUID */
+    /** SubFormat GUID chuẩn cho PCM tuyến tính tương ứng với WAVE_FORMAT_EXTENSIBLE (0xFFFE) */
     private val KSDATAFORMAT_SUBTYPE_PCM = byteArrayOf(
         0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
         0x80.toByte(), 0x00, 0x00, 0xAA.toByte(), 0x00, 0x38, 0x9B.toByte(), 0x71
@@ -22,7 +22,7 @@ object WavAudio {
     fun isWave(bytes: ByteArray): Boolean =
         bytes.size >= 12 && tag(bytes, 0) == "RIFF" && tag(bytes, 8) == "WAVE"
 
-    /** 只接受 16 位以内、1/2 声道的线性 PCM；其余返回 null 交给 MediaPlayer */
+    /** Chỉ chấp nhận PCM tuyến tính tối đa 16-bit, 1/2 kênh; các trường hợp khác trả về null để giao cho MediaPlayer */
     fun parse(bytes: ByteArray): Pcm? {
         if (!isWave(bytes)) return null
         var position = 12
@@ -39,8 +39,8 @@ object WavAudio {
                 if (channels !in 1..2 || bits != 16 || rate <= 0) return null
                 val available = (bytes.size - body).coerceAtLeast(0)
                 if (available <= 0) return null
-                // #174：DeepSeek 流式 WAV 的 RIFF/data chunk size 为 0xFFFFFFFF（哨兵值）或大于实际长度，
-                // 此时读到字节流末尾并按采样帧对齐即可，不再提前 break 返回 null。
+                // #174: WAV truyền luồng của DeepSeek có RIFF/data chunk size là 0xFFFFFFFF (giá trị canh) hoặc lớn hơn độ dài thực tế,
+                // khi đó chỉ cần đọc tới cuối luồng byte và căn chỉnh theo sample frame, không break sớm để trả về null nữa.
                 val rawLen = if (sizeUnsigned == 0L || sizeUnsigned == 0xFFFFFFFFL || body.toLong() + sizeUnsigned > bytes.size.toLong()) {
                     available
                 } else {
@@ -70,8 +70,8 @@ object WavAudio {
     }
 
     /**
-     * 对 16 位线性 PCM 做轻量响度归一化（有效语音 RMS 对齐 + 峰值防削波），
-     * 抹平不同题干长度/中英文片段在云端 TTS 合成时的响度忽大忽小。
+     * Chuẩn hóa nhẹ độ lớn âm thanh cho PCM tuyến tính 16-bit (căn chỉnh RMS giọng nói hữu hiệu + chống cắt đỉnh),
+     * làm đều độ lớn lúc to lúc nhỏ giữa các đề bài dài ngắn khác nhau hoặc đoạn xen kẽ ngôn ngữ khi tổng hợp TTS trên đám mây.
      */
     fun normalizePcm(
         pcm: Pcm,

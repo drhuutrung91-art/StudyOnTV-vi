@@ -8,21 +8,21 @@ import java.net.InetAddress
 import java.net.URL
 
 /**
- * 题库市场：读一份共享题库仓库的索引（[index.json]），家长在面板里点一下就把它加进本机题库。
+ * Kho bộ đề trực tuyến: đọc chỉ mục từ nguồn bộ đề chia sẻ ([index.json]) để phụ huynh chọn và nhập về máy.
  *
- * 索引和题库文件都放在 GitHub（jsDelivr 加速），我们不需要养服务器：
- * https://github.com/chadyi/StudyOnTV-banks
- *
- * 拉取在服务端做，而不是让网页直接 fetch：电视上的 WebView 版本很老，
- * 对 jsDelivr 的 TLS 不一定撑得住；顺带还能限制大小、超时和地址协议。
+ * Lưu ý: mặc định trỏ tới kho chỉ mục cộng đồng (có thể không khả dụng khi ngoại tuyến hoặc bị chặn trong chế độ EU Local-Only);
+ * mọi lỗi mạng hoặc dữ liệu không hợp lệ đều được bắt an toàn và trả về thông báo tiếng Việt.
  */
 object BankMarket {
     const val DEFAULT_INDEX = "https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV-banks@main/index.json"
     private const val MAX_BYTES = 20_000_000
     private const val STORE_KEY = "bank_market_sources"
 
-    private fun saved(store: LocalStore): JSONArray =
+    private fun saved(store: LocalStore): JSONArray = try {
         JSONObject(store.get(STORE_KEY, "{}")).optJSONArray("items") ?: JSONArray()
+    } catch (_: Exception) {
+        JSONArray()
+    }
 
     fun settings(store: LocalStore): JSONArray = JSONArray().apply {
         put(JSONObject().put("name", "Bộ đề chính thức").put("url", DEFAULT_INDEX).put("official", true))
@@ -36,7 +36,7 @@ object BankMarket {
 
     fun addSource(store: LocalStore, name: String, url: String): JSONObject {
         val cleanUrl = validate(url).toString()
-        // 面板只让填地址，名称就取主机名，列表里好认
+        // Bảng điều khiển chỉ yêu cầu nhập địa chỉ, tên lấy theo hostname để dễ nhận biết trong danh sách
         val cleanName = name.trim().ifEmpty { URL(cleanUrl).host ?: "Nguồn bộ đề tùy chỉnh" }.take(40)
         val items = saved(store)
         if (settings(store).let { all -> (0 until all.length()).any { all.getJSONObject(it).optString("url") == cleanUrl } })
@@ -59,7 +59,7 @@ object BankMarket {
         return JSONObject().put("sources", settings(store))
     }
 
-    /** 所有题库源里的题库合并成一个列表；某个源挂了不影响其他源 */
+    /** Gộp tất cả bộ đề từ các nguồn thành một danh sách; một nguồn lỗi không ảnh hưởng đến nguồn khác */
     fun market(store: LocalStore): JSONObject {
         val banks = JSONArray()
         val failed = JSONArray()
@@ -84,7 +84,7 @@ object BankMarket {
         return JSONObject().put("sources", sources).put("banks", banks).put("failed", failed)
     }
 
-    /** 下载一份题库文件并解析成 JSON（数组或 {items:[…]} 都可以） */
+    /** Tải một tệp bộ đề và phân tích thành JSON (mảng hoặc {items:[...]} đều được) */
     fun json(url: String): Any {
         val text = fetchText(url)
         return try {
@@ -104,7 +104,7 @@ object BankMarket {
         return url
     }
 
-    /** 只有当所有解析地址均落在内网/本机时才放行 http，避免混合 DNS 记录明文拉公网内容 */
+    /** Chỉ cho phép http khi tất cả địa chỉ phân giải được đều thuộc mạng nội bộ / máy cục bộ, tránh bản ghi DNS hỗn hợp tải nội dung mạng công cộng không mã hóa */
     internal fun areAllPrivate(addresses: Array<InetAddress>): Boolean =
         addresses.isNotEmpty() && addresses.all { it.isLoopbackAddress || it.isSiteLocalAddress || it.isLinkLocalAddress }
 
@@ -116,15 +116,15 @@ object BankMarket {
     }
 
     /**
-     * 同一个文件在 Gitee 镜像上也有一份：国内直连 jsDelivr / raw.githubusercontent.com 经常超时。
-     * 只映射官方题库仓库的地址，家长自己填的题库源原样使用。
+     * Cùng một tệp cũng có bản sao trên mirror Gitee: kết nối trực tiếp tới jsDelivr / raw.githubusercontent.com tại một số khu vực hay bị quá thời gian.
+     * Chỉ ánh xạ địa chỉ của kho bộ đề chính thức; nguồn bộ đề do phụ huynh tự nhập giữ nguyên.
      */
     internal fun giteeMirror(url: String): String? {
         val match = Regex("^https://(?:cdn\\.jsdelivr\\.net/gh|raw\\.githubusercontent\\.com)/(chadyi/StudyOnTV-banks)(?:@main|/main)/(.+)$").find(url) ?: return null
         return "https://gitee.com/${match.groupValues[1]}/raw/main/${match.groupValues[2]}"
     }
 
-    /** 上一次走镜像成功了就先试镜像，免得每次都在超时上白等 8 秒 */
+    /** Lần trước đi qua mirror thành công thì thử mirror trước để đỡ tốn 8 giây chờ hết giờ mỗi lần */
     @Volatile
     private var mirrorFirst = false
 

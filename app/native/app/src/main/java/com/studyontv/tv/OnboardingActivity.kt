@@ -15,8 +15,8 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * 权限引导。参考 Apple TV「设置」：左侧说明与操作，右侧是可整行选中的权限列表，
- * 每行右侧显示“已开启 / 去开启”，从系统设置返回后自动刷新。手机上为单列。
+ * Hướng dẫn cấp quyền. Tham khảo mục "Cài đặt" của Apple TV: bên trái là giải thích và thao tác, bên phải là danh sách quyền có thể chọn theo cả dòng,
+ * bên phải mỗi dòng hiển thị "Đã bật / Đi bật", tự động làm mới sau khi quay lại từ cài đặt hệ thống. Trên điện thoại hiển thị một cột.
  */
 class OnboardingActivity : Activity() {
     private data class Item(val row: TvUi.Row, val enabled: () -> Boolean, val optional: Boolean)
@@ -42,7 +42,7 @@ class OnboardingActivity : Activity() {
         val p = TvUi.palette(this)
         window.decorView.setBackgroundColor(p.bg)
 
-        // 左侧：标题、当前状态、操作
+        // Bên trái: tiêu đề, trạng thái hiện tại, thao tác
         val intro = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         intro.addView(TvUi.text(this, "Quản lý thời gian sử dụng", if (tv) 15f else 13f, p.text2, true))
         intro.addView(TvUi.text(this, "Bật một vài quyền,\nđến giờ sẽ tự động nhắc học", if (tv) 34f else 26f, p.text, true).apply { setLineSpacing(0f, 1.15f) },
@@ -70,7 +70,7 @@ class OnboardingActivity : Activity() {
         actions.addView(learn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
         actions.addView(studyOnly, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
 
-        // 右侧：权限列表
+        // Bên phải: danh sách quyền
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         fun add(icon: Int, title: String, description: String, optional: Boolean, enabled: () -> Boolean, action: () -> Unit) {
             val row = TvUi.row(this, icon, title, description, action)
@@ -100,23 +100,23 @@ class OnboardingActivity : Activity() {
                 Toast.makeText(this, "Thiết bị này không hỗ trợ ứng dụng quản trị thiết bị, không thể bật chống gỡ cài đặt", Toast.LENGTH_LONG).show()
             }
         }
-        // 电视一般不显示通知，只在手机 / 平板上提示
+        // TV thường không hiển thị thông báo, chỉ nhắc trên điện thoại / máy tính bảng
         if (!tv && Build.VERSION.SDK_INT >= 33) add(android.R.drawable.ic_dialog_info, "Thông báo", "Hiển thị thông báo thường trực «Đang quản lý thời gian sử dụng»", true,
             { checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED }) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9)
         }
-        // #130：不少电视 / 投影 / 平板把原生设置菜单藏起来，家长找不到授权入口。
-        // 这一行不显示「已开启 / 未开启」，只是把完整系统设置直接调起来。
+        // #130: Nhiều TV / máy chiếu / máy tính bảng giấu menu cài đặt gốc khiến phụ huynh không tìm thấy chỗ cấp quyền.
+        // Dòng này không hiện "Đã bật / Chưa bật", chỉ mở thẳng phần cài đặt hệ thống đầy đủ.
         val systemSettings = TvUi.row(this, android.R.drawable.ic_menu_preferences, "Mở cài đặt hệ thống", "Mở cài đặt đầy đủ khi không tìm thấy mục quản lý ứng dụng hoặc cấp quyền", ::openSystemSettings)
         list.addView(systemSettings.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 8 else 10) })
         list.addView(TvUi.text(this, if (tv) "Một số TV không có «Tối ưu hóa pin», bạn có thể cho phép tự khởi động trong mục «Quản lý ứng dụng» của hệ thống." else "Một số điện thoại cũng cần cho phép «Tự khởi động» hoặc «Hoạt động nền» trong cài đặt hệ thống.", if (tv) 13f else 12f, p.text3),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6); leftMargin = dp(4) })
-        // 针对常见品牌给出更具体的自启动引导；文案与家长面板共用
+        // Đưa ra hướng dẫn tự khởi chạy cụ thể hơn cho các hãng phổ biến; nội dung dùng chung với trang phụ huynh
         val brandTip = KeepAlive.brandTip(tv)
         if (brandTip != null) list.addView(TvUi.text(this, brandTip, if (tv) 12f else 11f, p.text3),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); leftMargin = dp(4) })
 
-        // 电视和横屏平板（宽度 ≥ 840dp）用左右两栏，手机用单列
+        // TV và máy tính bảng màn hình ngang (chiều rộng >= 840dp) dùng hai cột trái phải, điện thoại dùng một cột
         val wide = tv || resources.configuration.screenWidthDp >= 840
         val root: View = if (wide) {
             LinearLayout(this).apply {
@@ -140,7 +140,7 @@ class OnboardingActivity : Activity() {
         }
         setContentView(root)
         refresh()
-        // 第一个还没开启的权限获得焦点；都开好了就直接落在“完成”
+        // Quyền đầu tiên chưa bật sẽ nhận tiêu điểm; nếu đã bật hết thì trỏ thẳng vào "Hoàn tất"
         (items.firstOrNull { !it.enabled() }?.row?.view ?: manage).requestFocus()
         maybeRequestNotifications()
     }
@@ -156,12 +156,12 @@ class OnboardingActivity : Activity() {
         Toast.makeText(this, "Vui lòng điều chỉnh quyền trong Cài đặt hệ thống", Toast.LENGTH_SHORT).show()
     }
 
-    /** #130：直接调起完整系统设置，电视隐藏菜单时家长仍能找到权限页面 */
+    /** #130: Mở thẳng cài đặt hệ thống đầy đủ để phụ huynh vẫn tìm được trang cấp quyền khi TV ẩn menu */
     private fun openSystemSettings() {
         if (!DeviceBridge.openSystemSettings(this)) Toast.makeText(this, "Thiết bị này không có trang Cài đặt hệ thống có thể mở trực tiếp, bạn có thể cấp quyền qua ADB bằng máy tính", Toast.LENGTH_LONG).show()
     }
 
-    /** 通知使用权：电视上常被裁剪掉入口，没有页面时直接给可复制的 ADB 命令。 */
+    /** Quyền truy cập thông báo: lối vào thường bị cắt bỏ trên TV, nếu không có trang cài đặt thì đưa trực tiếp lệnh ADB có thể sao chép. */
     private fun openNotificationAccess() {
         GateService.openingSystemPage(parentAuthorized = true)
         try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); return } catch (_: Exception) { }
@@ -189,7 +189,7 @@ class OnboardingActivity : Activity() {
         finish()
     }
 
-    /** 免授权纯学习模式：关闭后台时长锁屏，把应用直接当作刷题与艾宾浩斯背诵工具使用。 */
+    /** Chế độ học thuần túy không cần cấp quyền: tắt khóa màn hình theo thời lượng chạy nền, dùng trực tiếp ứng dụng như công cụ luyện đề và ghi nhớ Ebbinghaus. */
     private fun completeStudyOnly() {
         DeviceRuntime.store.saveConfig(org.json.JSONObject().put("supervisionEnabled", false))
         DeviceRuntime.learning.status()
@@ -220,8 +220,8 @@ class OnboardingActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // 从系统设置回来必须重新探测悬浮窗：长虹等机型 Settings.canDrawOverlays 永远返回 false，
-        // 只有真实 addView 探针能确认，否则家长授权完回到这里仍看到「未开启」（issue #92）。
+        // Sau khi quay lại từ cài đặt hệ thống phải thăm dò lại cửa sổ nổi: trên các dòng như Changhong, Settings.canDrawOverlays luôn trả về false,
+        // chỉ phép thăm dò addView thực tế mới xác nhận được, nếu không phụ huynh cấp quyền xong quay lại đây vẫn thấy "Chưa bật" (issue #92).
         OverlayAccess.invalidate()
         handler.removeCallbacks(refreshStatus)
         handler.post(refreshStatus)

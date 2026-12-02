@@ -246,7 +246,7 @@ export function mergePeers(
   return Array.from(map.values()).sort((a, b) => {
     if (a.online !== b.online) return a.online ? -1 : 1;
     if (a.discovered !== b.discovered) return a.discovered ? -1 : 1;
-    return a.name.localeCompare(b.name, 'zh-CN');
+    return a.name.localeCompare(b.name, 'vi');
   });
 }
 

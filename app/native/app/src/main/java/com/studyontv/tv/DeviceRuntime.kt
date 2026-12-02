@@ -17,15 +17,15 @@ object DeviceRuntime {
         val app = context.applicationContext
         appContext = app
         Diag.installCrashHandler()
-        CrashDetector.install(app)   // 在 Diag handler 之后安装，确保我们的 handler 在最外层
-        // 若用户已同意 & 配置了 endpoint，则上传上次崩溃日志到自建 Worker
+        CrashDetector.install(app)   // Cài đặt sau Diag handler để đảm bảo handler của chúng ta nằm ở lớp ngoài cùng
+        // Nếu người dùng đã đồng ý & đã cấu hình endpoint, tải log crash lần trước lên Worker tự dựng
         Diag.uploadPendingCrash(
             context = app,
             endpoint = Prefs.crashEndpoint(app),
             token = Prefs.crashToken(app)
         )
         Diag.info("App", "start version=${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) sdk=${android.os.Build.VERSION.SDK_INT} model=${android.os.Build.MODEL}")
-        // 要在 GateService.onCreate 之前读：用未清除的「服务在跑」标记判断上一个进程是不是被系统清理（#120）
+        // Phải đọc trước GateService.onCreate: dùng cờ "dịch vụ đang chạy" chưa bị xóa để xác định tiến trình trước có bị hệ thống dọn dẹp không (#120)
         ProcessHealth.noteProcessStart(app)
         (app as android.app.Application).registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(activity: android.app.Activity) {
@@ -41,7 +41,7 @@ object DeviceRuntime {
         })
         store = LocalStore(app)
         SeedAssets.ensureQuestions(app, store)
-        // 同步框架自愈：注册复活账户（幂等），持有 WRITE_SECURE_SETTINGS 时顺带修复无障碍
+        // Tự phục hồi qua Sync Framework: đăng ký tài khoản phục hồi (lũy đẳng), đồng thời sửa dịch vụ trợ năng khi có WRITE_SECURE_SETTINGS
         GuardSync.ensure(app)
         GuardSync.heal(app)
         learning = LearningEngine(store)
@@ -55,9 +55,9 @@ object DeviceRuntime {
             val pending = store.reviews("pending")
             for (i in 0 until pending.length()) GradingService.enqueue(store, learning, pending.getJSONObject(i).getString("id"))
         }
-        // 体验提升计划：按间隔自动在后台上报运行诊断日志
+        // Chương trình nâng cao trải nghiệm: tự động gửi báo cáo log chẩn đoán vận hành ở chế độ nền theo chu kỳ
         Diag.uploadRuntimeLogsIfDue(app)
-        // 后台静默检查更新并预下载安装包（EU Local-Only 内部直接跳过）
+        // Tự động kiểm tra cập nhật âm thầm ở nền và tải trước gói cài đặt (EU Local-Only bỏ qua trực tiếp bên trong)
         Updater.check(app) { }
     }
 

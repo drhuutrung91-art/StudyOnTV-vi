@@ -8,7 +8,7 @@ import java.net.Proxy
 import java.net.URL
 import java.util.Locale
 
-/** 备份导出恢复与局域网多设备发现、探测、一键同步路由。 */
+/** Route sao lưu, xuất/khôi phục và phát hiện, thăm dò, đồng bộ một chạm nhiều thiết bị trong mạng LAN. */
 internal fun LanServer.registerBackupRoutes() {
     router.get("/api/backup") { ctx ->
         DeviceRuntime.learning.flushUsage()

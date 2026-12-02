@@ -13,10 +13,10 @@ class SpacedRepetitionTest {
     fun ankiIntervalsProgressAcrossAgainHardGoodAndEasy() {
         val fresh = SpacedRepetition.State()
         val labels0 = SpacedRepetition.previewLabels(fresh)
-        assertEquals("10分钟", labels0.getString("again"))
-        assertEquals("1天", labels0.getString("hard"))
-        assertEquals("1天", labels0.getString("good"))
-        assertEquals("4天", labels0.getString("easy"))
+        assertEquals("10 phút", labels0.getString("again"))
+        assertEquals("1 ngày", labels0.getString("hard"))
+        assertEquals("1 ngày", labels0.getString("good"))
+        assertEquals("4 ngày", labels0.getString("easy"))
 
         val step1 = SpacedRepetition.next(fresh, 4, 1_000_000L)
         assertEquals(1, step1.repetitions)
@@ -44,17 +44,17 @@ class SpacedRepetitionTest {
         val single = JSONObject().put("type", "single").put("a", JSONArray(listOf("3", "4", "5"))).put("k", 1)
         assertEquals("B. 4", LearningEngine.formatAnswerDisplay(single))
 
-        val multi = JSONObject().put("type", "multiple").put("a", JSONArray(listOf("春", "夏", "秋"))).put("correctIndices", JSONArray(listOf(0, 2)))
-        assertEquals("A. 春 / C. 秋", LearningEngine.formatAnswerDisplay(multi))
+        val multi = JSONObject().put("type", "multiple").put("a", JSONArray(listOf("Xuân", "Hạ", "Thu"))).put("correctIndices", JSONArray(listOf(0, 2)))
+        assertEquals("A. Xuân / C. Thu", LearningEngine.formatAnswerDisplay(multi))
 
-        val boolQ = JSONObject().put("type", "boolean").put("a", JSONArray(listOf("正确", "错误"))).put("k", 0)
-        assertEquals("正确", LearningEngine.formatAnswerDisplay(boolQ))
+        val boolQ = JSONObject().put("type", "boolean").put("a", JSONArray(listOf("Đúng", "Sai"))).put("k", 0)
+        assertEquals("Đúng", LearningEngine.formatAnswerDisplay(boolQ))
 
-        val textQ = JSONObject().put("type", "text").put("answers", JSONArray(listOf("北京", "首都北京")))
-        assertEquals("北京 / 首都北京", LearningEngine.formatAnswerDisplay(textQ))
+        val textQ = JSONObject().put("type", "text").put("answers", JSONArray(listOf("Hà Nội", "Thủ đô Hà Nội")))
+        assertEquals("Hà Nội / Thủ đô Hà Nội", LearningEngine.formatAnswerDisplay(textQ))
 
-        val subjQ = JSONObject().put("type", "subjective").put("modelAnswer", "因为地球自转")
-        assertEquals("因为地球自转", LearningEngine.formatAnswerDisplay(subjQ))
+        val subjQ = JSONObject().put("type", "subjective").put("modelAnswer", "Vì Trái Đất tự quay")
+        assertEquals("Vì Trái Đất tự quay", LearningEngine.formatAnswerDisplay(subjQ))
     }
 
     @Test

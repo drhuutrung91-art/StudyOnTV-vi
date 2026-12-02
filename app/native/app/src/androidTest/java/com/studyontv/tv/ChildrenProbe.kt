@@ -4,12 +4,12 @@ import android.content.Context
 import org.json.JSONObject
 
 /**
- * 多孩子锁屏冒烟（只在测试设备上跑）：
+ * Kiểm tra nhanh màn hình khóa nhiều bé (chỉ chạy trên thiết bị thử nghiệm):
  * `adb shell am instrument -w -e children 1 <runner>`
  *
- * 建一个第二个孩子档案，并把当日额度清零，让学习页停在「时间到了」的锁屏上。
- * 之后手动 `am start` 主界面截图，确认锁屏按孩子列出「开始学习 · 名字」。
- * 只修改测试设备自己的数据。
+ * Tạo hồ sơ bé thứ hai và đặt hạn mức trong ngày về 0 để trang học tập dừng ở màn hình khóa "Hết giờ".
+ * Sau đó chạy thủ công `am start` màn hình chính và chụp ảnh để xác nhận màn hình khóa liệt kê theo từng bé "Bắt đầu học · Tên".
+ * Chỉ sửa đổi dữ liệu riêng của thiết bị thử nghiệm.
  */
 object ChildrenProbe {
     fun run(context: Context): String = StringBuilder().also { out ->
@@ -17,8 +17,8 @@ object ChildrenProbe {
         val store = DeviceRuntime.store
         val engine = DeviceRuntime.learning
         val names = (0 until store.children().length()).map { store.children().getJSONObject(it).getString("name") }
-        if ("小红" !in names) store.createChild("小红")
-        if ("小明" !in names) store.createChild("小明")
+        if ("Bé Lan" !in names) store.createChild("Bé Lan")
+        if ("Bé Minh" !in names) store.createChild("Bé Minh")
         engine.saveConfig(JSONObject().put("allDay", true).put("scheduleMode", "allow")
             .put("dailyLimitEnabled", true).put("dailyMinutes", 40).put("roundsLimitEnabled", true))
         store.set("remote_override", "")

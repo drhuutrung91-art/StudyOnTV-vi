@@ -5,7 +5,7 @@ import android.media.AudioManager
 import android.net.TrafficStats
 import android.os.SystemClock
 
-/** 只在前台识别不明确时辅助判断；整机下载流量不能单独触发计时。 */
+/** Chỉ hỗ trợ phán đoán khi nhận diện tiền cảnh chưa rõ ràng; lưu lượng tải xuống toàn máy không thể tự kích hoạt đếm giờ. */
 object PlaybackTraffic {
     private var sampledAt = -1L
     private var received = 0L

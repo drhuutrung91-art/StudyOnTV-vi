@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * 生成 README 中的「它是怎么工作的」示意图
- *   输出: docs/how-it-works.svg  +  docs/how-it-works.png
- *   用法: node scripts/gen-how-it-works.mjs
+ * Tạo sơ đồ "Cách ứng dụng hoạt động" trong README
+ *   Đầu ra: docs/how-it-works.svg + docs/how-it-works.png
+ *   Cách dùng: node scripts/gen-how-it-works.mjs
  *
- * 依赖: 无（纯 Node 生成 SVG）；PNG 由本机 Chrome 无头模式截图生成，找不到 Chrome 时自动跳过。
+ * Yêu cầu: Không cần thư viện ngoài để tạo SVG; PNG tạo bằng Chrome headless nếu có trên máy.
  */
 import { writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,48 +15,47 @@ import { pathToFileURL } from "node:url";
 const W = 1600;
 const H = 700;
 
-/* ---------------------------------------------------------------- 内容定义 */
+/* ---------------------------------------------------------------- Định nghĩa nội dung */
 const steps = [
   {
     n: "1",
     color: "#FFC24A",
     color2: "#FF8A3D",
-    title: "家长先定规则",
-    body: ["在手机上选好题目范围、", "每日时长和可用时段"],
+    title: "Phụ huynh đặt quy tắc",
+    body: ["Chọn phạm vi câu hỏi, thời lượng", "mỗi ngày và khung giờ trên điện thoại"],
     icon: "phone",
   },
   {
     n: "2",
     color: "#FF9A2B",
     color2: "#FFC24A",
-    title: "孩子完成学习任务",
-    body: ["电视上用遥控器作答，", "题目按年龄段和科目匹配"],
+    title: "Bé hoàn thành nhiệm vụ",
+    body: ["Trả lời bằng điều khiển trên TV,", "câu hỏi khớp theo lớp và môn học"],
     icon: "check",
   },
   {
     n: "3",
     color: "#FF6A1F",
     color2: "#FF9A4D",
-    title: "解锁对应观看时长",
-    body: ["完成任务后自动解锁，", "这次能看多久事先就清楚"],
+    title: "Mở khóa thời gian xem",
+    body: ["Hoàn thành bài là mở khóa ngay,", "thời gian xem được hiển thị rõ ràng"],
     icon: "play",
   },
   {
     n: "4",
     color: "#E2481B",
     color2: "#FF7A3D",
-    title: "时间到自动锁定",
-    body: ["家长随时查看学习情况", "和真实的观看时长"],
+    title: "Hết giờ tự động khóa",
+    body: ["Phụ huynh theo dõi tiến độ học", "và thời gian xem thực tế bất cứ lúc nào"],
     icon: "lock",
   },
 ];
 
-/* ---------------------------------------------------------------- 图标绘制 */
+/* ---------------------------------------------------------------- Vẽ biểu tượng */
 function icon(name, cx, cy, color) {
   const s = `fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"`;
   switch (name) {
     case "phone":
-      // 手机 + 设置滑杆
       return `<g ${s} transform="translate(${cx - 26} ${cy})">
         <rect x="4" y="-30" width="44" height="60" rx="9"/>
         <line x1="14" y1="-14" x2="38" y2="-14"/>
@@ -67,7 +66,6 @@ function icon(name, cx, cy, color) {
         <circle cx="20" cy="18" r="4.5" fill="${color}" stroke="none"/>
       </g>`;
     case "check":
-      // 任务清单
       return `<g ${s} transform="translate(${cx - 26} ${cy})">
         <rect x="6" y="-30" width="40" height="60" rx="10"/>
         <polyline points="16,-12 21,-7 30,-18"/>
@@ -75,13 +73,11 @@ function icon(name, cx, cy, color) {
         <line x1="16" y1="20" x2="30" y2="20"/>
       </g>`;
     case "play":
-      // 播放 + 解锁
       return `<g ${s} transform="translate(${cx - 26} ${cy})">
         <circle cx="26" cy="0" r="26"/>
         <path d="M21,-11 L37,0 L21,11 Z" fill="${color}" stroke="none"/>
       </g>`;
     case "lock":
-      // 锁
       return `<g ${s} transform="translate(${cx - 26} ${cy})">
         <rect x="8" y="-4" width="36" height="32" rx="8"/>
         <path d="M16,-4 v-8 a10,10 0 0 1 20,0 v8"/>
@@ -92,7 +88,7 @@ function icon(name, cx, cy, color) {
   }
 }
 
-/* ---------------------------------------------------------------- 布局计算 */
+/* ---------------------------------------------------------------- Tính toán bố cục */
 const cardW = 310;
 const cardH = 344;
 const gap = 40;
@@ -108,34 +104,34 @@ const cards = steps.map((s, i) => {
   const body = s.body
     .map(
       (line, li) =>
-        `<text x="${cx}" y="${cardY + 262 + li * 30}" text-anchor="middle" font-size="19" fill="#9A9AA2" font-weight="400">${line}</text>`
+        `<text x="${cx}" y="${cardY + 262 + li * 30}" text-anchor="middle" font-size="18" fill="#9A9AA2" font-weight="400">${line}</text>`
     )
     .join("\n      ");
 
   return `  <g>
-    <!-- 卡片 -->
+    <!-- Thẻ bước -->
     <rect x="${x}" y="${cardY}" width="${cardW}" height="${cardH}" rx="28"
           fill="#141416" stroke="rgba(255,255,255,.10)" stroke-width="1.5" filter="url(#cardShadow)"/>
-    <!-- 顶部彩色条 -->
+    <!-- Thanh màu trên cùng -->
     <path d="M${x + 28},${cardY} H${x + cardW - 28} A28,28 0 0 1 ${x + cardW},${cardY + 28} V${cardY + 34} H${x} V${cardY + 28} A28,28 0 0 1 ${x + 28},${cardY} Z" fill="url(#bar${i})"/>
 
-    <!-- 步骤序号 -->
+    <!-- Số thứ tự -->
     <circle cx="${x + 40}" cy="${cardY + 74}" r="21" fill="#1C1C21"/>
     <text x="${x + 40}" y="${cardY + 82}" text-anchor="middle" font-size="21" font-weight="700" fill="${s.color}">${s.n}</text>
 
-    <!-- 图标 -->
+    <!-- Biểu tượng -->
     <circle cx="${cx}" cy="${iconCy}" r="56" fill="${s.color}" opacity=".16"/>
     <circle cx="${cx}" cy="${iconCy}" r="56" fill="none" stroke="${s.color}" stroke-opacity=".28" stroke-width="1.5"/>
     ${icon(s.icon, cx, iconCy, s.color)}
 
-    <!-- 标题 -->
-    <text x="${cx}" y="${cardY + 222}" text-anchor="middle" font-size="26" font-weight="700" fill="#F2F2F4">${s.title}</text>
-    <!-- 说明 -->
+    <!-- Tiêu đề -->
+    <text x="${cx}" y="${cardY + 222}" text-anchor="middle" font-size="22" font-weight="700" fill="#F2F2F4">${s.title}</text>
+    <!-- Mô tả -->
     ${body}
   </g>`;
 });
 
-// 卡片之间的箭头
+// Mũi tên giữa các thẻ
 const arrows = steps
   .slice(0, -1)
   .map((_, i) => {
@@ -154,7 +150,7 @@ const loopToX = left + 1 * (cardW + gap) + cardW / 2;
 const loopY = cardY + cardH + 64;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"
-     aria-label="StudyOnTV 工作流程：家长在手机端设定题目范围与观看时长，孩子在电视上完成学习任务后解锁观看时长，时间用完自动锁定">
+     aria-label="Quy trình StudyOnTV-vi: Phụ huynh đặt quy tắc trên điện thoại, bé làm bài trên TV để mở khóa thời gian xem, hết giờ tự động khóa">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B0B0D"/>
@@ -188,29 +184,29 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
     </marker>
   </defs>
 
-  <!-- 背景 -->
+  <!-- Nền -->
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
   <rect width="${W}" height="${H}" fill="url(#dots)" opacity=".55"/>
   <rect width="${W}" height="${H}" fill="url(#glow1)"/>
   <rect width="${W}" height="${H}" fill="url(#glow2)"/>
 
-  <!-- 标题 -->
-  <text x="${left}" y="104" font-size="38" font-weight="800" fill="#F2F2F4" letter-spacing="0.5">它是怎么工作的</text>
-  <text x="${left}" y="146" font-size="20" fill="#9A9AA2">家长用手机定好规则，孩子在电视上完成任务，剩下的交给应用自动执行</text>
+  <!-- Tiêu đề -->
+  <text x="${left}" y="104" font-size="38" font-weight="800" fill="#F2F2F4" letter-spacing="0.5">Cách ứng dụng hoạt động</text>
+  <text x="${left}" y="146" font-size="20" fill="#9A9AA2">Phụ huynh đặt quy tắc bằng điện thoại, bé làm bài trên TV, phần còn lại tự động vận hành</text>
 
 ${cards.join("\n\n")}
 
 ${arrows}
 
-  <!-- 回环箭头 -->
+  <!-- Mũi tên vòng lặp -->
   <path d="M${loopFromX},${cardY + cardH} V${loopY} H${loopToX} V${cardY + cardH + 14}"
         fill="none" stroke="#5A5A62" stroke-width="2.4" stroke-dasharray="7 7" marker-end="url(#loopArrow)"/>
-  <rect x="${(loopFromX + loopToX) / 2 - 190}" y="${loopY - 21}" width="380" height="42" rx="21" fill="#17171B" stroke="rgba(255,255,255,.12)"/>
-  <text x="${(loopFromX + loopToX) / 2}" y="${loopY + 7}" text-anchor="middle" font-size="18" font-weight="600" fill="#D2D2D8">时间用完还想看？再完成一组学习任务</text>
+  <rect x="${(loopFromX + loopToX) / 2 - 220}" y="${loopY - 21}" width="440" height="42" rx="21" fill="#17171B" stroke="rgba(255,255,255,.12)"/>
+  <text x="${(loopFromX + loopToX) / 2}" y="${loopY + 7}" text-anchor="middle" font-size="18" font-weight="600" fill="#D2D2D8">Hết giờ vẫn muốn xem? Hoàn thành thêm một lượt bài</text>
 </svg>
 `;
 
-/* ---------------------------------------------------------------- 输出文件 */
+/* ---------------------------------------------------------------- Xuất tệp */
 const root = resolve(dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
 const docsDir = join(root, "docs");
 if (!existsSync(docsDir)) mkdirSync(docsDir, { recursive: true });
@@ -219,7 +215,7 @@ const svgPath = join(docsDir, "how-it-works.svg");
 writeFileSync(svgPath, svg, "utf8");
 console.log("✓ " + svgPath);
 
-/* PNG：用本机 Chrome 无头模式截图 */
+/* PNG: chụp bằng Chrome headless trên máy */
 const chromeCandidates = [
   process.env.CHROME_PATH,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -232,7 +228,7 @@ const chromeCandidates = [
 
 const chrome = chromeCandidates.find((p) => existsSync(p));
 if (!chrome) {
-  console.log("… 未找到 Chrome，跳过 PNG 生成（SVG 已生成，README 可直接使用）");
+  console.log("... Không tìm thấy Chrome, bỏ qua tạo PNG (đã tạo SVG cho README)");
   process.exit(0);
 }
 
@@ -260,7 +256,7 @@ execFileSync(
 );
 rmSync(htmlPath, { force: true });
 
-/* 可选：用 Python + Pillow 做调色板压缩（1MB+ → 约 120KB），不可用时保持原图 */
+/* Tùy chọn: nén bảng màu bằng Python + Pillow */
 try {
   execFileSync(
     "python",
@@ -271,7 +267,7 @@ try {
     { stdio: "ignore" }
   );
 } catch {
-  console.log("… 未找到 Python/Pillow，跳过 PNG 压缩");
+  console.log("... Không có Python/Pillow, bỏ qua bước nén PNG");
 }
 
 console.log("✓ " + pngPath);

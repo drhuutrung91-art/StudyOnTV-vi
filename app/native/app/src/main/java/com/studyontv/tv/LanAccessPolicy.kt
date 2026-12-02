@@ -8,11 +8,11 @@ import java.net.URI
 import java.util.Locale
 
 /**
- * 局域网 HTTP 服务的访问控制与编解码策略：
- * 包含私有网段 CORS 校验、三类令牌路由隔离、孩子切换密码裁决、路径段解码与同步结果文案。
+ * Chính sách kiểm soát truy cập và mã hóa/giải mã của dịch vụ HTTP mạng LAN:
+ * Bao gồm kiểm tra CORS dải mạng riêng, cách ly route theo ba loại token, kiểm tra mật khẩu chuyển đổi bé, giải mã đoạn đường dẫn và thông báo kết quả đồng bộ.
  */
 internal object LanAccessPolicy {
-    /** 按 RFC 3986 路径段规则解码 UTF-8 百分号编码（保留字面 `+`，拒绝非法 `%` 序列）。 */
+    /** Giải mã phần trăm UTF-8 theo quy tắc path segment RFC 3986 (giữ nguyên ký tự `+`, từ chối chuỗi `%` không hợp lệ). */
     fun decodePathSegment(raw: String): String {
         if ('%' !in raw) return raw
         val out = ByteArrayOutputStream(raw.length)
@@ -35,7 +35,7 @@ internal object LanAccessPolicy {
         return String(out.toByteArray(), Charsets.UTF_8)
     }
 
-    /** 严格按 Content-Length 读取完整请求体；若客户端中途断连导致 EOF 则抛 EOFException 中止请求。 */
+    /** Đọc toàn bộ request body đúng theo Content-Length; nếu client ngắt kết nối giữa chừng gây EOF thì ném EOFException để hủy yêu cầu. */
     fun readExactBody(input: InputStream, length: Int): String {
         val buf = ByteArray(length)
         var read = 0
@@ -48,8 +48,8 @@ internal object LanAccessPolicy {
     }
 
     /**
-     * 仅允许本机或局域网私有地址来源的跨域请求，防止公网网页通过 Private Network Access 探测电视接口。
-     * 只做纯语法校验，绝不对未知域名发起 DNS 解析（防止 DNS Rebinding 与阻塞）。
+     * Chỉ cho phép yêu cầu cross-origin từ máy cục bộ hoặc địa chỉ mạng LAN riêng, ngăn trang web công cộng dò tìm API của TV qua Private Network Access.
+     * Chỉ kiểm tra cú pháp thuần túy, tuyệt đối không phân giải DNS cho tên miền lạ (chống DNS Rebinding và nghẽn luồng).
      */
     fun allowedCorsOrigin(origin: String?): String? {
         if (origin == null || origin.isBlank()) return "*"
@@ -87,7 +87,7 @@ internal object LanAccessPolicy {
             (octets[0] == 169 && octets[1] == 254)
     }
 
-    /** 设备令牌（学习页 WebView）仅允许调用学习状态、切换孩子与答题相关接口，禁止改动规则、题库或密码。 */
+    /** Token thiết bị (WebView trang học tập) chỉ được phép gọi các API trạng thái học, chuyển đổi bé và làm bài, cấm thay đổi quy tắc, ngân hàng câu hỏi hoặc mật khẩu. */
     fun isDeviceRouteAllowed(method: String, path: String): Boolean = when {
         method == "GET" && (path == "/api/state" || path == "/api/learning/state") -> true
         method == "POST" && path in setOf(
@@ -104,13 +104,13 @@ internal object LanAccessPolicy {
         else -> false
     }
 
-    /** 解析可选 pin 字段：未传或 null 返回 null（不改动）；传 "" 表示清空；非空返回字符串。 */
+    /** Phân tích trường pin tùy chọn: không truyền hoặc null trả về null (giữ nguyên); truyền "" nghĩa là xóa; khác rỗng trả về chuỗi. */
     fun extractOptionalPin(input: JSONObject): String? =
         if (input.has("pin") && !input.isNull("pin")) input.optString("pin", "") else null
 
     /**
-     * 评估孩子切换权限（ST-610）：
-     * 家长会话、同孩子或未设密码直接放行；学习页切换已设密码的孩子需提供切换密码或家长主密码。
+     * Đánh giá quyền chuyển đổi bé (ST-610):
+     * Phiên phụ huynh, cùng một bé hoặc chưa đặt mật khẩu sẽ cho qua trực tiếp; khi trang học tập chuyển sang bé đã đặt mật khẩu cần cung cấp mật khẩu chuyển đổi hoặc mật khẩu chính của phụ huynh.
      */
     fun evaluateChildSwitch(
         targetId: String,
@@ -142,7 +142,7 @@ internal object LanAccessPolicy {
         )
     }
 
-    /** 统一 `/api/` 接口鉴权裁决：返回 `null` 表示放行；否则返回 `(httpStatus, message)`。 */
+    /** Phán quyết xác thực thống nhất cho API `/api/`: trả về `null` là cho phép; ngược lại trả về `(httpStatus, message)`. */
     fun checkApiAccess(
         method: String,
         path: String,

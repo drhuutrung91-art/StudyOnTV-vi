@@ -9,19 +9,15 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * 为无线 ADB 一键装机获取受控端最新 APK：
- * 1. 优先查蒲公英公开检查接口（国内网络直连快）；
- * 2. 回退到 GitHub `update.json`（jsDelivr CDN + raw.githubusercontent）；
- * 3. 支持家长直接选取手机里已下载好的本地 `.apk` 文件（零网络依赖）。
+ * Tải APK thiết bị học mới nhất phục vụ cài đặt một chạm qua ADB không dây:
+ * 1. Đọc manifest `update.json` từ `drhuutrung91-art/StudyOnTV-vi` (jsDelivr CDN + raw.githubusercontent);
+ * 2. Hỗ trợ phụ huynh chọn trực tiếp tệp `.apk` cục bộ đã tải sẵn trên điện thoại (không cần Internet).
  */
 object ReleaseApkFetcher {
-    private const val PGYER_CHECK_URL = "https://www.pgyer.com/apiv1/update/check"
-    private const val PGYER_SDK_API_KEY = "305092bc73c180b55c26012a94809131"
     private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 10; StudyOnTV-Parent) AppleWebKit/537.36"
     private const val MAX_APK_BYTES = 150L * 1024L * 1024L
     private const val MAX_REDIRECTS = 6
@@ -41,6 +37,9 @@ object ReleaseApkFetcher {
     )
 
     fun fetchLatestMeta(flavor: TvProvisioner.TargetFlavor): ReleaseMeta {
+        if (BuildConfig.LOCAL_ONLY) {
+            throw IOException("Phiên bản chỉ cục bộ (EU Local-Only) không tải APK từ Internet, hãy chọn «Gói cài đặt cục bộ»")
+        }
         val errors = ArrayList<String>()
         for (url in MANIFEST_URLS) {
             try {
@@ -50,51 +49,6 @@ object ReleaseApkFetcher {
             }
         }
         throw IOException("Hãy chọn «Gói cài đặt cục bộ» (file HocTruocXemSau-AndroidTV-vi.apk trên điện thoại) để cài đặt bản tiếng Việt cho TV")
-    }
-
-    private fun fetchFromPgyer(flavor: TvProvisioner.TargetFlavor): ReleaseMeta? {
-        val form = listOf(
-            "_api_key" to PGYER_SDK_API_KEY,
-            "agKey" to flavor.pgyerKey,
-            "version" to "0.0.0",
-            "build" to "0",
-            "sdkapi" to "30"
-        ).joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
-
-        val conn = (URL(PGYER_CHECK_URL).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 7_000
-            readTimeout = 10_000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "application/json")
-        }
-        return try {
-            conn.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
-            val code = conn.responseCode
-            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
-                ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
-            if (code !in 200..299) throw IOException("HTTP $code")
-            val root = JSONObject(body)
-            if (root.optInt("code", -1) != 0) {
-                throw IOException(root.optString("message").ifEmpty { "API trả về thất bại" })
-            }
-            val data = root.optJSONObject("data") ?: return null
-            val url = data.optString("downloadURL").trim().replaceFirst("http://", "https://")
-            if (!url.startsWith("https://www.pgyer.com/app/installUpdate/")) return null
-            val version = data.optString("version").trim().removePrefix("v").ifEmpty { "latest" }
-            ReleaseMeta(
-                flavor = flavor,
-                version = version,
-                downloadUrl = url,
-                sha256 = data.optString("sha256").trim().lowercase(Locale.ROOT),
-                expectedSize = 0L,
-                source = "Pgyer"
-            )
-        } finally {
-            conn.disconnect()
-        }
     }
 
     private fun fetchFromManifest(manifestUrl: String, flavor: TvProvisioner.TargetFlavor): ReleaseMeta? {
@@ -126,13 +80,16 @@ object ReleaseApkFetcher {
     }
 
     /**
-     * 下载并缓存目标 APK，校验 ZIP 魔数与可选 SHA-256。
+     * Tải xuống và lưu đệm APK mục tiêu, kiểm tra magic ZIP và SHA-256 (nếu có).
      */
     fun downloadApk(
         context: Context,
         meta: ReleaseMeta,
         onProgress: (percent: Int) -> Unit
     ): File {
+        if (BuildConfig.LOCAL_ONLY) {
+            throw IOException("Phiên bản chỉ cục bộ (EU Local-Only) không cho phép tải APK qua mạng")
+        }
         val dir = File(context.cacheDir, "apks").apply { mkdirs() }
         val safeVersion = meta.version.replace(Regex("[^A-Za-z0-9._-]"), "_")
         val target = File(dir, "studyontv-${meta.flavor.manifestKey}-v$safeVersion.apk")
@@ -229,7 +186,7 @@ object ReleaseApkFetcher {
         }
     }
 
-    /** 将家长通过系统文件选择器选中的本地 APK 拷贝到缓存并做基本校验。 */
+    /** Sao chép APK cục bộ do phụ huynh chọn qua trình chọn tệp hệ thống vào bộ nhớ đệm và kiểm tra định dạng. */
     fun copyLocalApk(context: Context, uri: Uri): File {
         val dir = File(context.cacheDir, "apks").apply { mkdirs() }
         val dst = File(dir, "local-selected.apk")

@@ -21,12 +21,12 @@ object AnswerInput {
     fun owns(activity: Activity): Boolean = active && activity.javaClass == screen &&
         activity.intent?.getStringExtra("requestId") == requestId
 
-    /** 当前题的朗读 / 识别语言；空串表示题目没标注，由系统语言决定（#126 粤语系统） */
+    /** Ngôn ngữ đọc / nhận diện của câu hỏi hiện tại; chuỗi rỗng nghĩa là câu hỏi không gắn nhãn, quyết định theo ngôn ngữ hệ thống (#126 hệ thống tiếng Quảng Đông) */
     fun language(): String = try {
         JSONObject(DeviceRuntime.store.get("active_round", "{}")).optJSONObject("question")?.optString("language", "") ?: ""
     } catch (_: Exception) { "" }
 
-    /** 打开一个原生输入页（手机：手写 / 语音；电视：遥控器 + 系统输入法），结果经 SOTV_INPUT 回传给网页 */
+    /** Mở một trang nhập liệu native (điện thoại: viết tay / giọng nói; TV: điều khiển từ xa + bộ gõ hệ thống), kết quả trả về trang web qua SOTV_INPUT */
     fun open(context: Context, web: WebView, screen: Class<out Activity>, extras: Intent.() -> Unit = {}) {
         if (active) return
         active = true
@@ -39,8 +39,8 @@ object AnswerInput {
                 .putExtra("requestId", requestId)
                 .apply(extras)
                 .apply {
-                    // 不再加 MULTIPLE_TASK：它每次都会新建一个独立任务，输入页 finish 后任务被移除，
-                    // 前台瞬间掉回桌面，小米等固件会据此强停整个应用（#160）。
+                    // Không thêm MULTIPLE_TASK nữa: nó luôn tạo một task độc lập mới, sau khi trang nhập finish thì task bị gỡ,
+                    // foreground lập tức rơi về màn hình chính, firmware như Xiaomi sẽ dựa vào đó buộc dừng toàn bộ ứng dụng (#160).
                     if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
                 })
@@ -55,11 +55,11 @@ object AnswerInput {
     }
 
     /**
-     * 把结果回传给网页。
+     * Trả kết quả về trang web.
      *
-     * 部分电视（如 TCL mt5879 系列）的 WebView 在从原生页切回来时，JS 上下文还没准备好，
-     * 单次 evaluateJavascript 会静默丢失，表现为「点了确定回到题目还是空的」（issue #64）。
-     * 这里带上一次性 token 重复注入，直到 JS 回写 window.__sotvAck 确认为止。
+     * WebView trên một số TV (như dòng TCL mt5879) khi quay lại từ trang native thì ngữ cảnh JS chưa sẵn sàng,
+     * gọi evaluateJavascript một lần sẽ bị mất âm thầm, biểu hiện là "bấm xác nhận quay lại câu hỏi vẫn trống" (issue #64).
+     * Ở đây gắn kèm token dùng một lần để chèn lặp lại cho đến khi JS ghi lại window.__sotvAck xác nhận.
      */
     fun complete(id: String, result: JSONObject?) {
         if (id != requestId) return
@@ -73,7 +73,7 @@ object AnswerInput {
             GateService.refreshNow()
             if (view == null) return@post
             if (result == null) {
-                // 取消密码或作答输入时主动通知网页复位（否则锁定页的 unlockPending 会一直卡在等待态）
+                // Khi hủy nhập mật khẩu hoặc trả lời câu hỏi thì chủ động báo trang web đặt lại (nếu không unlockPending ở trang khóa sẽ kẹt mãi ở trạng thái chờ)
                 view.postDelayed({
                     try { view.evaluateJavascript("window.SOTV_INPUT_CANCEL&&window.SOTV_INPUT_CANCEL()", null) } catch (_: Throwable) { }
                 }, 120)

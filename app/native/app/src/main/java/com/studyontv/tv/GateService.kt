@@ -21,12 +21,12 @@ class GateService : Service() {
     internal var lastGate = 0L
     internal var lastFallbackNotify = 0L
     internal var lastFallbackActivityAt = 0L
-    /** 上一次主动改用全屏学习页的时间（#122），避免 1.8 秒防抖内重复 startActivity */
+    /** Thời điểm lần gần nhất chủ động chuyển sang trang học tập toàn màn hình (#122), tránh gọi startActivity lặp lại trong khoảng chống rung 1.8 giây */
     @Volatile internal var lastFullscreenAt = 0L
     @Volatile internal var gateFailures = 0
     @Volatile internal var lastGateError = ""
     @Volatile internal var lastGateErrorAt = -1L
-    /** 上一轮 tick 的状态：mediaTick / diagnostics 用它做「静音是否同源」的纯函数判定 */
+    /** Trạng thái của vòng tick trước: mediaTick / diagnostics dùng nó để phán đoán thuần túy "việc tắt tiếng có đồng nguồn không" */
     @Volatile internal var freeNow = false
     @Volatile internal var gateExpectedNow = false
     @Volatile internal var settingsBlockedNow = false
@@ -37,22 +37,22 @@ class GateService : Service() {
     internal var countdownActiveAt = -1L
     internal var countdownPackage: String? = null
     internal var lastAwake: Boolean? = null
-    /** 「一个监控能力都没有」的起始时刻 / 是否已经提示过（#17：不能静默失效） */
+    /** Thời điểm bắt đầu "không có bất kỳ năng lực giám sát nào" / đã nhắc nhở hay chưa (#17: không được mất tác dụng âm thầm) */
     internal var capabilityMissingSince = -1L
     internal var capabilityMissingNotified = false
     @Volatile internal var foregroundPackage: String? = null
     @Volatile internal var ownActivityForeground = false
     @Volatile internal var monitoringNow = false
-    /** 本轮 tick 读到的「不计时应用」白名单（屏保 / 网课 App） */
+    /** Danh sách trắng "ứng dụng không đếm giờ" đọc được trong vòng tick này (trình bảo vệ màn hình / app học trực tuyến) */
     internal var whitelistNow: Set<String> = emptySet()
-    /** 观看计时心跳：上次写盘的开机时刻，以及上次写的是不是「正在计时」（#148） */
+    /** Nhịp tim đếm giờ xem: thời điểm bật máy khi ghi đĩa lần trước, và lần trước có ghi là "đang đếm giờ" không (#148) */
     internal var lastBeatAt = 0L
     internal var beatCounting = false
-    /** 屏幕是否亮着：TCL 电视「关机未断电」时 PowerManager 仍报 interactive，须结合广播与显示状态 */
+    /** Màn hình có đang sáng không: khi TCL TV "tắt máy chưa ngắt điện" thì PowerManager vẫn báo interactive, phải kết hợp broadcast và trạng thái hiển thị */
     @Volatile internal var screenOn = true
-    /** 收到系统关机广播后禁止再拉起全屏学习页或覆盖层唤醒屏幕（ST-002 / GitHub #143） */
+    /** Sau khi nhận broadcast tắt máy của hệ thống thì cấm kéo trang học tập toàn màn hình hoặc lớp phủ lên làm sáng màn hình nữa (ST-002 / GitHub #143) */
     @Volatile internal var shuttingDown = false
-    /** 遥控器电源键退出全屏学习页后的退让截止时间（elapsedRealtime），避免下一 tick 立刻重拉 */
+    /** Mốc thời gian hết hạn nhường sau khi bấm nút nguồn điều khiển từ xa thoát trang học tập toàn màn hình (elapsedRealtime), tránh tick tiếp theo kéo lại ngay */
     @Volatile internal var powerExitUntil = 0L
     internal var screenReceiverRegistered = false
     internal var foregroundChannelCreated = false
@@ -60,7 +60,7 @@ class GateService : Service() {
     internal var launcherClassCache: String? = null
     internal var launcherPkgAt = -1L
     internal var anchor: View? = null
-    // 字段名供 HomeNavigationUiRegression 反射读取，禁止改名
+    // Tên trường dùng cho HomeNavigationUiRegression đọc bằng reflection, cấm đổi tên
     private lateinit var overlay: GateOverlay
     internal val countdown by lazy { CountdownOverlay(this) }
 
@@ -89,17 +89,17 @@ class GateService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        // #166：2GB 内存电视被强杀后重启时 IO 慢，先抢在任何数据库/磁盘操作前调用 startForeground，避免 5 秒超时崩掉
+        // #166: TV RAM 2GB khởi động lại chậm về IO sau khi bị buộc dừng, tranh thủ gọi startForeground trước mọi thao tác cơ sở dữ liệu/đĩa để tránh crash quá hạn 5 giây
         enterForegroundNotification()
         DeviceRuntime.ensure(this)
         PeerDiscovery.start(this, DeviceRuntime.store)
         UninstallGuard.restoreOwnerPolicy(this)
         overlay = GateOverlay(this, GateOverlay.applicationWindowType())
         instance = this
-        // 服务重建 = 新的一轮，静音/弹窗不同源的计时从零开始
+        // Tạo lại dịch vụ = một lượt mới, bộ đếm thời gian lệch nguồn giữa tắt tiếng / bật Gate bắt đầu lại từ 0
         AudioController.reset()
         Prefs.setServiceRunning(this, true)
-        // 屏幕亮灭与关机广播：用于识别 TCL「关机未断电」及创维等按电源键关机时抑制重拉（ST-002 / ST-112）
+        // Broadcast bật/tắt màn hình và tắt máy: dùng để nhận diện TCL "tắt máy chưa ngắt điện" và kìm việc kéo lại khi bấm nút nguồn tắt máy trên Skyworth v.v. (ST-002 / ST-112)
         try {
             val filter = IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_ON)
@@ -117,12 +117,12 @@ class GateService : Service() {
         } catch (e: Exception) { Diag.warn("Gate", "cannot register screen receiver: ${e.message}") }
         MediaPause.recover(this)
         checkOverlayPermissionImpl()
-        checkAccessibilityLostImpl()   // 进程被杀后重启，检查无障碍是否被系统清除
+        checkAccessibilityLostImpl()   // Khởi động lại sau khi tiến trình bị kill, kiểm tra dịch vụ trợ năng có bị hệ thống xóa mất không
         Diag.info("Service", "GateService started via=$startVia")
         Watchdog.serviceStarted(this, startVia)
         Watchdog.schedule(this)
         Watchdog.scheduleAlarm(this)
-        // 上一次进程是被固件直接杀掉的：先把死掉期间的观看时长补回来，再开始正常 tick
+        // Tiến trình lần trước đã bị firmware kill trực tiếp: bù trừ lại thời lượng xem trong khoảng thời gian bị chết trước khi bắt đầu tick bình thường
         recoverWatchGapImpl()
         handler.post(tick)
         handler.postDelayed(mediaTick, 1000)
@@ -135,7 +135,7 @@ class GateService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    /** 手机上从“最近任务”划掉应用时，部分系统会连带停止服务；2 秒后自动拉起 */
+    /** Khi vuốt đóng ứng dụng từ "Ứng dụng gần đây" trên điện thoại, một số hệ thống sẽ dừng lây dịch vụ; tự động kéo chạy lại sau 2 giây */
     override fun onTaskRemoved(rootIntent: Intent?) {
         scheduleRestart(this, 2000)
         super.onTaskRemoved(rootIntent)
@@ -159,20 +159,20 @@ class GateService : Service() {
         }
         instance = null
         Prefs.setServiceRunning(this, false)
-        // 仅在非观看态正常退出时清掉心跳；正在观看中被系统清理时保留心跳，供重启后补算
+        // Chỉ xóa nhịp tim khi thoát bình thường ở trạng thái không xem; khi đang xem mà bị hệ thống dọn dẹp thì giữ lại nhịp tim để tính bù sau khi khởi động lại
         if (!wasUsing) Prefs.clearWatchBeat(this)
         Diag.warn("Service", "GateService destroyed at uptime=${SystemClock.uptimeMillis() / 1000}s")
         super.onDestroy()
     }
 
     companion object {
-        /** 一个监控能力都没有时，持续这么久才提示家长（避免刚开机 / 刚装完就弹） */
+        /** Khi không có năng lực giám sát nào, kéo dài bao lâu mới nhắc phụ huynh (tránh vừa bật máy / vừa cài xong đã bật nhắc) */
         internal const val CAPABILITY_GRACE_MS = 300_000L
-        // 字段名供 HomeNavigationUiRegression 反射读取，禁止改名
+        // Tên trường dùng cho HomeNavigationUiRegression đọc bằng reflection, cấm đổi tên
         @Volatile private var instance: GateService? = null
         @Volatile private var startVia = "app"
 
-        /** 孩子最近真正在用的受控应用：答题解锁后用它还原画面（#68 / #74） */
+        /** Ứng dụng bị kiểm soát mà trẻ thực sự dùng gần nhất: dùng để khôi phục màn hình sau khi trả lời mở khóa (#68 / #74) */
         @Volatile private var lastActivePackage: String? = null
         fun rememberActive(pkg: String) { lastActivePackage = pkg }
         fun rememberedActive(): String? = lastActivePackage
@@ -183,7 +183,7 @@ class GateService : Service() {
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
         }
 
-        /** 不抛异常的启动：后台启动前台服务在 Android 12+ 可能被拒绝（有悬浮窗 / 无障碍权限时通常允许） */
+        /** Khởi chạy không ném ngoại lệ: khởi chạy foreground service từ nền trên Android 12+ có thể bị từ chối (thường được phép khi có quyền cửa sổ nổi / trợ năng) */
         fun ensureRunning(context: Context, via: String = "") {
             if (instance != null || !Prefs.onboarded(context)) return
             if (via.isNotEmpty()) startVia = via
@@ -205,7 +205,7 @@ class GateService : Service() {
         fun presentedOverlay(): Boolean = instance?.overlay?.presenting() == true
         fun showNavigationBlocked(): Boolean = instance?.overlay?.showNavigationBlocked() == true
 
-        /** 家长面板里的能力自检；不依赖服务是否在运行 */
+        /** Tự kiểm tra năng lực trong bảng điều khiển phụ huynh; không phụ thuộc dịch vụ có đang chạy hay không */
         fun diagnostics(context: Context): org.json.JSONObject = buildGateDiagnostics(context, instance)
 
         fun hideGates() {
@@ -220,7 +220,7 @@ class GateService : Service() {
             }
         }
 
-        /** 安装更新时放行系统安装确认页 2 分钟，避免闸门盖住安装按钮 */
+        /** Khi cài đặt bản cập nhật thì cho qua trang xác nhận cài đặt hệ thống trong 2 phút, tránh cổng kiểm soát che mất nút cài đặt */
         fun allowInstallPage() {
             instance?.let { service ->
                 SystemSettingsGuard.grant()
@@ -245,7 +245,7 @@ class GateService : Service() {
             hideGates()
         }
 
-        /** 遥控器电源/休眠键退出全屏学习页时通知门卫进入短暂退让期（ST-002 / #143） */
+        /** Khi bấm phím nguồn/ngủ trên điều khiển từ xa để thoát trang học tập toàn màn hình, báo cho Gate vào giai đoạn nhường ngắn (ST-002 / #143) */
         fun onPowerKeyExit(graceMs: Long = GatePresentation.POWER_EXIT_GRACE_MS) {
             instance?.let { service ->
                 service.powerExitUntil = SystemClock.elapsedRealtime() + graceMs.coerceAtLeast(0L)
@@ -254,7 +254,7 @@ class GateService : Service() {
             hideGates()
         }
 
-        /** 遥控操作后立即重新检查，不等下一秒；锁定时去掉 1.8 秒的防抖 */
+        /** Sau thao tác từ điều khiển từ xa thì kiểm tra lại ngay, không đợi giây tiếp theo; khi khóa thì bỏ khoảng chống rung 1.8 giây */
         fun refreshNow() {
             instance?.handler?.post { instance?.lastGate = 0L; instance?.checkForegroundImpl() }
         }

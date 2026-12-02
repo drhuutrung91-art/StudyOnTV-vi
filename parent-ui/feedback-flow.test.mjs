@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-// 执行学习页真实脚本，只替换时钟、DOM 和网络边界，验证刷新恢复也走同一解析流程。
+// Chạy script thật của trang học tập, chỉ giả lập đồng hồ, DOM và mạng để xác minh khôi phục sau khi tải lại vẫn theo đúng luồng giải thích.
 const source = readFileSync(new URL('../app/web/assets/js/app-answer.js', import.meta.url), 'utf8');
 function setup(config = {}) {
   let now = 1000, sequence = 0;
@@ -21,7 +21,7 @@ function setup(config = {}) {
       return nodes.get(id);
     },
     all: () => [], focusables: () => [], isTv: () => true, canRead: () => false,
-    formatOptionAnswer: () => '答案', nativeCall() {}, toast() {},
+    formatOptionAnswer: () => 'Đáp án', nativeCall() {}, toast() {},
     clearNextTimer: () => { timers.delete(rt.nextTimer); rt.nextTimer = null; },
     request: (path, body, callback) => calls.push({ path, body, callback, at: now }),
   };
@@ -45,7 +45,7 @@ function setup(config = {}) {
   }
   function show(seconds, enabled = true, finished = false) {
     state.feedback = { correct: false, wrongAnswerNext: enabled, finished, correctIndices: [0], status: { feedbackSeconds: seconds } };
-    app.showFeedback(state.feedback, { type: 'single', a: ['答案'] }, false);
+    app.showFeedback(state.feedback, { type: 'single', a: ['Đáp án'] }, false);
   }
   return { state, rt, document, app, calls, advance, show };
 }
@@ -55,24 +55,24 @@ function setup(config = {}) {
   t.show(3);
   t.advance(2999);
   t.app.proceed();
-  assert.equal(t.calls.length, 0, '解析期限前不能提前推进');
+  assert.equal(t.calls.length, 0, 'Không được chuyển câu trước khi hết thời gian xem giải thích');
   t.advance(501);
-  assert.equal(t.calls.length, 1, '恢复中的解析到期必须自动推进，不等待通用自动下一题时间');
+  assert.equal(t.calls.length, 1, 'Khi giải thích đang khôi phục hết hạn phải tự động chuyển câu, không chờ thời gian tự chuyển chung');
   assert.equal(t.calls[0].path, '/api/quiz/continue');
   t.advance(10000);
-  assert.equal(t.calls.length, 1, '请求进行中不能重复推进');
+  assert.equal(t.calls.length, 1, 'Không được gửi trùng khi yêu cầu đang xử lý');
 }
 {
   const t = setup();
   t.show(0, true, true);
   t.advance(500);
-  assert.equal(t.calls.length, 1, '0 秒解析及末题结算也必须自动推进');
+  assert.equal(t.calls.length, 1, 'Giải thích 0 giây và tổng kết câu cuối cũng phải tự động chuyển');
 }
 {
   const t = setup();
   t.show(1, false);
   t.advance(5000);
-  assert.equal(t.calls.length, 0, '开关关闭且未设通用自动下一题时保持手动');
+  assert.equal(t.calls.length, 0, 'Khi tắt công tắc và không đặt tự chuyển câu chung thì giữ chế độ thủ công');
 }
 {
   const t = setup({ autoNextSeconds: 2 });
@@ -80,17 +80,17 @@ function setup(config = {}) {
   t.advance(3999);
   assert.equal(t.calls.length, 0);
   t.advance(501);
-  assert.equal(t.calls.length, 1, '通用自动下一题不能跳过解析时间，刷新恢复仍有效');
+  assert.equal(t.calls.length, 1, 'Tự chuyển câu chung không được bỏ qua thời gian giải thích, khôi phục sau tải lại vẫn có hiệu lực');
 }
 for (const blocked of ['paused', 'hidden']) {
   const t = setup();
   t.show(1);
   if (blocked === 'paused') t.rt.pagePaused = true; else t.document.hidden = true;
   t.advance(2000);
-  assert.equal(t.calls.length, 0, '后台页面不能自动推进');
+  assert.equal(t.calls.length, 0, 'Trang ở nền không được tự động chuyển câu');
   t.rt.pagePaused = false; t.document.hidden = false;
   t.advance(1000);
-  assert.equal(t.calls.length, 1, '回到页面后应继续到期的自动推进');
+  assert.equal(t.calls.length, 1, 'Khi quay lại trang phải tiếp tục tự động chuyển câu đã đến hạn');
 }
 {
   const t = setup();
@@ -98,11 +98,11 @@ for (const blocked of ['paused', 'hidden']) {
   t.advance(1000);
   t.show(5);
   t.advance(4999);
-  assert.equal(t.calls.length, 0, '重绘解析必须清理旧定时器');
+  assert.equal(t.calls.length, 0, 'Vẽ lại giải thích phải dọn bộ đếm thời gian cũ');
   t.advance(501);
   assert.equal(t.calls.length, 1);
 }
-// 纯学习模式在批改完成后原本直接回学习中心；自动反馈必须优先恢复，使用服务端轮次状态。
+// Chế độ thuần học tập trước đây sau khi chấm xong sẽ về thẳng trung tâm học tập; tự động phản hồi phải được ưu tiên khôi phục theo trạng thái lượt từ máy chủ.
 const routingSource = readFileSync(new URL('../app/web/assets/js/app.js', import.meta.url), 'utf8');
 for (const automatic of [true, false]) {
   const actions = [], intervals = [];
@@ -123,10 +123,10 @@ for (const automatic of [true, false]) {
     window: { SOTVApp: app, addEventListener() {}, setInterval: fn => intervals.push(fn), localStorage: { getItem() {} } },
     document: { readyState: 'complete', hidden: false, addEventListener() {} }, location: { hash: '#/quiz' },
   });
-  assert.deepEqual(actions, [automatic ? 'start' : 'hub'], '重开纯学习页必须恢复待自动反馈，不能读取已变更的当前配置');
+  assert.deepEqual(actions, [automatic ? 'start' : 'hub'], 'Mở lại trang thuần học tập phải khôi phục phản hồi tự động đang chờ, không đọc cấu hình hiện tại đã đổi');
   actions.length = 0;
   state.screen = 'lock'; state.awaiting = true;
   intervals[0]();
-  assert.deepEqual(actions, [automatic ? 'start' : 'hub'], '等待批改结束后自动反馈优先于学习中心，默认仍回学习中心');
+  assert.deepEqual(actions, [automatic ? 'start' : 'hub'], 'Sau khi chờ chấm xong, phản hồi tự động ưu tiên hơn trung tâm học tập, mặc định vẫn về trung tâm học tập');
 }
 console.log('PASS feedback flow: countdown, reload, zero seconds, completion, legacy, pause, timer cleanup, graded study routing');

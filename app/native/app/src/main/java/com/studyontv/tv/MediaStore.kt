@@ -8,12 +8,12 @@ import java.util.Locale
 import java.util.UUID
 
 /**
- * 题目配图与主观题手写图的本地文件存储。
+ * Lưu trữ tệp cục bộ cho ảnh minh họa câu hỏi và ảnh viết tay bài tự luận.
  *
- * 以前配图与手写 PNG 以几百 KB 的 `data:image/...;base64,...` 直接塞进 SQLite 的 `questions.details`
- * 与 `reviews.payload`：既容易撑爆 Android SQLite 2 MB 的 `CursorWindow`，也会让列表查询和内存暴涨。
- * 现在按内容 SHA-256 落盘到应用私有目录，数据库里只存短路径 `/api/media/<sha256>.<ext>`，相同图片天然去重；
- * 仅在导出备份或发给外部多模态大模型时按需转回 `data:image/...`。
+ * Trước đây ảnh minh họa và PNG viết tay dạng `data:image/...;base64,...` nặng vài trăm KB được nhét thẳng vào `questions.details`
+ * và `reviews.payload` trong SQLite: vừa dễ làm tràn giới hạn `CursorWindow` 2 MB của Android SQLite, vừa khiến truy vấn danh sách và bộ nhớ tăng vọt.
+ * Nay lưu xuống đĩa theo mã SHA-256 của nội dung vào thư mục riêng của ứng dụng, trong DB chỉ lưu đường dẫn ngắn `/api/media/<sha256>.<ext>`, ảnh giống nhau tự động khử trùng;
+ * chỉ chuyển ngược lại `data:image/...` khi cần xuất sao lưu hoặc gửi tới mô hình đa phương thức bên ngoài.
  */
 object MediaStore {
     const val PREFIX = "/api/media/"
@@ -21,8 +21,8 @@ object MediaStore {
     private val NAME_PATTERN = Regex("^[0-9a-f]{64}\\.(webp|jpg|png|gif)$")
 
     /**
-     * 扫描 JSON 文本里的媒体引用。Android 自带的 `org.json.JSONObject.toString()` 会把 `/` 转义成 `\/`，
-     * 所以必须同时识别 `/api/media/...` 与 `\/api\/media\/...`，否则孤儿清理会误删仍在使用的图片。
+     * Quét các tham chiếu phương tiện trong văn bản JSON. Hàm `org.json.JSONObject.toString()` có sẵn của Android sẽ escape `/` thành `\/`,
+     * vì vậy phải nhận diện đồng thời cả `/api/media/...` lẫn `\/api\/media\/...`, nếu không bước dọn tệp mồ côi sẽ xóa nhầm ảnh vẫn đang được sử dụng.
      */
     private val JSON_REF_PATTERN = Regex("""(?:/|\\/)api(?:/|\\/)media(?:/|\\/)([0-9a-f]{64}\.(?:webp|jpg|png|gif))""")
 
@@ -34,9 +34,9 @@ object MediaStore {
     }
 
     /**
-     * 兼容 Android API 21+ 与纯 JVM 单元测试的 Base64 解码：
-     * `unitTests.isReturnDefaultValues = true` 下 `android.jar` 的空壳 `Base64.decode` 会返回 `null`，
-     * 此时回退到 JVM 标准库 `java.util.Base64`。
+     * Giải mã Base64 tương thích cả Android API 21+ lẫn kiểm thử đơn vị JVM thuần:
+     * dưới cấu hình `unitTests.isReturnDefaultValues = true`, hàm rỗng `Base64.decode` của `android.jar` sẽ trả về `null`,
+     * khi đó lùi về dùng thư viện chuẩn JVM `java.util.Base64`.
      */
     @Suppress("NewApi")
     internal fun decodeBase64(raw: String): ByteArray {
@@ -48,7 +48,7 @@ object MediaStore {
         } catch (e: IllegalArgumentException) {
             throw e
         } catch (_: Throwable) {
-            // 纯 JVM 单测环境回退到 java.util.Base64
+            // Lùi về java.util.Base64 trong môi trường unit test JVM thuần
         }
         val compact = buildString(clean.length) {
             for (ch in clean) if (!ch.isWhitespace()) append(ch)
@@ -62,14 +62,14 @@ object MediaStore {
             val encoded = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
             if (encoded != null) return encoded
         } catch (_: Throwable) {
-            // 纯 JVM 单测环境回退到 java.util.Base64
+            // Lùi về java.util.Base64 trong môi trường unit test JVM thuần
         }
         return java.util.Base64.getEncoder().encodeToString(bytes)
     }
 
     /**
-     * 解析 `data:image/(webp|jpeg|jpg|png|gif);base64,<payload>` 并按 SHA-256 原子落盘，
-     * 返回 `/api/media/<sha256>.<ext>`。不用正则匹配整段大文本，避免百 KB 级字符串触发正则栈溢出。
+     * Phân tích `data:image/(webp|jpeg|jpg|png|gif);base64,<payload>` và ghi nguyên tử ra đĩa theo SHA-256,
+     * trả về `/api/media/<sha256>.<ext>`. Không dùng regex khớp cả chuỗi văn bản lớn, tránh chuỗi cỡ hàng trăm KB gây tràn ngăn xếp regex.
      */
     fun saveDataUrl(dir: File, dataUrl: String, maxDecodedBytes: Int = 2_000_000): String {
         val trimmed = dataUrl.trim()
@@ -103,7 +103,7 @@ object MediaStore {
                     try { out.fd.sync() } catch (_: Exception) { }
                 }
                 if (!temp.renameTo(target)) {
-                    // Windows 文件系统在目标已存在时 renameTo 可能返回 false
+                    // Hệ thống tệp Windows có thể trả về false khi renameTo nếu đích đã tồn tại
                     if (!target.exists() || target.length() != bytes.size.toLong()) {
                         target.delete()
                         if (!temp.renameTo(target)) temp.copyTo(target, overwrite = true)
@@ -117,7 +117,7 @@ object MediaStore {
     }
 
     /**
-     * 归一化题目配图引用：本地媒体路径和合法外链原样保留，`data:image/` 自动转存成本地文件。
+     * Chuẩn hóa tham chiếu ảnh câu hỏi: giữ nguyên đường dẫn phương tiện cục bộ và liên kết ngoài hợp lệ, tự động lưu chuyển `data:image/` thành tệp cục bộ.
      */
     fun normalizeImageRef(
         dir: File,
@@ -140,7 +140,7 @@ object MediaStore {
         throw IllegalArgumentException("Địa chỉ ${label} không hợp lệ")
     }
 
-    /** 严格按文件名白名单读取媒体字节与 MIME，彻底阻断目录穿越。 */
+    /** Đọc byte phương tiện và MIME nghiêm ngặt theo danh sách trắng tên tệp, chặn đứng tấn công duyệt thư mục. */
     fun readMedia(dir: File, name: String): Pair<ByteArray, String>? {
         if (!NAME_PATTERN.matches(name)) return null
         val file = File(dir, name)
@@ -160,8 +160,8 @@ object MediaStore {
     }
 
     /**
-     * 把 `/api/media/...` 还原成 `data:<mime>;base64,...`（用于整机备份导出、题库导出、送外部视觉模型批改）。
-     * 非媒体路径原样返回；本地文件已丢失时返回空串。
+     * Khôi phục `/api/media/...` thành `data:<mime>;base64,...` (dùng khi xuất sao lưu toàn máy, xuất ngân hàng câu hỏi, gửi mô hình thị giác bên ngoài chấm bài).
+     * Đường dẫn không phải phương tiện giữ nguyên trả về; nếu tệp cục bộ đã mất trả về chuỗi rỗng.
      */
     fun toDataUrl(dir: File, ref: String): String {
         val trimmed = ref.trim()
@@ -171,7 +171,7 @@ object MediaStore {
         return "data:$mime;base64,${encodeBase64(bytes)}"
     }
 
-    /** 导出题库 / 整机备份时把题目的本地媒体引用内联回 Data URL，使导出的 JSON 在其他设备上可独立导入。 */
+    /** Khi xuất ngân hàng câu hỏi / sao lưu toàn máy, nhúng nội tuyến lại các tham chiếu phương tiện cục bộ của câu hỏi thành Data URL để JSON xuất ra có thể nhập độc lập trên thiết bị khác. */
     fun inlineQuestionMedia(dir: File, item: JSONObject): JSONObject {
         val copy = JSONObject(item.toString())
         val image = copy.optString("image")
@@ -194,7 +194,7 @@ object MediaStore {
         }
         val optionImages = copy.optJSONArray("optionImages")
         if (optionImages != null) {
-            // 选项配图必须与选项下标一一对齐，空位或缺失文件保留为空字符串，不能压缩下标
+            // Ảnh minh họa các lựa chọn phải khớp từng chỉ số một với danh sách lựa chọn, vị trí trống hoặc tệp thiếu giữ nguyên chuỗi rỗng, không được nén chỉ số
             val inlinedOptions = JSONArray()
             for (i in 0 until optionImages.length()) {
                 val raw = optionImages.optString(i)
@@ -212,7 +212,7 @@ object MediaStore {
         }
     }
 
-    /** 清理不再被题库、批改记录或进行中任务引用的孤儿媒体文件，返回删除数量。 */
+    /** Dọn dẹp các tệp phương tiện mồ côi không còn được ngân hàng câu hỏi, bản ghi chấm bài hay tác vụ đang chạy tham chiếu, trả về số lượng đã xóa. */
     fun pruneUnreferenced(dir: File, referenced: Set<String>): Int {
         if (!dir.exists()) return 0
         val files = dir.listFiles() ?: return 0

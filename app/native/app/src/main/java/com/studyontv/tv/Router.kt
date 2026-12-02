@@ -3,8 +3,8 @@ package com.studyontv.tv
 import java.io.OutputStream
 
 /**
- * 一次 HTTP 请求的上下文。路由处理器只从这里取输入、通过 [out] 写响应，
- * 不再依赖 LanServer 里那一大堆局部变量。
+ * Ngữ cảnh của một yêu cầu HTTP. Bộ xử lý route chỉ lấy đầu vào từ đây và ghi phản hồi qua [out],
+ * không còn phụ thuộc vào hàng loạt biến cục bộ trong LanServer.
  */
 class RouteContext(
     val method: String,
@@ -13,20 +13,20 @@ class RouteContext(
     val headers: Map<String, String>,
     val body: String,
     val out: OutputStream,
-    /** 请求来自本机（电视自己的 WebView） */
+    /** Yêu cầu đến từ máy cục bộ (WebView của chính TV) */
     val local: Boolean,
-    /** 带了设备令牌的本机请求 */
+    /** Yêu cầu nội bộ có kèm token thiết bị */
     val deviceAccess: Boolean,
-    /** 已通过家长令牌 / 管理密钥鉴权 */
+    /** Đã xác thực qua token phụ huynh / khóa quản trị */
     val parent: Boolean,
     val token: String?,
-    /** 集成令牌的权限；null 表示不是集成令牌 */
+    /** Quyền của token tích hợp; null nghĩa là không phải token tích hợp */
     val integration: IntegrationAuth.Scope?
 )
 
 /**
- * 极简路由表：先找精确路径，再按注册顺序匹配前缀（`/api/reviews/{id}` 这类）。
- * 只做分发，鉴权仍由 LanServer 在进入路由前统一完成。
+ * Bảng định tuyến tối giản: tìm đường dẫn chính xác trước, sau đó khớp tiền tố theo thứ tự đăng ký (như `/api/reviews/{id}`).
+ * Chỉ làm nhiệm vụ phân phối, việc xác thực vẫn do LanServer thực hiện thống nhất trước khi vào route.
  */
 class Router {
     private class Route(val method: String, val path: String, val prefix: Boolean, val handler: (RouteContext) -> Unit)
@@ -45,7 +45,7 @@ class Router {
         routes.add(Route(method, path, prefix, handler))
     }
 
-    /** 返回 true 表示已经处理了这个请求；false 交给静态文件服务 */
+    /** Trả về true nếu đã xử lý yêu cầu này; false để chuyển cho dịch vụ tệp tĩnh */
     fun dispatch(ctx: RouteContext): Boolean {
         routes.firstOrNull { !it.prefix && it.method == ctx.method && it.path == ctx.path }?.let {
             it.handler(ctx)

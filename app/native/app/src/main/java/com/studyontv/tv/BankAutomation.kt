@@ -9,7 +9,7 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** 单线程串行同步，先验证完整批次再提交，失败保留本地题库。 */
+/** Đồng bộ tuần tự đơn luồng, kiểm tra trọn vẹn lô trước khi commit, thất bại thì giữ nguyên ngân hàng câu hỏi cục bộ. */
 object BankAutomation {
     private val worker = Executors.newSingleThreadExecutor()
     private val running = AtomicBoolean(false)
@@ -23,8 +23,8 @@ object BankAutomation {
         .take(12).joinToString("") { "%02x".format(it.toInt() and 255) }
 
     /**
-     * 区分「配置/鉴权/余额等不可自愈的失败」与「临时网络抖动」：
-     * 401/402/404/未配置等错误不会靠每 15 分钟死磕自愈，在家长改配置或手动触发前暂停自动重试。
+     * Phân biệt giữa "lỗi cấu hình / xác thực / số dư không thể tự phục hồi" và "dao động mạng tạm thời":
+     * Các lỗi 401/402/404/chưa cấu hình sẽ không thử lại cứng đầu mỗi 15 phút để tự phục hồi, mà tạm dừng tự động thử lại cho tới khi phụ huynh sửa cấu hình hoặc kích hoạt thủ công.
      */
     internal fun isPermanentAutoAiFailure(e: Throwable): Boolean {
         val msg = e.message.orEmpty()
@@ -51,12 +51,12 @@ object BankAutomation {
         autoAiNextRetryAt = 0L
         autoAiPausedFingerprint = ""
     }
-    /** AI 补题可选题型（#125：电视上填空题输入麻烦，家长可以只补单选题） */
+    /** Các loại câu hỏi tùy chọn khi AI bổ sung đề (#125: nhập câu điền khuyết trên TV bất tiện, phụ huynh có thể chỉ bổ sung câu trắc nghiệm) */
     private val QUESTION_TYPES = listOf("single", "multiple", "boolean", "text", "subjective")
-    /** 老版本写死的题型，配置里没有 types 时沿用，避免升级后出题行为突然变化 */
+    /** Loại câu hỏi cố định của phiên bản cũ, dùng lại khi cấu hình không có types để tránh hành vi ra đề thay đổi đột ngột sau khi nâng cấp */
     private val LEGACY_TYPES = listOf("single", "text")
 
-    /** 题目禁用/删除的统一协调入口（默认走 LearningEngine 原子修复活跃轮次并刷新门卫；单测可注入替代）。 */
+    /** Đầu mối điều phối thống nhất cho việc tắt/xóa câu hỏi (mặc định qua LearningEngine để sửa nguyên tử vòng đang hoạt động và làm mới Gate; unit test có thể inject bản thay thế). */
     internal var pauseQuestionsHandler: (LocalStore, List<String>) -> Int = { _, ids ->
         DeviceRuntime.learning.setQuestionsEnabled(ids, false).also { GateService.refreshNow() }
     }
@@ -72,7 +72,7 @@ object BankAutomation {
         return if (detail.isNotEmpty()) "$prefix: $detail; $fallback" else "$prefix, $fallback"
     }
 
-    /** 与 BankMarket / GradingService 一致：公网远程题库必须走 HTTPS 防篡改，明文 HTTP 只允许局域网或本机地址。 */
+    /** Thống nhất với BankMarket / GradingService: ngân hàng câu hỏi từ xa trên mạng công cộng bắt buộc dùng HTTPS chống giả mạo, HTTP thuần chỉ cho phép mạng LAN hoặc địa chỉ cục bộ. */
     internal fun validateUrl(raw: String): URL {
         val url = try { URL(raw.trim()) } catch (_: Exception) {
             throw IllegalArgumentException("Vui lòng sử dụng địa chỉ HTTP/HTTPS không chứa tên người dùng và mật khẩu")

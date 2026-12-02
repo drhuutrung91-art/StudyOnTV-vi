@@ -1,26 +1,26 @@
 package com.studyontv.tv
 
 /**
- * 「静音」与「弹窗」是否同源的纯判定逻辑（issue #110）。
+ * Logic phán đoán thuần túy xem "tắt tiếng" và "bật Gate" có đồng nguồn hay không (issue #110).
  *
- * 这里不碰任何窗口 / 音频 API，只做布尔运算，方便在 instrumentation 里直接验证；
- * GateService、GateOverlay 和 diagnostics() 共用同一份判断，避免两边口径不一致。
+ * Ở đây không đụng bất kỳ API cửa sổ / âm thanh nào, chỉ tính toán logic boolean để xác minh trực tiếp trong instrumentation;
+ * GateService, GateOverlay và diagnostics() dùng chung một bản phán đoán này, tránh lệch chuẩn giữa các bên.
  */
 object GatePresentation {
-    /** 成功路径的防抖窗口：已经没有可见 Gate 时才需要重新检查 */
+    /** Cửa sổ chống rung (debounce) của nhánh thành công: chỉ khi không còn Gate hiển thị mới cần kiểm tra lại */
     const val VISIBLE_RETRY_MS = 1800L
-    /** addView 成功但窗口还没完成一次可见性校验的宽限期（3 次校验：1.0s / 1.9s / 2.8s） */
+    /** Thời gian ân hạn khi addView thành công nhưng cửa sổ chưa hoàn tất một lần kiểm tra hiển thị (3 lần kiểm tra: 1.0s / 1.9s / 2.8s) */
     const val VISIBILITY_GRACE_MS = 3200L
-    /** 兜底全屏 Activity 拉起后给它的启动宽限（避免刚 startActivity 就判定「没有 Gate」而解除静音） */
+    /** Thời gian ân hạn khởi chạy cho Activity toàn màn hình dự phòng sau khi được kéo lên (tránh vừa startActivity đã phán đoán "không có Gate" rồi bỏ tắt tiếng) */
     const val FALLBACK_GRACE_MS = 5000L
-    /** 主动切全屏学习页的最小重试冷却间隔 */
+    /** Khoảng thời gian chờ tối thiểu giữa các lần chủ động chuyển sang trang học tập toàn màn hình */
     const val FULLSCREEN_COOLDOWN_MS = 5_000L
-    /** 按遥控器电源键退出全屏学习页后的关机/息屏退让宽限期（ST-002 / #143） */
+    /** Thời gian ân hạn nhường khi tắt máy / tắt màn hình sau khi bấm nút nguồn trên điều khiển từ xa thoát trang học tập toàn màn hình (ST-002 / #143) */
     const val POWER_EXIT_GRACE_MS = 8_000L
-    /** 连续失败后的重试间隔上限 */
+    /** Giới hạn trên của khoảng thời gian thử lại sau các lần thất bại liên tiếp */
     const val MAX_FAILURE_RETRY_MS = 10_000L
 
-    /** 是否允许拉起全屏学习页或覆盖层：非交互、熄屏、关机中或处于电源键退让宽限期时一律禁止（ST-002 / #143） */
+    /** Có cho phép kéo trang học tập toàn màn hình hoặc lớp phủ lên hay không: không tương tác, tắt màn hình, đang tắt máy hoặc đang trong thời gian ân hạn nhường nút nguồn thì cấm toàn bộ (ST-002 / #143) */
     fun fullscreenLaunchAllowed(
         interactive: Boolean,
         screenOn: Boolean,
@@ -30,19 +30,19 @@ object GatePresentation {
     ): Boolean = interactive && screenOn && !shuttingDown && (powerExitUntil <= 0L || now >= powerExitUntil)
 
     enum class FullscreenDecision {
-        /** 不走全屏优先策略，继续走悬浮窗 / 无障碍覆盖层路径 */
+        /** Không đi theo chiến lược ưu tiên toàn màn hình, tiếp tục đi đường cửa sổ nổi / lớp phủ trợ năng */
         USE_OVERLAY,
-        /** 处于全屏学习页冷却期内，等待全屏页拉起，禁止穿透到悬浮窗/无障碍层 */
+        /** Đang trong thời gian chờ của trang học tập toàn màn hình, đợi trang toàn màn hình mở lên, cấm xuyên qua đường cửa sổ nổi/lớp phủ trợ năng */
         WAIT_COOLDOWN,
-        /** 立即拉起全屏学习页（仅当拉起明确失败时才允许降级走悬浮窗路径） */
+        /** Kéo ngay trang học tập toàn màn hình lên (chỉ khi việc kéo lên thất bại rõ ràng mới cho phép hạ cấp đi đường cửa sổ nổi) */
         LAUNCH_FULLSCREEN
     }
 
     /**
-     * 全屏优先策略与冷却窗口的状态机判定（ST-101）：
-     * - 当 `preferFullscreen && shouldShow` 时，冷却期内必须返回 [FullscreenDecision.WAIT_COOLDOWN]，
-     *   严禁穿透到悬浮窗/无障碍覆盖层路径；
-     * - 仅当冷却结束时返回 [FullscreenDecision.LAUNCH_FULLSCREEN]，且只有在拉起 Activity 明确失败时才允许降级。
+     * Máy trạng thái phán đoán cho chiến lược ưu tiên toàn màn hình và cửa sổ chờ (ST-101):
+     * - Khi `preferFullscreen && shouldShow`, trong thời gian chờ bắt buộc trả về [FullscreenDecision.WAIT_COOLDOWN],
+     *   nghiêm cấm xuyên qua đường cửa sổ nổi/lớp phủ trợ năng;
+     * - Chỉ khi hết thời gian chờ mới trả về [FullscreenDecision.LAUNCH_FULLSCREEN], và chỉ được hạ cấp khi kéo Activity lên thất bại rõ ràng.
      */
     fun fullscreenDecision(
         preferFullscreen: Boolean,
@@ -58,19 +58,19 @@ object GatePresentation {
         else FullscreenDecision.WAIT_COOLDOWN
     }
 
-    /** GateService 销毁时，若前台没有活跃的全屏学习页，必须释放全部静音持有者，避免残留静音（ST-103） */
+    /** Khi GateService bị hủy, nếu ở foreground không có trang học tập toàn màn hình đang hoạt động thì bắt buộc giải phóng toàn bộ bên giữ tắt tiếng, tránh sót tắt tiếng (ST-103) */
     fun shouldReleaseAllMuteOnDestroy(hasLearningActivity: Boolean): Boolean = !hasLearningActivity
 
     enum class OverlayAlertAction {
-        /** 首次未授权，无需发通知也不必取消 */
+        /** Lần đầu chưa được cấp quyền, không cần gửi thông báo cũng không cần hủy */
         NONE,
-        /** 权限正常或总管控关闭，取消残留的 1003 告警通知 */
+        /** Quyền bình thường hoặc đã tắt kiểm soát tổng, hủy thông báo cảnh báo 1003 còn sót */
         CANCEL_ALERT,
-        /** 权限曾授权但在管控开启期间被撤回，发出 1003 告警通知 */
+        /** Quyền từng được cấp nhưng bị thu hồi trong lúc đang bật kiểm soát, phát thông báo cảnh báo 1003 */
         NOTIFY_REVOKED
     }
 
-    /** 悬浮窗权限失联告警状态转移判定（ST-110） */
+    /** Phán đoán chuyển trạng thái cảnh báo mất kết nối quyền cửa sổ nổi (ST-110) */
     fun overlayPermissionAlertAction(
         supervisionEnabled: Boolean,
         wasGranted: Boolean,
@@ -82,8 +82,8 @@ object GatePresentation {
     }
 
     /**
-     * 失败后的重试间隔：2s → 3s → 5s → 10s（上限）。
-     * 失败路径不吃成功路径的 1.8s 防抖，也不会无限高频地重建 WebView。
+     * Khoảng thời gian thử lại sau khi thất bại: 2s -> 3s -> 5s -> 10s (tối đa).
+     * Nhánh thất bại không bị dính chống rung 1.8s của nhánh thành công, cũng không tạo lại WebView ở tần suất cao vô hạn.
      */
     fun failureRetryDelayMs(failures: Int): Long = when {
         failures <= 1 -> 2_000L
@@ -93,21 +93,21 @@ object GatePresentation {
     }
 
     /**
-     * #122：要不要跳过悬浮窗、直接用全屏学习页。
+     * #122: Có nên bỏ qua cửa sổ nổi để dùng thẳng trang học tập toàn màn hình hay không.
      *
-     * 海信 VIDAA 会把普通应用的全屏悬浮窗压在硬件视频层下面：addView 成功、SurfaceFlinger 有 buffer、
-     * `View.isShown` 也是 true，屏幕上却还是视频，任何自检都看不出来。两种情况改走 Activity：
-     * 1. 家长显式开启「强制使用全屏学习页」；
-     * 2. 悬浮窗权限只靠 addView 探针成立（固件 AppOps 不忠实），且暂停时确实有音频在播。
+     * Hisense VIDAA sẽ đè cửa sổ nổi toàn màn hình của ứng dụng thường xuống dưới lớp video phần cứng: addView thành công, SurfaceFlinger có buffer,
+     * `View.isShown` cũng là true, nhưng trên màn hình vẫn là video, mọi tự kiểm tra đều không phát hiện được. Chuyển sang Activity trong hai trường hợp:
+     * 1. Phụ huynh bật tường minh "Bắt buộc dùng trang học tập toàn màn hình";
+     * 2. Quyền cửa sổ nổi chỉ đạt qua phép thăm dò addView (AppOps của firmware không trung thực), và khi tạm dừng thực sự đang có âm thanh phát.
      */
     fun preferFullscreen(forced: Boolean, overlayProbeOnly: Boolean, hadAudioAtPause: Boolean): Boolean =
         forced || (overlayProbeOnly && hadAudioAtPause)
 
-    /** 窗口 attach 了不等于可见：宽限期内算「正在弹出」，超出宽限期仍未校验通过就是失败 */
+    /** Cửa sổ đã attach không đồng nghĩa với hiển thị: trong thời gian ân hạn tính là "đang bật lên", quá thời hạn mà vẫn chưa kiểm tra đạt là thất bại */
     fun presenting(attached: Boolean, verifiedVisible: Boolean, attachedForMs: Long): Boolean =
         attached && (verifiedVisible || attachedForMs < VISIBILITY_GRACE_MS)
 
-    /** Gate 是否真的呈现在屏幕上（悬浮层 / 无障碍覆盖层 / 全屏学习页 / 刚拉起的兜底 Activity） */
+    /** Gate có thực sự đang hiện trên màn hình hay không (lớp phủ nổi / lớp phủ trợ năng / trang học tập toàn màn hình / Activity dự phòng vừa kéo lên) */
     fun gateVisible(
         accessibilityGate: Boolean,
         overlayPresenting: Boolean,
@@ -116,22 +116,22 @@ object GatePresentation {
         fallbackPending: Boolean = false
     ): Boolean = accessibilityGate || overlayPresenting || fallbackPending || (learningActivity && gateExpected)
 
-    /** 静音是否允许：自由时段不允许；答题输入页或可见的 Gate 才算有背书 */
+    /** Có cho phép tắt tiếng hay không: không cho phép vào khung giờ tự do; phải có trang nhập trả lời câu hỏi hoặc Gate đang hiển thị mới tính là có bảo chứng */
     fun muteAllowed(gateVisible: Boolean, inputActive: Boolean, free: Boolean): Boolean =
         !free && (inputActive || gateVisible)
 
-    /** 「静音了但没 Gate」的不一致状态：诊断与修复都必须能看见它 */
+    /** Trạng thái bất nhất "đã tắt tiếng nhưng không có Gate": cả chẩn đoán lẫn khôi phục đều bắt buộc phải nhìn thấy được nó */
     fun inconsistentMute(muteActive: Boolean, gateVisible: Boolean, inputActive: Boolean, free: Boolean): Boolean =
         muteActive && !muteAllowed(gateVisible, inputActive, free)
 
-    /** 弹窗失败原因（技术细节，进 Diag / diagnostics） */
+    /** Lý do bật cửa sổ thất bại (chi tiết kỹ thuật, đưa vào Diag / diagnostics) */
     fun describeShowFailure(canDraw: Boolean, accessibility: Boolean, windowType: Int, overlayError: String, api: Int): String {
         val window = try { GateOverlay.windowTypeName(windowType) } catch (_: Throwable) { "TYPE_$windowType" }
         val detail = overlayError.ifEmpty { "no-error-recorded" }
         return "window=$window api=$api canDraw=$canDraw accessibility=$accessibility overlayError=$detail"
     }
 
-    /** 弹窗失败原因（人话，进家长能看到的兜底通知） */
+    /** Lý do bật cửa sổ thất bại (ngôn ngữ dễ hiểu, đưa vào thông báo dự phòng mà phụ huynh thấy được) */
     fun failureSummary(canDraw: Boolean, accessibility: Boolean, api: Int): String = when {
         !canDraw && !accessibility -> "Thiếu quyền cửa sổ nổi và Trợ năng"
         api < 26 -> "Phiên bản hệ thống quá thấp, không thể hiển thị cửa sổ nổi"

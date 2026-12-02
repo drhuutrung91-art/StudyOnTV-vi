@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-/** 卡片外的分区标题：12px 次要色，可带图标，右侧放操作或轻量状态。 */
+/** Tiêu đề phân khu bên ngoài thẻ: chữ 12px màu phụ, có thể kèm biểu tượng, bên phải đặt thao tác hoặc trạng thái nhẹ. */
 export function SectionHeading({
   icon: Icon,
   title,

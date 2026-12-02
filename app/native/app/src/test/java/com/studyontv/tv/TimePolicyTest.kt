@@ -42,12 +42,12 @@ class TimePolicyTest {
             .put("until", 1_700_000_060_000L)
             .toString()
 
-        // 同次开机走单调时钟
+        // Cùng lần khởi động dùng đồng hồ đơn điệu
         assertEquals(
             50_000L,
             TimePolicy.resolveLeft(raw, currentBoot = 3, elapsed = 15_000L, nowWall = 1_700_000_999_000L)
         )
-        // 重启后（boot 改变）走墙钟
+        // Sau khi khởi động lại (boot đổi) dùng đồng hồ tường
         assertEquals(
             45_000L,
             TimePolicy.resolveLeft(raw, currentBoot = 4, elapsed = 2_000L, nowWall = 1_700_000_015_000L)
@@ -56,7 +56,7 @@ class TimePolicyTest {
 
     @Test
     fun negativeBootCountAlwaysUsesWallClockAcrossRebootAndMidnight() {
-        // Android 5/6 无 BOOT_COUNT，boot 恒为 -1；昨晚开机 6 小时后解锁 30 分钟，次日重启后 elapsedRealtime 归零
+        // Android 5/6 không có BOOT_COUNT, boot luôn = -1; mở khóa 30 phút sau 6 giờ bật máy tối qua, hôm sau khởi động lại elapsedRealtime về 0
         val unlockWall = 1_763_800_000_000L
         val record = JSONObject()
             .put("mode", "unlock")
@@ -65,7 +65,7 @@ class TimePolicyTest {
             .put("untilElapsed", 23_400_000L)
             .put("until", unlockWall + 1_800_000L)
 
-        // 重启后虽然 elapsed 只有 10 分钟（远小于昨天的 untilElapsed），但墙钟已过次日，必须立即判过期
+        // Sau khi khởi động lại dù elapsed mới 10 phút (< untilElapsed hôm qua), nhưng đồng hồ tường đã sang ngày mới nên phải hết hạn ngay
         val nextDayWall = unlockWall + 12 * 3_600_000L
         assertTrue(
             computeRemoteOverrideLeftMs(record, currentBoot = -1, elapsed = 600_000L, nowWall = nextDayWall) < 0L
@@ -75,7 +75,7 @@ class TimePolicyTest {
             TimePolicy.resolveLeft(record.toString(), currentBoot = -1, elapsed = 600_000L, nowWall = nextDayWall)
         )
 
-        // 即使重启后 elapsed 已超过昨天的 atElapsed（例如昨天开机 1 分钟就设了休息），boot == -1 仍必须走墙钟
+        // Dù sau khởi động lại elapsed vượt quá atElapsed hôm qua (vd hôm qua bật 1 phút đã đặt nghỉ), boot == -1 vẫn phải dùng đồng hồ tường
         val earlyRecord = JSONObject()
             .put("boot", -1)
             .put("atElapsed", 60_000L)
@@ -86,7 +86,7 @@ class TimePolicyTest {
             TimePolicy.resolveLeft(earlyRecord.toString(), currentBoot = -1, elapsed = 120_000L, nowWall = nextDayWall)
         )
 
-        // 未到墙钟截止时间时，仍按墙钟准确返回剩余时长
+        // Khi chưa tới mốc đồng hồ tường vẫn trả về đúng thời lượng còn lại
         assertEquals(
             600_000L,
             computeRemoteOverrideLeftMs(record, currentBoot = -1, elapsed = 22_200_000L, nowWall = unlockWall + 1_200_000L)
@@ -95,7 +95,7 @@ class TimePolicyTest {
 
     @Test
     fun stuckBootCountAfterRebootFallsBackToWallClockWhenElapsedRegresses() {
-        // 少数固件重启后 boot_count 停在 0 不递增；elapsed < atElapsed 说明已重启，必须改走墙钟
+        // Một số firmware sau khởi động lại boot_count kẹt ở 0 không tăng; elapsed < atElapsed chứng tỏ đã khởi động lại, phải chuyển sang đồng hồ tường
         val unlockWall = 1_763_800_000_000L
         val record = JSONObject()
             .put("boot", 0)
@@ -123,14 +123,14 @@ class TimePolicyTest {
             .put("sleepSeq", 3L)
             .put("atDeepSleepMs", 12_000L)
 
-        // TV 亮屏观看中（含应用重启、±10ms 时钟采样抖动）保持解锁
+        // TV đang sáng màn hình xem (kể cả khởi động lại app, sai số ±10ms) giữ nguyên mở khóa
         assertFalse(isUntilShutdownExpired(tvRecord, currentBoot = 41, elapsed = 150_000L, currentSleepSeq = 3L, currentDeepSleepMs = 11_990L))
         assertFalse(isUntilShutdownExpired(tvRecord, currentBoot = 41, elapsed = 150_000L, currentSleepSeq = 3L, currentDeepSleepMs = 12_500L))
-        // TV 遥控器息屏/假关机（sleepSeq 推进，即使 boot_count 未变）必须立即恢复规则
+        // TV tắt màn hình bằng remote / tắt nguồn giả (sleepSeq tăng dù boot_count không đổi) phải khôi phục quy tắc ngay
         assertTrue(isUntilShutdownExpired(tvRecord, currentBoot = 41, elapsed = 155_000L, currentSleepSeq = 4L, currentDeepSleepMs = 12_000L))
-        // TV 熄屏期进程被杀错过广播，但经历 >= 2s STR 深度休眠（elapsed - uptime 增长）也必须恢复规则
+        // Tiến trình bị giết lúc TV tắt màn hình lỡ broadcast, nhưng trải qua ngủ sâu STR >= 2s (elapsed - uptime tăng) vẫn phải khôi phục quy tắc
         assertTrue(isUntilShutdownExpired(tvRecord, currentBoot = 41, elapsed = 160_000L, currentSleepSeq = 3L, currentDeepSleepMs = 14_000L))
-        // TV 真冷重启（boot_count 递增或 elapsed 回退）同样恢复规则
+        // TV khởi động nguội thật sự (boot_count tăng hoặc elapsed lùi) cũng khôi phục quy tắc
         assertTrue(isUntilShutdownExpired(tvRecord, currentBoot = 42, elapsed = 15_000L, currentSleepSeq = 3L, currentDeepSleepMs = 0L))
         assertTrue(isUntilShutdownExpired(tvRecord, currentBoot = 41, elapsed = 50_000L, currentSleepSeq = 3L, currentDeepSleepMs = 12_000L))
 
@@ -143,7 +143,7 @@ class TimePolicyTest {
             .put("sleepSeq", 3L)
             .put("atDeepSleepMs", 12_000L)
 
-        // 手机/平板普通锁屏息屏、深度休眠仍保持解锁，只有真关机/重启才恢复规则
+        // Điện thoại / máy tính bảng khóa màn hình thường hoặc ngủ sâu vẫn giữ mở khóa, chỉ tắt máy / khởi động lại thật mới khôi phục quy tắc
         assertFalse(isUntilShutdownExpired(mobileRecord, currentBoot = 41, elapsed = 300_000L, currentSleepSeq = 9L, currentDeepSleepMs = 90_000L))
         assertTrue(isUntilShutdownExpired(mobileRecord, currentBoot = 42, elapsed = 10_000L, currentSleepSeq = 9L, currentDeepSleepMs = 0L))
     }

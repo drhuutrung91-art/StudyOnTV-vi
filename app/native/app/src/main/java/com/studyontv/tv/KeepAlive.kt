@@ -9,8 +9,8 @@ import android.provider.Settings
 import org.json.JSONObject
 
 /**
- * 「后台保活」自检：只读取系统状态，不申请权限。
- * 品牌路径同时供开机权限引导和家长面板使用，避免两处文案漂移。
+ * Tự kiểm tra "duy trì chạy nền": chỉ đọc trạng thái hệ thống, không xin cấp quyền.
+ * Đường dẫn theo từng hãng được dùng chung cho màn hình hướng dẫn quyền khi khởi động và trang phụ huynh, tránh lệch nội dung giữa hai nơi.
  */
 object KeepAlive {
     fun ignoringBattery(context: Context): Boolean {
@@ -49,14 +49,14 @@ object KeepAlive {
         .put("android", Build.VERSION.RELEASE)
         .put("brandTip", brandTip(BuildConfig.FLAVOR == "tv"))
 
-    /** 按厂商给出自启动设置路径；同厂商的电视和手机路径不同。 */
+    /** Trả về đường dẫn cài đặt tự khởi chạy theo hãng; cùng một hãng nhưng đường dẫn trên TV và điện thoại sẽ khác nhau. */
     fun brandTip(tv: Boolean): String? {
         val name = "${Build.MANUFACTURER} ${Build.BRAND}".lowercase()
         if (tv) return when {
             name.contains("tcl") -> "TV TCL: Cài đặt → Ứng dụng → Học Trước Xem Sau → Tự khởi động, bật «Cho phép tự khởi động»"
             name.contains("hisense") || name.contains("vidaa") -> "TV Hisense: Cài đặt → Quản lý ứng dụng → Học Trước Xem Sau → Quyền → Cho phép tự khởi động"
             name.contains("skyworth") || name.contains("coocaa") -> "Skyworth / Coocaa: Cài đặt → Ứng dụng → Học Trước Xem Sau → Quyền tự khởi động, đặt thành Cho phép"
-            // #141：HyperOS 电视有的版本把「应用管理」整个去掉了，家长找不到入口
+            // #141: Một số phiên bản TV HyperOS đã gỡ bỏ hoàn toàn mục "Quản lý ứng dụng", phụ huynh không tìm thấy lối vào
             name.contains("xiaomi") || name.contains("redmi") -> "TV Xiaomi / Redmi: Cài đặt → Ứng dụng → Quản lý ứng dụng → Học Trước Xem Sau, cho phép tự khởi động và đặt chính sách tiết kiệm pin thành «Không giới hạn». Nếu hệ thống mới không có mục «Quản lý ứng dụng» thì không cần tìm: chỉ cần «Dịch vụ kiểm soát» và «Tự khởi động khi bật máy» ở trang này bình thường là được; khi cần chuyển trang hãy nhấn «Mở cài đặt hệ thống» bên dưới"
             name.contains("changhong") -> "TV Changhong: Cài đặt → Quản lý ứng dụng → Học Trước Xem Sau → Cho phép chạy nền"
             name.contains("huawei") || name.contains("honor") -> "Màn hình thông minh Huawei / Honor: Cài đặt → Ứng dụng → Quản lý khởi chạy ứng dụng → Học Trước Xem Sau → Quản lý thủ công, cho phép tất cả"

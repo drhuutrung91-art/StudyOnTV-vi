@@ -6,11 +6,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * 版本检查：只使用蒲公英应用内更新接口（appKey + 当前版本）。
- * 不再访问 GitHub 或第三方镜像；蒲公英失败时由更新页引导用户手动下载。
+ * Kiểm tra phiên bản cho bản Việt hóa (`drhuutrung91-art/StudyOnTV-vi`).
+ * Không gọi Pgyer hay repo gốc tiếng Trung; tôn trọng `LocalOnlyGuard`.
  */
 object Updater {
     const val OWNER_REPO = "drhuutrung91-art/StudyOnTV-vi"
+    const val RELEASES_FALLBACK_URL = "https://github.com/$OWNER_REPO/releases/latest"
+    const val USER_AGENT = "Mozilla/5.0 (Linux; Android 5.0; StudyOnTV) AppleWebKit/537.36 StudyOnTV-Updater"
     val DEFAULT_MIRRORS = emptyList<String>()
     private const val CACHE_MS = 6L * 60 * 60 * 1000
 
@@ -32,9 +34,9 @@ object Updater {
             .map { if (it.endsWith("/")) it else "$it/" }.distinct()
     }
 
-    /** 可用的 APK 下载地址 */
+    /** Danh sách địa chỉ tải APK khả dụng */
     fun downloadCandidates(ctx: Context, url: String): List<Pair<String, String>> =
-        listOf("Pgyer" to url)
+        listOf("GitHub Release" to url)
 
     fun check(ctx: Context, forceRefresh: Boolean = false, onResult: (Info?) -> Unit) {
         if (LocalOnlyGuard.enabled) {
@@ -54,7 +56,7 @@ object Updater {
     private val checkingFlag = java.util.concurrent.atomic.AtomicBoolean(false)
     val checking: Boolean get() = checkingFlag.get()
 
-    /** Web 端一键在线更新的线程安全状态机快照（ST-603 / #184）。 */
+    /** Snapshot máy trạng thái an toàn luồng cho tính năng cập nhật trực tuyến một chạm từ Web (ST-603 / #184). */
     data class InstallSnapshot(
         val state: String = "idle",      // "idle" | "downloading" | "installing" | "error"
         val progress: Int = 0,           // 0..100
@@ -71,8 +73,8 @@ object Updater {
     const val SILENT_CONFIRM = "confirm"
 
     /**
-     * 判断当前设备的官方合规静默更新能力（ST-607）：
-     * Device Owner -> "device_owner"；Android 12+ 且同源安装 -> "self_update"；其余 -> "confirm"。
+     * Đánh giá khả năng cập nhật im lặng hợp chuẩn chính thức của thiết bị hiện tại (ST-607):
+     * Device Owner -> "device_owner"; Android 12+ và cài cùng nguồn -> "self_update"; còn lại -> "confirm".
      */
     internal fun resolveSilentCapability(
         isDeviceOwner: Boolean,
@@ -156,14 +158,14 @@ object Updater {
         UpdateDownload.appendInstallStatus(target, snap)
     fun startRemoteInstall(ctx: Context): Pair<Int, JSONObject> = UpdateDownload.startRemoteInstall(ctx)
 
-    /** 管理面板“立即检查”：后台执行，面板轮询 status()（不能加锁，否则会等正在进行的检查） */
+    /** "Kiểm tra ngay" từ bảng quản trị: chạy nền, bảng điều khiển poll status() (không được khóa lock kẻo bị chờ lượt kiểm tra đang chạy) */
     fun startCheck(ctx: Context) {
         if (LocalOnlyGuard.enabled) return
         if (!checkingFlag.compareAndSet(false, true)) return
         Thread { try { checkNow(ctx) } finally { checkingFlag.set(false) } }.apply { isDaemon = true }.start()
     }
 
-    /** 同步检查；返回结果和每个来源的尝试记录（给管理面板显示） */
+    /** Kiểm tra đồng bộ; trả về kết quả và lịch sử thử từng nguồn (để hiển thị trên bảng quản trị) */
     @Synchronized
     fun checkNow(ctx: Context): Pair<Info?, JSONArray> {
         val log = JSONArray()
@@ -205,8 +207,8 @@ object Updater {
     }
 
     /**
-     * 比较远程版本是否比本地版本更新（遵循语义化版本 SemVer）：
-     * 主版本号段 `[major, minor, patch]` 与先行版后缀分开解析，确保正式版高于同号内测版。
+     * So sánh phiên bản từ xa có mới hơn phiên bản cục bộ hay không (theo chuẩn SemVer):
+     * Phân tách riêng phần số phiên bản chính `[major, minor, patch]` và hậu tố tiền phát hành để đảm bảo bản chính thức cao hơn bản thử nghiệm cùng số.
      */
     fun isNewer(latest: String, current: String): Boolean {
         val remoteClean = latest.trim().removePrefix("v").removePrefix("V").substringBefore('+')
@@ -253,7 +255,7 @@ object Updater {
     fun newerThanCurrent(ctx: Context, info: Info?): Info? =
         if (info != null && isNewer(info.latest, currentVersion(ctx))) info else null
 
-    /** 管理面板用：当前状态 */
+    /** Dành cho bảng quản trị: trạng thái hiện tại */
     fun status(ctx: Context): JSONObject {
         val info = effectiveCachedInfo(cachedInfo(ctx), LocalOnlyGuard.enabled)
         val hasUpdate = newerThanCurrent(ctx, info) != null

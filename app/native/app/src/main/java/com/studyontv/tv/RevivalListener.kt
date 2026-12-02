@@ -13,19 +13,19 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 
 /**
- * 通知监听复活通道。
+ * Kênh hồi sinh qua NotificationListener.
  *
- * 系统会保留“通知使用权”的授权，并在进程被强停后重新绑定这个服务：小米待机清理、
- * 部分固件按 Home 强停，都会先断掉绑定，再于约 0.5 秒后把服务拉回来。借这次绑定
- * 把 [GateService] 重新启动，让计时和拦截继续。它不读取、不保存、不上传任何通知内容，
- * 也不依赖通知本身——只用系统的绑定生命周期。
+ * Hệ thống sẽ giữ quyền "Truy cập thông báo" và tự bind lại dịch vụ này sau khi tiến trình bị dừng cưỡng bức: dọn dẹp chế độ chờ trên Xiaomi,
+ * hoặc một số firmware bấm Home để buộc dừng, đều sẽ ngắt bind trước rồi kéo dịch vụ trở lại sau khoảng 0,5 giây. Tận dụng lần bind này
+ * để khởi động lại [GateService], giúp việc tính giờ và chặn tiếp tục hoạt động. Dịch vụ không đọc, không lưu, không tải lên bất kỳ nội dung thông báo nào,
+ * và cũng không phụ thuộc vào bản thân thông báo - chỉ dùng vòng đời bind của hệ thống.
  *
- * 需要一次性授权（电视系统设置里可能没有入口）：
+ * Cần cấp quyền một lần (trong Cài đặt hệ thống của TV có thể không có mục này):
  *   adb shell cmd notification allow_listener com.studyontv.tv/com.studyontv.tv.RevivalListener
  *
- * 这条通道只负责“把进程拉回来”。如果固件同时把无障碍服务从
- * enabled_accessibility_services 里删掉，应用没有 WRITE_SECURE_SETTINGS 时无法自己写回，
- * 仍需家长重新开启，或在系统自启动 / 后台白名单里放行。
+ * Kênh này chỉ có nhiệm vụ "kéo tiến trình trở lại". Nếu firmware đồng thời xóa dịch vụ trợ năng khỏi
+ * enabled_accessibility_services, ứng dụng không có WRITE_SECURE_SETTINGS nên không thể tự ghi lại,
+ * vẫn cần phụ huynh bật lại hoặc cho phép trong danh sách tự khởi chạy / chạy nền của hệ thống.
  */
 class RevivalListener : NotificationListenerService() {
     private val handler = Handler(Looper.getMainLooper())
@@ -82,7 +82,7 @@ class RevivalListener : NotificationListenerService() {
 
     private fun checkGate() {
         if (!checking) return
-        // 凭据存储还没解锁时读不到 onboarded，先等解锁广播，别把窗口耗在无效重试上。
+        // Khi bộ nhớ thông tin xác thực chưa mở khóa thì không đọc được onboarded; chờ broadcast mở khóa trước, đừng lãng phí cửa sổ thời gian vào các lần thử lại vô ích.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
             !(getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked) {
             if (attempt < DELAYS.size) handler.postDelayed(check, DELAYS[attempt++])
@@ -102,7 +102,7 @@ class RevivalListener : NotificationListenerService() {
         log("recovery done: $result (gate=${GateService.running})")
     }
 
-    /** 复活往往发生在 DeviceRuntime 初始化之前，Diag 还写不进去；logcat 里也要留一条。 */
+    /** Quá trình hồi sinh thường xảy ra trước khi DeviceRuntime khởi tạo, Diag chưa ghi được; cần ghi thêm một dòng vào logcat. */
     private fun log(message: String) {
         android.util.Log.i("StudyOnTV-Revival", message)
         Diag.info("Service", "RevivalListener: $message")
@@ -118,13 +118,13 @@ class RevivalListener : NotificationListenerService() {
     }
 
     companion object {
-        /** 首次立即检查，之后逐步拉长，约 2 分钟收口（与 Aerial 的复活窗口同量级）。 */
+        /** Lần đầu kiểm tra ngay, sau đó giãn dần khoảng cách, chốt trong khoảng 2 phút (cùng bậc với cửa sổ hồi sinh của Aerial). */
         private val DELAYS = longArrayOf(2_000, 5_000, 10_000, 20_000, 40_000, 60_000)
 
         @Volatile var connected = false
             private set
 
-        /** 是否已在系统的“通知使用权”列表里（不代表当前已连接）。 */
+        /** Đã nằm trong danh sách "Truy cập thông báo" của hệ thống hay chưa (không đồng nghĩa hiện đang kết nối). */
         fun enabled(context: Context): Boolean = try {
             val flat = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
             val me = ComponentName(context, RevivalListener::class.java)

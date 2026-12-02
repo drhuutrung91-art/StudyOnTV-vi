@@ -8,17 +8,17 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Issue #110「答题时间到，静音后但是答题弹窗弹不出来」的回归验证。
+ * Kiểm thử hồi quy Issue #110 "Đến giờ làm bài, đã tắt tiếng nhưng hộp thoại làm bài không bật lên được".
  *
- * 只验证设备上真的能验证的东西：
- * 1. `GateService.diagnostics()` 里对外暴露的诊断字段（家长面板 / `/api/device` 读的就是它）；
- * 2. 「静音是否与弹窗同源」的纯判定函数（GatePresentation）；
- * 3. 真的调用一次 `GateOverlay.show()`，断言失败时不会把 MediaPause 的持有者遗留下来。
+ * Chỉ kiểm chứng những thứ thực sự kiểm chứng được trên thiết bị:
+ * 1. Các trường chẩn đoán mà `GateService.diagnostics()` công khai (bảng phụ huynh / `/api/device` đọc chính nó);
+ * 2. Hàm phán đoán thuần túy "tắt tiếng có đồng nguồn với hộp thoại không" (GatePresentation);
+ * 3. Gọi thật một lần `GateOverlay.show()`, khẳng định khi thất bại sẽ không để sót người giữ MediaPause.
  *
- * 不伪造窗口、不 mock UI：没有悬浮窗权限的设备上第 3 步走失败分支，
- * 有权限的设备上走成功分支并断言「收起学习页后解除静音」。
+ * Không giả mạo cửa sổ, không mock UI: trên thiết bị chưa có quyền cửa sổ nổi thì bước 3 đi nhánh thất bại,
+ * trên thiết bị có quyền thì đi nhánh thành công và khẳng định "tắt tắt tiếng sau khi thu gọn trang học".
  *
- * 入口：由 RegressionInstrumentation 调用 `GatePresentationRegression.run(targetContext)`。
+ * Điểm vào: do RegressionInstrumentation gọi `GatePresentationRegression.run(targetContext)`.
  */
 object GatePresentationRegression {
     fun run(context: Context) {
@@ -29,8 +29,8 @@ object GatePresentationRegression {
     }
 
     /**
-     * 从 GateService 抽出的 SystemSettingsGuard / AudioController：
-     * 识别口径、家长验证后的放行窗口、服务重建后的静音计时都必须和原来一致。
+     * SystemSettingsGuard / AudioController được tách từ GateService:
+     * tiêu chí nhận diện, cửa sổ cho phép sau khi phụ huynh xác minh, và bộ đếm thời gian tắt tiếng sau khi khởi tạo lại dịch vụ đều phải giữ nguyên như cũ.
      */
     private fun systemSettingsGuard(context: Context) {
         for (pkg in listOf(
@@ -41,106 +41,106 @@ object GatePresentationRegression {
             "com.huawei.systemmanager",
             "com.zui.safecenter"
         )) {
-            check(SystemSettingsGuard.isSettings(context, pkg)) { "系统设置与厂商应用管理包名必须能识别: $pkg" }
+            check(SystemSettingsGuard.isSettings(context, pkg)) { "Phải nhận diện được cài đặt hệ thống và tên gói quản lý ứng dụng của hãng: $pkg" }
         }
-        check(!SystemSettingsGuard.isSettings(context, "com.example.player")) { "普通播放器不能算系统设置" }
+        check(!SystemSettingsGuard.isSettings(context, "com.example.player")) { "Trình phát thông thường không được tính là cài đặt hệ thống" }
         SystemSettingsGuard.revoke()
-        check(!SystemSettingsGuard.active()) { "没有放行时设置页要被拦截" }
-        // 自由时段 / 临时解锁（unlimited=false）同样拦截系统设置与应用管理；仅无限时关闭管控（unlimited=true）放行
+        check(!SystemSettingsGuard.active()) { "Khi chưa cho phép thì trang cài đặt phải bị chặn" }
+        // Khung giờ tự do / mở khóa tạm thời (unlimited=false) cũng chặn cài đặt hệ thống và quản lý ứng dụng; chỉ tắt quản lý vô thời hạn (unlimited=true) mới cho qua
         check(SystemSettingsGuard.blocked(context, awake = true, monitoring = true, unlimited = false,
             pkg = "com.miui.securitycenter", blockSettings = true, recentlyVerified = false)) {
-            "自由时段或临时解锁期间也必须拦截厂商应用管理"
+            "Trong khung giờ tự do hoặc thời gian mở khóa tạm thời cũng phải chặn quản lý ứng dụng của hãng"
         }
         check(!SystemSettingsGuard.blocked(context, awake = true, monitoring = true, unlimited = true,
             pkg = "com.android.settings", blockSettings = true, recentlyVerified = false)) {
-            "家长无限时关闭管控后不应再拦截系统设置"
+            "Sau khi phụ huynh tắt quản lý vô thời hạn thì không được chặn cài đặt hệ thống nữa"
         }
-        // 设备管理员收到取消激活请求时（哪怕 pkg==null 未开无障碍/使用情况）也要立即触发拦截
+        // Khi quản trị viên thiết bị nhận yêu cầu hủy kích hoạt (kể cả pkg==null khi chưa bật trợ năng/quyền truy cập sử dụng) cũng phải kích hoạt chặn ngay
         SystemSettingsGuard.flagTamperAttempt(now = 10_000L)
         check(SystemSettingsGuard.blocked(context, awake = true, monitoring = true, unlimited = false,
             pkg = null, blockSettings = true, recentlyVerified = false, now = 10_500L)) {
-            "尝试取消激活设备管理员时即使 pkg==null 也必须触发拦截"
+            "Khi có hành vi thử hủy kích hoạt quản trị viên thiết bị, kể cả pkg==null cũng phải kích hoạt chặn"
         }
         SystemSettingsGuard.onExternalWindowChanged(context, "com.android.launcher3", now = 12_500L)
-        check(!SystemSettingsGuard.tamperActive()) { "切回桌面超过保护窗口后应清除临时防篡改标记" }
+        check(!SystemSettingsGuard.tamperActive()) { "Sau khi chuyển về màn hình chính quá cửa sổ bảo vệ phải xóa cờ chống giả mạo tạm thời" }
 
         SystemSettingsGuard.grant()
-        check(SystemSettingsGuard.active()) { "家长验证后要放行设置页" }
+        check(SystemSettingsGuard.active()) { "Sau khi phụ huynh xác minh phải cho phép mở trang cài đặt" }
         check(!SystemSettingsGuard.blocked(context, awake = true, monitoring = true, unlimited = false,
             pkg = "com.android.settings", blockSettings = true, recentlyVerified = false)) {
-            "家长验证密码放行窗口内不应拦截设置页"
+            "Trong cửa sổ cho phép sau khi phụ huynh xác minh mật khẩu không được chặn trang cài đặt"
         }
         SystemSettingsGuard.revoke()
-        check(!SystemSettingsGuard.active()) { "回到自家页面要立刻收回放行" }
+        check(!SystemSettingsGuard.active()) { "Quay lại trang của chính ứng dụng phải thu hồi quyền cho phép ngay" }
         AudioController.reset()
-        check(AudioController.mismatchSince == -1L && AudioController.lastMismatchAt == -1L) { "服务重建后静音计时必须清零" }
+        check(AudioController.mismatchSince == -1L && AudioController.lastMismatchAt == -1L) { "Sau khi khởi tạo lại dịch vụ, bộ đếm thời gian tắt tiếng phải về 0" }
     }
 
-    /** 1. 诊断字段：既有字段不能丢，#110 新增字段必须存在且类型正确 */
+    /** 1. Trường chẩn đoán: các trường hiện có không được mất, các trường mới của #110 phải tồn tại và đúng kiểu */
     private fun diagnosticsFields(context: Context) {
         val diag = GateService.diagnostics(context)
         for (key in listOf("service", "overlay", "usage", "accessibility", "accessibilityEnabled",
             "accessibilityLost", "gate", "lastTickSeconds", "lastError")) {
-            check(diag.has(key)) { "#110: 既有诊断字段被删掉了: $key" }
+            check(diag.has(key)) { "#110: Trường chẩn đoán hiện có đã bị xóa: $key" }
         }
         for (key in listOf("gateExpected", "gateVisible", "overlayAttached", "overlayVisible",
             "overlayPageReady", "mute", "muteStreamMuted", "muteWithoutGate",
             "overlayProbeOnly", "forceFullscreenGate", "lastPauseHadAudio")) {
-            check(diag.has(key)) { "#110: 诊断缺少字段 $key（$diag）" }
-            check(diag.get(key) is Boolean) { "#110: 诊断字段 $key 必须是布尔，实际 ${diag.get(key)?.javaClass}" }
+            check(diag.has(key)) { "#110: Chẩn đoán thiếu trường $key ($diag)" }
+            check(diag.get(key) is Boolean) { "#110: Trường chẩn đoán $key phải là boolean, thực tế ${diag.get(key)?.javaClass}" }
         }
         for (key in listOf("gateFailures", "lastGateErrorAt", "lastGateErrorAgeSeconds",
             "muteOwners", "muteForSeconds", "muteWithoutGateSeconds",
-            // #120 红米电视：被系统清理的次数和无障碍被关掉的次数要能从诊断里数出来
+            // #120 TV Redmi: số lần bị hệ thống dọn dẹp và số lần trợ năng bị tắt phải đếm được từ chẩn đoán
             "accessibilityLostCount", "uncleanRestarts")) {
-            check(diag.has(key)) { "#110: 诊断缺少字段 $key（$diag）" }
-            check(diag.get(key) is Number) { "#110: 诊断字段 $key 必须是数字，实际 ${diag.get(key)?.javaClass}" }
+            check(diag.has(key)) { "#110: Chẩn đoán thiếu trường $key ($diag)" }
+            check(diag.get(key) is Number) { "#110: Trường chẩn đoán $key phải là số, thực tế ${diag.get(key)?.javaClass}" }
         }
         for (key in listOf("overlayErrorKind", "overlayWindowType", "overlayLastError")) {
-            check(diag.has(key)) { "#110: 诊断缺少字段 $key（$diag）" }
-            check(diag.get(key) is String) { "#110: 诊断字段 $key 必须是字符串，实际 ${diag.get(key)?.javaClass}" }
+            check(diag.has(key)) { "#110: Chẩn đoán thiếu trường $key ($diag)" }
+            check(diag.get(key) is String) { "#110: Trường chẩn đoán $key phải là chuỗi, thực tế ${diag.get(key)?.javaClass}" }
         }
-        // 失败原因要能一眼看出用的是哪种窗口（否则厂商差异无从排查）
+        // Nguyên nhân lỗi phải nhìn ra ngay đang dùng loại cửa sổ nào (nếu không sẽ không tra được khác biệt giữa các hãng)
         check(diag.getString("overlayWindowType").startsWith("TYPE_")) { diag.getString("overlayWindowType") }
         if (Build.VERSION.SDK_INT >= 26) {
-            check(diag.getString("overlayWindowType") == "TYPE_APPLICATION_OVERLAY") { "SDK>=26 必须用 TYPE_APPLICATION_OVERLAY" }
+            check(diag.getString("overlayWindowType") == "TYPE_APPLICATION_OVERLAY") { "SDK>=26 phải dùng TYPE_APPLICATION_OVERLAY" }
         }
-        // 距上次失败的时间：没有失败过时是 -1，失败过则 >= 0
+        // Thời gian từ lần lỗi trước: chưa từng lỗi thì là -1, đã từng lỗi thì >= 0
         val age = diag.getLong("lastGateErrorAgeSeconds")
-        check(age >= -1) { "lastGateErrorAgeSeconds 不能小于 -1: $age" }
+        check(age >= -1) { "lastGateErrorAgeSeconds không được nhỏ hơn -1: $age" }
         check(diag.getInt("gateFailures") >= 0)
-        // 「静音但没 Gate」必须能从诊断里读出来，而不是靠猜：
-        // 一旦为 true，就必须真的「在静音 + 没有可见的 Gate + 没在输入页」。
+        // "Tắt tiếng nhưng không có Gate" phải đọc trực tiếp được từ chẩn đoán, không phải đoán:
+        // một khi là true thì phải thực sự "đang tắt tiếng + không có Gate hiển thị + không ở trang nhập liệu".
         if (diag.getBoolean("muteWithoutGate")) {
-            check(diag.getBoolean("mute")) { "muteWithoutGate=true 但 mute=false: $diag" }
-            check(!diag.getBoolean("gateVisible")) { "muteWithoutGate=true 但 gateVisible=true: $diag" }
-            check(!InputSupport.active) { "输入页在前台时不算「静音但没 Gate」" }
+            check(diag.getBoolean("mute")) { "muteWithoutGate=true nhưng mute=false: $diag" }
+            check(!diag.getBoolean("gateVisible")) { "muteWithoutGate=true nhưng gateVisible=true: $diag" }
+            check(!InputSupport.active) { "Khi trang nhập liệu ở tiền cảnh không tính là \"tắt tiếng nhưng không có Gate\"" }
         }
     }
 
-    /** 2. 纯判定：静音与弹窗同源、失败重试间隔有上限 */
+    /** 2. Phán đoán thuần túy: tắt tiếng đồng nguồn với hộp thoại, khoảng thời gian thử lại khi lỗi có giới hạn trên */
     private fun pureDecisions() {
-        // 弹窗没弹出来就静音 = 不一致（issue #110 的核心状态）
+        // Hộp thoại chưa bật lên mà đã tắt tiếng = không nhất quán (trạng thái cốt lõi của issue #110)
         check(GatePresentation.inconsistentMute(muteActive = true, gateVisible = false, inputActive = false, free = false))
         check(!GatePresentation.inconsistentMute(muteActive = true, gateVisible = true, inputActive = false, free = false))
-        // 答题输入页属于答题流程，不算不一致
+        // Trang nhập liệu làm bài thuộc quy trình làm bài, không tính là không nhất quán
         check(!GatePresentation.inconsistentMute(muteActive = true, gateVisible = false, inputActive = true, free = false))
-        // #122 海信 VIDAA：悬浮窗被硬件视频层压住，家长强制开关或「探针权限 + 正在播视频」时改走全屏学习页
+        // #122 Hisense VIDAA: cửa sổ nổi bị lớp video phần cứng đè lên, khi bật công tắc ép của phụ huynh hoặc "chỉ có quyền thăm dò + đang phát video" thì chuyển sang trang học toàn màn hình
         check(GatePresentation.preferFullscreen(forced = true, overlayProbeOnly = false, hadAudioAtPause = false))
         check(GatePresentation.preferFullscreen(forced = false, overlayProbeOnly = true, hadAudioAtPause = true))
         check(!GatePresentation.preferFullscreen(forced = false, overlayProbeOnly = true, hadAudioAtPause = false))
         check(!GatePresentation.preferFullscreen(forced = false, overlayProbeOnly = false, hadAudioAtPause = true))
-        // 自由时段本来就不该静音（GateService 每个 tick 都会 releaseAll）：真静音了就是异常，
-        // 必须能被诊断看出来（与下面 muteAllowed(free = true) == false 保持同一口径）。
+        // Khung giờ tự do vốn không được tắt tiếng (mỗi tick GateService đều releaseAll): nếu thật sự tắt tiếng là bất thường,
+        // phải nhìn ra được qua chẩn đoán (giữ đồng nhất tiêu chí với muteAllowed(free = true) == false bên dưới).
         check(GatePresentation.inconsistentMute(muteActive = true, gateVisible = false, inputActive = false, free = true))
         check(!GatePresentation.inconsistentMute(muteActive = false, gateVisible = false, inputActive = false, free = false))
 
-        check(!GatePresentation.muteAllowed(gateVisible = false, inputActive = false, free = false)) { "没有可见 Gate 时不允许静音" }
+        check(!GatePresentation.muteAllowed(gateVisible = false, inputActive = false, free = false)) { "Không có Gate hiển thị thì không được phép tắt tiếng" }
         check(GatePresentation.muteAllowed(gateVisible = true, inputActive = false, free = false))
         check(GatePresentation.muteAllowed(gateVisible = false, inputActive = true, free = false))
-        check(!GatePresentation.muteAllowed(gateVisible = true, inputActive = false, free = true)) { "自由时段不静音" }
+        check(!GatePresentation.muteAllowed(gateVisible = true, inputActive = false, free = true)) { "Khung giờ tự do không tắt tiếng" }
 
-        // addView 成功不等于可见：宽限期内算「正在弹出」，超出宽限期仍未校验通过就是没弹出来
+        // addView thành công chưa chắc đã hiển thị: trong thời gian ân hạn tính là "đang bật lên", quá thời gian ân hạn vẫn chưa xác nhận hiển thị tức là chưa bật lên được
         check(GatePresentation.presenting(attached = true, verifiedVisible = false, attachedForMs = 0))
         check(GatePresentation.presenting(attached = true, verifiedVisible = false, attachedForMs = GatePresentation.VISIBILITY_GRACE_MS - 1))
         check(!GatePresentation.presenting(attached = true, verifiedVisible = false, attachedForMs = GatePresentation.VISIBILITY_GRACE_MS + 1))
@@ -148,23 +148,23 @@ object GatePresentationRegression {
         check(GatePresentation.presenting(attached = true, verifiedVisible = true, attachedForMs = 60_000))
         check(!GatePresentation.presenting(attached = false, verifiedVisible = true, attachedForMs = 0))
 
-        // 学习页在前台但当前不需要 Gate（家长在首页）不算「已弹出」
+        // Trang học tập ở tiền cảnh nhưng hiện không cần Gate (phụ huynh đang ở trang chủ) không tính là "đã bật lên"
         check(!GatePresentation.gateVisible(accessibilityGate = false, overlayPresenting = false, learningActivity = true, gateExpected = false))
         check(GatePresentation.gateVisible(accessibilityGate = false, overlayPresenting = false, learningActivity = true, gateExpected = true))
         check(GatePresentation.gateVisible(accessibilityGate = true, overlayPresenting = false, learningActivity = false, gateExpected = true))
-        // 刚拉起的兜底 Activity 有宽限期，不能因为还没 resume 就判定「没有 Gate」而解除静音
+        // Activity dự phòng vừa được kéo lên có thời gian ân hạn, không được vì chưa resume mà phán đoán "không có Gate" rồi bỏ tắt tiếng
         check(GatePresentation.gateVisible(accessibilityGate = false, overlayPresenting = false, learningActivity = false, gateExpected = true, fallbackPending = true))
 
-        // 失败重试：2s 起，不退化、不无限高频，上限 10s
+        // Thử lại khi lỗi: bắt đầu từ 2s, không thoái lui, không lặp tần suất cao vô hạn, trần 10s
         val delays = (1..40).map { GatePresentation.failureRetryDelayMs(it) }
-        check(delays.first() == 2_000L) { "第一次失败后 2 秒重试，实际 ${delays.first()}" }
-        check(delays.all { it in 2_000L..GatePresentation.MAX_FAILURE_RETRY_MS }) { "重试间隔必须落在 2s..10s: $delays" }
-        check(delays.zipWithNext().all { (a, b) -> b >= a }) { "重试间隔必须单调退避，不能越试越快: $delays" }
-        check(delays.last() == GatePresentation.MAX_FAILURE_RETRY_MS) { "上限必须是 10 秒，实际 ${delays.last()}" }
-        // 失败路径的重试不能被成功路径的 1.8s 防抖吞掉，也不能反过来比它还慢到不可接受
+        check(delays.first() == 2_000L) { "Sau lần lỗi đầu tiên thử lại sau 2 giây, thực tế ${delays.first()}" }
+        check(delays.all { it in 2_000L..GatePresentation.MAX_FAILURE_RETRY_MS }) { "Khoảng thời gian thử lại phải nằm trong 2s..10s: $delays" }
+        check(delays.zipWithNext().all { (a, b) -> b >= a }) { "Khoảng thời gian thử lại phải lùi đơn điệu, không được thử càng lúc càng nhanh: $delays" }
+        check(delays.last() == GatePresentation.MAX_FAILURE_RETRY_MS) { "Trần phải là 10 giây, thực tế ${delays.last()}" }
+        // Nhánh thử lại khi lỗi không được bị nuốt bởi debounce 1.8s của nhánh thành công, cũng không được chậm ngược đến mức không chấp nhận được
         check(GatePresentation.failureRetryDelayMs(1) >= GatePresentation.VISIBLE_RETRY_MS)
 
-        // 失败原因是人+机器都能读的
+        // Nguyên nhân lỗi vừa đọc được cho người vừa cho máy
         val summary = GatePresentation.failureSummary(canDraw = true, accessibility = false, api = 30)
         check(summary.isNotEmpty())
         check(GatePresentation.failureSummary(canDraw = false, accessibility = false, api = 30) != summary)
@@ -176,9 +176,9 @@ object GatePresentationRegression {
     }
 
     /**
-     * 3. 真调用一次 GateOverlay.show()：
-     *    - 失败（无悬浮窗权限 / 窗口被系统拒绝）时不允许留下静音持有者；
-     *    - 成功时「弹出来」= 静音，收起后必须解除静音。
+     * 3. Gọi thật một lần GateOverlay.show():
+     *    - Khi thất bại (không có quyền cửa sổ nổi / cửa sổ bị hệ thống từ chối) không được phép để lại người giữ tắt tiếng;
+     *    - Khi thành công "bật lên" = tắt tiếng, sau khi thu gọn phải bỏ tắt tiếng.
      */
     private fun overlayFailureLeavesNoMute(context: Context) {
         val overlay = GateOverlay(context, GateOverlay.applicationWindowType())
@@ -187,30 +187,30 @@ object GatePresentationRegression {
         try {
             shown = onMain { overlay.show("timeup") }
             if (!shown) {
-                check(!overlay.isShowing) { "show() 失败却报告 attached" }
-                check(!overlay.presenting()) { "show() 失败不能算 Gate 可见" }
-                check(overlay.lastError.isNotEmpty()) { "#110: 弹窗失败必须留下可读的失败原因" }
+                check(!overlay.isShowing) { "show() thất bại nhưng lại báo attached" }
+                check(!overlay.presenting()) { "show() thất bại không được tính Gate hiển thị" }
+                check(overlay.lastError.isNotEmpty()) { "#110: Hộp thoại thất bại phải để lại nguyên nhân lỗi đọc được" }
                 check(overlay.lastErrorKind in setOf("permission", "window", "layout")) {
-                    "#110: 失败分类必须可读，实际 ${overlay.lastErrorKind}"
+                    "#110: Phân loại lỗi phải đọc được, thực tế ${overlay.lastErrorKind}"
                 }
                 check(MediaPause.ownerCount <= ownersBefore) {
-                    "#110: 弹窗失败后不允许遗留静音持有者（$ownersBefore -> ${MediaPause.ownerCount}）"
+                    "#110: Sau khi hộp thoại thất bại không được để sót người giữ tắt tiếng ($ownersBefore -> ${MediaPause.ownerCount})"
                 }
                 check(!GateService.diagnostics(context).getBoolean("muteWithoutGate")) {
-                    "#110: 弹窗失败后诊断里不能出现「静音但没 Gate」"
+                    "#110: Sau khi hộp thoại thất bại, trong chẩn đoán không được xuất hiện \"tắt tiếng nhưng không có Gate\""
                 }
             } else {
-                check(overlay.isShowing) { "show() 成功必须报告 attached" }
-                check(overlay.presenting()) { "show() 成功后宽限期内算正在弹出" }
+                check(overlay.isShowing) { "show() thành công phải báo attached" }
+                check(overlay.presenting()) { "Sau khi show() thành công trong thời gian ân hạn tính là đang bật lên" }
                 check(MediaPause.ownerCount == ownersBefore + 1) {
-                    "弹出成功时静音必须由悬浮页持有（owners=$ownersBefore -> ${MediaPause.ownerCount}）"
+                    "Khi bật lên thành công, tắt tiếng phải do trang nổi giữ (owners=$ownersBefore -> ${MediaPause.ownerCount})"
                 }
-                // 收起悬浮页 = Gate 不再可见 → 必须解除静音，不能让孩子「忍着静音继续看」
+                // Thu gọn trang nổi = Gate không còn hiển thị -> phải bỏ tắt tiếng, không để trẻ "chịu tắt tiếng mà xem tiếp"
                 onMain { overlay.hide() }
                 check(!overlay.isShowing)
-                check(!overlay.presenting()) { "隐藏后不能继续算可见" }
+                check(!overlay.presenting()) { "Sau khi ẩn không được tiếp tục tính là hiển thị" }
                 check(MediaPause.ownerCount <= ownersBefore) {
-                    "#110: 收起学习页后必须解除静音（owners=${MediaPause.ownerCount}）"
+                    "#110: Sau khi thu gọn trang học phải bỏ tắt tiếng (owners=${MediaPause.ownerCount})"
                 }
             }
         } finally {
@@ -222,19 +222,19 @@ object GatePresentationRegression {
         if (Looper.myLooper() == Looper.getMainLooper()) return block()
         var result: T? = null
         var failure: Throwable? = null
-        // started=true 表示任务已经开始跑（说明主线程没被卡住循环，而是卡在 block 里面）
+        // started=true nghĩa là tác vụ đã bắt đầu chạy (chứng tỏ luồng chính không bị kẹt vòng lặp, mà bị kẹt bên trong block)
         val started = java.util.concurrent.atomic.AtomicBoolean(false)
         val done = CountDownLatch(1)
         Handler(Looper.getMainLooper()).post {
             started.set(true)
             try { result = block() } catch (t: Throwable) { failure = t } finally { done.countDown() }
         }
-        // 主线程上的 WebView 冷启动在低内存设备上可能远超 10 秒；在等待期间把主线程栈打进
-        // logcat，出问题时能从 `am instrument` 的日志直接定位是「慢」还是「锁死」。
+        // Khởi động nguội WebView trên luồng chính ở thiết bị ít RAM có thể vượt xa 10 giây; trong lúc chờ in stack của luồng chính vào
+        // logcat để khi có sự cố nhìn thẳng nhật ký `am instrument` biết là "chậm" hay "khóa chết".
         watchMainThread(done)
         if (!done.await(MAIN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            // 超时必须能定位到「主线程在干什么」，否则只能反复试
-            throw IllegalStateException("等待主线程执行超时(started=${started.get()}, ${MAIN_TIMEOUT_SECONDS}s):\n" + mainThreadDump())
+            // Quá thời gian phải xác định được "luồng chính đang làm gì", nếu không chỉ biết thử lại mù quáng
+            throw IllegalStateException("Chờ thực thi trên luồng chính quá thời gian(started=${started.get()}, ${MAIN_TIMEOUT_SECONDS}s):\n" + mainThreadDump())
         }
         failure?.let { throw it }
         @Suppress("UNCHECKED_CAST")
@@ -243,14 +243,14 @@ object GatePresentationRegression {
 
     private const val MAIN_TIMEOUT_SECONDS = 30L
 
-    /** 等待主线程时每 5 秒打一次栈（只诊断，不改变等待语义）。 */
+    /** Khi chờ luồng chính mỗi 5 giây in stack một lần (chỉ chẩn đoán, không đổi ngữ nghĩa chờ). */
     private fun watchMainThread(done: CountDownLatch) {
         val watcher = Thread {
             try {
                 repeat(5) { i ->
                     Thread.sleep(5_000)
                     if (done.count == 0L) return@Thread
-                    android.util.Log.w("SOTVRegression", "onMain 仍在等主线程（${(i + 1) * 5}s）:\n${mainThreadDump()}")
+                    android.util.Log.w("SOTVRegression", "onMain vẫn đang chờ luồng chính (${(i + 1) * 5}s):\n${mainThreadDump()}")
                 }
             } catch (_: InterruptedException) { }
         }
@@ -258,7 +258,7 @@ object GatePresentationRegression {
         watcher.start()
     }
 
-    /** 主线程当前栈：`started=true` 时这里就是卡住的位置。 */
+    /** Stack hiện tại của luồng chính: khi `started=true` thì đây chính là vị trí bị kẹt. */
     private fun mainThreadDump(): String {
         val thread = Looper.getMainLooper().thread
         val frames = thread.stackTrace

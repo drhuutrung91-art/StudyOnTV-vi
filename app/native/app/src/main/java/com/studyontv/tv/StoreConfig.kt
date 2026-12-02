@@ -5,16 +5,16 @@ import org.json.JSONObject
 import java.util.UUID
 
 internal fun LocalStore.configImpl(child: String): JSONObject {
-    // 每次返回全新 JSONObject 副本，防止调用方原地修改返回对象污染缓存
+    // Mỗi lần trả về bản sao JSONObject mới hoàn toàn, tránh bên gọi sửa trực tiếp đối tượng trả về làm bẩn cache
     configCache[child]?.let { return JSONObject(it) }
     val defaults = JSONObject().put("dailyMinutes", 40).put("dailyFreeMinutes", 0).put("sessionMinutes", 10)
         .put("questionsPerRound", 5).put("roundsPerDay", 3).put("passRatio", 0.6)
         .put("windowStart", "18:30").put("windowEnd", "20:00").put("allDay", true)
         .put("supervisionEnabled", true)
         .put("spacedRepetitionEnabled", false).put("memorizeFirst", false).put("spacedScope", "all")
-        // 覆盖优先：没答对过的题先出，保证题库里的题都会被走到一次（家长面板可关）
+        // Ưu tiên độ phủ: ra trước các câu chưa từng trả lời đúng, đảm bảo mọi câu trong kho đều được gặp qua một lần (có thể tắt ở bảng phụ huynh)
         .put("coverageFirst", true)
-        // 新题优先：一次都没出过的题排在前面（#230，默认关）
+        // Ưu tiên câu mới: xếp các câu chưa từng ra lần nào lên trước (#230, mặc định tắt)
         .put("newFirst", false)
         .put("playMode", "round").put("extraEnabled", true).put("shuffleOptions", false)
         .put("showCountdown", true).put("countdownPosition", "top-right")
@@ -95,8 +95,8 @@ private fun normalizeWeek(raw: JSONArray?): JSONArray? {
 }
 
 /**
- * 网课时段 / 大人豁免的校验（Issue #112）。时间精确到分钟，end < start 表示跨午夜。
- * days 用真实星期几：0 = 周一 … 6 = 周日，不受 holidayMode 影响。
+ * Kiểm tra khung giờ học trực tuyến / miễn trừ cho người lớn (Issue #112). Thời gian chính xác đến phút, end < start nghĩa là qua nửa đêm.
+ * days dùng thứ thực tế trong tuần: 0 = Thứ Hai ... 6 = Chủ Nhật, không bị ảnh hưởng bởi holidayMode.
  */
 private fun normalizeWindows(raw: JSONArray?, counted: Boolean, label: String): JSONArray {
     val out = JSONArray()

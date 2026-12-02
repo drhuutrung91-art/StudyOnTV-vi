@@ -42,7 +42,7 @@ object Prefs {
     fun setUpdateCheckedAt(c: Context, v: Long) = sp(c).edit().putLong("update_checked_at", v).apply()
     fun updateApi(c: Context): String = sp(c).getString("update_api", "") ?: ""
     fun setUpdateApi(c: Context, v: String) = sp(c).edit().putString("update_api", v).apply()
-    /** null 表示使用默认镜像列表 */
+    /** null nghĩa là dùng danh sách mirror mặc định */
     fun updateMirrors(c: Context): String? = sp(c).getString("update_mirrors", null)
     fun setUpdateMirrors(c: Context, v: String?) = sp(c).edit().apply { if (v == null) remove("update_mirrors") else putString("update_mirrors", v) }.apply()
     fun updateLastSource(c: Context): String = sp(c).getString("update_last_source", "") ?: ""
@@ -50,15 +50,15 @@ object Prefs {
     fun updateLog(c: Context): String = sp(c).getString("update_log", "") ?: ""
     fun setUpdateLog(c: Context, v: String) = sp(c).edit().putString("update_log", v).apply()
 
-    /** 最近一次安装失败的原因（系统 PackageInstaller 返回的原文），装成功后会清空 */
+    /** Nguyên nhân cài đặt thất bại gần nhất (nguyên văn do PackageInstaller của hệ thống trả về), sẽ xóa trống sau khi cài thành công */
     fun updateInstallError(c: Context): String = sp(c).getString("update_install_error", "") ?: ""
     fun setUpdateInstallError(c: Context, v: String) = sp(c).edit().putString("update_install_error", v).apply()
 
-    /** 是否在发现新版本时后台自动静默预下载更新包（默认开启，EU Local-Only 恒为 false） */
+    /** Có tự động tải trước ngầm gói cập nhật khi phát hiện phiên bản mới hay không (mặc định bật, EU Local-Only luôn là false) */
     fun autoDownloadUpdate(c: Context): Boolean = sp(c).getBoolean("auto_download_update", true)
     fun setAutoDownloadUpdate(c: Context, v: Boolean) = sp(c).edit().putBoolean("auto_download_update", v).apply()
 
-    /** 已在本地完成校验就绪的预下载 APK 版本号与 SHA-256 */
+    /** Số phiên bản và SHA-256 của gói APK đã tải trước và xác thực xong sẵn sàng ở cục bộ */
     fun readyApkVersion(c: Context): String = sp(c).getString("ready_apk_version", "") ?: ""
     fun setReadyApkVersion(c: Context, v: String) = sp(c).edit().putString("ready_apk_version", v).apply()
     fun readyApkSha256(c: Context): String = sp(c).getString("ready_apk_sha256", "") ?: ""
@@ -71,54 +71,54 @@ object Prefs {
     fun serviceRunning(c: Context): Boolean = sp(c).getBoolean("service_running", false)
     fun setServiceRunning(c: Context, v: Boolean) = sp(c).edit().putBoolean("service_running", v).apply()
 
-    /** 无障碍被系统或用户关掉的累计次数，以及最后一次的时间（#120：红米电视会被系统清理连带关掉） */
+    /** Số lần tích lũy dịch vụ trợ năng bị hệ thống hoặc người dùng tắt, cùng thời điểm lần cuối (#120: TV Redmi có thể bị dọn nền hệ thống tắt lây) */
     fun accessibilityLostCount(c: Context): Int = sp(c).getInt("accessibility_lost_count", 0)
     fun setAccessibilityLostCount(c: Context, v: Int) = sp(c).edit().putInt("accessibility_lost_count", v).apply()
     fun accessibilityLostAt(c: Context): Long = sp(c).getLong("accessibility_lost_at", 0L)
     fun setAccessibilityLostAt(c: Context, v: Long) = sp(c).edit().putLong("accessibility_lost_at", v).apply()
 
-    /** 通知权限是否已自动询问过；拒绝后不再自动弹，仍可从列表手动再请求。 */
+    /** Đã từng tự động hỏi quyền thông báo hay chưa; sau khi từ chối sẽ không tự bật nữa, vẫn có thể yêu cầu lại thủ công từ danh sách. */
     fun notificationAsked(c: Context): Boolean = sp(c).getBoolean("notification_asked", false)
     fun setNotificationAsked(c: Context, v: Boolean) = sp(c).edit().putBoolean("notification_asked", v).apply()
 
-    /** null = 未表态（尚未被问过）, true = 同意, false = 拒绝 */
+    /** null = chưa bày tỏ (chưa từng được hỏi), true = đồng ý, false = từ chối */
     fun buglyConsent(c: Context): Boolean = sp(c).getBoolean("bugly_consent", false)
     fun setBuglyConsent(c: Context, v: Boolean) = sp(c).edit().putBoolean("bugly_consent", v).apply()
     fun buglyConsentAsked(c: Context): Boolean = sp(c).getBoolean("bugly_consent_asked", false)
     fun setBuglyConsentAsked(c: Context, v: Boolean) = sp(c).edit().putBoolean("bugly_consent_asked", v).apply()
 
-    // --- 软件体验提升计划（运行与崩溃日志上传，兼容阿里云 OSS 与自建 Worker）---
+    // --- Chương trình cải thiện trải nghiệm phần mềm (tải lên nhật ký vận hành và sự cố, tương thích Aliyun OSS và Worker tự dựng) ---
 
-    /** 是否参与软件体验提升计划（默认开启，家长可在登录页或设置页随时关闭） */
+    /** Có tham gia chương trình cải thiện trải nghiệm phần mềm hay không (mặc định bật, phụ huynh có thể tắt bất cứ lúc nào ở trang đăng nhập hoặc trang cài đặt) */
     fun crashUploadConsent(c: Context): Boolean = sp(c).getBoolean("crash_upload_consent", true)
     fun setCrashUploadConsent(c: Context, v: Boolean) = sp(c).edit().putBoolean("crash_upload_consent", v).apply()
     fun crashUploadConsentAsked(c: Context): Boolean = sp(c).getBoolean("crash_upload_consent_asked", false)
     fun setCrashUploadConsentAsked(c: Context, v: Boolean) = sp(c).edit().putBoolean("crash_upload_consent_asked", v).apply()
 
-    /** 上次自动上报运行诊断日志的时间戳（用于按固定间隔节流） */
+    /** Dấu thời gian lần tự động gửi nhật ký chẩn đoán vận hành gần nhất (dùng để điều tiết theo chu kỳ cố định) */
     fun lastTelemetryUploadAt(c: Context): Long = sp(c).getLong("last_telemetry_upload_at", 0L)
     fun setLastTelemetryUploadAt(c: Context, ts: Long) = sp(c).edit().putLong("last_telemetry_upload_at", ts).apply()
 
     /**
-     * Cloudflare Worker 接收端 URL。面板里填了就优先用面板的，
-     * 没填则用构建时内置的 BuildConfig.CRASH_ENDPOINT（local.properties / 环境变量注入，不入库）。
-     * 两处都为空表示只本地存储，不上传。
+     * URL đầu nhận Cloudflare Worker. Nếu đã điền trong trang quản trị thì ưu tiên dùng cấu hình của trang,
+     * nếu chưa điền thì dùng BuildConfig.CRASH_ENDPOINT tích hợp sẵn khi build (tiêm qua local.properties / biến môi trường, không lưu vào repo).
+     * Cả hai nơi đều trống nghĩa là chỉ lưu cục bộ, không tải lên.
      */
     fun crashEndpointStored(c: Context): String = sp(c).getString("crash_endpoint", "") ?: ""
     fun setCrashEndpoint(c: Context, v: String) = sp(c).edit().putString("crash_endpoint", v).apply()
     fun crashEndpoint(c: Context): String = crashEndpointStored(c).ifBlank { BuildConfig.CRASH_ENDPOINT }
 
-    /** Worker 的 Bearer Token，与 Worker 里的 SECRET_TOKEN 一致；同样支持内置默认值 */
+    /** Bearer Token của Worker, khớp với SECRET_TOKEN trong Worker; cũng hỗ trợ giá trị mặc định tích hợp sẵn */
     fun crashTokenStored(c: Context): String = sp(c).getString("crash_token", "") ?: ""
     fun setCrashToken(c: Context, v: String) = sp(c).edit().putString("crash_token", v).apply()
     fun crashToken(c: Context): String = crashTokenStored(c).ifBlank { BuildConfig.CRASH_TOKEN }
 
-    // --- 观看计时心跳（#148：进程被固件清理后计时停止，重启后补算被杀期间） ---
+    // --- Nhịp tim đếm thời gian xem (#148: sau khi firmware dọn tiến trình thì bộ đếm dừng, khởi động lại sẽ tính bù khoảng thời gian bị kill) ---
     //
-    // 只记录「正在计时」时的墙上时间 / 开机时间 / 深睡时间三个时钟：
-    //  - elapsedRealtime 含深睡，uptimeMillis 不含；取较小者就是「设备真正醒着」的时长，
-    //    这样关机待机数小时不会被当成观看时长；
-    //  - 设备重启后开机时间会归零，由 WatchGap.recoverMs 判断并放弃补算。
+    // Chỉ ghi lại ba đồng hồ khi "đang đếm giờ": giờ thực tế / thời gian bật máy / thời gian tính cả ngủ sâu:
+    //  - elapsedRealtime gồm cả ngủ sâu, uptimeMillis không gồm; lấy giá trị nhỏ hơn chính là thời lượng "thiết bị thực sự thức",
+    //    như vậy khi tắt màn hình chờ hàng giờ sẽ không bị tính nhầm là thời gian xem;
+    //  - Sau khi thiết bị khởi động lại thời gian bật máy sẽ về 0, WatchGap.recoverMs sẽ nhận biết và bỏ qua việc tính bù.
 
     data class WatchBeat(val active: Boolean, val at: Long, val elapsed: Long, val uptime: Long)
 
@@ -129,7 +129,7 @@ object Prefs {
             p.getLong("watch_beat_elapsed", 0L), p.getLong("watch_beat_uptime", 0L))
     }
 
-    /** 心跳用同步 commit：进程随时可能被固件直接杀掉，apply 还没落盘就丢了 */
+    /** Nhịp tim dùng commit đồng bộ: tiến trình có thể bị firmware kill thẳng bất cứ lúc nào, dùng apply chưa kịp ghi ra đĩa sẽ bị mất */
     fun setWatchBeat(c: Context, beat: WatchBeat) = sp(c).edit()
         .putBoolean("watch_beat_active", beat.active).putLong("watch_beat_at", beat.at)
         .putLong("watch_beat_elapsed", beat.elapsed).putLong("watch_beat_uptime", beat.uptime)

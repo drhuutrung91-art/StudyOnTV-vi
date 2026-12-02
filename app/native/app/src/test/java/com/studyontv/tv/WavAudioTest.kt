@@ -164,7 +164,7 @@ class WavAudioTest {
 
     @Test
     fun normalizePcmAlignsQuietAndHotAudioWithoutClippingOrBoostingSilence() {
-        // 1. 较轻的语音（前段静音 + 正弦波幅值 2000）应被增益拉向目标响度（且不超 maxGain=3.5）
+        // 1. Giọng nói nhỏ (khoảng lặng đầu + sóng sin biên độ 2000) cần được khuếch đại về mức mục tiêu (không vượt maxGain=3.5)
         val quiet = ShortArray(400) { idx ->
             if (idx < 100) 0 else (2000 * kotlin.math.sin(idx * 0.2)).toInt().toShort()
         }
@@ -173,7 +173,7 @@ class WavAudioTest {
         org.junit.Assert.assertTrue("quiet speech should be boosted (rms=$boostRms)", boostRms in 4500.0..6000.0)
         org.junit.Assert.assertTrue("boosted peak must stay below ceiling ($boostPeak)", boostPeak <= 30200)
 
-        // 2. 过响的语音（幅值 28000）应被衰减回目标响度附近
+        // 2. Giọng nói quá lớn (biên độ 28000) cần được giảm về gần mức mục tiêu
         val hot = ShortArray(400) { idx ->
             (28000 * kotlin.math.sin(idx * 0.2)).toInt().toShort()
         }
@@ -181,7 +181,7 @@ class WavAudioTest {
         val (_, hotRms) = readPeakAndRms(attenuated)
         org.junit.Assert.assertTrue("hot speech should be attenuated (rms=$hotRms)", hotRms in 4700.0..5800.0)
 
-        // 3. 含单个尖峰（29500）的轻音频必须受峰值防削波限制，不能溢出或爆音
+        // 3. Âm thanh nhỏ có một đỉnh nhọn (29500) phải bị giới hạn chống cắt đỉnh, không tràn hoặc rè
         val spiky = ShortArray(400) { idx ->
             when (idx) {
                 200 -> 29500
@@ -192,7 +192,7 @@ class WavAudioTest {
         val (limitedPeak, _) = readPeakAndRms(limited)
         org.junit.Assert.assertTrue("transient peak must not clip ($limitedPeak)", limitedPeak <= 30200)
 
-        // 4. 静音或极低底噪不得被放大
+        // 4. Khoảng lặng hoặc nhiễu nền cực thấp không được khuếch đại
         val silence = pcmFromSamples(ShortArray(200) { 15 })
         val untouched = WavAudio.normalizePcm(silence)
         org.junit.Assert.assertSame(silence, untouched)

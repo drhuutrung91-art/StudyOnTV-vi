@@ -12,7 +12,7 @@ internal fun isEphemeralKvKeyImpl(key: String): Boolean {
 internal fun normalizeSyncScopesImpl(scopes: Collection<String>): Set<String> =
     scopes.mapTo(LinkedHashSet()) { it.trim().lowercase(Locale.US) }.filterTo(LinkedHashSet()) { it in LocalStore.SYNC_SCOPES }
 
-/** 仅允许同步学习计划规则（`config` 与 `child:<id>:config`），严禁同步单机运行态计时、密码或设备名。 */
+/** Chỉ cho phép đồng bộ quy tắc kế hoạch học tập (`config` và `child:<id>:config`), nghiêm cấm đồng bộ bộ đếm thời gian chạy cục bộ, mật khẩu hoặc tên thiết bị. */
 internal fun isConfigSyncKvKeyImpl(key: String): Boolean {
     if (key == "config") return true
     if (key.startsWith("child:") && key.endsWith(":config")) {
@@ -23,7 +23,7 @@ internal fun isConfigSyncKvKeyImpl(key: String): Boolean {
 }
 
 /**
- * 纯函数：从备份/源对象按 `scopes` 白名单精准裁剪同步载荷。
+ * Hàm thuần túy: cắt gọn chính xác payload đồng bộ từ đối tượng sao lưu/nguồn theo whitelist `scopes`.
  */
 internal fun buildScopedSyncPayloadImpl(source: JSONObject, scopes: Set<String>): JSONObject {
     val validScopes = normalizeSyncScopesImpl(scopes)
@@ -61,7 +61,7 @@ internal fun buildScopedSyncPayloadImpl(source: JSONObject, scopes: Set<String>)
     return out
 }
 
-/** EU Local-Only 模式下清洗单个备份 kv 项（剥离 config 中的公网公益视频与 bank_market_sources 中的公网源）。 */
+/** Làm sạch từng mục kv sao lưu ở chế độ EU Local-Only (loại bỏ video cộng đồng công cộng trong config và nguồn công cộng trong bank_market_sources). */
 internal fun sanitizeKvValueForLocalOnlyImpl(key: String, value: String, localOnly: Boolean): String {
     if (!localOnly) return value
     val base = if (key.startsWith("child:")) key.substringAfterLast(':') else key
@@ -107,7 +107,7 @@ internal fun sanitizeKvValueForLocalOnlyImpl(key: String, value: String, localOn
     }
 }
 
-/** EU Local-Only 模式下清洗备份中的 bankAutomation.sources 公网远程题库源。 */
+/** Làm sạch các nguồn ngân hàng đề từ xa công cộng trong bankAutomation.sources của bản sao lưu ở chế độ EU Local-Only. */
 internal fun sanitizeBankAutomationForLocalOnlyImpl(raw: JSONObject, localOnly: Boolean): JSONObject {
     val next = JSONObject(raw.toString())
     next.remove("running")

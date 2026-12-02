@@ -1,47 +1,43 @@
-## 一句话说明（ELI5）
+## Tóm tắt ngắn gọn (ELI5)
 
-<!-- 用一两句不含术语的话，说明用户/家长视角下的前后变化 -->
+<!-- Mô tả ngắn gọn 1–2 câu sự thay đổi dưới góc nhìn của phụ huynh / người dùng -->
 
-## 改动内容与机制
+## Nội dung thay đổi & Cơ chế
 
-<!-- 写清楚改了什么、为什么选这个方案（写清根因/机制，不只是现象） -->
+<!-- Nêu rõ đã sửa gì và lý do chọn phương án này -->
 
-## 关联 Issue
+## Issue liên quan
 
-<!-- 如有对应 Issue 请填写 closes #编号；独立小修可留空或简要说明背景 -->
+<!-- Điền closes #<số-issue> nếu có -->
 closes #
 
-## 视觉证明（UI / 交互改动必填）
+## Minh họa giao diện (bắt buộc nếu có thay đổi UI / tương tác)
 
-<!-- 涉及界面或交互改动时，请贴 Before / After 截图或录屏；如确实无界面改动，写 `N/A（原因）` -->
+<!-- Đính kèm ảnh Before / After hoặc ghi `N/A (lý do)` nếu không sửa giao diện -->
 
-## 测试与验证
+## Kiểm thử & Xác minh
 
-- [ ] TV（遥控器操作 / Android TV）
-- [ ] 手机 / 平板（触屏）
-- [ ] 家长面板（`parent-ui` 浏览器或家长端 App）
-- [ ] `cd parent-ui && npm test` 已通过（含类型检查与仓库守卫）
-- [ ] Android 单元测试 / 仪器回归已通过（涉及 `app/native/` 时）
+- [ ] TV (điều khiển từ xa / Android TV)
+- [ ] Điện thoại / Máy tính bảng (cảm ứng)
+- [ ] Bảng quản trị phụ huynh (`parent-ui` hoặc ứng dụng Phụ huynh)
+- [ ] `cd parent-ui && npm test` đã pass (gồm TypeScript check và `repo-guard`)
+- [ ] Android unit tests / instrumented tests đã pass (nếu chạm `app/native/`)
 
-**测试设备 / Android 版本 / 复现步骤**：
+**Thiết bị kiểm thử / Phiên bản Android / Ghi chú**:
 
-## 性能影响
+## Tác động hiệu năng
 
-<!-- 是否增加轮询、磁盘读写、主线程耗时或包体积？无影响可直接补全下面一句 -->
-无明显影响，因为
+<!-- Có tăng tần suất polling, đọc/ghi ổ đĩa, thời gian xử lý main thread hay dung lượng APK không? -->
+Không đáng kể, vì
 
-## 风险与回滚
+## Rủi ro & Khả năng hoàn tác
 
-<!-- 可能影响谁（旧数据迁移、老版本电视、EU 仅本地隐私版、非 HTTPS 局域网等）？是否可直接 revert 回滚？ -->
-**风险等级**：低 / 中 / 高
+<!-- Ảnh hưởng tới dữ liệu cũ, TV Android cũ, bản Offline Local-Only, LAN HTTP không? Có thể revert trực tiếp không? -->
+**Mức độ rủi ro**: Thấp / Trung bình / Cao
 
-## AI 辅助说明（选填）
+## Danh sách tự kiểm tra trước khi gửi
 
-<!-- 如使用了 AI 编程助手（如 Claude / Codex / Gemini 等），可简要注明，方便审核重点关注边界情况 -->
-
-## 提交前自查
-
-- [ ] 改动聚焦单一主题，未夹带无关修改或构建产物（`admin/`、`assets/`、`*.apk`）
-- [ ] 如改 `app/web/`：保持 ES5，无新增依赖或构建步骤
-- [ ] 如改 Kotlin：零新增三方运行时依赖；新路由已登记在 `LanServer.registerRoutes()`
-- [ ] 如改联网/隐私/存储：已兼顾 EU 仅本地隐私版（`-PlocalOnly=true`）与敏感字段脱敏
+- [ ] Thay đổi tập trung một chủ đề, không kèm tệp build tạo sinh (`admin/`, `assets/`, `*.apk`)
+- [ ] Nếu sửa `app/web/`: giữ chuẩn ES5, không thêm phụ thuộc ngoài
+- [ ] Nếu sửa Kotlin: giữ tối giản phụ thuộc ngoài; route mới đã đăng ký trong `LanServer.registerRoutes()`
+- [ ] Nếu sửa mạng / quyền riêng tư / lưu trữ: tương thích bản Offline Local-Only (`-PlocalOnly=true`) và ẩn dữ liệu nhạy cảm

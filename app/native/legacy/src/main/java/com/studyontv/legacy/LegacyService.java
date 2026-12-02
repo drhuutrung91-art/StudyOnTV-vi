@@ -20,14 +20,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Android 4.x 整机管控 PoC：前台服务 + getRunningTasks 前台识别 + 全屏悬浮拦截。
- * 老系统没有 UsageStatsManager，getRunningTasks(1) 在 API 21 以下可拿到真实顶层 Activity。
+ * PoC kiểm soát toàn máy cho Android 4.x: foreground service + nhận diện tiền cảnh qua getRunningTasks + lớp phủ chặn toàn màn hình.
+ * Hệ thống cũ không có UsageStatsManager; getRunningTasks(1) dưới API 21 lấy được Activity trên cùng thực tế.
  */
 public class LegacyService extends Service {
     private static final String TAG = "LegacyService";
     private static final String CHANNEL = "legacy_control";
     private static final long POLL_MS = 3000L;
-    /** 看门狗间隔：进程被杀后最多约 1 分钟由系统闹钟重新拉起。 */
+    /** Chu kỳ watchdog: sau khi tiến trình bị kill, tối đa khoảng 1 phút sẽ được báo thức hệ thống kéo lại. */
     private static final long WATCHDOG_MS = 60_000L;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -134,7 +134,7 @@ public class LegacyService extends Service {
         return power.isScreenOn();
     }
 
-    /** 独立成类，避免 Android 4.x 的 Dalvik 在加载服务类时解析 API 20 方法。 */
+    /** Tách thành lớp riêng để tránh Dalvik trên Android 4.x phân giải phương thức API 20 khi nạp lớp dịch vụ. */
     @android.annotation.TargetApi(20)
     private static final class Power20 {
         static boolean isInteractive(PowerManager power) {
@@ -142,7 +142,7 @@ public class LegacyService extends Service {
         }
     }
 
-    /** 进程被杀后由系统闹钟重新拉起；同一 PendingIntent 重复设置会覆盖旧闹钟。 */
+    /** Sau khi tiến trình bị kill sẽ được báo thức hệ thống kéo lại; đặt trùng cùng một PendingIntent sẽ ghi đè báo thức cũ. */
     private void scheduleWatchdog() {
         AlarmManager alarms = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
         if (alarms == null) return;
@@ -159,7 +159,7 @@ public class LegacyService extends Service {
         }
     }
 
-    /** API 21 以下返回真实顶层 Activity；21+ 仅返回本应用，届时用 LegacyApp.visible 兜底。 */
+    /** Dưới API 21 trả về Activity trên cùng thực tế; từ 21+ chỉ trả về chính ứng dụng này, khi đó dùng LegacyApp.visible để bọc lót. */
     @SuppressWarnings("deprecation")
     private String topPackage() {
         try {
@@ -202,7 +202,7 @@ public class LegacyService extends Service {
                 .getNotification();
     }
 
-    /** 单独成类，避免 Android 4.x 的 Dalvik 在加载服务类时解析 API 26 构造函数。 */
+    /** Tách thành lớp riêng để tránh Dalvik trên Android 4.x phân giải hàm tạo API 26 khi nạp lớp dịch vụ. */
     @android.annotation.TargetApi(26)
     private static final class Notification26 {
         static Notification build(Context context, PendingIntent pending) {

@@ -3,7 +3,7 @@ package com.studyontv.tv
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** 只改出题快照，答案索引、选项文本与选项配图一起按同一排列移动，原题库保持原顺序。 */
+/** Chỉ sửa snapshot ra đề: chỉ số đáp án, nội dung lựa chọn và ảnh minh họa lựa chọn cùng dịch chuyển theo một hoán vị; ngân hàng đề gốc giữ nguyên thứ tự. */
 object QuestionOptions {
     fun shuffled(question: JSONObject): JSONObject {
         if (question.optString("type", "single") !in listOf("single", "multiple")) return question
@@ -13,7 +13,7 @@ object QuestionOptions {
         return permute(question, order)
     }
 
-    /** 按给定新旧下标映射重排选项、选项配图与正确答案下标（抽成确定性函数便于单测验证所有置换）。 */
+    /** Sắp xếp lại các lựa chọn, ảnh lựa chọn và chỉ số đáp án đúng theo ánh xạ chỉ số mới-cũ cho trước (tách thành hàm tất định để unit test kiểm chứng mọi hoán vị). */
     internal fun permute(question: JSONObject, order: List<Int>): JSONObject {
         val options = question.optJSONArray("a") ?: return question
         val copy = JSONObject(question.toString())

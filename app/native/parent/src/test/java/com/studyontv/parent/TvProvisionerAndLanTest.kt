@@ -40,13 +40,13 @@ class TvProvisionerAndLanTest {
 
     @Test
     fun parsePeerPacketValidatesMagicAndPrivateSender() {
-        val json = """{"magic":"SOTV_PEER_V1","id":"dev-1","name":"客厅电视","port":8099,"version":"0.5.9","isTv":true,"questions":42}"""
+        val json = """{"magic":"SOTV_PEER_V1","id":"dev-1","name":"TV phòng khách","port":8099,"version":"0.5.9","isTv":true,"questions":42}"""
         val bytes = json.toByteArray(Charsets.UTF_8)
 
         val ok = LanNet.parsePeerPacket(bytes, bytes.size, "192.168.1.50", nowMs = 1000L)
         assertNotNull(ok)
         assertEquals("dev-1", ok!!.id)
-        assertEquals("客厅电视", ok.name)
+        assertEquals("TV phòng khách", ok.name)
         assertEquals(42, ok.questions)
 
         assertNull(LanNet.parsePeerPacket(bytes, bytes.size, "8.8.8.8"))
@@ -68,7 +68,7 @@ class TvProvisionerAndLanTest {
         val existing = listOf(
             DeviceStore.SavedDevice(
                 id = "tv-001",
-                name = "客厅电视",
+                name = "TV phòng khách",
                 ip = "192.168.31.10",
                 port = 8099,
                 version = "0.5.8",
@@ -77,7 +77,7 @@ class TvProvisionerAndLanTest {
             ),
             DeviceStore.SavedDevice(
                 id = "pad-002",
-                name = "学习平板",
+                name = "Máy tính bảng học tập",
                 ip = "192.168.31.20",
                 port = 8099,
                 version = "0.5.9",
@@ -86,12 +86,12 @@ class TvProvisionerAndLanTest {
             )
         )
         val discovered = listOf(
-            LanNet.DiscoveredDevice("tv-001", "客厅电视", "192.168.31.99", 8099, "0.5.9", true, 120, lastSeenAt = 300L)
+            LanNet.DiscoveredDevice("tv-001", "TV phòng khách", "192.168.31.99", 8099, "0.5.9", true, 120, lastSeenAt = 300L)
         )
 
         val merged = DeviceStore.mergeDiscovered(existing, discovered)
         assertEquals(2, merged.size)
-        // 置顶设备仍排第一，且 IP 自动更新为 192.168.31.99
+        // Thiết bị được ghim vẫn xếp đầu tiên và IP tự động cập nhật thành 192.168.31.99
         assertEquals("tv-001", merged[0].id)
         assertEquals("192.168.31.99", merged[0].ip)
         assertEquals("0.5.9", merged[0].version)
@@ -112,7 +112,7 @@ class TvProvisionerAndLanTest {
             TvProvisioner.mergeAccessibilityServices(withTalkBack, target)
         )
 
-        // 已存在简写类名时不重复追加
+        // Không thêm trùng nếu đã tồn tại tên lớp dạng rút gọn
         val alreadyShort = "$withTalkBack:com.studyontv.tv/.WatchAccessibilityService"
         assertEquals(alreadyShort, TvProvisioner.mergeAccessibilityServices(alreadyShort, target))
     }
@@ -142,15 +142,15 @@ class TvProvisionerAndLanTest {
 
         val cert = TvProvisioner.parseInstallOutput("Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: signatures do not match]")
         assertFalse(cert.success)
-        assertTrue(cert.message.contains("签名不一致"))
+        assertTrue(cert.message.contains("Chữ ký không khớp"))
 
         val storage = TvProvisioner.parseInstallOutput("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
         assertFalse(storage.success)
-        assertTrue(storage.message.contains("存储空间不足"))
+        assertTrue(storage.message.contains("Không đủ dung lượng"))
 
         val restricted = TvProvisioner.parseInstallOutput("Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]")
         assertFalse(restricted.success)
-        assertTrue(restricted.message.contains("拦截"))
+        assertTrue(restricted.message.contains("chặn cài đặt"))
     }
 
     @Test
@@ -242,51 +242,47 @@ class TvProvisionerAndLanTest {
     }
 
     @Test
-    fun parentUpdaterSemVerAndManifestPgyerPreference() {
+    fun parentUpdaterSemVerAndManifestGitHubRelease() {
         assertTrue(ParentUpdater.isNewer("0.5.15", "0.5.14"))
         assertTrue(ParentUpdater.isNewer("0.5.14", "0.5.14-beta"))
         assertFalse(ParentUpdater.isNewer("0.5.14", "0.5.14"))
         assertFalse(ParentUpdater.isNewer("0.5.13", "0.5.14"))
 
-        val manifestWithPgyer = """
+        val releaseUrl = "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.15/StudyOnTV-Parent-v0.5.15.apk"
+        val manifest = """
             {
               "version": "0.5.15",
               "versionCode": 62,
-              "notes": "修复若干问题",
+              "notes": "Sửa một số lỗi",
               "assets": {
                 "parent": {
-                  "url": "https://github.com/chadyi/StudyOnTV/releases/download/v0.5.15/StudyOnTV-Parent-v0.5.15.apk",
-                  "pgyerUrl": "https://www.pgyer.com/StudyOnTVParent",
-                  "pgyerKey": "abc123key"
+                  "url": "$releaseUrl"
                 }
               }
             }
         """.trimIndent()
-        val parsed = ParentUpdater.parseManifestUpdate(manifestWithPgyer, "0.5.14", 61)
+        val parsed = ParentUpdater.parseManifestUpdate(manifest, "0.5.14", 61)
         assertNotNull(parsed)
         assertEquals("0.5.15", parsed!!.version)
-        assertEquals("https://www.pgyer.com/StudyOnTVParent", parsed.pageUrl)
-        assertTrue(parsed.isPgyerPage)
-        assertEquals("abc123key", parsed.pgyerKey)
+        assertEquals(releaseUrl, parsed.pageUrl)
+        assertEquals(ParentUpdater.RELEASES_FALLBACK_URL, parsed.fallbackUrl)
+        assertEquals("GitHub Release", parsed.source)
 
-        // 当前已是同版本或更新版本时返回 null
-        assertNull(ParentUpdater.parseManifestUpdate(manifestWithPgyer, "0.5.15", 62))
-        assertNull(ParentUpdater.parseManifestUpdate(manifestWithPgyer, "0.5.16", 63))
+        // Khi phiên bản hiện tại bằng hoặc mới hơn thì trả về null
+        assertNull(ParentUpdater.parseManifestUpdate(manifest, "0.5.15", 62))
+        assertNull(ParentUpdater.parseManifestUpdate(manifest, "0.5.16", 63))
 
-        // 无蒲公英链接时回退到 GitHub APK 直链，再回退到 Releases 页
-        assertEquals(
-            "https://github.com/chadyi/StudyOnTV/releases/download/v0.5.15/StudyOnTV-Parent-v0.5.15.apk",
-            ParentUpdater.resolveDownloadUrl("", "https://github.com/chadyi/StudyOnTV/releases/download/v0.5.15/StudyOnTV-Parent-v0.5.15.apk")
-        )
+        // Hỗ trợ fallback về trang GitHub Releases khi link asset không hợp lệ
+        assertEquals(releaseUrl, ParentUpdater.resolveDownloadUrl(releaseUrl))
         assertEquals(
             ParentUpdater.RELEASES_FALLBACK_URL,
-            ParentUpdater.resolveDownloadUrl("http://insecure.example", "")
+            ParentUpdater.resolveDownloadUrl("http://insecure.example")
         )
     }
 
     @Test
     fun parseManualHostSupportsAnySubnetAndDomainWhileAutoScanStaysPrivateLan() {
-        // Tailscale / CGNAT、公网 IP、域名、HTTPS 反向代理、IPv6 均放行
+        // Cho phép Tailscale / CGNAT, IP công cộng, tên miền, reverse proxy HTTPS, IPv6
         assertEquals(LanNet.ParsedHost("100.64.12.34", 8099, "http"), LanNet.parseManualHost("100.64.12.34", localOnly = false))
         assertEquals(LanNet.ParsedHost("47.92.1.2", 18099, "http"), LanNet.parseManualHost("47.92.1.2:18099", localOnly = false))
         assertEquals(LanNet.ParsedHost("tv.myhome.example", 8099, "http"), LanNet.parseManualHost("tv.myhome.example", localOnly = false))
@@ -295,18 +291,18 @@ class TvProvisionerAndLanTest {
         assertEquals(LanNet.ParsedHost("tv.myhome.example", 8443, "https"), LanNet.parseManualHost("https://tv.myhome.example:8443", localOnly = false))
         assertEquals(LanNet.ParsedHost("[fd7a:115c::1]", 8099, "http"), LanNet.parseManualHost("[fd7a:115c::1]", localOnly = false))
 
-        // 回环、云元数据、非法协议、userinfo、八进制伪装依然拒绝
+        // Vẫn từ chối loopback, cloud metadata, giao thức không hợp lệ, userinfo và IP bát phân giả mạo
         for (bad in listOf("127.0.0.1", "0.0.0.0:8099", "169.254.169.254:8099", "localhost:8099", "[::1]:8099", "[fe80::1]:8099", "192.168.01.1:8099", "ftp://tv.example.com", "user@tv.example.com")) {
             assertNull("Should reject $bad", LanNet.parseManualHost(bad, localOnly = false))
         }
 
-        // EU Local-Only 强制退回 RFC1918 私有局域网
+        // EU Local-Only bắt buộc giới hạn trong mạng LAN riêng RFC1918
         assertNull(LanNet.parseManualHost("100.64.12.34", localOnly = true))
         assertNull(LanNet.parseManualHost("https://tv.myhome.example", localOnly = true))
         assertNotNull(LanNet.parseManualHost("192.168.31.85", localOnly = true))
 
-        // DeviceStore 持久化与合并支持手动添加的域名 / Tailscale / HTTPS 设备
-        val remote = LanNet.DiscoveredDevice("ts-1", "老家电视", "tv.myhome.example", 443, "0.5.14", true, 66, lastSeenAt = 2000L, scheme = "https")
+        // Lưu trữ và gộp trong DeviceStore hỗ trợ tên miền / Tailscale / HTTPS thêm thủ công
+        val remote = LanNet.DiscoveredDevice("ts-1", "TV ở quê", "tv.myhome.example", 443, "0.5.14", true, 66, lastSeenAt = 2000L, scheme = "https")
         val merged = DeviceStore.mergeDiscovered(emptyList(), listOf(remote))
         assertEquals(1, merged.size)
         assertEquals("https://tv.myhome.example/admin/", merged[0].adminUrl)

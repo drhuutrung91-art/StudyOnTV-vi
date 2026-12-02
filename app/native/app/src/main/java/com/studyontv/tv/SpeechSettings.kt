@@ -3,7 +3,7 @@ package com.studyontv.tv
 import org.json.JSONObject
 
 /**
- * 朗读与语音识别配置读写、合法性校验以及 DeepSeek 密钥复用与清理。
+ * Đọc/ghi cấu hình đọc văn bản và nhận diện giọng nói, kiểm tra tính hợp lệ, cũng như dùng lại và xóa khóa DeepSeek.
  */
 internal object SpeechSettings {
     private val OVERRIDES get() = SpeechReader.LANGUAGES + listOf("system")
@@ -72,7 +72,7 @@ internal object SpeechSettings {
         }
         require(next.optString("azureRegion").matches(Regex("[a-z0-9-]*"))) { "Định dạng vùng Azure không hợp lệ" }
         applySpeechKeyMutations(next, input)
-        // 在朗读里填写 DeepSeek Key 时，若「模型 API」选的是 DeepSeek 且还没填 Key，自动同步过去，避免家长填两遍
+        // Khi nhập DeepSeek Key ở mục đọc văn bản, nếu "Model API" đang chọn DeepSeek và chưa điền Key thì tự động đồng bộ sang đó để phụ huynh không phải nhập hai lần
         val newDeepseekKey = input.optString("deepseekKey").trim()
         if (newDeepseekKey.isNotEmpty()) {
             try {
@@ -89,7 +89,7 @@ internal object SpeechSettings {
         return settings(store)
     }
 
-    /** 先清空旧密钥，再写入本次显式提交的新密钥，确保 clearKeys 与新密钥同传时幂等一致。 */
+    /** Xóa khóa cũ trước rồi mới ghi khóa mới được gửi tường minh lần này, đảm bảo tính lũy đẳng nhất quán khi truyền đồng thời clearKeys và khóa mới. */
     fun applySpeechKeyMutations(next: JSONObject, input: JSONObject) {
         if (input.optBoolean("clearKeys")) {
             next.remove("azureKey")

@@ -19,15 +19,15 @@ object AdminAuth {
     private const val MAX_LOCKOUT_MS = 300_000L
 
     /**
-     * 单调时钟：电视刚开机尚未完成 NTP 校时，墙上时钟可能从 1970 跳到当前年份（或被孩子修改系统时间）。
-     * 会话过期与输错密码冷却统一采用单调时钟；纯 JVM 单元测试里 `elapsedRealtime()` 返回 0 时自动回退到 `nanoTime`。
+     * Đồng hồ đơn điệu: khi TV mới bật và chưa hoàn tất đồng bộ NTP, đồng hồ hệ thống có thể nhảy từ năm 1970 về năm hiện tại (hoặc bị trẻ sửa giờ hệ thống).
+     * Thời hạn phiên và thời gian chờ khi nhập sai mật khẩu dùng chung đồng hồ đơn điệu; trong unit test thuần JVM khi `elapsedRealtime()` trả về 0 sẽ tự động lùi về `nanoTime`.
      */
     internal fun monotonicMs(): Long {
         val elapsed = try { SystemClock.elapsedRealtime() } catch (_: Throwable) { 0L }
         return if (elapsed > 0L) elapsed else ((System.nanoTime() - jvmStartNano) / 1_000_000L) + 1_000L
     }
 
-    /** 累计连续输错次数对应的锁定冷却时长：第 5 次 60s、第 10 次 120s、第 15 次及以后每 5 次 300s。 */
+    /** Thời gian khóa chờ tương ứng với số lần nhập sai liên tiếp tích lũy: lần thứ 5 là 60s, lần thứ 10 là 120s, từ lần thứ 15 trở đi mỗi 5 lần là 300s. */
     internal fun lockoutDurationMs(cumulativeFailures: Int): Long = when {
         cumulativeFailures < 5 || cumulativeFailures % 5 != 0 -> 0L
         cumulativeFailures == 5 -> 60_000L
@@ -63,7 +63,7 @@ object AdminAuth {
         val p = prefs(context)
         val nowMono = monotonicMs()
         val persistedUntil = p.getLong("blocked_until", 0L)
-        // 重启后若 persistedUntil 来自上次开机（剩余时间远超最大锁定时长 300s），忽略残留值防止误锁数小时
+        // Sau khi khởi động lại, nếu persistedUntil đến từ lần bật máy trước (thời gian còn lại vượt xa thời gian khóa tối đa 300s), bỏ qua giá trị tồn đọng để tránh khóa nhầm nhiều giờ
         val persistedActive = (persistedUntil - nowMono) in 1..MAX_LOCKOUT_MS
         if (!configured(context) || value.length !in 6..64 || nowMono < blockedUntilMono || persistedActive) {
             return false
@@ -84,7 +84,7 @@ object AdminAuth {
         return ok
     }
 
-    /** 签发新的管理会话令牌；修改密码后可直接给当前管理员续发新令牌而不必被踢回登录页。 */
+    /** Cấp token phiên quản trị mới; sau khi đổi mật khẩu có thể cấp tiếp token mới cho quản trị viên hiện tại mà không cần bị đá về trang đăng nhập. */
     @Synchronized
     fun issueSession(remember: Boolean = false, context: Context? = null): String {
         val nowMono = monotonicMs()
@@ -130,7 +130,7 @@ object AdminAuth {
 
     @Volatile private var verifiedAt = 0L
 
-    /** 刚在本机设置或验证过密码（2 分钟内）：从权限引导页进入家长设置时不必再输一次 */
+    /** Vừa thiết lập hoặc xác minh mật khẩu trên máy này (trong vòng 2 phút): khi vào phần cài đặt phụ huynh từ trang hướng dẫn cấp quyền sẽ không cần nhập lại */
     fun markVerified() { verifiedAt = monotonicMs() }
     fun recentlyVerified(): Boolean = verifiedAt > 0 && monotonicMs() - verifiedAt < 120_000L
 

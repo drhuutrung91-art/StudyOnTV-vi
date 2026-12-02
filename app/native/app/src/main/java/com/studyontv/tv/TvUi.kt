@@ -14,9 +14,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * 原生页面（权限引导、家长验证、更新、输入）共用的样式，与学习页保持一致：
- * 参考 Apple TV / Netflix —— 选中项加一圈柔和浅灰描边并放大（不反色，参考 Netflix），
- * 远距离也一眼看出焦点在哪里。深色 / 浅色 / 跟随系统由家长面板设置，手机 / 平板同样适用。
+ * Kiểu giao diện dùng chung cho các trang native (hướng dẫn cấp quyền, xác thực phụ huynh, cập nhật, nhập liệu), đồng nhất với trang học:
+ * Tham khảo Apple TV / Netflix - mục đang chọn thêm viền xám nhạt dịu mắt và phóng nhẹ (không đảo màu, theo kiểu Netflix),
+ * nhìn từ xa cũng thấy ngay tiêu điểm ở đâu. Chế độ Tối / Sáng / Theo hệ thống được cài trong bảng phụ huynh, áp dụng cho cả điện thoại / máy tính bảng.
  */
 object TvUi {
     data class Palette(
@@ -26,7 +26,7 @@ object TvUi {
         val ok: Int, val warn: Int
     )
 
-    // 方案 B（参考 Netflix）：中性灰；选中项底色几乎不变，加一圈柔和浅灰描边并放大，文字颜色不变
+    // Phương án B (tham khảo Netflix): xám trung tính; nền mục đang chọn gần như không đổi, thêm viền xám nhạt dịu mắt và phóng nhẹ, màu chữ giữ nguyên
     private val DARK = Palette(0xFF141414.toInt(), 0xFF222222.toInt(), 0xFF2A2A2A.toInt(),
         0xFFE8E8E8.toInt(), 0xFFA3A3A3.toInt(), 0xFF6E6E6E.toInt(),
         0xFF2A2A2A.toInt(), 0xFFF0F0F0.toInt(), 0xFFB5B5B5.toInt(),
@@ -39,10 +39,10 @@ object TvUi {
     fun systemNight(context: Context): Boolean =
         (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
-    /** 家长在管理面板「界面与反馈」里选择的外观 */
+    /** Giao diện do phụ huynh chọn trong mục "Giao diện & Phản hồi" của bảng quản trị */
     private fun mode(context: Context): String = try { DeviceRuntime.store.config().optString("theme") } catch (_: Throwable) { if (DeviceBridge.isTv(context)) "dark" else "system" }
 
-    /** 默认值见 LocalStore.config()：电视深色，手机 / 平板跟随系统 */
+    /** Giá trị mặc định xem LocalStore.config(): TV dùng giao diện tối, điện thoại / máy tính bảng theo hệ thống */
     fun dark(context: Context): Boolean = when (mode(context)) {
         "light" -> false
         "dark" -> true
@@ -60,7 +60,7 @@ object TvUi {
         if (stroke > 0) setStroke(dp(context, stroke), strokeColor)
     }
 
-    /** 选中时放大 + 浮起（电视）；手机上只改变底色 */
+    /** Phóng nhẹ + nổi lên khi được chọn (TV); trên điện thoại chỉ đổi màu nền */
     private fun lift(view: View, scale: Float) {
         if (scale == 1f) return
         val tv = DeviceBridge.isTv(view.context)
@@ -73,7 +73,7 @@ object TvUi {
     private fun focusable(context: Context, normal: Int, radius: Int): StateListDrawable {
         val p = palette(context)
         return StateListDrawable().apply {
-            // 选中：底色几乎不变 + 柔和浅灰描边（不反色），配合 lift() 的放大
+            // Đang chọn: màu nền gần như giữ nguyên + viền xám nhạt dịu mắt (không đảo màu), kết hợp độ phóng của lift()
             addState(intArrayOf(android.R.attr.state_focused), shape(context, p.focusBg, radius, 2, if (p === DARK) 0xB8E5E5E5.toInt() else 0x801E1E1E.toInt()))
             addState(intArrayOf(android.R.attr.state_pressed), shape(context, p.surface2, radius, 2, p.text2))
             addState(intArrayOf(), shape(context, normal, radius))
@@ -122,8 +122,8 @@ object TvUi {
     }
 
     /**
-     * 设置列表的一行（类似 Apple TV「设置」）：整行可选中，左侧图标 + 标题 + 说明，右侧状态。
-     * 选中时整行反白，状态与说明文字跟着变色。
+     * Một dòng trong danh sách cài đặt (tương tự "Cài đặt" trên Apple TV): chọn được cả dòng, bên trái là biểu tượng + tiêu đề + mô tả, bên phải là trạng thái.
+     * Khi được chọn, cả dòng sáng nổi lên, chữ trạng thái và mô tả đổi màu theo.
      */
     class Row(val view: LinearLayout, val status: TextView, private val icon: ImageView, private val context: Context) {
         fun setStatus(value: String, good: Boolean) {
@@ -158,7 +158,7 @@ object TvUi {
         row.addView(status, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(context, 16) })
         row.addView(text(context, "›", if (tv) 26f else 22f).apply { setTextColor(textStates(p.focusText, p.text3)); isDuplicateParentStateEnabled = true },
             LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(context, 12) })
-        // 列表行不放大（放大后会超出滚动区域被裁切），只靠描边标出焦点，与 Apple TV「设置」一致
+        // Dòng danh sách không phóng to (phóng to sẽ vượt vùng cuộn và bị cắt), chỉ dùng viền để đánh dấu tiêu điểm, giống "Cài đặt" trên Apple TV
         return Row(row, status, icon, context)
     }
 }

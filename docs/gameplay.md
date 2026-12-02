@@ -1,92 +1,69 @@
-# 玩法设置
+# Quy tắc chơi & Quản lý thời gian
 
-共用一套题库和规则格式，分别提供 Android TV 包与手机 / 平板包。家长通过局域网面板设置玩法，孩子使用遥控器或触屏答题。
+Tất cả thiết bị (Android TV, điện thoại, máy tính bảng) dùng chung định dạng ngân hàng câu hỏi và quy tắc. Phụ huynh cấu hình qua bảng quản trị LAN; trẻ làm bài bằng điều khiển từ xa trên TV hoặc chạm/viết tay trên điện thoại và máy tính bảng.
 
-## 四种答题玩法
+## Bốn chế độ làm bài
 
-| 玩法 | 完成条件 | 时长奖励 |
+| Chế độ | Điều kiện hoàn thành | Thưởng thời gian |
 |---|---|---|
-| 按组闯关 | 做完指定题量，达到正确率，并完成待加练题 | 按组奖励或按答对题目的星级累计 |
-| 连续答对 | 连续答对指定题量，并完成待加练题；答错重新计连续数 | 按组奖励，或本次连续答对题目的星级奖励 |
-| 自由练习 | 持续出题，无固定结束点 | 不奖励使用时长；可以偿还加练池 |
-| 答对指定题数 | 累计答对目标题数，错题立即重练，不要求连续答对 | 按组或星级奖励；不叠加原加练池 |
+| **Theo vòng (Round)** | Làm hết số câu quy định, đạt tỉ lệ đúng tối thiểu và hoàn thành câu luyện thêm | Thưởng theo vòng hoặc cộng dồn theo số sao |
+| **Chuỗi đúng liên tiếp (Streak)** | Trả lời đúng liên tiếp đủ số câu quy định và hoàn thành câu luyện thêm (sai bị đếm lại chuỗi) | Thưởng theo vòng hoặc cộng dồn sao của chuỗi đúng |
+| **Luyện tập tự do (Practice)** | Làm bài liên tục không giới hạn kết thúc | Không thưởng thời gian; dùng để trả nợ kho luyện thêm |
+| **Đủ số câu đúng (Count)** | Tích lũy đủ số câu đúng mục tiêu; câu sai luyện lại ngay, không cần liên tiếp | Thưởng theo vòng hoặc theo sao; không cộng thêm vào kho luyện thêm cũ |
 
-还可选择公益视频学习或视频与答题交替。强制休息、开机免费、错题解析停留、孩子选年级、题库同步和朗读设置详见 [新增需求使用说明](./feature-requests.md)。
+Ngoài ra còn có chế độ xem video giáo dục hoặc xen kẽ video và trả lời câu hỏi. Xem thêm các tùy chọn nâng cao (nhiều hồ sơ trẻ em, nghỉ bắt buộc, tự chuyển câu sau khi xem giải thích, chọn lớp) trong [Tính năng nâng cao](./feature-requests.md).
 
-普通任务的规则在开始时固定。已答题的任务在下一组使用新规则；尚未答第一题时可直接使用新规则。切换玩法会开始对应的新任务，加练池不清零。
+Quy tắc của vòng hiện tại được khóa khi bắt đầu làm câu đầu tiên; thay đổi quy tắc sẽ áp dụng từ vòng kế tiếp (nếu chưa trả lời câu nào thì áp dụng ngay).
 
-## 加练池
+## Kho luyện thêm (Extra-Practice Pool)
 
-家长可设置「每累计答错 N 题，增加 M 道加练题」，也可以关闭新增加练。
+Phụ huynh có thể cấu hình: *«Cứ sai N câu thì thêm M câu luyện thêm»* (hoặc tắt tính năng này).
 
-- 每次答错立即保存，达到阈值就增加待加练题，错误累计数也会保留。
-- 达到普通任务的通过条件后，继续完成池里的加练题；每答对一道加练题，待做数量减一。
-- 加练答错仍计入错误累计，可能继续增加待做题数。
-- 加练题不额外奖励时长。通过任务并清完加练池后才发放奖励。
-- 池子跨天保留，退出、强杀和重启不会清除。关闭新增加练后，现有待做题仍需完成。
+- Mỗi lần trả lời sai được lưu ngay; khi đạt ngưỡng `N`, hệ thống cộng thêm `M` câu vào kho luyện thêm.
+- Sau khi đạt điều kiện vòng chính, trẻ phải làm hết số câu trong kho luyện thêm; mỗi câu luyện thêm trả lời đúng sẽ trừ đi 1.
+- Trả lời sai trong lúc làm câu luyện thêm vẫn tiếp tục tích lũy lỗi.
+- Câu luyện thêm không cộng thêm phút thưởng; chỉ trao thưởng sau khi hoàn thành vòng và dọn sạch kho luyện thêm.
+- Kho luyện thêm được lưu bền vững trong SQLite, không bị mất khi tắt app, khởi động lại máy hay sang ngày mới.
 
-## 错题优先
+## Ưu tiên câu sai (Wrong-Question Priority)
 
-在管理面板「规则 → 答题范围」里打开「错题优先」，默认关闭。
+Trong bảng quản trị **Kế hoạch học → Phạm vi câu hỏi**, bật **Ưu tiên câu sai** (mặc định tắt):
 
-- 每道题都会记下最近一次作答的结果，答错过的题就是错题。
-- 打开后，答错的题优先再出；加练题也从错题里选，错题不够时再按正常顺序补。
-- 回答正确一次后，这道题就回到正常顺序，不会一直排在前面。
-- 题库页的「掌握」筛选可以只看错题；题目详情里也会显示最近一次是答对还是答错。
+- Hệ thống ghi nhớ kết quả lần trả lời gần nhất của từng câu.
+- Khi bật, các câu từng làm sai sẽ được ưu tiên xuất hiện trước; câu luyện thêm cũng ưu tiên lấy từ nhóm câu sai.
+- Khi trẻ trả lời đúng lại câu đó một lần, câu sẽ quay về thứ tự bình thường.
 
-## 星级奖励
+## Thưởng theo độ khó (1–5 sao)
 
-每道题可设 1–5 星。家长开启「按星级奖励时长」，分别设置每种星级答对一题奖励多少分钟，支持小数。
+Mỗi câu hỏi có độ khó từ 1 đến 5 sao. Khi bật **Thưởng theo cấp sao**, phụ huynh đặt số phút thưởng cho từng mức 1–5 sao (hỗ trợ số thập phân). Tổng thời gian thưởng vẫn tuân thủ hạn mức tối đa mỗi ngày.
 
-例如：1 星奖励 1 分钟，3 星奖励 3 分钟，5 星奖励 5 分钟。一组任务里答对 1 星和 3 星各一道，完成通过条件后获得 4 分钟。加练题不计奖励。连续答对玩法只累计当前连续段的奖励，答错会重置该段。
+## Thời gian sử dụng thực tế & Lịch trình
 
-关闭星级奖励时，仍按「每组解锁分钟」发放。所有奖励受每日上限约束，重复提交同一答案不会重复计数或领取。
+Số dư phút thưởng chỉ bị trừ khi trẻ mở các ứng dụng giải trí ở tiền cảnh lúc màn hình đang sáng. Thời gian đang làm bài, ở màn hình chính, màn hình khóa hoặc khi tắt màn hình **không bị trừ**.
 
-## 实际使用时间
+Lịch tuần chia theo từng ô 30 phút cho cả 7 ngày trong tuần (kèm mẫu nhanh: Ngày đi học, Mọi ngày, Cuối tuần, Cả ngày):
 
-解锁时只增加可用余额。切换到其他受控应用且屏幕亮着时，才扣减余额并记录实际使用；答题、家长验证、桌面、锁屏和熄屏不扣。余额与实际使用记录保存在本地 SQLite，重启后不会重新赠送时间。
+- **Khung giờ cho phép (`allow`)**: Ngoài khung giờ sẽ khóa thiết bị và hiển thị thời điểm khả dụng kế tiếp; trong khung giờ phải làm bài để mở khóa.
+- **Khung giờ kiểm soát (`control`)**: Trong khung giờ phải làm bài và tính hạn mức; ngoài khung giờ được xem tự do, không trừ số dư.
 
-时段按周一至周日分别设置，每格 30 分钟，可以直接在格子上点击或拖动；也提供「上学日」「每天」「只在周末」「全天」等模板。点星期几可以整行切换。
+**Ngày lễ Việt Nam**: Nếu bật tùy chọn áp dụng lịch Chủ nhật cho ngày lễ, ứng dụng sử dụng dữ liệu **ngày lễ Việt Nam đóng gói sẵn trong APK** (`assets/holidays/`), hoạt động hoàn toàn ngoại tuyến mà không cần gọi dịch vụ nước ngoài.
 
-如果同步了公开的节假日数据，可以开启「节假日按周日时间」；未同步或关闭时，节假日按实际星期几处理。数据来自 [holiday-cn](https://github.com/NateScarlet/holiday-cn)，同步失败时会使用内置的当年数据。
+## Ôn tập ngắt quãng (Spaced Repetition)
 
-「时间规则」可选：
+Bật trong **Kế hoạch học → Luyện thêm & Ôn tập** (mặc định tắt):
 
-- **时段内答题解锁，时段外锁定**：时段外不可使用，提示下次可用时间；时段内仍须答题解锁，并遵守每日额度。
-- **时段内答题解锁，时段外自由看**：时段内答题、计时与限额生效；时段外为自由使用，不扣余额，也不因待查看的批改结果拦截。适合白天家人正常看电视，17:00–21:00 再要求孩子答题。
+- Ưu tiên lấy các câu đến hạn ôn tập theo thuật toán SM-2 giản lược, sau đó mới bổ sung câu mới.
+- Trả lời đúng lần đầu hẹn ôn lại sau khoảng 1 ngày, lần kế tiếp khoảng 6 ngày và tăng dần; trả lời sai hẹn ôn lại sau khoảng 10 phút.
+- Tiến độ được lưu bền vững qua ngày mới và các lần khởi động lại.
 
-每日任务数量和使用额度在设备本地零点重置，加练池保留。
+## Công thức LaTeX, Giọng nói & Viết tay
 
-## 间隔重复复习
+- Công thức `$...$` và `$$...$$` được hiển thị ngoại tuyến bằng KaTeX và phông chữ đóng gói sẵn trong APK.
+- Điện thoại/máy tính bảng hỗ trợ gõ phím, nhập giọng nói hệ thống và bảng viết tay. TV sử dụng bộ gõ hệ thống và phím điều hướng remote.
+- Bài tự luận và bài viết tay vào hàng đợi chờ chấm (thủ công bởi phụ huynh, Agent qua LAN API hoặc AI tùy chọn ở bản tiêu chuẩn).
 
-在管理面板「规则 → 加练与复习」中打开「间隔重复复习」，默认关闭。
+## Cổng quản trị & Âm thanh nền
 
-启用后优先抽取到期题，再补新题；当前没有到期题或新题时，按最近到期顺序补充练习。使用基于 SM-2 的简化算法：初次答对后约一天再复习，再次答对约六天，之后随熟练度逐步延长；答错后约十分钟进入待复习。题库较少时可能重复抽到尚未到期的题，以便继续完成任务。
-
-客观题按答对与答错更新熟练度，主观题在家长、Agent 或 AI 评分后更新。关闭开关只改变抽题方式，已学习进度仍会保留，跨天与重启不清零。
-
-## 平板公式与输入
-
-题干、选项和参考答案可写 LaTeX 公式。公式库与字体随 APK 提供，遇到公式才加载。手机 / 平板包支持语音转文字与手写图片；语音识别由系统服务提供，能否离线取决于设备已安装的服务。TV 使用系统输入法，语音能力取决于电视输入法，不含独立手写模块。
-
-主观题与手写答案保存在待批队列。等待批改时不发放奖励，作答和加练池不丢失；家长或 Agent 可以评分，也可配置 AI API 自动批改。文字模型不能处理手写图片时保留给家长或图像模型。
-
-## 管理入口
-
-首次使用设置 6–64 位管理密码。之后连续点击应用标题 5 次，或在被控界面连续短按遥控器「上」5 次，输入密码可重新打开连接页。
-
-连接页二维码仅包含面板地址。家长打开面板仍须输入管理密码，API 也必须验证；旧版 6 位访问码不再使用。修改密码会立即使所有管理令牌失效。
-
-无障碍与悬浮窗按需开启，未开启也可进入学习和家长设置。悬浮窗配合使用情况访问，可以识别应用使用并在到时间后显示学习页；只开启悬浮窗时，按离开学习页后的亮屏时间计时。无障碍可帮助及时识别应用切换，不是必选项。
-
-「锁定时禁止改系统设置」默认开启，在有识别与拦截权限时生效，即使还有可用余额也会保护系统设置；设备上的家长验证可临时放行。「时段外自由看」模式的自由时段不拦截设置。支持设备管理员的系统还可另行授权防卸载，家长可解除授权；这不属于设备所有者级锁定。
-
-学习页出现时先发送媒体暂停并请求音频焦点；播放器继续输出时静音兜底。离开学习拦截或进入自由时段后恢复原静音状态，原先未静音时恢复媒体音量。不同电视、直播和视频应用的表现需以实机为准。
-
-系统强行停止应用、撤销权限或卸载会影响管控；厂商后台限制、开机广播与遥控器待机差异见[安装指南](./install.md)。
-
-## 建议来源
-
-感谢 LINUX DO 社区 xiuweng 提出的手机管控、管理入口与累计加练建议，以及 free-swimming 提出的题目星级和差异化时长奖励建议。
-
-批改完成后，孩子端显示分数和评语，确认后继续答题或使用设备。待查看的批改结果跨重启保留，重复评分不会重复发放奖励。
+- Mật khẩu quản lý gồm 6–64 ký tự đặt lúc khởi tạo; chạm tiêu đề 5 lần hoặc bấm phím **Lên** 5 lần trên remote khi tiêu điểm ở trên cùng để mở lại màn hình kết nối.
+- Trong giờ kiểm soát, tùy chọn **Chặn Cài đặt hệ thống khi đang khóa** mặc định bật (tạm mở khi phụ huynh xác minh mật khẩu tại chỗ).
+- Khi màn hình học xuất hiện, ứng dụng gửi lệnh tạm dừng phát media và yêu cầu audio focus; nếu trình phát vẫn phát tiếng, hệ thống tạm tắt tiếng và khôi phục lại trạng thái âm thanh ban đầu khi mở khóa.

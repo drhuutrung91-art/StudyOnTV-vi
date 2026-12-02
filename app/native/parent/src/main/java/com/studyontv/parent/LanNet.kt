@@ -18,10 +18,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * 家长端网络连接与发现工具：
- * 1. 自动扫描（UDP 18099、无线 ADB 5555 子网扫描）严格限定 RFC1918 私有局域网 IPv4；
- * 2. 手动添加设备支持任意网段（含 Tailscale/VPN 100.64.x、公网 IP、IPv6）与任意域名（支持 http/https）；
- * 3. EU 仅本地隐私版（BuildConfig.LOCAL_ONLY）仍严格限定私有局域网。
+ * Công cụ kết nối mạng và dò tìm thiết bị cho ứng dụng phụ huynh:
+ * 1. Tự động quét (UDP 18099, quét subnet ADB không dây 5555) giới hạn nghiêm ngặt trong IPv4 mạng LAN riêng RFC1918;
+ * 2. Thêm thiết bị thủ công hỗ trợ mọi dải mạng (gồm Tailscale/VPN 100.64.x, IP công cộng, IPv6) và mọi tên miền (hỗ trợ http/https);
+ * 3. Phiên bản riêng tư chỉ cục bộ EU (BuildConfig.LOCAL_ONLY) vẫn giới hạn nghiêm ngặt trong mạng LAN riêng.
  */
 object LanNet {
     const val DISCOVERY_PORT = 18099
@@ -64,7 +64,7 @@ object LanNet {
         val host: String get() = "$ip:$port"
     }
 
-    /** 仅放行 RFC1918 私有局域网 IPv4 字面量（10/8、172.16/12、192.168/16）。 */
+    /** Chỉ cho phép chuỗi IPv4 mạng LAN riêng RFC1918 (10/8, 172.16/12, 192.168/16). */
     fun isPrivateLanIp(ip: String): Boolean {
         if (ip.isEmpty() || ip.length > 15) return false
         val parts = ip.split('.')
@@ -84,7 +84,7 @@ object LanNet {
         return a == 10 || (a == 172 && b in 16..31) || (a == 192 && b == 168)
     }
 
-    /** 解析并校验 `ip` 或 `ip:port`（去掉可选 http:// 与路径，端口限定 1024..65535）。 */
+    /** Phân tích và kiểm tra `ip` hoặc `ip:port` (bỏ http:// và đường dẫn tùy chọn, cổng giới hạn trong 1024..65535). */
     fun parsePrivateLanHost(rawInput: String, defaultPort: Int = DEFAULT_HTTP_PORT): ParsedHost? {
         if (defaultPort !in 1024..65535) return null
         val trimmed = rawInput.trim()
@@ -156,15 +156,15 @@ object LanNet {
         val labels = lower.split('.')
         if (labels.any { it.isEmpty() || it.length > 63 || it.startsWith('-') || it.endsWith('-') }) return false
         if (labels.any { label -> label.any { it !in 'a'..'z' && it !in '0'..'9' && it != '-' } }) return false
-        // 全数字且含点但未通过 IPv4 校验（如 999.999.999.999 或 192.168.01.1）一律拒绝；单段纯数字也拒绝
+        // Toàn chữ số có dấu chấm nhưng không qua kiểm tra IPv4 (như 999.999.999.999 hoặc 192.168.01.1) đều từ chối; một đoạn toàn chữ số cũng từ chối
         if (labels.all { label -> label.all { it in '0'..'9' } }) return false
         return true
     }
 
     /**
-     * 解析手动添加的设备地址：允许任意非回环/非链路本地 IPv4（含 Tailscale 100.64.x、VPN、公网 IP）、
-     * 方括号 IPv6 以及任意域名，支持可选 http:// 或 https:// 协议头与 1..65535 端口。
-     * EU 仅本地隐私版（localOnly = true）仍严格退回私有局域网校验。
+     * Phân tích địa chỉ thiết bị thêm thủ công: cho phép mọi IPv4 không phải loopback/link-local (gồm Tailscale 100.64.x, VPN, IP công cộng),
+     * IPv6 trong ngoặc vuông và mọi tên miền, hỗ trợ phần đầu giao thức http:// hoặc https:// tùy chọn cùng cổng 1..65535.
+     * Phiên bản riêng tư chỉ cục bộ EU (localOnly = true) vẫn lùi nghiêm ngặt về kiểm tra mạng LAN riêng.
      */
     fun parseManualHost(
         rawInput: String,
@@ -250,7 +250,7 @@ object LanNet {
         }
     }
 
-    /** 列出本机活跃的私有局域网 IPv4 地址（排除回环与断开接口）。 */
+    /** Liệt kê các địa chỉ IPv4 mạng LAN riêng đang hoạt động trên máy (loại trừ loopback và giao diện đã ngắt). */
     fun localPrivateIpv4Addresses(): List<String> {
         val out = LinkedHashSet<String>()
         try {
@@ -289,7 +289,7 @@ object LanNet {
         return candidates
     }
 
-    /** 主动发送 UDP 18099 广播探测家里已装 StudyOnTV 的电视与平板。 */
+    /** Chủ động gửi broadcast UDP 18099 để dò tìm TV và máy tính bảng đã cài StudyOnTV trong nhà. */
     fun discoverStudyOnTvDevices(timeoutMs: Long = 1200L): List<DiscoveredDevice> {
         val waitMs = timeoutMs.coerceIn(300L, 4000L)
         val found = LinkedHashMap<String, DiscoveredDevice>()
@@ -301,7 +301,7 @@ object LanNet {
                 soTimeout = 180
             }
             val targets = broadcastTargets()
-            // 发两轮减少 Wi-Fi UDP 丢包
+            // Gửi hai vòng để giảm mất gói UDP trên Wi-Fi
             for (attempt in 0..1) {
                 for (target in targets) {
                     try {
@@ -331,7 +331,7 @@ object LanNet {
         return found.values.sortedWith(compareBy<DiscoveredDevice> { it.name.lowercase(Locale.ROOT) }.thenBy { it.host })
     }
 
-    /** 探测指定主机是否运行 StudyOnTV（`GET /api/hello`，内网直连不走代理、统一禁重定向）。 */
+    /** Dò máy chủ chỉ định xem có đang chạy StudyOnTV không (`GET /api/hello`, kết nối trực tiếp nội bộ không qua proxy, thống nhất tắt chuyển hướng). */
     fun probeHello(
         ip: String,
         port: Int = DEFAULT_HTTP_PORT,
@@ -377,8 +377,8 @@ object LanNet {
     }
 
     /**
-     * 并发扫描本机所在 `/24` 局域网中开放无线 ADB（默认 TCP 5555）的设备，
-     * 并附带探测是否已安装 StudyOnTV（8099）以便前端标注「可升级/修权限」。
+     * Quét đồng thời các thiết bị đang mở ADB không dây (mặc định TCP 5555) trong mạng LAN `/24` chứa máy hiện tại,
+     * đồng thời dò kèm xem đã cài StudyOnTV (8099) chưa để giao diện gắn nhãn "Có thể nâng cấp/sửa quyền".
      */
     fun scanAdbDevices(port: Int = DEFAULT_ADB_PORT, connectTimeoutMs: Int = 260): List<AdbCandidate> {
         val candidates = buildSubnetScanIps(localPrivateIpv4Addresses())

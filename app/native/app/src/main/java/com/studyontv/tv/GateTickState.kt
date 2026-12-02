@@ -1,10 +1,10 @@
 package com.studyontv.tv
 
 /**
- * 一次 tick 的事实快照（纯数据，无副作用）。
+ * Ảnh chụp thực tế của một tick (dữ liệu thuần, không tác dụng phụ).
  *
- * 拆出来是为了让「计时、静音、弹窗、角标」读同一份判断，不再各算各的
- * （#110 静音与弹窗同源、#17 能力缺失、#93 前台识别失败都在这里汇总）。
+ * Tách ra để "đếm giờ, tắt tiếng, bật Gate, huy hiệu đếm ngược" đọc cùng một bản phán đoán, không tự tính riêng lẻ nữa
+ * (#110 đồng nguồn tắt tiếng và bật Gate, #17 thiếu năng lực, #93 nhận diện foreground thất bại đều tổng hợp tại đây).
  */
 data class GateTickState(
     val at: Long,
@@ -15,12 +15,12 @@ data class GateTickState(
     val canOverlay: Boolean,
     val ownForeground: Boolean,
     val foregroundPackage: String?,
-    /** 这一 tick 是否应该有一个 Gate（静音与弹窗共用） */
+    /** Trong tick này có nên có một Gate không (dùng chung cho tắt tiếng và bật màn hình chặn) */
     val gateExpected: Boolean,
     val gateReason: String,
     val settingsBlocked: Boolean,
-    /** 是否计入使用时长 */
+    /** Có tính vào thời lượng sử dụng hay không */
     val active: Boolean,
-    /** 是否有需要拦截的场景（前台应用不可豁免） */
+    /** Có tình huống cần chặn hay không (ứng dụng foreground không được miễn trừ) */
     val protecting: Boolean
 )

@@ -34,12 +34,12 @@ class AdbCryptoTest {
         assertEquals(64, words)
         assertEquals(pub.publicExponent.toInt(), exponent)
 
-        // 校验 n0inv：-(N^-1) mod 2^32  <=>  (n0inv * N) mod 2^32 == 2^32 - 1
+        // Kiểm tra n0inv: -(N^-1) mod 2^32 <=> (n0inv * N) mod 2^32 == 2^32 - 1
         val r32 = BigInteger.ONE.shiftLeft(32)
         val n0invUnsigned = BigInteger.valueOf(n0invSigned.toLong() and 0xFFFF_FFFFL)
         assertEquals(r32.subtract(BigInteger.ONE), n0invUnsigned.multiply(pub.modulus).mod(r32))
 
-        // 校验小端 modulus 与 rr 数值
+        // Kiểm tra modulus little-endian và giá trị rr
         assertEquals(pub.modulus, BigInteger(1, modLe.reversedArray()))
         val expectedRr = BigInteger.ONE.shiftLeft(4096).mod(pub.modulus)
         assertEquals(expectedRr, BigInteger(1, rrLe.reversedArray()))
@@ -74,12 +74,12 @@ class AdbCryptoTest {
         val signature = AdbCrypto.signToken(priv, sha1Digest)
         assertEquals(256, signature.size)
 
-        // adbd 内部用 RSA_verify(NID_sha1, token, 20, sig) 验签，
-        // 与标准 JCA SHA1withRSA 对原文 challenge 验签在数学上完全等价！
+        // Bên trong adbd dùng RSA_verify(NID_sha1, token, 20, sig),
+        // tương đương về mặt toán học với JCA SHA1withRSA xác minh challenge gốc!
         val verifier = Signature.getInstance("SHA1withRSA")
         verifier.initVerify(pub)
         verifier.update(challenge)
-        assertTrue("signToken 签名必须能通过标准 SHA1withRSA 验签", verifier.verify(signature))
+        assertTrue("Chữ ký signToken phải vượt qua xác minh SHA1withRSA chuẩn", verifier.verify(signature))
     }
 
     @Test
@@ -88,7 +88,7 @@ class AdbCryptoTest {
         val priv = kp.private as RSAPrivateKey
         try {
             AdbCrypto.signToken(priv, ByteArray(16))
-            fail("期望抛出 IllegalArgumentException")
+            fail("Kỳ vọng ném IllegalArgumentException")
         } catch (_: IllegalArgumentException) {
             // expected
         }

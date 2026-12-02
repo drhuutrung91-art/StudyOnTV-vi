@@ -20,7 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * 轻量级纯代码 UI 主题与组件工厂（零第三方 UI 库依赖，完整适配浅色/深色系统主题）。
+ * Chủ đề giao diện thuần mã gọn nhẹ và factory thành phần UI (không phụ thuộc thư viện UI bên thứ ba, tương thích hoàn chỉnh chế độ Sáng/Tối của hệ thống).
  */
 object ParentUi {
     data class Palette(
@@ -44,7 +44,7 @@ object ParentUi {
         val redSoft: Int
     )
 
-    /** 配色与 parent-ui/src/theme.css 对齐：单色中性灰承载结构，唯一蓝色用于主确认操作。 */
+    /** Bảng màu khớp với parent-ui/src/theme.css: xám trung tính đơn sắc làm khung cấu trúc, màu xanh dương duy nhất dùng cho thao tác xác nhận chính. */
     fun palette(context: Context): Palette {
         val nightMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         val dark = nightMode == Configuration.UI_MODE_NIGHT_YES

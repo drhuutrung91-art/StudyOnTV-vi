@@ -16,7 +16,7 @@ class ApkInstallerTest {
         assertNotNull(ApkInstaller.validateDownloadedSize(done = 0L, contentLength = 1000L))
         val truncated = ApkInstaller.validateDownloadedSize(done = 500L, contentLength = 1000L)
         assertNotNull(truncated)
-        assertTrue(truncated!!.contains("下载不完整"))
+        assertTrue(truncated!!.contains("Tải xuống chưa hoàn tất"))
 
         assertNull(ApkInstaller.validateDownloadedSize(done = 1000L, contentLength = 1000L))
         assertNull(ApkInstaller.validateDownloadedSize(done = 2048L, contentLength = -1L))
@@ -33,17 +33,17 @@ class ApkInstallerTest {
     @Test
     fun signatureVerdictAcceptsMatchingCertsAndRejectsDifferentOnes() {
         assertNull(ApkInstaller.signatureVerdict(setOf("aa"), setOf("aa")))
-        // 证书轮换：历史证书之一命中即可
+        // Xoay vòng chứng chỉ: khớp với một trong các chứng chỉ lịch sử là hợp lệ
         assertNull(ApkInstaller.signatureVerdict(setOf("new", "old"), setOf("old")))
 
         val rejected = ApkInstaller.signatureVerdict(setOf("aa"), setOf("bb"))
         assertNotNull(rejected)
-        assertTrue(rejected!!.contains("签名"))
+        assertTrue(rejected!!.contains("Chữ ký"))
     }
 
     @Test
     fun signatureVerdictDefersToSystemInstallerWhenCertsAreUnreadable() {
-        // 部分电视 ROM 对 APK 归档读不到证书；此时不能提前拒绝，交给系统安装器做最终校验
+        // Một số ROM TV không đọc được chứng chỉ trong APK; không từ chối sớm mà giao cho trình cài đặt hệ thống kiểm tra
         assertNull(ApkInstaller.signatureVerdict(setOf("aa"), emptySet()))
         assertNull(ApkInstaller.signatureVerdict(emptySet(), setOf("aa")))
         assertNull(ApkInstaller.signatureVerdict(emptySet(), emptySet()))
@@ -61,8 +61,8 @@ class ApkInstallerTest {
         assertNull(ApkInstaller.packageMismatchError("com.studyontv.mobile", "com.studyontv.mobile"))
         val debugToRelease = ApkInstaller.packageMismatchError("com.studyontv.mobile.debug", "com.studyontv.mobile")
         assertNotNull(debugToRelease)
-        assertTrue(debugToRelease!!.contains("开发调试版"))
-        assertTrue(debugToRelease.contains("正式版"))
+        assertTrue(debugToRelease!!.contains("bản gỡ lỗi"))
+        assertTrue(debugToRelease.contains("bản chính thức"))
 
         val crossFlavor = ApkInstaller.packageMismatchError("com.studyontv.mobile", "com.studyontv.tv")
         assertNotNull(crossFlavor)

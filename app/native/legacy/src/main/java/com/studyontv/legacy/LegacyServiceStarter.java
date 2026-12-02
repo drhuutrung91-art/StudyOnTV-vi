@@ -5,8 +5,8 @@ import android.content.Intent;
 import android.os.Build;
 
 /**
- * 统一启动管控服务。API 26+ 必须走 startForegroundService；老系统走 startService。
- * 把 API 26 的调用放进独立嵌套类，避免 Android 4.x 的 Dalvik 在加载入口类时解析缺失方法。
+ * Khởi động thống nhất dịch vụ kiểm soát. API 26+ bắt buộc đi qua startForegroundService; hệ thống cũ dùng startService.
+ * Đặt lời gọi API 26 vào lớp lồng nhau riêng để tránh Dalvik trên Android 4.x phân giải phương thức thiếu khi nạp lớp đầu vào.
  */
 final class LegacyServiceStarter {
     private LegacyServiceStarter() {}

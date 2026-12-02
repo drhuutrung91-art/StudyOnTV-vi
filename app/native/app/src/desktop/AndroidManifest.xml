@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  带电视桌面的包（Gradle buildType = desktop）才声明这两个组件。
+  Chỉ gói có màn hình chính TV (Gradle buildType = desktop) mới khai báo hai thành phần này.
 
-  单独拆出来是因为不少电视的应用商店 / 安装器会拒绝「声明了 HOME 入口」的包，
-  默认发的包不带桌面；需要桌面的人从 GitHub Release 下载 desktop 包。
+  Tách riêng vì nhiều kho ứng dụng / trình cài đặt TV sẽ từ chối gói "có khai báo lối vào HOME";
+  bản phát hành mặc định không kèm màn hình chính, ai cần màn hình chính có thể tải gói desktop từ GitHub Release.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
 
-        <!-- alias 默认禁用，家长在面板里打开后 DesktopMode 才启用它。
-             关掉只是把 alias 禁回去，不会卸载、也不会重启进程；HomeActivity 起不来自动退回系统桌面。 -->
+        <!-- alias mặc định bị tắt; chỉ khi phụ huynh bật trong bảng điều khiển thì DesktopMode mới kích hoạt nó.
+             Khi tắt chỉ vô hiệu hóa lại alias, không gỡ cài đặt và không khởi động lại tiến trình; nếu HomeActivity không mở được sẽ tự động quay về màn hình chính hệ thống. -->
         <activity
             android:name=".HomeActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|navigation"

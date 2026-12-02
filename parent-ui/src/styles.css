@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "./theme.css";
 @custom-variant dark (&:is(.dark *));
-/* 仅桌面悬停才隐藏的辅助操作用 can-hover 包裹，手机/平板触屏默认常显 */
+/* Các thao tác phụ chỉ ẩn khi rê chuột trên máy tính được bọc bằng can-hover, trên màn hình cảm ứng điện thoại/máy tính bảng mặc định luôn hiển thị */
 @custom-variant can-hover (@media (hover: hover));
 
 @layer base {
@@ -20,7 +20,7 @@
 
   body {
     @apply min-h-svh w-full bg-background text-foreground;
-    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 14px;
     line-height: 1.5;
     font-synthesis: none;

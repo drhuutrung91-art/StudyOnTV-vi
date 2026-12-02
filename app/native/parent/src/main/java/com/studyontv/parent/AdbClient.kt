@@ -15,11 +15,11 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 /**
- * 纯 Kotlin 零依赖无线 ADB（TCP v1）客户端。
- * 支持：
- * - `CNXN` + RSA `AUTH`（自动尝试已授信签名，未授信时发送公钥并回调提示用户在电视上点「一律允许」）；
- * - `shell:<cmd>` 命令执行；
- * - `sync:` 大文件推送（自动适配老电视 4KB payload 与新电视 256KB payload）。
+ * Client ADB không dây (TCP v1) viết hoàn toàn bằng Kotlin, không phụ thuộc thư viện ngoài.
+ * Hỗ trợ:
+ * - `CNXN` + RSA `AUTH` (tự động thử chữ ký đã tin cậy; khi chưa tin cậy sẽ gửi khóa công khai và gọi callback nhắc người dùng bấm "Luôn cho phép" trên TV);
+ * - Thực thi lệnh `shell:<cmd>`;
+ * - Đẩy tệp lớn `sync:` (tự động tương thích payload 4KB của TV cũ và payload 256KB của TV mới).
  */
 class AdbClient internal constructor(
     private val transport: Transport,
@@ -54,7 +54,7 @@ class AdbClient internal constructor(
 
     private var nextLocalId = 1
 
-    /** 在远端执行单条 shell 命令并返回标准输出（合并 stderr）。 */
+    /** Thực thi một lệnh shell trên thiết bị từ xa và trả về đầu ra chuẩn (gộp cả stderr). */
     fun shell(command: String, timeoutMs: Int = 30_000): String {
         transport.setSoTimeout(timeoutMs)
         val localId = nextLocalId++
@@ -84,14 +84,14 @@ class AdbClient internal constructor(
                     }
                 }
                 A_OKAY -> {
-                    // 忽略多余 ACK
+                    // Bỏ qua ACK dư thừa
                 }
             }
         }
         return out.toString(Charsets.UTF_8.name())
     }
 
-    /** 通过 ADB `sync:` 协议推送本地文件到电视（默认权限 0644）。 */
+    /** Đẩy tệp cục bộ lên TV qua giao thức ADB `sync:` (quyền mặc định 0644). */
     fun pushFile(
         localFile: File,
         remotePath: String,
@@ -135,7 +135,7 @@ class AdbClient internal constructor(
                 .array()
             writeStreamAndAwaitOkay(localId, remoteId, sendFrame)
 
-            // 2. DATA 块流式推送：严格保持 8 + chunkSize <= peerMaxPayload，兼顾老旧电视 4KB payload 与现代电视高吞吐
+            // 2. Đẩy luồng khối DATA: giữ chặt 8 + chunkSize <= peerMaxPayload, tương thích cả payload 4KB trên TV cũ lẫn thông lượng cao trên TV mới
             val maxChunk = minOf(peerMaxPayload - 8, MAX_SYNC_DATA_CHUNK).coerceAtLeast(1024)
             val buf = ByteArray(maxChunk)
             var sent = 0L
@@ -164,7 +164,7 @@ class AdbClient internal constructor(
                 .array()
             writeStreamAndAwaitOkay(localId, remoteId, doneFrame)
 
-            // 4. 等待 adbd 返回 OKAY 或 FAIL + msg
+            // 4. Chờ adbd trả về OKAY hoặc FAIL + msg
             val reply = ByteArrayOutputStream()
             while (true) {
                 val pkt = readPacket(peerVersion)
@@ -226,7 +226,7 @@ class AdbClient internal constructor(
                     throw IOException("TV từ chối mở kênh ADB (vui lòng xác nhận đã bật gỡ lỗi)")
                 }
                 A_WRTE -> {
-                    // 防御性清理上一条通道残留数据包
+                    // Chủ động dọn gói dữ liệu còn sót lại từ kênh trước
                     writePacket(Packet(A_CLSE, pkt.arg1, pkt.arg0, EMPTY))
                 }
             }
@@ -248,7 +248,7 @@ class AdbClient internal constructor(
                         throw IOException("TV đã ngắt kết nối ADB trong lúc truyền tệp")
                     }
                     A_WRTE -> {
-                        // 极少数情况同步通道在传输中提前发 FAIL
+                        // Rất hiếm khi kênh đồng bộ gửi FAIL sớm ngay trong lúc đang truyền
                         writePacket(Packet(A_OKAY, localId, pkt.arg0, EMPTY))
                         if (pkt.arg1 == localId && pkt.payload.size >= 8 &&
                             String(pkt.payload, 0, 4, Charsets.US_ASCII) == "FAIL"
@@ -301,7 +301,7 @@ class AdbClient internal constructor(
         private val SYNC_QUIT = "QUIT".toByteArray(Charsets.US_ASCII)
 
         /**
-         * 连接局域网内的无线 ADB 设备（仅允许 RFC1918 私有局域网 IP）。
+         * Kết nối tới thiết bị ADB không dây trong mạng LAN (chỉ cho phép IP mạng LAN riêng RFC1918).
          */
         fun connect(
             host: String,

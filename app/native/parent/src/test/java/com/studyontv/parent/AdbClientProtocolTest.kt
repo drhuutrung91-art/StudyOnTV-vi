@@ -42,7 +42,7 @@ class AdbClientProtocolTest {
     @Test
     fun packetHeaderAndUnsignedChecksumRoundTrip() {
         val payload = byteArrayOf(0x01, 0x7F, 0x80.toByte(), 0xFF.toByte())
-        // 无符号求和：1 + 127 + 128 + 255 = 511
+        // Tổng không dấu: 1 + 127 + 128 + 255 = 511
         assertEquals(511, AdbClient.checksum(payload))
 
         val out = ByteArrayOutputStream()
@@ -62,7 +62,7 @@ class AdbClientProtocolTest {
         badMagic[20] = (badMagic[20].toInt() xor 0xFF).toByte()
         try {
             AdbClient.readPacket(ByteArrayInputStream(badMagic), AdbClient.ADB_VERSION)
-            fail("魔数损坏应抛 IOException")
+            fail("Magic hỏng phải ném IOException")
         } catch (_: IOException) {
             // expected
         }
@@ -73,7 +73,7 @@ class AdbClientProtocolTest {
         corrupted[corrupted.size - 1] = 'z'.code.toByte()
         try {
             AdbClient.readPacket(ByteArrayInputStream(corrupted), AdbClient.ADB_VERSION)
-            fail("校验和不匹配应抛 IOException")
+            fail("Checksum không khớp phải ném IOException")
         } catch (_: IOException) {
             // expected
         }
@@ -88,15 +88,15 @@ class AdbClientProtocolTest {
 
         val server = Thread {
             try {
-                // 1. 收 CNXN
+                // 1. Nhận CNXN
                 val cnxn = AdbClient.readPacket(pipes.serverIn, AdbClient.ADB_VERSION)
                 assertEquals(AdbClient.A_CNXN, cnxn.command)
 
-                // 2. 发 20 字节 AUTH_TOKEN
+                // 2. Gửi 20 byte AUTH_TOKEN
                 val token = ByteArray(20) { (it + 11).toByte() }
                 AdbClient.writePacket(pipes.serverToClientOut, AdbClient.Packet(AdbClient.A_AUTH, AdbClient.AUTH_TOKEN, 0, token))
 
-                // 3. 收 AUTH_SIGNATURE 并用公钥解包校验 DigestInfo + token
+                // 3. Nhận AUTH_SIGNATURE và giải mã bằng khóa công khai để kiểm tra DigestInfo + token
                 val auth = AdbClient.readPacket(pipes.serverIn, AdbClient.ADB_VERSION)
                 assertEquals(AdbClient.A_AUTH, auth.command)
                 assertEquals(AdbClient.AUTH_SIGNATURE, auth.arg0)
@@ -105,13 +105,13 @@ class AdbClientProtocolTest {
                 val decrypted = cipher.doFinal(auth.payload)
                 assertArrayEquals(AdbCrypto.SHA1_DIGEST_INFO_PREFIX + token, decrypted)
 
-                // 4. 回复 CNXN
+                // 4. Trả lời CNXN
                 AdbClient.writePacket(
                     pipes.serverToClientOut,
                     AdbClient.Packet(AdbClient.A_CNXN, AdbClient.ADB_VERSION, 65536, "device::model=MockTV\u0000".toByteArray())
                 )
 
-                // 5. 处理 shell 命令
+                // 5. Xử lý lệnh shell
                 val open = AdbClient.readPacket(pipes.serverIn, AdbClient.ADB_VERSION)
                 assertEquals(AdbClient.A_OPEN, open.command)
                 assertEquals("shell:getprop ro.product.model\u0000", String(open.payload, Charsets.UTF_8))
@@ -131,7 +131,7 @@ class AdbClientProtocolTest {
         server.start()
 
         AdbClient.handshake(pipes.clientTransport, crypto, onWaitingForApproval = { waitingCalled.set(true) }).use { client ->
-            assertFalse("已授信密钥不应弹出电视授权等待", waitingCalled.get())
+            assertFalse("Khóa đã tin cậy không được hiện chờ xác nhận trên TV", waitingCalled.get())
             assertEquals("device::model=MockTV", client.banner)
             assertEquals("MiTV-4S\n", client.shell("getprop ro.product.model"))
         }
@@ -148,13 +148,13 @@ class AdbClientProtocolTest {
         val receivedFileBytes = ByteArrayOutputStream()
         val receivedSpec = AtomicReference<String>("")
 
-        // 20KB 随机测试文件，且模拟老款 Android 5 电视 peerMaxPayload = 4096
+        // Tệp kiểm thử ngẫu nhiên 20KB, mô phỏng TV Android 5 cũ có peerMaxPayload = 4096
         val sampleData = ByteArray(20_500).also { Random(2026).nextBytes(it) }
 
         val server = Thread {
             try {
                 AdbClient.readPacket(pipes.serverIn, AdbClient.ADB_VERSION)
-                // 第一次发 token，拒绝客户端签名，再发一次 token 触发客户端发送公钥
+                // Gửi token lần đầu, từ chối chữ ký client, gửi lại token để kích hoạt client gửi khóa công khai
                 val token1 = ByteArray(20) { 1 }
                 val token2 = ByteArray(20) { 2 }
                 AdbClient.writePacket(pipes.serverToClientOut, AdbClient.Packet(AdbClient.A_AUTH, AdbClient.AUTH_TOKEN, 0, token1))
@@ -166,13 +166,13 @@ class AdbClientProtocolTest {
                 assertEquals(AdbClient.AUTH_RSAPUBLICKEY, pubPkt.arg0)
                 assertArrayEquals(crypto.androidPublicKey, pubPkt.payload)
 
-                // 模拟用户在电视上点了「一律允许」，回复 CNXN（maxPayload = 4096）
+                // Mô phỏng người dùng bấm «Luôn cho phép» trên TV, trả lời CNXN (maxPayload = 4096)
                 AdbClient.writePacket(
                     pipes.serverToClientOut,
                     AdbClient.Packet(AdbClient.A_CNXN, AdbClient.ADB_VERSION, 4096, "device::oldtv\u0000".toByteArray())
                 )
 
-                // 接收 sync: 推送
+                // Nhận luồng đẩy sync:
                 val open = AdbClient.readPacket(pipes.serverIn, AdbClient.ADB_VERSION)
                 assertEquals("sync:\u0000", String(open.payload, Charsets.UTF_8))
                 val clientLocalId = open.arg0
@@ -184,11 +184,11 @@ class AdbClientProtocolTest {
                 while (!sawDone) {
                     val pkt = AdbClient.readPacket(pipes.serverIn, AdbClient.ADB_VERSION)
                     assertEquals(AdbClient.A_WRTE, pkt.command)
-                    assertTrue("单帧负载不得超过老电视 4096 字节上限", pkt.payload.size <= 4096)
+                    assertTrue("Kích thước một frame không được vượt giới hạn 4096 byte của TV cũ", pkt.payload.size <= 4096)
                     AdbClient.writePacket(pipes.serverToClientOut, AdbClient.Packet(AdbClient.A_OKAY, remoteId, clientLocalId, ByteArray(0)))
                     syncStream.write(pkt.payload)
 
-                    // 检查是否已解析完 DONE
+                    // Kiểm tra đã phân tích xong DONE chưa
                     val bytes = syncStream.toByteArray()
                     val parsedDone = parseSyncFrames(bytes, receivedSpec, receivedFileBytes)
                     if (parsedDone) {
@@ -196,7 +196,7 @@ class AdbClientProtocolTest {
                     }
                 }
 
-                // 回复 SYNC OKAY
+                // Trả lời SYNC OKAY
                 val okayReply = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
                     .put("OKAY".toByteArray(Charsets.US_ASCII))
                     .putInt(0)
@@ -211,7 +211,7 @@ class AdbClientProtocolTest {
 
         val progressMarks = ArrayList<Int>()
         AdbClient.handshake(pipes.clientTransport, crypto, onWaitingForApproval = { waitingCalled.set(true) }).use { client ->
-            assertTrue("首次连接未授信电视必须回调提醒用户点确认", waitingCalled.get())
+            assertTrue("Kết nối lần đầu tới TV chưa tin cậy phải gọi callback nhắc người dùng xác nhận", waitingCalled.get())
             assertEquals(4096, client.peerMaxPayload)
             client.pushStream(
                 source = ByteArrayInputStream(sampleData),

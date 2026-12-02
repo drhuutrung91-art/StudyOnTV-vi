@@ -13,8 +13,8 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * 微软 Edge Read-Aloud WebSocket 协议编解码：
- * 负责 Sec-MS-GEC 令牌计算、RFC 6455 握手与帧重组，以及 SSML 文本净化。
+ * Bộ mã hóa/giải mã giao thức WebSocket Microsoft Edge Read-Aloud:
+ * phụ trách tính token Sec-MS-GEC, bắt tay RFC 6455 và ghép lại khung dữ liệu, cũng như làm sạch văn bản SSML.
  */
 internal object EdgeTtsProtocol {
     const val HOST = "speech.platform.bing.com"
@@ -30,7 +30,7 @@ internal object EdgeTtsProtocol {
 
     class Handshake403Exception(message: String, val serverMillis: Long?) : IllegalStateException(message)
 
-    /** 生成 v2 握手参数，时间戳按五分钟取整。 */
+    /** Tạo tham số bắt tay v2, dấu thời gian làm tròn theo mỗi 5 phút. */
     fun secMsGec(nowMillis: Long = System.currentTimeMillis()): String {
         var ticks = (nowMillis / 1000L) + 11_644_473_600L
         ticks -= ticks % 300L
@@ -39,7 +39,7 @@ internal object EdgeTtsProtocol {
         return EdgeGecV2.encode(raw)
     }
 
-    /** 解析 HTTP 响应头中的 RFC 1123 时间（用于时钟偏差校准）。 */
+    /** Phân tích thời gian RFC 1123 trong header phản hồi HTTP (dùng để hiệu chỉnh độ lệch đồng hồ). */
     fun parseHttpDate(value: String?): Long? {
         val text = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         val formats = listOf(
@@ -127,7 +127,7 @@ internal object EdgeTtsProtocol {
         return code to reason
     }
 
-    /** 读取并重组一条完整的 WebSocket 数据消息（支持连续分片及中途穿插控制帧）。 */
+    /** Đọc và ghép lại một thông điệp dữ liệu WebSocket hoàn chỉnh (hỗ trợ phân mảnh liên tiếp và khung điều khiển xen giữa). */
     fun readMessage(input: InputStream, onControl: (EdgeTts.Frame) -> Boolean = { it.opcode != 0x8 }): EdgeTts.Frame? {
         var fragOpcode = -1
         val fragBuffer = ByteArrayOutputStream()
@@ -263,8 +263,8 @@ internal object EdgeTtsProtocol {
     }
 
     /**
-     * 按 XML 1.0 §2.2 净化并转义 SSML 文本：
-     * 剥离非法控制字符与孤立代理字符，保留合法 UTF-16 代理对，转义 XML 特殊字符。
+     * Làm sạch và thoát ký tự văn bản SSML theo XML 1.0 §2.2:
+     * loại bỏ ký tự điều khiển không hợp lệ và ký tự surrogate đơn lẻ, giữ lại cặp surrogate UTF-16 hợp lệ, thoát các ký tự đặc biệt XML.
      */
     fun escapeXml(s: String): String {
         val out = StringBuilder(s.length)

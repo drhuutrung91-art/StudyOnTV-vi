@@ -36,13 +36,17 @@ jobs:
         working-directory: parent-ui
         run: npm ci
 
-      - name: Run repo-guard and TypeScript check
+      - name: Run parent-ui tests, TypeScript check, and repo-guard
         working-directory: parent-ui
-        run: npx tsc --noEmit && node repo-guard.mjs
+        run: npm test
 
       - name: Build parent-ui into admin/
         working-directory: parent-ui
         run: npm run build
+
+      - name: Run Android Unit Tests (TV, Mobile, Parent)
+        working-directory: app/native
+        run: gradle testTvDebugUnitTest testMobileDebugUnitTest :parent:testDebugUnitTest --no-daemon
 
       - name: Build Debug APKs (TV, Mobile, Parent)
         working-directory: app/native

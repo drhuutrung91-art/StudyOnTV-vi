@@ -23,7 +23,7 @@ class LocalOnlyGuardTest {
     @Test
     fun blocksPublicInternetUrls() {
         assertFalse(LocalOnlyGuard.isLocalUrl("https://api.deepseek.com/v1/chat/completions"))
-        assertFalse(LocalOnlyGuard.isLocalUrl("https://www.pgyer.com/apiv1/update/check"))
+        assertFalse(LocalOnlyGuard.isLocalUrl("https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/latest"))
         assertFalse(LocalOnlyGuard.isLocalUrl("https://sotv-logs-bj.oss-cn-beijing.aliyuncs.com/logs/a.zip"))
         assertFalse(LocalOnlyGuard.isLocalUrl("http://172.32.0.1/v1"))
         assertFalse(LocalOnlyGuard.isLocalUrl("http://8.8.8.8/test"))

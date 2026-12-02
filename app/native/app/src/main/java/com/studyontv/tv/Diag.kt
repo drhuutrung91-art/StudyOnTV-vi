@@ -15,8 +15,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * 本机诊断日志：只保留最近的运行信息，不上传。
- * 面板可以查看和导出，方便排查电视上的权限、计时、音频和更新问题。
+ * Nhật ký chẩn đoán cục bộ: chỉ lưu thông tin vận hành gần đây, không tải lên.
+ * Bảng điều khiển có thể xem và xuất ra để thuận tiện kiểm tra các vấn đề quyền, đếm giờ, âm thanh và cập nhật trên TV.
  */
 object Diag {
     private const val FILE = "sotv.log"
@@ -114,7 +114,7 @@ object Diag {
     }
 
     // -------------------------------------------------------------------------
-    // 软件体验提升计划：运行诊断日志与崩溃日志自动上传（兼容阿里云 OSS 直传与 HTTP POST 端点）
+    // Chương trình nâng cao trải nghiệm phần mềm: tự động tải lên log chẩn đoán vận hành và log crash (tương thích tải thẳng Aliyun OSS và endpoint HTTP POST)
     // -------------------------------------------------------------------------
 
     private const val RUNTIME_UPLOAD_INTERVAL_MS = 6L * 60 * 60 * 1000L
@@ -165,7 +165,7 @@ object Diag {
                 conn.setRequestProperty("Content-Type", contentType)
                 conn.setRequestProperty("Date", dateStr)
                 conn.setRequestProperty("User-Agent", "StudyOnTV-Telemetry/1")
-                // 可选：token 留空走匿名只写 Bucket Policy；填写 "AccessKeyId:AccessKeySecret" 时自动走 OSS V1 签名
+                // Tùy chọn: để trống token sẽ dùng Bucket Policy chỉ-ghi ẩn danh; điền "AccessKeyId:AccessKeySecret" sẽ tự động dùng chữ ký OSS V1
                 val sep = token.indexOf(':')
                 if (sep > 0 && sep < token.length - 1) {
                     val ak = token.substring(0, sep).trim()
@@ -236,8 +236,8 @@ object Diag {
     }
 
     /**
-     * 在 App 启动时调用（DeviceRuntime.ensure() 里）。
-     * 若存在待上传的崩溃标记且用户已参与体验提升计划，则在后台线程上传崩溃 ZIP。
+     * Gọi khi khởi động App (trong DeviceRuntime.ensure()).
+     * Nếu có dấu hiệu crash chờ tải lên và người dùng đã tham gia chương trình nâng cao trải nghiệm, thì tải ZIP crash lên ở luồng nền.
      */
     fun uploadPendingCrash(context: Context, endpoint: String, token: String) {
         if (LocalOnlyGuard.enabled) return
@@ -267,7 +267,7 @@ object Diag {
     }
 
     /**
-     * 定期上报运行诊断日志与脱敏使用概览（每 6 小时最多一次；不含密码、API Key、题库内容与孩子姓名）。
+     * Định kỳ gửi log chẩn đoán vận hành và tổng quan sử dụng đã ẩn thông tin nhạy cảm (tối đa mỗi 6 giờ một lần; không chứa mật khẩu, API Key, nội dung ngân hàng câu hỏi và tên trẻ).
      */
     fun uploadRuntimeLogsIfDue(context: Context, force: Boolean = false) {
         if (LocalOnlyGuard.enabled) return
@@ -343,24 +343,24 @@ object Diag {
     }
 
     /**
-     * 构建崩溃上传专用 ZIP（比完整 export 小，只含日志和设备信息）。
+     * Tạo tệp ZIP chuyên dùng cho tải lên crash (nhỏ hơn export đầy đủ, chỉ chứa log và thông tin thiết bị).
      */
     private fun buildCrashZip(context: Context, summary: String): ByteArray {
         val out = java.io.ByteArrayOutputStream()
         ZipOutputStream(out).use { zip ->
-            // 崩溃摘要（纯文本，方便在 R2/Telegram 预览）
+            // Tóm tắt crash (văn bản thuần, tiện xem trước trên R2/Telegram)
             zip.putNextEntry(ZipEntry("crash_summary.txt"))
             zip.write(summary.toByteArray())
             zip.closeEntry()
 
-            // 最近的日志文件
+            // Các tệp log gần nhất
             dir(context).listFiles()?.filter { it.isFile }?.sortedBy { it.name }?.forEach { file ->
                 zip.putNextEntry(ZipEntry("logs/${file.name}"))
                 zip.write(file.readBytes())
                 zip.closeEntry()
             }
 
-            // 设备信息
+            // Thông tin thiết bị
             zip.putNextEntry(ZipEntry("device.json"))
             zip.write(buildDeviceJson(context).toString(2).toByteArray())
             zip.closeEntry()

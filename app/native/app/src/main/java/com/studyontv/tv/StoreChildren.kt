@@ -15,7 +15,7 @@ internal fun isValidChildIdImpl(id: String): Boolean =
     id == LocalStore.DEFAULT_CHILD || childIdPattern.matches(id)
 
 /**
- * 归一化孩子切换密码输入：null 保持不变，空串清空，非空校验 1..16 位。
+ * Chuẩn hóa đầu vào mật khẩu chuyển đổi trẻ: null giữ nguyên, chuỗi rỗng xóa bỏ, khác rỗng kiểm tra độ dài 1..16 ký tự.
  */
 internal fun normalizeChildPinImpl(raw: String?): String? {
     if (raw == null) return null
@@ -44,7 +44,7 @@ internal fun verifyPinHashImpl(pin: String, salt: String, expectedHash: String):
     )
 }
 
-/** 对外序列化孩子档案：绝不下发 pin_hash / pin_salt / 原文，仅下发 hasPin。 */
+/** Tuần tự hóa hồ sơ trẻ gửi ra ngoài: tuyệt đối không trả về pin_hash / pin_salt / bản rõ, chỉ trả về hasPin. */
 internal fun childSummaryJsonImpl(
     id: String,
     name: String,
@@ -125,7 +125,7 @@ internal fun LocalStore.createChildImpl(raw: String, pin: String?): JSONObject {
     val id = "c" + UUID.randomUUID().toString().replace("-", "").take(8)
     val salt = if (!normalizedPin.isNullOrEmpty()) LocalStore.generatePinSalt() else ""
     val hash = if (!normalizedPin.isNullOrEmpty()) LocalStore.hashChildPin(normalizedPin, salt) else ""
-    // 新孩子沿用当前的规则（时长、时段、奖励…），不需要家长再配一遍；学习进度从零开始
+    // Trẻ mới kế thừa các quy tắc hiện tại (thời lượng, khung giờ, phần thưởng...) để phụ huynh không phải cấu hình lại; tiến độ học bắt đầu từ đầu
     val inherited = rawGet(scoped("config"))
     writableDatabase.insertWithOnConflict("children", null, ContentValues().apply {
         put("id", id); put("name", name); put("created_at", System.currentTimeMillis())
@@ -176,11 +176,11 @@ internal fun LocalStore.verifyChildPinImpl(childId: String, pin: String): Boolea
     }
 }
 
-/** 删除孩子档案：连同他的学习记录、错题统计、复习进度、主观题批改和孤儿手写图一起清掉，题目本身保留 */
+/** Xóa hồ sơ trẻ: xóa kèm lịch sử học, thống kê câu sai, tiến độ ôn tập, kết quả chấm tự luận và ảnh viết tay mồ côi của trẻ đó; bản thân câu hỏi vẫn giữ nguyên */
 internal fun LocalStore.deleteChildImpl(id: String): Boolean {
     require(id != LocalStore.DEFAULT_CHILD) { "Không thể xóa bé đầu tiên, bạn có thể đổi tên" }
     val db = writableDatabase
-    // 统一锁顺序：永远先 childLock、再 SQLite 写事务，避免与 switchChild()/activeChild() 产生 AB-BA 死锁
+    // Thống nhất thứ tự khóa: luôn lấy childLock trước rồi mới mở transaction ghi SQLite, tránh deadlock AB-BA với switchChild()/activeChild()
     synchronized(childLock) {
         db.beginTransaction()
         try {
@@ -189,7 +189,7 @@ internal fun LocalStore.deleteChildImpl(id: String): Boolean {
             db.delete("events", "child=?", arrayOf(id))
             db.delete("question_progress", "child=?", arrayOf(id))
             db.delete("question_stats", "child=?", arrayOf(id))
-            // Android 5+ 自带 SQLite 不支持 JSON_EXTRACT，在 Kotlin 层过滤属于该孩子的批改记录
+            // SQLite tích hợp trên Android 5+ không hỗ trợ JSON_EXTRACT, lọc các bản ghi chấm bài thuộc về trẻ này ở tầng Kotlin
             val reviewIds = ArrayList<String>()
             db.rawQuery("SELECT id,payload FROM reviews", null).use { c ->
                 while (c.moveToNext()) {

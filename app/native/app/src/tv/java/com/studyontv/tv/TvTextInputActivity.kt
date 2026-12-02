@@ -20,18 +20,18 @@ import android.widget.TextView
 import org.json.JSONObject
 
 /**
- * 电视版填空 / 主观题作答页：网页里的输入框无法用遥控器打字，这里用原生输入框调出系统输入法，
- * 支持遥控器语音键（若电视装有语音识别）。方向键可在输入框和按钮之间移动。
+ * Trang nhập đáp án điền khuyết / tự luận bản TV: ô nhập trên web không gõ được bằng remote, ở đây dùng ô nhập gốc để gọi bộ gõ hệ thống,
+ * hỗ trợ phím giọng nói trên remote (nếu TV có cài nhận dạng giọng nói). Phím điều hướng di chuyển được giữa ô nhập và các nút bấm.
  */
 class TvTextInputActivity : Activity() {
     private lateinit var edit: EditText
     private lateinit var voiceButton: Button
-    /** DeepSeek 录音识别（家长面板填了 Key 才有）；为空时走系统识别器 */
+    /** Nhận dạng ghi âm DeepSeek (chỉ có khi phụ huynh điền Key trong bảng điều khiển); để trống thì dùng bộ nhận dạng hệ thống */
     private var capture: VoiceCapture.Session? = null
     private var delivered = false
     private var cancelled = false
     private val requestId get() = intent.getStringExtra("requestId") ?: ""
-    /** 家长密码模式（#201）：单行掩码输入，不提供语音 / 多行答案 */
+    /** Chế độ mật khẩu phụ huynh (#201): nhập ẩn một dòng, không cung cấp giọng nói / đáp án nhiều dòng */
     private val passwordMode get() = intent.getBooleanExtra("passwordMode", false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,14 +84,14 @@ class TvTextInputActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        // 遥控器的语音键 / 搜索键直接进入语音输入（密码模式不录音）
+        // Phím giọng nói / tìm kiếm trên remote vào thẳng nhập giọng nói (chế độ mật khẩu không ghi âm)
         if (!passwordMode && event.action == KeyEvent.ACTION_DOWN && (event.keyCode == KeyEvent.KEYCODE_SEARCH || event.keyCode == KeyEvent.KEYCODE_VOICE_ASSIST)) { voice(); return true }
         return super.dispatchKeyEvent(event)
     }
 
     /**
-     * 语音输入：家长面板填了 DeepSeek Key 就自己录音上传识别（电视上通常没有系统识别器），
-     * 没填还是走系统识别器。录着的时候再按一次就停止并开始识别。
+     * Nhập giọng nói: nếu bảng điều khiển phụ huynh đã điền DeepSeek Key thì tự ghi âm tải lên nhận dạng (TV thường không có bộ nhận dạng hệ thống),
+     * nếu chưa điền vẫn dùng bộ nhận dạng hệ thống. Khi đang ghi âm bấm thêm lần nữa để dừng và bắt đầu nhận dạng.
      */
     private fun voice() {
         if (passwordMode) return
@@ -165,9 +165,9 @@ class TvTextInputActivity : Activity() {
 
     override fun onDestroy() {
         capture?.cancel(); capture = null
-        // 遥控器「返回键」退出时不算取消：把已输入的内容带回去，避免辛苦打的字白打（#64）
+        // Khi thoát bằng phím "Quay lại" trên remote không coi là hủy: mang nội dung đã nhập về, tránh mất công chữ đã gõ (#64)
         if (!delivered && !isChangingConfigurations) {
-            // 密码模式按返回键 = 取消，不能把半截密码当成解锁尝试提交
+            // Chế độ mật khẩu bấm phím quay lại = hủy, không được gửi nửa mật khẩu lên coi như thử mở khóa
             if (passwordMode) AnswerInput.complete(requestId, null)
             else {
                 val draft = if (::edit.isInitialized) edit.text.toString() else ""

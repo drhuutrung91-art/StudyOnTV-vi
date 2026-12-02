@@ -3,23 +3,23 @@ package com.studyontv.tv
 import android.content.Context
 
 /**
- * 「进程有没有被系统清理」的客观计数（#120 红米电视无障碍反复被关、后台反复被杀）。
+ * Bộ đếm khách quan "tiến trình có bị hệ thống dọn hay không" (#120 TV Redmi liên tục bị tắt trợ năng và bị kill nền).
  *
- * 厂商固件做后台清理时直接杀进程，`onDestroy` 不会执行，连无障碍服务也会一起被系统关掉。
- * 以前只能从 `App start` 日志里数，家长面板和诊断里看不到，issue 里也只能听描述。
+ * Khi firmware của hãng dọn nền sẽ kill thẳng tiến trình, `onDestroy` không được thực thi, cả dịch vụ trợ năng cũng bị hệ thống tắt theo.
+ * Trước đây chỉ có thể đếm từ nhật ký `App start`, trang phụ huynh và phần chẩn đoán không thấy được, trong issue cũng chỉ nghe mô tả lại.
  *
- * 哨兵用 `Prefs.serviceRunning`：GateService 在 `onCreate` 置 true、`onDestroy` 置 false。
- * 新进程启动时它还是 true，就说明上一个进程没走正常退出。
+ * Cờ gác dùng `Prefs.serviceRunning`: GateService đặt true ở `onCreate` và đặt false ở `onDestroy`.
+ * Nếu khi tiến trình mới khởi động mà cờ vẫn là true thì chứng tỏ tiến trình trước đã không thoát bình thường.
  */
 object ProcessHealth {
     private const val FILE = "sotv_process"
 
     private fun sp(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    /** 累计「上一次进程没有正常结束」的次数 */
+    /** Số lần tích lũy "tiến trình lần trước không kết thúc bình thường" */
     fun uncleanRestarts(context: Context): Int = sp(context).getInt("unclean", 0)
 
-    /** 在最外层 Application.onCreate 调用一次，必须早于 GateService.onCreate */
+    /** Gọi một lần ở Application.onCreate ngoài cùng, bắt buộc phải sớm hơn GateService.onCreate */
     fun noteProcessStart(context: Context) {
         try {
             val version = BuildConfig.VERSION_CODE
@@ -32,7 +32,7 @@ object ProcessHealth {
                 } else {
                     Diag.info("App", "Lần trước tiến trình kết thúc do cập nhật phiên bản ($lastVersion→$version), không tính vào số lần bị dọn dẹp")
                 }
-                // 这一轮的存活由本进程的 GateService.onCreate 重新置位
+                // Trạng thái sống của lượt này sẽ do GateService.onCreate của tiến trình hiện tại đặt lại
                 Prefs.setServiceRunning(context, false)
             }
             sp(context).edit().putInt("version", version).apply()

@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.TimeZone
 
-/** 按 IANA 时区 ID 解析时区；留空或非法值回退设备默认时区。 */
+/** Phân tích múi giờ theo IANA Time Zone ID; để trống hoặc giá trị không hợp lệ sẽ quay về múi giờ mặc định của thiết bị. */
 internal fun resolveTimeZoneImpl(rawZoneId: String): TimeZone {
     val id = rawZoneId.trim()
     if (id.isEmpty()) return TimeZone.getDefault()
@@ -13,21 +13,21 @@ internal fun resolveTimeZoneImpl(rawZoneId: String): TimeZone {
     return if (zone.id == "GMT" && id != "GMT" && id != "UTC") TimeZone.getDefault() else zone
 }
 
-/** 计算指定时区在给定时刻所在自然日的 00:00:00.000 毫秒时间戳。 */
+/** Tính dấu thời gian mili-giây lúc 00:00:00.000 của ngày tự nhiên chứa thời điểm cho trước theo múi giờ chỉ định. */
 internal fun startOfDayMillisImpl(nowMs: Long, zone: TimeZone): Long = Calendar.getInstance(zone).apply {
     timeInMillis = nowMs
     set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
 }.timeInMillis
 
 internal fun LocalStore.logEventImpl(type: String, payload: JSONObject) {
-    // 事件按当前孩子记账：历史、使用时长、完成组数都只统计这个孩子自己的
+    // Sự kiện được ghi sổ theo trẻ hiện tại: lịch sử, thời lượng sử dụng và số bộ hoàn thành chỉ tính riêng cho trẻ này
     val child = activeChild()
     val db = writableDatabase
     val isRound = type == "quiz_pass"
     val ownTransaction = isRound && !db.inTransaction()
     if (ownTransaction) db.beginTransaction()
     try {
-        // 组数随额度结算。时钟有偏差时，事件时间仍用于历史展示。
+        // Số bộ được chốt theo hạn mức. Khi đồng hồ bị lệch, thời gian sự kiện vẫn dùng để hiển thị lịch sử.
         val rounds = if (isRound && rawGet(scoped("usage_day", child)).isNotEmpty()) roundsDoneTodayFor(child) + 1 else null
         db.execSQL("INSERT INTO events(type,payload,ts,child) VALUES(?,?,?,?)",
             arrayOf<Any>(type, payload.toString(), clockReading().millis, child))
@@ -78,7 +78,7 @@ internal fun LocalStore.todayStatsImpl(): JSONObject {
 internal fun LocalStore.roundsDoneTodayFor(child: String): Int {
     val usageDay = rawGet(scoped("usage_day", child)).toLongOrNull()
         ?: return roundsInDay(startOfToday(child), child)
-    // 旧版尚未存储组数时，从当天的事件恢复。
+    // Khi phiên bản cũ chưa lưu số bộ, khôi phục từ các sự kiện trong ngày.
     return rawGet(scoped("usage_day_rounds", child)).toIntOrNull() ?: roundsInDay(usageDay, child)
 }
 

@@ -19,7 +19,7 @@ class GradingRequestFallbackTest {
         assertNull(
             GradingService.RequestFallback.apply(
                 body,
-                "服务返回 HTTP 400：Unsupported value: 'temperature' does not support 0 with this model. Only the default (1) value is supported."
+                "Dịch vụ trả về lỗi (HTTP 400): Unsupported value: 'temperature' does not support 0 with this model. Only the default (1) value is supported."
             )
         )
         assertEquals(0, body.getInt("temperature"))
@@ -30,7 +30,7 @@ class GradingRequestFallbackTest {
             "max_tokens → max_completion_tokens",
             GradingService.RequestFallback.apply(
                 body,
-                "服务返回 HTTP 400：Unsupported parameter: 'max_tokens'. Use 'max_completion_tokens' instead."
+                "Dịch vụ trả về lỗi (HTTP 400): Unsupported parameter: 'max_tokens'. Use 'max_completion_tokens' instead."
             )
         )
         assertFalse(body.has("max_tokens"))
@@ -61,10 +61,10 @@ class GradingRequestFallbackTest {
     fun doesNotRetryUnrelatedErrorsOrRepeatAnAlreadyRemovedField() {
         val body = JSONObject().put("model", "missing-model").put("temperature", 0)
 
-        assertNull(GradingService.RequestFallback.apply(body, "服务返回 HTTP 400：模型不存在"))
+        assertNull(GradingService.RequestFallback.apply(body, "Dịch vụ trả về lỗi (HTTP 400): model not found"))
         assertTrue(body.has("temperature"))
-        assertNull(GradingService.RequestFallback.apply(body, "服务返回 HTTP 400：temperature is invalid"))
-        assertNull(GradingService.RequestFallback.apply(body, "服务返回 HTTP 401：temperature is invalid"))
+        assertNull(GradingService.RequestFallback.apply(body, "Dịch vụ trả về lỗi (HTTP 400): temperature is invalid"))
+        assertNull(GradingService.RequestFallback.apply(body, "Dịch vụ trả về lỗi (HTTP 401): temperature is invalid"))
     }
 
     @Test
@@ -88,7 +88,7 @@ class GradingRequestFallbackTest {
     fun extractsErrorDetailAcrossOpenAiOllamaAndPlainTextShapes() {
         val ollamaDetail = GradingService.extractErrorDetail("""{"error":"model_not_found"}""")
         assertEquals("model_not_found", ollamaDetail)
-        assertTrue(GradingService.localizeApiError(400, ollamaDetail).contains("模型名称不存在"))
+        assertTrue(GradingService.localizeApiError(400, ollamaDetail).contains("tên mô hình không tồn tại"))
 
         assertEquals("bad key", GradingService.extractErrorDetail("""{"message":"bad key"}"""))
 
@@ -106,32 +106,32 @@ class GradingRequestFallbackTest {
         assertEquals("502 Bad Gateway", GradingService.extractErrorDetail("  502 Bad Gateway  "))
         assertEquals("", GradingService.extractErrorDetail("   "))
         assertTrue(
-            GradingService.localizeApiError(400, "messages.content.type 参数非法，取值范围 ['text']")
-                .contains("不支持识图")
+            GradingService.localizeApiError(400, "messages.content.type is invalid, expected ['text']")
+                .contains("không hỗ trợ nhận diện hình ảnh")
         )
     }
 
     @Test
     fun extractsJsonFromThinkBlocksMarkdownFencesAndSurroundingProse() {
-        val withThink = "<think>思考含 {1} 公式 \\frac{1}{2}</think>\n{\"score\":85,\"feedback\":\"不错\"}"
+        val withThink = "<think>Suy nghĩ chứa {1} công thức \\frac{1}{2}</think>\n{\"score\":85,\"feedback\":\"Khá tốt\"}"
         val parsedThink = GradingService.extractJson(withThink)
         assertEquals(85, parsedThink.getInt("score"))
-        assertEquals("不错", parsedThink.getString("feedback"))
+        assertEquals("Khá tốt", parsedThink.getString("feedback"))
 
-        val withFence = "说明 {x}：\n```json\n{\"score\":92,\"feedback\":\"含 \\\"}\\\" 与 {1}\"}\n```\n补充 {y}"
+        val withFence = "Giải thích {x}:\n```json\n{\"score\":92,\"feedback\":\"Chứa \\\"}\\\" và {1}\"}\n```\nBổ sung {y}"
         val parsedFence = GradingService.extractJson(withFence)
         assertEquals(92, parsedFence.getInt("score"))
-        assertEquals("含 \"}\" 与 {1}", parsedFence.getString("feedback"))
+        assertEquals("Chứa \"}\" và {1}", parsedFence.getString("feedback"))
 
-        val withProse = "前置集合 {1, 2} 结果如下：{\"score\":88,\"feedback\":\"正确\"} 尾注 {done}"
+        val withProse = "Tập hợp {1, 2} kết quả như sau: {\"score\":88,\"feedback\":\"Chính xác\"} Ghi chú {done}"
         val parsedProse = GradingService.extractJson(withProse)
         assertEquals(88, parsedProse.getInt("score"))
-        assertEquals("正确", parsedProse.getString("feedback"))
+        assertEquals("Chính xác", parsedProse.getString("feedback"))
     }
 
     @Test(expected = Exception::class)
     fun extractJsonRejectsTextWithoutValidJsonObject() {
-        GradingService.extractJson("<think>{\"score\":100}</think> 只有普通文字 {not-json}")
+        GradingService.extractJson("<think>{\"score\":100}</think> Chỉ có văn bản thường {not-json}")
     }
 
     @Test
@@ -157,7 +157,7 @@ class GradingRequestFallbackTest {
         try {
             GradingService.checkEndpoint("https://api.deepseek.com/v1", localOnly = true)
         } catch (e: IllegalArgumentException) {
-            blocked = e.message.orEmpty().contains("仅本地隐私版")
+            blocked = e.message.orEmpty().contains("Phiên bản riêng tư cục bộ")
         }
         assertTrue(blocked)
 
@@ -216,7 +216,7 @@ class GradingRequestFallbackTest {
                         "message",
                         JSONObject()
                             .put("content", "")
-                            .put("reasoning_content", "先分析知识点再构思十道题...")
+                            .put("reasoning_content", "Phân tích kiến thức trước rồi soạn mười câu...")
                     )
             )
         )
@@ -226,14 +226,14 @@ class GradingRequestFallbackTest {
         } catch (e: Exception) {
             emptyErr = e.message.orEmpty()
         }
-        assertTrue(emptyErr.contains("思考内容过长"))
+        assertTrue(emptyErr.contains("suy luận của mô hình quá dài"))
 
         val truncatedJson = JSONObject().put(
             "choices",
             org.json.JSONArray().put(
                 JSONObject()
                     .put("finish_reason", "length")
-                    .put("message", JSONObject().put("content", "{\"items\":[{\"q\":\"未写完"))
+                    .put("message", JSONObject().put("content", "{\"items\":[{\"q\":\"Chưa viết xong"))
             )
         )
         var truncatedErr = ""
@@ -242,7 +242,7 @@ class GradingRequestFallbackTest {
         } catch (e: Exception) {
             truncatedErr = e.message.orEmpty()
         }
-        assertTrue(truncatedErr.contains("长度上限截断"))
+        assertTrue(truncatedErr.contains("bị cắt do giới hạn độ dài"))
 
         // Complete JSON even if finish_reason == length (trailing prose cut off) still succeeds.
         val completeWithLength = JSONObject().put(
@@ -253,13 +253,13 @@ class GradingRequestFallbackTest {
                     .put(
                         "message",
                         JSONObject()
-                            .put("content", "{\"items\":[]}\n备注被截")
-                            .put("reasoning_content", "简要思考")
+                            .put("content", "{\"items\":[]}\nGhi chú bị cắt")
+                            .put("reasoning_content", "Suy luận ngắn")
                     )
             )
         )
         val reply = GradingService.extractChatReply(completeWithLength)
         assertTrue(reply.content.startsWith("{\"items\":[]}"))
-        assertEquals(4, reply.reasoningChars)
+        assertEquals(13, reply.reasoningChars)
     }
 }

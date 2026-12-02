@@ -10,11 +10,11 @@ import android.os.SystemClock
 import org.json.JSONObject
 
 /**
- * 开机自启与常驻的“第二条路”：
- * - 很多国产电视 / 盒子默认拦截第三方应用的开机广播（需要在「自启动管理」里放行），
- *   系统的持久化定时任务（JobScheduler，setPersisted）在开机后由系统重新排程，可作为兜底；
- * - 管理服务被清理后，最迟 15 分钟由这里重新拉起（无障碍服务开启时会更快）。
- * 同时记录每次开机后服务是怎样、多久启动的，家长面板据此提示“开机自启可能被拦截”。
+ * "Con đường thứ hai" cho tự khởi chạy khi bật máy và chạy thường trực:
+ * - Nhiều TV / Android Box nội địa mặc định chặn broadcast khởi động của ứng dụng bên thứ ba (cần cho phép trong "Quản lý tự khởi chạy"),
+ *   tác vụ định kỳ bền vững của hệ thống (JobScheduler, setPersisted) sẽ được hệ thống lập lịch lại sau khi bật máy để làm phương án dự phòng;
+ * - Sau khi dịch vụ quản lý bị dọn dẹp, muộn nhất 15 phút sẽ được kéo dậy lại từ đây (khi bật dịch vụ trợ năng sẽ nhanh hơn).
+ * Đồng thời ghi nhận sau mỗi lần bật máy dịch vụ đã khởi động bằng cách nào và mất bao lâu, để bảng phụ huynh dựa vào đó cảnh báo "Tự khởi chạy có thể đã bị chặn".
  */
 class Watchdog : JobService() {
     override fun onStartJob(params: JobParameters?): Boolean {
@@ -36,9 +36,9 @@ class Watchdog : JobService() {
         }
 
         /**
-         * 第二条兜底：部分国产固件会限制 JobScheduler（省电策略里直接掐掉作业），
-         * 但放行 AlarmManager 唤醒。这里用不精确闹钟（不需要任何额外权限）每 15 分钟喊一次，
-         * 进程被杀后最迟约 20 分钟能被拉回来，比只有 JobScheduler 的机型成功率高。
+         * Lớp dự phòng thứ hai: một số firmware nội địa hạn chế JobScheduler (ngắt thẳng tác vụ trong chính sách tiết kiệm pin),
+         * nhưng cho phép đánh thức qua AlarmManager. Ở đây dùng báo thức không chính xác (không cần thêm bất kỳ quyền nào) gọi dậy mỗi 15 phút,
+         * sau khi tiến trình bị giết muộn nhất khoảng 20 phút có thể kéo lại được, tỷ lệ thành công cao hơn máy chỉ dùng JobScheduler.
          */
         fun scheduleAlarm(context: Context) {
             try {
@@ -64,11 +64,11 @@ class Watchdog : JobService() {
                 .putLong("broadcast_after", SystemClock.elapsedRealtime()).apply()
         }
 
-        /** 本次开机第一次启动服务时记一笔 */
+        /** Ghi một lần khi khởi động dịch vụ lần đầu tiên trong lần bật máy này */
         fun serviceStarted(context: Context, via: String) {
             val boot = bootCount(context)
             val p = prefs(context)
-            // 首次安装或刚更新：这次开机没经历过“开机”，要等下次重启才能判断
+            // Mới cài lần đầu hoặc vừa cập nhật: lần bật máy này chưa trải qua sự kiện "bật máy", phải chờ lần khởi động lại tiếp theo mới đánh giá được
             if (!p.contains("service_boot") || via == "update") p.edit().putInt("install_boot", boot).apply()
             if (p.getInt("service_boot", -2) == boot && boot != -1) return
             p.edit().putInt("service_boot", boot).putString("service_via", via)
@@ -81,7 +81,7 @@ class Watchdog : JobService() {
             val sameBoot = boot != -1 && p.getInt("service_boot", -2) == boot
             val broadcast = boot != -1 && p.getInt("broadcast_boot", -2) == boot
             val after = if (sameBoot) p.getLong("service_after", 0) / 1000 else -1
-            // 开机广播到了，或服务在开机 3 分钟内启动，都算自启正常
+            // Broadcast khởi động đã tới, hoặc dịch vụ khởi động trong vòng 3 phút sau khi bật máy, đều tính là tự khởi chạy bình thường
             val ok = broadcast || (sameBoot && after in 0..180)
             val pending = !ok && boot != -1 && p.getInt("install_boot", -2) == boot
             return JSONObject().put("ok", ok).put("bootBroadcast", broadcast).put("startedAfterSeconds", after)

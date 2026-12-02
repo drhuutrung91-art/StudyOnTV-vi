@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-/** 闪卡自评的纯状态机计划：在写库前统一完成轮次匹配、卡组归属与同轮幂等去重校验。 */
+/** Kế hoạch máy trạng thái thuần túy cho tự đánh giá thẻ ghi nhớ: hoàn tất khớp vòng học, quyền thuộc bộ thẻ và kiểm tra chống trùng lặp lũy đẳng trong cùng vòng trước khi ghi DB. */
 internal fun planFlashcardRateImpl(
     round: JSONObject?,
     roundId: String,
@@ -107,7 +107,7 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
     if (round != null && round.optInt("answered") == 0 && round.optJSONObject("rules")?.optInt("version") != c.optInt("version")) {
         round = null
     }
-    // 自主学习（无管控或空闲时从学习主页点不同专项）允许切换专项；强制解锁中的半途任务不允许重置逃课
+    // Tự học (chọn chuyên đề khác từ trang chủ học tập khi không bị kiểm soát hoặc lúc rảnh) cho phép đổi chuyên đề; nhiệm vụ đang làm dở trong lúc bắt buộc mở khóa thì không cho reset để trốn bài
     if (round != null && explicitStudy && (!supervision || round.optBoolean("voluntary"))) {
         val changed = (focus.isNotEmpty() && focus != round.optString("focus")) ||
             requestedSubject != round.optString("subjectFilter") ||
@@ -207,7 +207,7 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
     return publicRound(round)
 }
 
-/** 「先背再测」背诵完毕后切入闭卷小测阶段（纯闪卡模式下也可直接结束本组背诵）。 */
+/** Sau khi học thuộc xong ở chế độ "học trước kiểm tra sau" thì chuyển sang giai đoạn kiểm tra nhanh đóng sách (ở chế độ chỉ thẻ ghi nhớ cũng có thể kết thúc thẳng lượt học nhóm này). */
 internal fun LearningEngine.memorizedImpl(roundId: String): JSONObject {
     val round = active() ?: return JSONObject().put("error", "round_missing")
     if (roundId.isNotEmpty()) require(round.optString("id") == roundId) { "Nhiệm vụ đã được cập nhật, vui lòng tải lại" }
@@ -228,7 +228,7 @@ internal fun LearningEngine.memorizedImpl(roundId: String): JSONObject {
     return publicRound(round)
 }
 
-/** Anki 风格闪卡自评：1=重来(10分钟)、3=困难、4=良好、5=简单。 */
+/** Tự đánh giá thẻ ghi nhớ kiểu Anki: 1=Học lại (10 phút), 3=Khó, 4=Tốt, 5=Dễ. */
 internal fun LearningEngine.rateFlashcardImpl(roundId: String, qid: String, quality: Int): JSONObject {
     require(qid.isNotBlank() && store.questionExists(qid)) { "Câu hỏi không tồn tại" }
     val round = active()

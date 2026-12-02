@@ -51,14 +51,14 @@ class ForegroundUsageTest {
 
     @Test
     fun treatsVendorVolumeAndBrightnessDialogsAsTransientWithoutHidingRealSettings() {
-        // TCL #208 与海信 VIDAA 音量弹窗必须当成临时浮窗忽略，防止污染前台或触发设置豁免停计时
+        // Hộp thoại âm lượng của TCL #208 và Hisense VIDAA phải bị bỏ qua như cửa sổ tạm thời, tránh làm sai lệch tiền cảnh hoặc kích hoạt miễn trừ cài đặt dừng tính giờ
         assertTrue(Foreground.isTransientWindow("com.tcl.settings", "com.tcl.settings.module_volume.VolumeDialogNew"))
         assertTrue(Foreground.isTransientWindow("com.jamdeo.tv.service", "com.jamdeo.tv.volume.VolumePanel\$1"))
         assertTrue(Foreground.isTransientWindow("com.vendor.osd", "com.vendor.osd.BrightnessDialog"))
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow("com.tcl.settings", "com.tcl.settings.module_volume.VolumeDialogNew", false))
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow("com.jamdeo.tv.service", "com.jamdeo.tv.volume.VolumePanel\$1", false))
 
-        // 真正的系统设置页与视频应用绝不能被误判为临时浮窗
+        // Trang Cài đặt hệ thống thật và ứng dụng video tuyệt đối không được nhận nhầm là cửa sổ tạm thời
         assertFalse(Foreground.isTransientWindow("com.tcl.settings", "com.tcl.settings.MainActivity"))
         assertFalse(Foreground.isTransientWindow("com.tcl.settings", "com.tcl.settings.module_sound.SoundSettingsActivity"))
         assertFalse(Foreground.isTransientWindow("com.android.settings", "com.android.settings.Settings\$SoundSettingsActivity"))
@@ -68,14 +68,14 @@ class ForegroundUsageTest {
 
     @Test
     fun stickyUsageNeverExtendsSystemSettingsViaBackgroundPlayback() {
-        // 30 分钟内正常采信
+        // Trong vòng 30 phút vẫn tin cậy bình thường
         assertTrue(Foreground.shouldKeepStickyUsage(isFresh = true, paused = false, playbackActive = false, whitelisted = false, isSettingsPkg = true))
-        // 超过 30 分钟后：白名单应用继续续期，普通播放应用继续续期（#173）
+        // Sau 30 phút: ứng dụng danh sách trắng và ứng dụng đang phát video tiếp tục gia hạn (#173)
         assertTrue(Foreground.shouldKeepStickyUsage(isFresh = false, paused = false, playbackActive = false, whitelisted = true, isSettingsPkg = false))
         assertTrue(Foreground.shouldKeepStickyUsage(isFresh = false, paused = false, playbackActive = true, whitelisted = false, isSettingsPkg = false))
-        // 超过 30 分钟后：系统设置包绝不能借底层视频播放态无限续期（#208）
+        // Sau 30 phút: gói Cài đặt hệ thống không được mượn trạng thái phát video nền để gia hạn vô hạn (#208)
         assertFalse(Foreground.shouldKeepStickyUsage(isFresh = false, paused = false, playbackActive = true, whitelisted = false, isSettingsPkg = true))
-        // 已退后台的应用不再续期
+        // Ứng dụng đã lùi về nền không gia hạn nữa
         assertFalse(Foreground.shouldKeepStickyUsage(isFresh = false, paused = true, playbackActive = true, whitelisted = true, isSettingsPkg = false))
     }
 }

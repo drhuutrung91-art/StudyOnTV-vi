@@ -12,12 +12,12 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 无线 ADB（TCP 5555）一键装电视 & 权限自动配置向导：
- * 1. 分品牌 3 步开启 ADB 速查卡；
- * 2. 局域网 5555 并发快扫 + 手动输入 IP / IP:端口；
- * 3. 模式切换：「全新安装/升级 + 自动配权限」vs「仅一键修复权限」；
- * 4. APK 来源：自动下载最新电视版 / 手机平板版（蒲公英优先 + GitHub 回退）或选取手机本地 APK；
- * 5. 逐项实时进度反馈，电视弹授权框时高亮提醒「按遥控器点一律允许」，完成后一键直达管理后台。
+ * Trình hướng dẫn cài đặt TV một chạm & tự động cấu hình quyền qua ADB không dây (TCP 5555):
+ * 1. Thẻ tra cứu nhanh 3 bước bật ADB theo từng hãng;
+ * 2. Quét nhanh đồng thời cổng 5555 trong mạng LAN + nhập thủ công IP / IP:cổng;
+ * 3. Chuyển chế độ: "Cài mới/nâng cấp + tự động cấp quyền" so với "Chỉ sửa quyền một chạm";
+ * 4. Nguồn APK: tự động tải bản TV / bản điện thoại-máy tính bảng mới nhất hoặc chọn APK cục bộ trên điện thoại;
+ * 5. Phản hồi tiến độ theo từng mục theo thời gian thực; khi TV hiện hộp thoại cấp quyền sẽ nhắc nổi bật "bấm điều khiển chọn Luôn cho phép", hoàn tất là vào thẳng bảng quản trị.
  */
 class AdbWizardActivity : Activity() {
     companion object {
@@ -223,7 +223,7 @@ class AdbWizardActivity : Activity() {
                         }
 
                         override fun onPushProgress(percent: Int) {
-                            // 进度已通过 onStep("push") 推送
+                            // Tiến độ đã được đẩy qua onStep("push")
                         }
                     }
                 )

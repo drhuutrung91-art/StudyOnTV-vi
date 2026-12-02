@@ -6,18 +6,18 @@ import android.content.Intent
 import android.content.pm.PackageManager
 
 /**
- * 隐藏桌面图标：桌面 / 电视应用列表里的入口是 Manifest 里的 activity-alias（[.Launcher]），
- * 关掉它只是不再显示图标，MainActivity、前台服务、无障碍和开机广播都不受影响，
- * 也不会像厂商的「隐藏应用」那样把应用在系统里藏起来导致被清后台。
+ * Ẩn biểu tượng ngoài màn hình chính: lối vào trong danh sách ứng dụng màn hình chính / TV là activity-alias ([.Launcher]) trong Manifest,
+ * tắt nó đi chỉ là không hiển thị biểu tượng nữa, còn MainActivity, foreground service, dịch vụ trợ năng và broadcast khởi động đều không bị ảnh hưởng,
+ * cũng không giống tính năng "ẩn ứng dụng" của hãng làm giấu hẳn app trong hệ thống dẫn tới bị dọn nền.
  *
- * 恢复入口：通知栏里的「使用时间管理」通知点一下就打开应用，家长面板「设置 → 设备」也能一键恢复。
+ * Lối vào khôi phục: nhấn vào thông báo "Quản lý thời gian sử dụng" trên thanh thông báo để mở app, hoặc vào "Cài đặt -> Thiết bị" trên trang phụ huynh để khôi phục một chạm.
  */
 object LauncherIcon {
     /**
-     * alias 的类名跟着 Manifest 的包名走，而不是 applicationId（调试包的 .debug 后缀不会带上），
-     * 所以从已安装信息里按「目标是 MainActivity 的 alias」来找。
-     * 必须带 GET_DISABLED_COMPONENTS：隐藏之后 alias 本身就是禁用状态，默认查不到，
-     * 否则就再也恢复不了图标了。
+     * Tên lớp của alias đi theo package name trong Manifest chứ không theo applicationId (hậu tố .debug của bản debug sẽ không đi kèm),
+     * nên cần tìm từ thông tin đã cài đặt theo tiêu chí "alias có đích là MainActivity".
+     * Bắt buộc phải truyền GET_DISABLED_COMPONENTS: sau khi ẩn thì bản thân alias ở trạng thái disabled, mặc định không truy vấn được,
+     * nếu không sẽ không bao giờ khôi phục lại được biểu tượng nữa.
      */
     @Suppress("DEPRECATION")
     private fun alias(context: Context): ComponentName {
@@ -35,7 +35,7 @@ object LauncherIcon {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED
     } catch (_: Exception) { false }
 
-    /** DONT_KILL_APP：改完不能重启进程，否则管控会中断一次 */
+    /** DONT_KILL_APP: sau khi đổi không được khởi động lại tiến trình, nếu không việc kiểm soát sẽ bị gián đoạn một lần */
     fun setHidden(context: Context, hidden: Boolean): Boolean {
         context.packageManager.setComponentEnabledSetting(
             alias(context),

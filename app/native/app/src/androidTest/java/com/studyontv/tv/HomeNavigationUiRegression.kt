@@ -63,7 +63,7 @@ object HomeNavigationUiRegression {
             onMain(instrumentation) { GateService.refreshNow() }
             instrumentation.waitForIdleSync()
             onMain(instrumentation) {
-                check(!settingsGate.isFinishing) { "免费额度不能收起设置保护页" }
+                check(!settingsGate.isFinishing) { "Hạn mức miễn phí không được đóng trang bảo vệ cài đặt" }
                 settingsGate.finish()
                 exhaustQuota()
             }
@@ -79,7 +79,7 @@ object HomeNavigationUiRegression {
                 "Learning page did not show the expired quota")
             onMain(instrumentation) { DeviceRuntime.store.set("usage_day", "0") }
             waitForJavascript(instrumentation, learningWeb,
-                "!!(window.TV && window.TV.state.learning.canExit && document.getElementById('lockDesc').textContent === '还可以使用 30 分钟')",
+                "!!(window.TV && window.TV.state.learning.canExit && document.getElementById('lockDesc').textContent === 'Còn có thể sử dụng 30 phút')",
                 "Recovering the daily quota should show watch time without displaying a new question")
             return "PASS: Daily free quota releases the fullscreen limit gate, restores navigation and avoids automatic quiz prompts.\n"
         } finally {
@@ -231,7 +231,7 @@ object HomeNavigationUiRegression {
 
             onMain(instrumentation) {
                 web = WebView(context)
-                InputSupport.openText(main, web!!, "草稿", "Home 范围验证")
+                InputSupport.openText(main, web!!, "Bản nháp", "Kiểm tra phạm vi Home")
             }
             val input = instrumentation.waitForMonitorWithTimeout(monitor, 5000)
                 ?.takeUnless { it === main } ?: waitForInput(instrumentation)
@@ -254,7 +254,7 @@ object HomeNavigationUiRegression {
                 check(parent.requiresParentVerification && LearningNavigation.shouldBlockHome())
                 descendants(parent.window.decorView).filterIsInstance<EditText>().first().setText(passphrase)
                 descendants(parent.window.decorView).filterIsInstance<Button>()
-                    .first { it.text.toString() == "验证并打开连接页" }.performClick()
+                    .first { it.text.toString() == "Xác minh và mở trang kết nối" }.performClick()
             }
             waitUntil(instrumentation) { !parent.requiresParentVerification }
             onMain(instrumentation) { check(!LearningNavigation.shouldBlockHome()) }

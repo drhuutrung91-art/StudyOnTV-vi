@@ -23,7 +23,7 @@ class SpeechReaderTest {
         assertTrue(afterSuccess.getLong("at") >= started)
 
         // Cancelled earlier request fails asynchronously: must not overwrite newer status.
-        SpeechReader.notify(false, "edge", "cloud-unavailable", "zh-CN", "", true, "云端朗读失败：timeout", req1)
+        SpeechReader.notify(false, "edge", "cloud-unavailable", "zh-CN", "", true, "Đọc giọng nói đám mây thất bại: timeout", req1)
         val afterStaleFail = SpeechReader.status()
         assertTrue(afterStaleFail.getBoolean("ok"))
         assertEquals("deepseek", afterStaleFail.getString("mode"))
@@ -144,12 +144,12 @@ class SpeechReaderTest {
 
     @Test(expected = IllegalStateException::class)
     fun requireCloudHttpAllowedBlocksInLocalOnlyMode() {
-        SpeechReader.requireCloudHttpAllowed("语音合成", localOnly = true)
+        SpeechReader.requireCloudHttpAllowed("tổng hợp giọng nói", localOnly = true)
     }
 
     @Test
     fun openCloudConnectionDisablesRedirectsAndEnforcesLocalOnly() {
-        val conn = SpeechReader.openCloudConnection("https://example.invalid/tts", "语音合成", localOnly = false)
+        val conn = SpeechReader.openCloudConnection("https://example.invalid/tts", "tổng hợp giọng nói", localOnly = false)
         try {
             assertFalse(conn.instanceFollowRedirects)
         } finally {
@@ -158,7 +158,7 @@ class SpeechReaderTest {
 
         var blocked = false
         try {
-            SpeechReader.openCloudConnection("https://example.invalid/tts", "语音合成", localOnly = true)
+            SpeechReader.openCloudConnection("https://example.invalid/tts", "tổng hợp giọng nói", localOnly = true)
         } catch (_: IllegalStateException) {
             blocked = true
         }
@@ -238,7 +238,7 @@ class SpeechReaderTest {
             SpeechAudioPlayer.resolveAudioUsage(true, 31, false, false, false)
         )
 
-        // 海信 VIDAA 避开 STREAM_ACCESSIBILITY，优先切闹钟/通知流，两者均不可听时再兜底回无障碍流（#209）
+        // Hisense VIDAA tránh STREAM_ACCESSIBILITY, ưu tiên luồng báo thức/thông báo, nếu cả hai đều không phát được mới quay về luồng trợ năng (#209)
         assertEquals(
             AudioAttributes.USAGE_ALARM,
             SpeechAudioPlayer.resolveAudioUsage(
@@ -276,15 +276,15 @@ class SpeechReaderTest {
 
     @Test
     fun computeFallbackGainMatchesPreMuteMusicRatioAndClampsBounds() {
-        // 正常走媒体流不额外衰减
+        // Luồng media bình thường không giảm âm lượng thêm
         assertEquals(1f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_MEDIA, 0.3f, 1f), 0.001f)
-        // 切到满音量闹钟流时按原媒体流比例衰减，避免换题突然变响
+        // Khi chuyển sang luồng báo thức âm lượng tối đa, giảm theo tỷ lệ luồng media gốc để tránh đột ngột quá to
         assertEquals(0.33f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_ALARM, 0.33f, 1f), 0.001f)
-        // 备用流本身比原媒体流更轻时封顶 1.0，不放大失真
+        // Khi luồng dự phòng vốn nhỏ hơn luồng media gốc thì chặn trần 1.0, không khuếch đại gây méo tiếng
         assertEquals(1f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_ALARM, 0.8f, 0.4f), 0.001f)
-        // 极低比例保底 0.08，避免静音不可闻
+        // Tỷ lệ quá nhỏ giữ sàn 0.08 để tránh im lặng không nghe thấy
         assertEquals(0.08f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_ALARM, 0.02f, 1f), 0.001f)
-        // 缺少有效读数时回退 1.0
+        // Khi thiếu số đọc hợp lệ thì quay về 1.0
         assertEquals(1f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_ALARM, null, 1f), 0.001f)
         assertEquals(1f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_ALARM, 0.5f, 0f), 0.001f)
     }

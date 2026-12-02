@@ -4,7 +4,7 @@ import android.database.sqlite.SQLiteDatabase
 import org.json.JSONObject
 
 internal fun LocalStore.createStoreSchema(db: SQLiteDatabase) {
-    // bank / type 写成独立列以走索引，details 仍是完整题目（导出格式不变）
+    // Ghi bank / type thành cột riêng để đánh index, details vẫn giữ câu hỏi đầy đủ (định dạng xuất không đổi)
     db.execSQL("CREATE TABLE questions(id TEXT PRIMARY KEY, subject TEXT, level TEXT, difficulty INTEGER, stem TEXT NOT NULL, options TEXT NOT NULL, answer INTEGER NOT NULL, tip TEXT, enabled INTEGER DEFAULT 1, created_at INTEGER, details TEXT, bank TEXT NOT NULL DEFAULT 'Bộ đề mặc định', type TEXT NOT NULL DEFAULT 'single')")
     createQuestionIndexes(db)
     db.execSQL("CREATE TABLE kv(k TEXT PRIMARY KEY, v TEXT)")
@@ -23,27 +23,27 @@ internal fun LocalStore.upgradeStoreSchema(db: SQLiteDatabase, oldVersion: Int, 
     if (oldVersion < 5) compactUsage(db)
     if (oldVersion < 6) createQuestionStatsTable(db)
     if (oldVersion < 7) {
-        // 多孩子（#132）：历史 / 使用时长 / 艾宾浩斯进度都按孩子隔离，旧的记录归第一个孩子
+        // Nhiều trẻ (#132): lịch sử / thời lượng sử dụng / tiến độ Ebbinghaus đều tách biệt theo từng trẻ, bản ghi cũ quy về trẻ đầu tiên
         createChildrenTable(db)
         addColumn(db, "events", "child", "TEXT NOT NULL DEFAULT ''")
         migrateProgressForChildren(db)
     }
-    // 错题库（#136）：记录每题最近一次作答的结果，-1 表示还没作答过
+    // Kho câu sai (#136): ghi kết quả lần trả lời gần nhất của mỗi câu, -1 nghĩa là chưa từng trả lời
     if (oldVersion < 8) addColumn(db, "question_stats", "last_correct", "INTEGER NOT NULL DEFAULT -1")
     if (oldVersion < 9) {
-        // Android 5–11 SQLite 不支持 JSON_EXTRACT，回填必须在 Kotlin 层解析 details
+        // SQLite trên Android 5-11 không hỗ trợ JSON_EXTRACT, việc điền bù dữ liệu phải phân tích details ở tầng Kotlin
         addColumn(db, "questions", "bank", "TEXT NOT NULL DEFAULT 'Bộ đề mặc định'")
         addColumn(db, "questions", "type", "TEXT NOT NULL DEFAULT 'single'")
         backfillQuestionColumns(db)
         createQuestionIndexes(db)
     }
     if (oldVersion < 10) {
-        // 第 10 版：question_stats 改为按孩子隔离的 (qid, child) 复合主键，并迁出内联 Base64 媒体
+        // Phiên bản 10: đổi question_stats sang khóa chính tổ hợp (qid, child) tách biệt theo trẻ, đồng thời tách media Base64 nhúng ra ngoài
         migrateQuestionStatsForChildren(db)
         migrateInlineMedia(db)
     }
     if (oldVersion < 11) {
-        // 第 11 版（ST-610）：多孩子独立切换密码（加盐 SHA-256 哈希，默认空串表示未设密码）
+        // Phiên bản 11 (ST-610): mật khẩu chuyển đổi riêng cho từng trẻ (hash SHA-256 có salt, mặc định chuỗi rỗng nghĩa là chưa đặt mật khẩu)
         addColumn(db, "children", "pin_hash", "TEXT NOT NULL DEFAULT ''")
         addColumn(db, "children", "pin_salt", "TEXT NOT NULL DEFAULT ''")
     }
@@ -55,7 +55,7 @@ internal fun createQuestionIndexes(db: SQLiteDatabase) {
     db.execSQL("CREATE INDEX IF NOT EXISTS idx_questions_enabled ON questions(enabled)")
 }
 
-/** 把老库里 details 的 bank / type 抄进新列；分批读，避免几万道题一次性塞进内存。 */
+/** Chép bank / type từ details trong cơ sở dữ liệu cũ sang các cột mới; đọc theo lô để tránh nạp hàng vạn câu hỏi vào bộ nhớ cùng lúc. */
 internal fun backfillQuestionColumns(db: SQLiteDatabase) {
     val statement = db.compileStatement("UPDATE questions SET bank=?,type=? WHERE id=?")
     try {
@@ -93,7 +93,7 @@ internal fun createChildrenTable(db: SQLiteDatabase) {
     db.execSQL("CREATE TABLE IF NOT EXISTS children(id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at INTEGER NOT NULL, pin_hash TEXT NOT NULL DEFAULT '', pin_salt TEXT NOT NULL DEFAULT '')")
 }
 
-/** 旧的 question_progress 以 qid 为主键，多孩子后必须变成 (qid, child) 复合主键 */
+/** Bảng question_progress cũ lấy qid làm khóa chính; sau khi hỗ trợ nhiều trẻ phải đổi thành khóa chính tổ hợp (qid, child) */
 internal fun migrateProgressForChildren(db: SQLiteDatabase) {
     val columns = mutableSetOf<String>()
     db.rawQuery("PRAGMA table_info(question_progress)", null).use { while (it.moveToNext()) columns.add(it.getString(1)) }
@@ -105,7 +105,7 @@ internal fun migrateProgressForChildren(db: SQLiteDatabase) {
     db.execSQL("DROP TABLE question_progress_legacy")
 }
 
-/** 旧的 question_stats 整机共用一份，升级为 (qid, child) 复合主键并把旧统计归到默认孩子名下。 */
+/** Bảng question_stats cũ dùng chung toàn máy; nâng cấp thành khóa chính tổ hợp (qid, child) và quy thống kê cũ về trẻ mặc định. */
 internal fun migrateQuestionStatsForChildren(db: SQLiteDatabase) {
     val columns = mutableSetOf<String>()
     db.rawQuery("PRAGMA table_info(question_stats)", null).use { while (it.moveToNext()) columns.add(it.getString(1)) }
@@ -125,7 +125,7 @@ internal fun migrateQuestionStatsForChildren(db: SQLiteDatabase) {
     db.execSQL("DROP TABLE question_stats_legacy")
 }
 
-/** 旧版本每秒写一条 usage 事件，升级时按小时合并成一条以解决加载卡顿（Issue #2）。 */
+/** Phiên bản cũ ghi một sự kiện usage mỗi giây; khi nâng cấp gộp thành một bản ghi mỗi giờ để giải quyết tình trạng giật lag khi tải (Issue #2). */
 internal fun compactUsage(db: SQLiteDatabase) {
     val buckets = LinkedHashMap<Long, Long>()
     db.rawQuery("SELECT payload,ts FROM events WHERE type='usage'", null).use { c ->
@@ -146,7 +146,7 @@ internal fun compactUsage(db: SQLiteDatabase) {
 }
 
 internal fun createQuestionStatsTable(db: SQLiteDatabase) {
-    // IF NOT EXISTS 保证升级中断/重入不报错；last_correct=-1 表示尚未作答
+    // IF NOT EXISTS đảm bảo không báo lỗi khi nâng cấp bị gián đoạn/chạy lại; last_correct=-1 nghĩa là chưa trả lời
     db.execSQL(
         "CREATE TABLE IF NOT EXISTS question_stats(" +
             "qid TEXT NOT NULL, " +

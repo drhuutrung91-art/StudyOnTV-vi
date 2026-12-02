@@ -16,7 +16,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** 全屏悬浮拦截层。Android 4.x 使用 TYPE_SYSTEM_ALERT，安装时即授予悬浮权限。 */
+/** Lớp phủ chặn toàn màn hình. Android 4.x dùng TYPE_SYSTEM_ALERT, được cấp quyền cửa sổ nổi ngay lúc cài đặt. */
 final class LegacyGate {
     private static final String TAG = "LegacyGate";
 
@@ -143,7 +143,7 @@ final class LegacyGate {
         }
     }
 
-    /** 收起拦截层后再进入家长设置，避免服务轮询在下一次检查时重新盖住 PIN 对话框。 */
+    /** Thu lớp phủ chặn lại rồi mới vào cài đặt phụ huynh, tránh vòng lặp dịch vụ kiểm tra lần sau lại đè lên hộp thoại PIN. */
     private void openSettings() {
         hide();
         Intent intent = new Intent(context, LegacySettingsActivity.class);

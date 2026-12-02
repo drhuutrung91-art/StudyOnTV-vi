@@ -89,7 +89,7 @@ class MediaStoreTest {
         assertEquals("", MediaStore.toDataUrl(dir, missingPath))
 
         val question = JSONObject()
-            .put("q", "识图题")
+            .put("q", "Câu hỏi nhận diện hình ảnh")
             .put("image", pngPath)
             .put("images", JSONArray(listOf(pngPath, missingPath)))
             .put("optionImages", JSONArray(listOf("", jpgPath, missingPath)))
@@ -98,7 +98,7 @@ class MediaStoreTest {
         assertEquals(pngUrl, inlined.getString("image"))
         assertEquals(1, inlined.getJSONArray("images").length())
         assertEquals(pngUrl, inlined.getJSONArray("images").getString(0))
-        // optionImages 必须保持位置对齐
+        // optionImages phải giữ đúng vị trí tương ứng
         assertEquals(3, inlined.getJSONArray("optionImages").length())
         assertEquals("", inlined.getJSONArray("optionImages").getString(0))
         assertEquals("data:image/jpeg;base64," + MediaStore.encodeBase64(jpegBytes), inlined.getJSONArray("optionImages").getString(1))
@@ -117,7 +117,7 @@ class MediaStoreTest {
         val nOrphan = orphan.removePrefix(MediaStore.PREFIX)
 
         val referenced = mutableSetOf<String>()
-        // 普通斜杠 + Android org.json 转义斜杠 \/api\/media\/...
+        // Dấu gạch chéo thường + dấu gạch chéo escape của Android org.json \/api\/media\/...
         val json = """{"image":"$p1","drawing":"\/api\/media\/$n2"}"""
         MediaStore.collectMediaNamesFromJson(json, referenced)
         assertEquals(setOf(n1, n2), referenced)

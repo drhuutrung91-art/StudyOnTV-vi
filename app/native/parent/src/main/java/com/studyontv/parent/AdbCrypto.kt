@@ -15,10 +15,10 @@ import java.security.spec.PKCS8EncodedKeySpec
 import java.security.spec.X509EncodedKeySpec
 
 /**
- * 纯 Kotlin 实现的 ADB RSA-2048 密钥管理与认证原语：
- * - 公钥格式严格对齐 AOSP `android_pubkey.c`（524 字节小端 RSAPublicKey + Base64 + ` user@host\0`）；
- * - 令牌签名严格对齐 `adbd` 的 `RSA_verify(NID_sha1, token, 20, sig)`：使用 `NONEwithRSA` 对
- *   `SHA1_DIGEST_INFO_PREFIX || token(20B)` 做 PKCS#1 v1.5 Type-1 签名（切勿用 `SHA1withRSA` 二次哈希）。
+ * Quản lý khóa RSA-2048 và nguyên thủy xác thực ADB viết thuần Kotlin:
+ * - Định dạng khóa công khai khớp chặt với `android_pubkey.c` của AOSP (RSAPublicKey little-endian 524 byte + Base64 + ` user@host\0`);
+ * - Chữ ký token khớp chặt với `RSA_verify(NID_sha1, token, 20, sig)` của `adbd`: dùng `NONEwithRSA` ký PKCS#1 v1.5 Type-1 lên
+ *   `SHA1_DIGEST_INFO_PREFIX || token(20B)` (tuyệt đối không dùng `SHA1withRSA` vì sẽ băm hai lần).
  */
 class AdbCrypto(
     val keyPair: KeyPair,
@@ -39,7 +39,7 @@ class AdbCrypto(
         const val ANDROID_PUBKEY_MODULUS_WORDS = 64
         const val ANDROID_PUBKEY_STRUCT_BYTES = 4 + 4 + ANDROID_PUBKEY_MODULUS_SIZE * 2 + 4 // 524 bytes
 
-        // ASN.1 DER DigestInfo 前缀：SEQUENCE { AlgorithmIdentifier(sha1WithRSA), OCTET STRING(20) }
+        // Tiền tố ASN.1 DER DigestInfo: SEQUENCE { AlgorithmIdentifier(sha1WithRSA), OCTET STRING(20) }
         internal val SHA1_DIGEST_INFO_PREFIX = byteArrayOf(
             0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e,
             0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14
@@ -67,7 +67,7 @@ class AdbCrypto(
                 pubFile.setReadable(false, false)
                 pubFile.setReadable(true, true)
             } catch (_: Exception) {
-                // 即使落盘失败，也仍可用内存密钥完成本次配网
+                // Kể cả khi ghi xuống đĩa thất bại vẫn có thể dùng khóa trong bộ nhớ để hoàn tất lần cấu hình mạng này
             }
             return AdbCrypto(generated, userHost)
         }
@@ -92,7 +92,7 @@ class AdbCrypto(
         }
 
         /**
-         * 构造 524 字节 AOSP `RSAPublicKey` 小端结构体，供 `AUTH_RSAPUBLICKEY` 编码与单测校验。
+         * Tạo struct `RSAPublicKey` little-endian 524 byte của AOSP, phục vụ mã hóa `AUTH_RSAPUBLICKEY` và kiểm tra đơn vị.
          */
         internal fun encodeAndroidPublicKeyStruct(pub: RSAPublicKey): ByteArray {
             val modulus = pub.modulus
@@ -116,7 +116,7 @@ class AdbCrypto(
         }
 
         /**
-         * 构造完整的 ADB `AUTH_RSAPUBLICKEY` 负载：`<base64(524B)> <userHost>\0`。
+         * Tạo payload `AUTH_RSAPUBLICKEY` hoàn chỉnh cho ADB: `<base64(524B)> <userHost>\0`.
          */
         fun formatAndroidPublicKey(pub: RSAPublicKey, userHost: String = DEFAULT_USER_HOST): ByteArray {
             val structBytes = encodeAndroidPublicKeyStruct(pub)
@@ -126,7 +126,7 @@ class AdbCrypto(
         }
 
         /**
-         * 对 `adbd` 下发的 20 字节 `AUTH_TOKEN` 进行 PKCS#1 v1.5 SHA-1 DigestInfo 签名。
+         * Ký PKCS#1 v1.5 SHA-1 DigestInfo cho `AUTH_TOKEN` dài 20 byte do `adbd` gửi xuống.
          */
         fun signToken(priv: RSAPrivateKey, token: ByteArray): ByteArray {
             require(token.size == 20) { "Độ dài ADB AUTH_TOKEN phải là 20 byte, thực tế là ${token.size}" }
@@ -148,7 +148,7 @@ class AdbCrypto(
             return out
         }
 
-        /** 纯 Kotlin RFC 4648 Base64（无换行），兼容 Android API 21+ 与纯 JVM 单元测试。 */
+        /** Base64 RFC 4648 thuần Kotlin (không xuống dòng), tương thích Android API 21+ và JVM unit test thuần. */
         internal fun encodeBase64NoWrap(input: ByteArray): String {
             if (input.isEmpty()) return ""
             val sb = StringBuilder(((input.size + 2) / 3) * 4)

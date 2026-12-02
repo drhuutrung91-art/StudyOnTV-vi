@@ -7,7 +7,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-/** 连续学习天数：截至今天（今天尚未学习时延续昨天）连续每天至少有 1 条作答或闪卡背诵记录。 */
+/** Số ngày học liên tiếp: tính đến hôm nay (nếu hôm nay chưa học thì nối tiếp từ hôm qua), mỗi ngày liên tục có ít nhất 1 lượt trả lời hoặc ôn flashcard. */
 internal fun LocalStore.computeStreakDays(child: String): Int {
     val todayStart = startOfToday(child)
     val cutoff = todayStart - 366L * 86_400_000L
@@ -38,7 +38,7 @@ internal fun LocalStore.computeStreakDays(child: String): Int {
     return streak
 }
 
-/** 学习主页摘要卡片（连胜天数、今日题量、待复习、错题数、已掌握题数）。 */
+/** Thẻ tóm tắt trang chủ học tập (chuỗi ngày liên tiếp, số câu hôm nay, chờ ôn tập, số câu sai, số câu đã nắm vững). */
 internal fun LocalStore.studySummaryImpl(child: String): JSONObject {
     val nowMs = clockReading().millis
     val wrongOnly = config(child).optString("spacedScope") == "wrong_only"
@@ -90,7 +90,7 @@ internal fun LocalStore.studySummaryImpl(child: String): JSONObject {
         .put("totalQuestions", totalQuestions)
 }
 
-/** 家长端完整学情分析：记忆成熟度分布、学科/题库掌握率、近 N 日趋势、高频错题与未来 7 天复习预测。 */
+/** Phân tích học tập đầy đủ phía phụ huynh: phân bố mức độ ghi nhớ, tỷ lệ nắm vững theo môn/ngân hàng đề, xu hướng N ngày gần đây, câu sai thường gặp và dự báo ôn tập 7 ngày tới. */
 internal fun LocalStore.learningAnalyticsImpl(days: Int, child: String): JSONObject {
     val windowDays = days.coerceIn(7, 60)
     val nowMs = clockReading().millis
@@ -111,7 +111,7 @@ internal fun LocalStore.learningAnalyticsImpl(days: Int, child: String): JSONObj
     val banks = LinkedHashMap<String, BankStat>()
     val hardCandidates = ArrayList<Pair<Long, JSONObject>>()
 
-    // 未来 7 天每天的起止时刻（按该孩子配置的时区切分日界线）
+    // Thời điểm bắt đầu và kết thúc của mỗi ngày trong 7 ngày tới (chia ranh giới ngày theo múi giờ cấu hình cho trẻ đó)
     val forecastBounds = Array(7) { offset ->
         val dayStart = Calendar.getInstance(childZone).apply {
             timeInMillis = todayStart

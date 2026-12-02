@@ -8,14 +8,14 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
-    <!-- 同步自愈：adb 一次性授权（pm grant com.studyontv.tv android.permission.WRITE_SECURE_SETTINGS），
-         授权后 App 被固件摘掉无障碍时能自己写回去；未授权时 heal() 静默跳过 -->
+    <!-- Tự phục hồi đồng bộ: cấp quyền một lần qua adb (pm grant com.studyontv.tv android.permission.WRITE_SECURE_SETTINGS),
+         sau khi cấp quyền, nếu app bị firmware tắt Trợ năng thì có thể tự ghi lại; khi chưa cấp quyền, heal() sẽ âm thầm bỏ qua -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
-    <!-- 复活账户：addAccountExplicitly 在旧版本需要这条（安装时权限，无需用户确认） -->
+    <!-- Tài khoản hồi sinh: addAccountExplicitly cần quyền này trên các bản Android cũ (quyền lúc cài đặt, không cần người dùng xác nhận) -->
     <uses-permission android:name="android.permission.AUTHENTICATE_ACCOUNTS" />
-    <!-- 同步框架自愈：缺 READ/WRITE_SYNC_SETTINGS 时 setSyncAutomatically/addPeriodicSync 会抛
-         SecurityException，同步适配器永远不启用（安装时权限，必须声明） -->
+    <!-- Tự phục hồi qua khung đồng bộ: thiếu READ/WRITE_SYNC_SETTINGS thì setSyncAutomatically/addPeriodicSync sẽ ném
+         SecurityException và sync adapter sẽ không bao giờ được bật (quyền lúc cài đặt, bắt buộc khai báo) -->
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -23,7 +23,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- 语音输入：家长填了 DeepSeek Key 时自己录音上传识别（不填仍然走系统识别器） -->
+    <!-- Nhập bằng giọng nói: khi phụ huynh điền DeepSeek Key sẽ tự ghi âm và tải lên nhận dạng (không điền vẫn dùng bộ nhận dạng hệ thống) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -35,11 +35,11 @@
     <queries>
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
         <intent><action android:name="android.settings.SETTINGS" /></intent>
-        <!-- 不计时白名单：家长面板要列出已安装的可启动应用 -->
+        <!-- Whitelist không tính giờ: bảng điều khiển phụ huynh cần liệt kê các ứng dụng có thể khởi chạy đã cài -->
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
-        <!-- 本地语音诊断：Android 11+ 不声明就查不到任何 TTS 引擎（#128） -->
+        <!-- Chẩn đoán giọng nói cục bộ: từ Android 11+ nếu không khai báo sẽ không tra được bất kỳ TTS engine nào (#128) -->
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
-        <!-- 在线更新：Android 11+ 需要能探测系统安装器的会话确认页（#201） -->
+        <!-- Cập nhật trực tuyến: Android 11+ cần dò được trang xác nhận phiên của trình cài đặt hệ thống (#201) -->
         <intent><action android:name="android.content.pm.action.CONFIRM_INSTALL" /></intent>
     </queries>
 
@@ -60,8 +60,8 @@
             android:launchMode="singleTask"
             android:screenOrientation="unspecified" />
 
-        <!-- 桌面入口单独做成 alias：家长可以在面板里关掉它来隐藏图标（防止孩子误点 / 卸载），
-             关掉只影响这一条入口，MainActivity、前台服务和无障碍都不受影响。 -->
+        <!-- Điểm vào màn hình chính tách riêng thành alias: phụ huynh có thể tắt trong bảng điều khiển để ẩn biểu tượng (tránh trẻ bấm nhầm / gỡ cài đặt),
+             việc tắt chỉ ảnh hưởng đến lối vào này; MainActivity, foreground service và Trợ năng đều không bị ảnh hưởng. -->
         <activity-alias
             android:name=".Launcher"
             android:enabled="true"
@@ -77,12 +77,12 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- 电视桌面（HomeActivity / HomeAlias）只在带桌面的包里有，见 src/desktop/AndroidManifest.xml。
-             不带桌面的包声明了 HOME 会被部分电视的应用商店拒装。 -->
+        <!-- Màn hình chính TV (HomeActivity / HomeAlias) chỉ có trong bản đóng gói kèm desktop, xem src/desktop/AndroidManifest.xml.
+             Bản không kèm desktop nếu khai báo HOME sẽ bị một số kho ứng dụng TV từ chối cài đặt. -->
 
-        <!-- singleInstance 的任务里只能放一个 Activity：填空题输入页（TvTextInputActivity）
-             因此只能另起一个任务，输入页 finish 后任务归零，前台掉回桌面，小米固件随即强停本应用（#160）。
-             singleTask 仍然独占 com.studyontv.tv.gate 这个任务，但允许输入页叠在学习页之上。 -->
+        <!-- Task của singleInstance chỉ chứa được một Activity: trang nhập điền khuyết (TvTextInputActivity)
+             do đó buộc phải mở một task khác; sau khi trang nhập finish thì task về 0, tiền cảnh rơi về màn hình chính, firmware Xiaomi lập tức buộc dừng ứng dụng này (#160).
+             singleTask vẫn giữ độc quyền task com.studyontv.tv.gate nhưng cho phép trang nhập xếp chồng lên trên trang học. -->
         <activity
             android:name=".GateActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|navigation"
@@ -132,8 +132,8 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
-        <!-- 通知监听复活：系统在进程被强停后会重新绑定它，借此拉起 GateService。
-             只使用绑定生命周期，不读取任何通知内容。 -->
+        <!-- Hồi sinh qua trình nghe thông báo: sau khi tiến trình bị buộc dừng, hệ thống sẽ bind lại dịch vụ này, nhờ đó kéo GateService chạy lại.
+             Chỉ sử dụng vòng đời bind, hoàn toàn không đọc nội dung thông báo nào. -->
         <service
             android:name=".RevivalListener"
             android:exported="true"
@@ -144,9 +144,9 @@
             </intent-filter>
         </service>
 
-        <!-- 同步框架自愈（GuardSync.kt）：settings authority 上的本地同步。
-             固件强停时「把自己从无障碍列表里摘掉」本身是 settings 写入，会触发 LOCAL 同步，
-             系统随之显式 bind 拉起进程；周期同步则在 stopped 状态下兜底并清除 stopped 标记。 -->
+        <!-- Tự phục hồi qua khung đồng bộ (GuardSync.kt): đồng bộ cục bộ trên authority settings.
+             Khi firmware buộc dừng và tự gỡ ứng dụng khỏi danh sách Trợ năng, chính thao tác đó là một lần ghi settings, sẽ kích hoạt đồng bộ LOCAL,
+             hệ thống theo đó bind tường minh để kéo tiến trình lên; đồng bộ định kỳ sẽ bọc lót ở trạng thái stopped và xóa cờ stopped. -->
         <service
             android:name=".GuardAccountService"
             android:exported="true">
@@ -170,7 +170,7 @@
                 android:resource="@xml/guard_sync" />
         </service>
 
-        <!-- 系统 PackageInstaller 的安装结果回到这里，失败原因写进诊断日志和家长面板 -->
+        <!-- Kết quả cài đặt của PackageInstaller hệ thống trả về đây, nguyên nhân lỗi được ghi vào nhật ký chẩn đoán và bảng điều khiển phụ huynh -->
         <receiver
             android:name=".UpdateInstallReceiver"
             android:exported="false" />
@@ -205,11 +205,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
-                <!-- 屏幕点亮 / 用户解锁 / 网络变化时检查服务是否存活，用于进程被杀后的快速拉起 -->
+                <!-- Khi bật màn hình / người dùng mở khóa / mạng thay đổi, kiểm tra dịch vụ còn sống hay không để kéo lại nhanh sau khi tiến trình bị kill -->
                 <action android:name="android.intent.action.SCREEN_ON" />
                 <action android:name="android.intent.action.USER_PRESENT" />
                 <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-                <!-- TCL / 海信等厂商开机广播 -->
+                <!-- Broadcast khởi động của các hãng như TCL / Hisense -->
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="com.tcl.android.intent.action.BOOT_COMPLETED" />
                 <action android:name="com.hisense.intent.action.BOOT_COMPLETED" />

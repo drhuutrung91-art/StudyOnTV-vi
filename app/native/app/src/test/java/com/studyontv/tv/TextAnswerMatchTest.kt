@@ -8,17 +8,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * ST-606：语音输入 / 简答填空题判分排除标点符号回归测试。
+ * ST-606: Kiểm thử hồi quy bỏ dấu câu khi chấm câu hỏi điền khuyết / nhập giọng nói.
  */
 class TextAnswerMatchTest {
 
     @Test
-    fun matchesChineseVoiceInputWithPunctuation() {
-        assertTrue(matchesTextAnswer("床前明月光。", "床前明月光"))
-        assertTrue(matchesTextAnswer("床前，明月光！", "床前明月光"))
-        assertTrue(matchesTextAnswer("床前明月光", "床前，明月光。"))
-        assertTrue(matchesTextAnswer("“春眠不觉晓”！", "春眠不觉晓"))
-        assertFalse(matchesTextAnswer("床前明月光。", "疑是地上霜"))
+    fun matchesVietnameseVoiceInputWithPunctuation() {
+        assertTrue(matchesTextAnswer("Hà Nội.", "Hà Nội"))
+        assertTrue(matchesTextAnswer("Hà Nội, Việt Nam!", "Hà Nội Việt Nam"))
+        assertTrue(matchesTextAnswer("Hà Nội", "Hà Nội."))
+        assertTrue(matchesTextAnswer("“Học Trước Xem Sau”!", "Học Trước Xem Sau"))
+        assertFalse(matchesTextAnswer("Hà Nội.", "Đà Nẵng"))
     }
 
     @Test
@@ -31,38 +31,38 @@ class TextAnswerMatchTest {
 
     @Test
     fun preservesMathSemanticsWhileStrippingTrailingPunctuation() {
-        assertTrue(matchesTextAnswer("3.14。", "3.14"))
+        assertTrue(matchesTextAnswer("3.14\u3002", "3.14"))
         assertTrue(matchesTextAnswer("3.14.", "3.14"))
         assertFalse(matchesTextAnswer("3.14", "314"))
 
-        assertTrue(matchesTextAnswer("-5。", "-5"))
+        assertTrue(matchesTextAnswer("-5\u3002", "-5"))
         assertFalse(matchesTextAnswer("-5", "5"))
 
-        assertTrue(matchesTextAnswer("1/2。", "1/2"))
+        assertTrue(matchesTextAnswer("1/2\u3002", "1/2"))
         assertFalse(matchesTextAnswer("1/2", "12"))
 
-        assertTrue(matchesTextAnswer("50%。", "50%"))
+        assertTrue(matchesTextAnswer("50%\u3002", "50%"))
         assertFalse(matchesTextAnswer("50%", "50"))
     }
 
     @Test
     fun handlesEmptyAndPurePunctuationSafely() {
-        assertFalse(matchesTextAnswer("", "答案"))
-        assertFalse(matchesTextAnswer("。。。", "答案"))
-        assertFalse(matchesTextAnswer("。。。", ""))
-        // 若题目答案本身就是纯标点，精确匹配兜底仍能通过
-        assertTrue(matchesTextAnswer("？", "?"))
+        assertFalse(matchesTextAnswer("", "Đáp án"))
+        assertFalse(matchesTextAnswer("...", "Đáp án"))
+        assertFalse(matchesTextAnswer("...", ""))
+        // Nếu bản thân đáp án chỉ là dấu câu thì khớp chính xác vẫn vượt qua
+        assertTrue(matchesTextAnswer("\uff1f", "?"))
     }
 
     @Test
     fun collapseCjkSpacesRemovesSpacesOnlyBetweenCjkCharacters() {
-        // ST-608：纯字符区间实现，替代 OpenJDK 专属 \p{IsHan} 正则
+        // ST-608: cài đặt bằng khoảng mã ký tự thuần túy thay cho regex \p{IsHan}
         assertEquals("", collapseCjkSpaces(""))
-        assertEquals("床前明月光", collapseCjkSpaces("床前 明月光"))
-        assertEquals("床前明月光", collapseCjkSpaces("床前   \t 明月光"))
+        assertEquals("\u5e8a\u524d\u660e\u6708\u5149", collapseCjkSpaces("\u5e8a\u524d \u660e\u6708\u5149"))
+        assertEquals("\u5e8a\u524d\u660e\u6708\u5149", collapseCjkSpaces("\u5e8a\u524d   \t \u660e\u6708\u5149"))
         assertEquals("hello world", collapseCjkSpaces("hello world"))
-        assertEquals("中文 English 混合 123", collapseCjkSpaces("中 文 English 混 合 123"))
-        // CJK Extension A (\u3400..\u4DBF) 与兼容汉字 (\uF900..\uFAFF)
+        assertEquals("\u4e2d\u6587 English \u6df7\u5408 123", collapseCjkSpaces("\u4e2d \u6587 English \u6df7 \u5408 123"))
+        // CJK Extension A (\u3400..\u4DBF) và ký tự tương thích (\uF900..\uFAFF)
         assertEquals("\u3400\u4E00", collapseCjkSpaces("\u3400 \u4E00"))
         assertEquals("\uF900\u4E2D", collapseCjkSpaces("\uF900   \u4E2D"))
     }

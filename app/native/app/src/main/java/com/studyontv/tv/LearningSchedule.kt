@@ -5,18 +5,18 @@ import java.util.Calendar
 import java.util.TimeZone
 
 /**
- * 网课时段 / 大人豁免的命中判断（Issue #112）。
+ * Kiểm tra khớp khung giờ học trực tuyến / miễn trừ cho người lớn (Issue #112).
  *
- * 与 [LearningEngine] 内部的 `dayIndex()` 不同：这里用**真实星期几**，不把法定节假日折算成周日，
- * 因为「周三 19:00 的网课」在节假日也仍然是周三；0 = 周一 … 6 = 周日。
+ * Khác với `dayIndex()` bên trong [LearningEngine]: ở đây dùng **thứ thực tế trong tuần**, không quy đổi ngày lễ thành Chủ nhật,
+ * vì "lớp học trực tuyến 19:00 thứ Tư" vào ngày lễ vẫn là thứ Tư; 0 = Thứ Hai ... 6 = Chủ Nhật.
  *
- * 时间精确到分钟，区间左闭右开（19:00–20:15 含 19:00 与 20:14，不含 20:15）。
- * end < start 表示跨午夜（23:30–00:30），午夜之后的部分算作**前一天**的安排。
+ * Thời gian chính xác đến phút, khoảng nửa đóng [start, end) (19:00-20:15 gồm 19:00 và 20:14, không gồm 20:15).
+ * end < start biểu thị khung giờ qua nửa đêm (23:30-00:30), phần sau nửa đêm được tính vào lịch của **ngày hôm trước**.
  */
 object TimePointsMath {
     private val pattern = Regex("([01][0-9]|2[0-3]):[0-5][0-9]")
 
-    /** "HH:mm" → 当天第几分钟；格式不对返回 null。 */
+    /** "HH:mm" -> số phút thứ bao nhiêu trong ngày; sai định dạng trả về null. */
     fun minutes(value: String?): Int? {
         val text = value ?: return null
         if (!pattern.matches(text)) return null
@@ -25,14 +25,14 @@ object TimePointsMath {
 
     fun label(minute: Int): String = "%02d:%02d".format(minute / 60, minute % 60)
 
-    /** [minute] 是否落在 [start, end) 内；start == end 视为空窗口。 */
+    /** [minute] có nằm trong [start, end) hay không; start == end được xem là khoảng trống. */
     fun inRange(start: Int, end: Int, minute: Int): Boolean = when {
         start == end -> false
         start < end -> minute >= start && minute < end
         else -> minute >= start || minute < end
     }
 
-    /** [days] 里的某一天在 [minute] 是否命中 [start, end)；跨午夜时延续到次日的部分属于前一天。 */
+    /** Một ngày trong [days] tại thời điểm [minute] có khớp [start, end) hay không; khi qua nửa đêm phần kéo sang ngày hôm sau thuộc về ngày hôm trước. */
     fun hits(days: Set<Int>, start: Int, end: Int, day: Int, minute: Int): Boolean = when {
         start == end -> false
         start < end -> day in days && inRange(start, end, minute)
@@ -40,7 +40,7 @@ object TimePointsMath {
     }
 }
 
-/** 一个命中的网课时段或大人豁免窗口。 */
+/** Một khung giờ học trực tuyến hoặc khoảng miễn trừ cho người lớn đã khớp. */
 internal class ScheduleWindow(
     val name: String,
     val days: Set<Int>,
@@ -51,7 +51,7 @@ internal class ScheduleWindow(
     val until: String
 )
 
-/** 在 9 天窗口内查找下一个开放半小时槽；若周计划全禁（无任何 '1'）返回 0L，避免误报当前时刻或明日零点。 */
+/** Tìm khung nửa giờ mở tiếp theo trong cửa sổ 9 ngày; nếu lịch tuần cấm toàn bộ (không có bất kỳ ký tự '1' nào) thì trả về 0L, tránh báo nhầm thời điểm hiện tại hoặc 0 giờ ngày mai. */
 internal fun findNextAvailableSlotMillisImpl(
     slots: List<String>,
     nowMs: Long,
@@ -129,7 +129,7 @@ internal fun LearningEngine.weekSlots(config: JSONObject): List<String>? {
     return list.takeIf { days -> days.all { it.length == 48 && it.all { ch -> ch == '0' || ch == '1' } } }
 }
 
-/** 周一 = 0 … 周日 = 6；法定节假日可以按周日安排 */
+/** Thứ Hai = 0 ... Chủ Nhật = 6; ngày lễ có thể sắp xếp theo lịch Chủ Nhật */
 internal fun LearningEngine.dayIndex(config: JSONObject, cal: Calendar): Int {
     if (config.optString("holidayMode", "sunday") == "sunday") {
         val holiday = try { HolidayService.isHoliday(DeviceRuntime.appContext, cal) } catch (_: Throwable) { false }

@@ -3,7 +3,7 @@ package com.studyontv.tv
 import android.os.SystemClock
 import org.json.JSONObject
 
-/** 时长策略只保存实际观看量；期限同次开机使用单调时钟，重启后使用持久化期限。 */
+/** Chính sách thời lượng chỉ lưu lượng xem thực tế; thời hạn dùng đồng hồ đơn điệu trong cùng lần khởi động, sau khi khởi động lại dùng thời hạn đã lưu bền vững. */
 class TimePolicy(
     private val store: LocalStore,
     private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
@@ -32,7 +32,7 @@ class TimePolicy(
         store.set(key, JSONObject().put("boot", boot()).put("atElapsed", elapsed)
             .put("untilElapsed", elapsed + milliseconds).put("until", wallTime() + milliseconds).toString())
     }
-    /** 强制休息的阈值：家长调小它时，已累计的观看量可能立刻超过新阈值 */
+    /** Ngưỡng bắt buộc nghỉ ngơi: khi phụ huynh giảm giá trị này, lượng xem đã tích lũy có thể lập tức vượt ngưỡng mới */
     private fun restWatchMs(config: JSONObject): Long = config.optLong("restWatchMinutes", 40) * 60000
 
     fun restLeft(config: JSONObject): Long {
@@ -47,22 +47,22 @@ class TimePolicy(
     }
 
     /**
-     * 距离「必须休息」还剩多少毫秒。
+     * Còn bao nhiêu mili-giây nữa thì đến lúc "phải nghỉ ngơi".
      *
-     * 旧实现只看 `rest_watched_ms >= restWatchMinutes` 就返回 0，而「真的开始休息」（写
-     * rest_deadline）只发生在 [consumed] 里。家长把 restWatchMinutes 调小、跨天残留、或旧数据
-     * 都会造出 rest_watched_ms 已到阈值但 rest_deadline 为空的死区：`beforeRest()==0` 且
-     * `restLeft()==0` ⇒ [LearningEngine.consume] 一毫秒都扣不动，而 status() 仍因为还有余额
-     * 返回 `reason=""`（issue #17：显示还有时间、永远不减少、到点也不弹）。
+     * Cách cài đặt cũ chỉ xét `rest_watched_ms >= restWatchMinutes` là trả về 0, còn việc "thực sự bắt đầu nghỉ" (ghi
+     * rest_deadline) chỉ diễn ra trong [consumed]. Khi phụ huynh giảm restWatchMinutes, dữ liệu tồn qua ngày hoặc dữ liệu cũ
+     * đều có thể tạo ra vùng chết mà rest_watched_ms đã chạm ngưỡng nhưng rest_deadline bị rỗng: `beforeRest()==0` và
+     * `restLeft()==0` => [LearningEngine.consume] không trừ được dù chỉ 1 mili-giây, trong khi status() vì vẫn còn số dư nên
+     * trả về `reason=""` (issue #17: hiển thị còn thời gian, mãi không giảm, đến giờ cũng không bật màn hình học).
      *
-     * 现在改成「到点即进入休息」：补写 rest_deadline，让 `reason="rest"`、`restSeconds>0`，
-     * 与面板显示同一口径；休息结束（restLeft()==0）时 rest_watched_ms 归零，重新可以扣时。
+     * Nay đổi thành "đến ngưỡng là vào chế độ nghỉ ngay": ghi bù rest_deadline để `reason="rest"`, `restSeconds>0`,
+     * đồng nhất với hiển thị trên bảng điều khiển; khi hết giờ nghỉ (restLeft()==0) thì đưa rest_watched_ms về 0 để có thể trừ thời gian trở lại.
      */
     fun beforeRest(config: JSONObject): Long {
         if (!config.optBoolean("restEnabled")) return Long.MAX_VALUE
         val watch = restWatchMs(config)
-        if (watch <= 0) return Long.MAX_VALUE          // 阈值无效（0 / 负数）等同于没有休息，不留死区
-        // 顺手清理已经过期的休息（restLeft 会把 rest_watched_ms 归零）
+        if (watch <= 0) return Long.MAX_VALUE          // Ngưỡng không hợp lệ (0 / số âm) tương đương không nghỉ, không để lại vùng chết
+        // Tiện tay dọn phiên nghỉ đã hết hạn (restLeft sẽ đặt lại rest_watched_ms về 0)
         if (restLeft(config) > 0) return 0
         val watched = n("rest_watched_ms")
         if (watched >= watch) {
@@ -127,14 +127,14 @@ class TimePolicy(
 
     companion object {
         /**
-         * 判断期限记录是否仍属于当前这一次开机：
-         * Android 5/6 没有 BOOT_COUNT，`bootCount()` 恒返回 -1，绝不能把 `-1 == -1` 误判为同次开机，
-         * 否则断电重启后 elapsedRealtime 归零会导致临时解锁/强制休息跨天不失效。
+         * Kiểm tra bản ghi thời hạn có còn thuộc lần khởi động hiện tại hay không:
+         * Android 5/6 không có BOOT_COUNT, `bootCount()` luôn trả về -1, tuyệt đối không được nhận nhầm `-1 == -1` là cùng một lần khởi động,
+         * nếu không sau khi sập nguồn khởi động lại, elapsedRealtime về 0 sẽ khiến mở khóa tạm thời / bắt buộc nghỉ không hết hiệu lực qua ngày.
          */
         internal fun isSameBoot(record: JSONObject, currentBoot: Int, elapsed: Long): Boolean =
             currentBoot >= 0 && record.optInt("boot", -2) == currentBoot && elapsed >= record.optLong("atElapsed")
 
-        /** 解析持久化期限 JSON 并计算剩余毫秒数；坏数据返回 0 并回调清理，避免打崩管控 tick 与状态接口（ST-107） */
+        /** Phân tích JSON thời hạn lưu bền vững và tính số mili-giây còn lại; dữ liệu hỏng trả về 0 và gọi callback dọn dẹp, tránh làm sập tick kiểm soát và API trạng thái (ST-107) */
         internal fun resolveLeft(
             raw: String,
             currentBoot: Int,

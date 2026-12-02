@@ -1,69 +1,69 @@
-# 模块职责
+# Trách nhiệm các mô-đun
 
-所有 Kotlin 源码都在 `com.studyontv.tv` 同一个包下，用文件名区分职责。新增文件时请归到下面某一类，并在本文件补一行。
+Toàn bộ mã nguồn Kotlin đều nằm chung trong package `com.studyontv.tv` và được phân tách trách nhiệm theo tên tệp. Khi thêm tệp mới, vui lòng phân loại vào một trong các nhóm bên dưới và bổ sung một dòng tương ứng vào tài liệu này.
 
-## 核心控制流
+## Luồng điều khiển cốt lõi
 
-| 文件 | 职责 |
+| Tệp | Trách nhiệm |
 |---|---|
-| `GateService.kt` / `GateMonitorLoop.kt` / `GateNotifications.kt` / `GateScreenState.kt` | 前台服务、每秒 tick 管控循环、前台通知与权限兜底、亮灭屏广播与诊断快照 |
-| `GatePresentation.kt` / `OverlayAccess.kt` / `GateTickState.kt` | 弹窗/静音/退避策略状态机、悬浮窗三层权限探测、单次 tick 事实快照 |
-| `GateOverlay.kt` / `GateOverlayInput.kt` / `CountdownOverlay.kt` / `GateActivity.kt` | 悬浮窗管控层与内联输入框、右上角剩余时间角标、全屏学习页 |
-| `LearningEngine.kt` / `LearningSchedule.kt` / `LearningDayPolicy.kt` / `LearningRemoteOverride.kt` / `LearningExtraFlow.kt` / `LearningAnswerMatch.kt` / `LearningRoundPicker.kt` / `LearningQuizStart.kt` / `LearningQuizAnswer.kt` | 答题协调入口、周计划/网课窗口、跨日与校时额度、远程覆盖与关机解锁、错题加练池、判分归一化、抽题与作答/批改结算 |
-| `LearningNavigation.kt` | 学习退出策略快照、遥控器导航按键过滤与不可用提示 |
-| `TimePolicy.kt` / `DeviceClock.kt` | 可用时段判断、「今天」的界线（支持家长指定时区） |
-| `WatchGap.kt` | 进程被固件清理期间漏掉的观看时长补算（心跳 + 开机时钟，不含深睡） |
-| `WatchWhitelist.kt` | 不计时应用白名单（屏保 / 网课）的校验与解析 |
-| `LocalStore.kt` / `StoreSchema.kt` / `StoreMedia.kt` / `StoreChildren.kt` / `StoreConfig.kt` / `StoreQuestionScope.kt` / `StoreQuestionQuery.kt` / `StoreQuestionWrite.kt` / `StoreWrongAndExtra.kt` / `StoreSpacedRepetition.kt` / `StoreAnalytics.kt` / `StoreStats.kt` / `StoreBackupSanitizer.kt` / `StoreBackupExport.kt` / `StoreBackupRestore.kt` | SQLite 核心与分领域数据访问层（建表迁移、媒体迁移、多孩子、配置、题库查询/写入/错题与加练、SM-2 复习、统计与学情、整机与多端同步备份） |
-| `MediaStore.kt` | 题目配图与手写作答的本地文件存储、SHA-256 去重与孤儿清理 |
-| `QuestionOptions.kt` | 选项与选项配图同步乱序及答案映射 |
+| `GateService.kt` / `GateMonitorLoop.kt` / `GateNotifications.kt` / `GateScreenState.kt` | Foreground service, vòng lặp kiểm soát theo từng giây (tick), thông báo foreground cùng cơ chế dự phòng quyền, broadcast bật/tắt màn hình và snapshot chẩn đoán |
+| `GatePresentation.kt` / `OverlayAccess.kt` / `GateTickState.kt` | Máy trạng thái cho chiến lược popup/tắt tiếng/lùi thời gian (backoff), dò quyền lớp phủ 3 tầng, snapshot trạng thái thực tế của một tick |
+| `GateOverlay.kt` / `GateOverlayInput.kt` / `CountdownOverlay.kt` / `GateActivity.kt` | Lớp phủ kiểm soát cùng ô nhập nội tuyến, huy hiệu thời gian còn lại ở góc trên bên phải, trang học tập toàn màn hình |
+| `LearningEngine.kt` / `LearningSchedule.kt` / `LearningDayPolicy.kt` / `LearningRemoteOverride.kt` / `LearningExtraFlow.kt` / `LearningAnswerMatch.kt` / `LearningRoundPicker.kt` / `LearningQuizStart.kt` / `LearningQuizAnswer.kt` | Đầu mối điều phối trả lời câu hỏi, lịch học theo tuần/khung giờ học trực tuyến, hạn mức qua ngày mới và đồng bộ giờ, ghi đè từ xa và mở khóa tắt máy, kho luyện thêm câu sai, chuẩn hóa chấm điểm, rút câu hỏi và tổng kết làm bài/chấm bài |
+| `LearningNavigation.kt` | Snapshot chính sách thoát trang học, lọc phím điều hướng trên remote và thông báo khi không khả dụng |
+| `TimePolicy.kt` / `DeviceClock.kt` | Kiểm tra khung giờ được phép dùng, ranh giới "hôm nay" (hỗ trợ múi giờ do phụ huynh chỉ định) |
+| `WatchGap.kt` | Tính bù thời gian xem bị sót khi tiến trình bị firmware dọn dẹp (heartbeat + đồng hồ uptime, không tính deep sleep) |
+| `WatchWhitelist.kt` | Kiểm tra và phân tích danh sách ứng dụng miễn tính giờ (trình bảo vệ màn hình / học trực tuyến) |
+| `LocalStore.kt` / `StoreSchema.kt` / `StoreMedia.kt` / `StoreChildren.kt` / `StoreConfig.kt` / `StoreQuestionScope.kt` / `StoreQuestionQuery.kt` / `StoreQuestionWrite.kt` / `StoreWrongAndExtra.kt` / `StoreSpacedRepetition.kt` / `StoreAnalytics.kt` / `StoreStats.kt` / `StoreBackupSanitizer.kt` / `StoreBackupExport.kt` / `StoreBackupRestore.kt` | Lõi SQLite và tầng truy cập dữ liệu theo từng miền (tạo bảng & migration, di chuyển media, đa tài khoản trẻ, cấu hình, truy vấn/ghi ngân hàng câu hỏi/câu sai và luyện thêm, ôn tập ngắt quãng SM-2, thống kê và tình hình học tập, sao lưu toàn máy và đồng bộ nhiều thiết bị) |
+| `MediaStore.kt` | Lưu trữ cục bộ ảnh minh họa câu hỏi và bài viết tay, chống trùng lặp SHA-256 và dọn tệp mồ côi |
+| `QuestionOptions.kt` | Xáo trộn đồng bộ các lựa chọn và ảnh đi kèm lựa chọn cũng như ánh xạ đáp án |
 
-## 网络与鉴权
+## Mạng và xác thực
 
-| 文件 | 职责 |
+| Tệp | Trách nhiệm |
 |---|---|
-| `LanServer.kt` / `LanAccessPolicy.kt` / `LanStaticAssets.kt` / `LanDeviceRoutes.kt` / `LanQuizRoutes.kt` / `LanQuestionRoutes.kt` / `LanSettingsRoutes.kt` / `LanBackupRoutes.kt` | 局域网 HTTP 服务器（零依赖）、CORS 与三类令牌鉴权、静态资源缓存及分领域业务路由 |
-| `Router.kt` | 路由表：方法 + 路径 → 处理器，精确路径优先，支持前缀路由 |
-| `AdminAuth.kt` | 家长管理口令、登录会话与临时验证 |
-| `IntegrationAuth.kt` | Home Assistant 等外部集成的独立令牌与权限 |
-| `DeviceBridge.kt` | 设备与家长面板之间的桥接（打开系统设置等） |
-| `BankMarket.kt` / `BankAutomation.kt` | 在线题库市场、题库自动同步 |
+| `LanServer.kt` / `LanAccessPolicy.kt` / `LanStaticAssets.kt` / `LanDeviceRoutes.kt` / `LanQuizRoutes.kt` / `LanQuestionRoutes.kt` / `LanSettingsRoutes.kt` / `LanBackupRoutes.kt` | Máy chủ HTTP mạng LAN (không phụ thuộc thư viện ngoài), CORS và xác thực 3 loại token, bộ nhớ đệm tài nguyên tĩnh và các route nghiệp vụ theo miền |
+| `Router.kt` | Bảng định tuyến: phương thức + đường dẫn -> trình xử lý, ưu tiên đường dẫn chính xác, hỗ trợ định tuyến theo tiền tố |
+| `AdminAuth.kt` | Mật khẩu quản trị của phụ huynh, phiên đăng nhập và xác thực tạm thời |
+| `IntegrationAuth.kt` | Token và phân quyền riêng cho tích hợp bên ngoài như Home Assistant |
+| `DeviceBridge.kt` | Cầu nối giữa thiết bị và bảng điều khiển phụ huynh (mở cài đặt hệ thống, v.v.) |
+| `BankMarket.kt` / `BankAutomation.kt` | Chợ ngân hàng câu hỏi trực tuyến, tự động đồng bộ ngân hàng câu hỏi |
 
-## 音频与拦截
+## Âm thanh và chặn ứng dụng
 
-| 文件 | 职责 |
+| Tệp | Trách nhiệm |
 |---|---|
-| `MediaPause.kt` | 暂停 / 静音其他应用的播放 |
-| `AudioController.kt` | 静音与弹窗同源：弹窗没真正显示就解除静音（#110） |
-| `SystemSettingsGuard.kt` | 识别系统设置应用、家长验证后的临时放行窗口 |
-| `WatchAccessibilityService.kt` | 无障碍覆盖层与前台应用感知 |
-| `Foreground.kt` | 当前前台包名 / Activity 判定（避开本应用自身） |
+| `MediaPause.kt` | Tạm dừng / tắt tiếng phát lại của các ứng dụng khác |
+| `AudioController.kt` | Tắt tiếng đồng bộ với popup: nếu popup chưa thực sự hiển thị thì bỏ tắt tiếng (#110) |
+| `SystemSettingsGuard.kt` | Nhận diện ứng dụng cài đặt hệ thống, cửa sổ cho phép tạm thời sau khi phụ huynh xác thực |
+| `WatchAccessibilityService.kt` | Lớp phủ Trợ năng (Accessibility) và nhận biết ứng dụng đang chạy ở tiền cảnh |
+| `Foreground.kt` | Xác định tên gói / Activity hiện đang ở tiền cảnh (tránh chính ứng dụng này) |
 
-## UI 与入口
+## Giao diện và điểm vào
 
-| 文件 | 职责 |
+| Tệp | Trách nhiệm |
 |---|---|
-| `MainActivity.kt` / `WebShell.kt` | 主界面与 WebView 容器 |
-| `ParentActivity.kt` / `OnboardingActivity.kt` | 家长设置、首次引导 |
-| `EducationalVideoActivity.kt` / `VideoLessons.kt` | 公益视频学习 |
-| `TvUi.kt` / `FreshUi.kt` | 遥控器焦点逻辑、界面刷新 |
-| `DesktopMode.kt` / `LauncherIcon.kt` | 设为电视桌面、隐藏桌面图标 |
-| `UpdateActivity.kt` / `UpdateInstallReceiver.kt` / `Updater.kt` / `UpdateDownload.kt` / `ApkInstaller.kt` / `ApkProvider.kt` | 应用自更新、下载校验与安装 |
-| `Pgyer.kt` | 蒲公英发布源 |
+| `MainActivity.kt` / `WebShell.kt` | Giao diện chính và khung chứa WebView |
+| `ParentActivity.kt` / `OnboardingActivity.kt` | Cài đặt phụ huynh, hướng dẫn lần đầu |
+| `EducationalVideoActivity.kt` / `VideoLessons.kt` | Học qua video giáo dục công ích |
+| `TvUi.kt` / `FreshUi.kt` | Logic focus của remote điều khiển, làm mới giao diện |
+| `DesktopMode.kt` / `LauncherIcon.kt` | Đặt làm màn hình chính TV, ẩn biểu tượng ứng dụng |
+| `UpdateActivity.kt` / `UpdateInstallReceiver.kt` / `Updater.kt` / `UpdateDownload.kt` / `ApkInstaller.kt` / `ApkProvider.kt` | Tự cập nhật ứng dụng, kiểm tra tải về và cài đặt |
+| `Pgyer.kt` | Stub đã tắt (ngừng sử dụng nguồn phát hành Pgyer trong bản nội địa hóa) |
 
-## 功能模块
+## Mô-đun chức năng
 
-| 文件 | 职责 |
+| Tệp | Trách nhiệm |
 |---|---|
-| `SpeechReader.kt` / `SpeechSettings.kt` / `CloudSpeechProviders.kt` / `SpeechAudioPlayer.kt` / `EdgeTts.kt` / `EdgeTtsProtocol.kt` / `VoiceCapture.kt` | TTS 朗读协调、配置密钥、云端合成与音频播放、微软 Edge 在线朗读协议与语音作答 |
-| `TtsProbe.kt` | 本地语音引擎探测：有没有引擎、缺不缺语言包，供面板自检（#128） |
-| `GradingService.kt` / `GradingClient.kt` | AI 批改与 AI 出题、OpenAI 兼容 HTTP 客户端与解析 |
-| `HolidayService.kt` | 节假日日历同步 |
-| `KeepAlive.kt` / `Watchdog.kt` / `RevivalListener.kt` / `ProcessHealth.kt` / `BootReceiver.kt` / `GuardSync.kt` | 保活、开机自启、被系统清理后的复活 |
-| `UninstallGuard.kt` | 防卸载（设备管理员） |
-| `Playback.kt` / `PlaybackTraffic.kt` | 播放状态与流量辅助判断 |
-| `Prefs.kt` / `DeviceRuntime.kt` / `SeedAssets.kt` | 偏好设置、运行时单例、内置题库 |
-| `Diag.kt` / `CrashDetector.kt` / `BuglyInit.kt` | 诊断日志、崩溃检测与上报 |
-| `RemoteKeys.kt` / `AnswerInput.kt` | 遥控器按键与答题输入 |
+| `SpeechReader.kt` / `SpeechSettings.kt` / `CloudSpeechProviders.kt` / `SpeechAudioPlayer.kt` / `EdgeTts.kt` / `EdgeTtsProtocol.kt` / `VoiceCapture.kt` | Điều phối đọc TTS, khóa cấu hình, tổng hợp giọng nói đám mây và phát âm thanh, giao thức đọc trực tuyến Microsoft Edge và trả lời bằng giọng nói |
+| `TtsProbe.kt` | Dò engine giọng nói cục bộ: kiểm tra có engine hay không, có thiếu gói ngôn ngữ không để bảng điều khiển tự kiểm tra (#128) |
+| `GradingService.kt` / `GradingClient.kt` | Chấm bài và tạo câu hỏi bằng AI, HTTP client tương thích OpenAI và bộ phân tích phản hồi |
+| `HolidayService.kt` | Đồng bộ lịch ngày lễ |
+| `KeepAlive.kt` / `Watchdog.kt` / `RevivalListener.kt` / `ProcessHealth.kt` / `BootReceiver.kt` / `GuardSync.kt` | Giữ tiến trình sống, tự khởi động cùng hệ thống, hồi sinh sau khi bị hệ thống dọn dẹp |
+| `UninstallGuard.kt` | Chống gỡ cài đặt (Quản trị viên thiết bị) |
+| `Playback.kt` / `PlaybackTraffic.kt` | Trạng thái phát lại và hỗ trợ phán đoán qua lưu lượng mạng |
+| `Prefs.kt` / `DeviceRuntime.kt` / `SeedAssets.kt` | Thiết lập tùy chọn, singleton runtime, ngân hàng câu hỏi tích hợp sẵn |
+| `Diag.kt` / `CrashDetector.kt` / `BuglyInit.kt` | Nhật ký chẩn đoán, phát hiện lỗi sập ứng dụng (`BuglyInit.kt` là stub đã tắt trong bản nội địa hóa) |
+| `RemoteKeys.kt` / `AnswerInput.kt` | Phím bấm remote và nhập liệu trả lời câu hỏi |
 
-> 若以后要真正迁移到子包（`data/`、`service/`、`ui/`），需要同步修改 `AndroidManifest.xml` 里的 `android:name`，建议单独一个版本做。
+> Nếu sau này cần di chuyển thực sự sang các package con (`data/`, `service/`, `ui/`), sẽ phải sửa đồng bộ `android:name` trong `AndroidManifest.xml`; khuyến nghị thực hiện trong một phiên bản riêng.

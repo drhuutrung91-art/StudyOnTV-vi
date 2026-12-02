@@ -45,11 +45,11 @@ for(const [type,source,name] of jobs){
  .device{position:relative;padding:${bezel}px;background:${browser?'#cdd5c8':'linear-gradient(140deg,#464b45,#202420)'};border-radius:${radius}px;box-shadow:0 18px 32px #31402724,0 0 0 1px #64715b;}
  .screen{border-radius:${browser?'0 0 11px 11px':`${radius-bezel}px`};overflow:hidden;background:white;line-height:0}
  img{display:block;width:${contentWidth}px;height:auto}
- .window-bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#e9ede4;border-radius:11px 11px 0 0;font:12px Arial,"Microsoft YaHei",sans-serif;color:#68755f}
+ .window-bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#e9ede4;border-radius:11px 11px 0 0;font:12px Arial,sans-serif;color:#68755f}
  .window-dot{width:7px;height:7px;background:#a3ad9b;border-radius:50%}.window-title{flex:1;text-align:center;padding-right:39px}
  .stand{height:42px;width:100px;background:#262c25;margin:auto}
  .foot{height:12px;border-radius:8px;background:#343b31;width:320px;margin:auto}
- </style><div class="stage"><div class="device">${browser?'<div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">题了个题 · 家长管理</span></div>':''}<div class="screen"><img src="${src}"></div></div>${type==='tv'?'<div class="stand"></div><div class="foot"></div>':''}</div>`;
+ </style><div class="stage"><div class="device">${browser?'<div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">Học Trước Xem Sau · Quản lý Phụ huynh</span></div>':''}<div class="screen"><img src="${src}"></div></div>${type==='tv'?'<div class="stand"></div><div class="foot"></div>':''}</div>`;
  const temp=join(tmpdir(),'study-frame-'+basename(name)+'.html');writeFileSync(temp,html);
  const profile=mkdtempSync(join(tmpdir(),'study-shots-chrome-'));
  try {

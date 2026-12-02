@@ -10,9 +10,9 @@ private const val BACKUP_MAX_DATA_URL_LEN = 2_800_000
 private const val BACKUP_MAX_DECODED_BYTES = 2_000_000
 
 /**
- * 备份恢复 / 局域网同步时的题目媒体自愈：
- * - 允许旧版备份中较大的内联 Data URL（上限 2 MB）直接转存本地媒体文件，避免误触发 900 KB 录入限制；
- * - 遇到损坏/失效的配图或音频地址时仅摘除该字段（并保持 optionImages 下标对齐），不让单道坏图拖垮整库恢复。
+ * Tự phục hồi media câu hỏi khi khôi phục bản sao lưu / đồng bộ LAN:
+ * - Cho phép các Data URL nhúng dung lượng lớn trong bản sao lưu cũ (tối đa 2 MB) chuyển thẳng thành tệp media cục bộ, tránh kích hoạt nhầm giới hạn nhập 900 KB;
+ * - Khi gặp đường dẫn ảnh hoặc âm thanh bị hỏng/hết hiệu lực thì chỉ gỡ bỏ trường đó (và giữ thẳng hàng chỉ số optionImages), không để một ảnh hỏng làm sập việc khôi phục cả kho đề.
  */
 internal fun sanitizeBackupQuestionMedia(item: JSONObject, mediaDir: File): Pair<JSONObject, Int> {
     val hasMediaField = item.optString("image").isNotBlank() ||
@@ -118,7 +118,7 @@ internal fun LocalStore.applyScopedSyncImpl(payload: JSONObject, scopes: Set<Str
                     val keys = kv.keys()
                     while (keys.hasNext()) {
                         val k = keys.next()
-                        // 严格白名单：只允许学习规则 config / child:<id>:config，绝不写入任何单机运行态或密码键
+                        // Whitelist nghiêm ngặt: chỉ cho phép quy tắc học tập config / child:<id>:config, tuyệt đối không ghi bất kỳ trạng thái chạy cục bộ hay khóa mật khẩu nào
                         if (!LocalStore.isConfigSyncKvKey(k)) continue
                         val sanitized = LocalStore.sanitizeKvValueForLocalOnly(k, kv.optString(k, ""))
                         db.insertWithOnConflict("kv", null, ContentValues().apply {
@@ -203,13 +203,13 @@ internal fun LocalStore.restoreBackupImpl(backup: JSONObject, mode: String, scop
     val replace = mode == "replace"
     val db = writableDatabase
 
-    // 先保存本机已有的 API Key，防止脱敏备份把本机配好的密钥冲成空
+    // Lưu lại API Key hiện có trên máy trước, tránh bản sao lưu đã ẩn khóa ghi đè thành rỗng khóa đã cấu hình trên máy
     val existingGrading = try { JSONObject(rawGet("grading_settings", "{}")) } catch (_: Exception) { JSONObject() }
     val existingSpeech = try { JSONObject(rawGet("speech_settings", "{}")) } catch (_: Exception) { JSONObject() }
     var skippedQuestions = 0
     var strippedMedia = 0
 
-    // 统一锁顺序：永远先 childLock、再 SQLite 写事务，避免与 switchChild()/activeChild() 产生 AB-BA 死锁
+    // Thống nhất thứ tự khóa: luôn lấy childLock trước rồi mới mở transaction ghi SQLite, tránh deadlock AB-BA với switchChild()/activeChild()
     synchronized(childLock) {
         db.beginTransaction()
         try {
@@ -256,7 +256,7 @@ internal fun LocalStore.restoreBackupImpl(backup: JSONObject, mode: String, scop
                 while (keys.hasNext()) {
                     val k = keys.next()
                     if (k in LocalStore.SECRET_KV_KEYS || LocalStore.isEphemeralKvKey(k)) continue
-                    // 合并备份时，已有账本继续使用本机的来源和组数。
+                    // Khi gộp bản sao lưu, sổ ghi hiện có tiếp tục dùng nguồn và số bộ của máy hiện tại.
                     val field = k.substringAfterLast(':')
                     if (field in usageDayFields && (k.removeSuffix(field) + "usage_day") in priorUsageDays) continue
                     val sanitized = LocalStore.sanitizeKvValueForLocalOnly(k, kv.optString(k, ""))
@@ -322,7 +322,7 @@ internal fun LocalStore.restoreBackupImpl(backup: JSONObject, mode: String, scop
             }
 
             backup.optJSONArray("events")?.let { arr ->
-                // 导出是 DESC 顺序，倒序插回保持自增 id 与时间顺序一致
+                // Khi xuất theo thứ tự DESC, chèn ngược lại để giữ id tự tăng khớp với thứ tự thời gian
                 val dayEnds = mutableMapOf<String, Long>()
                 for (i in minOf(arr.length(), 5000) - 1 downTo 0) {
                     val ev = arr.optJSONObject(i) ?: continue

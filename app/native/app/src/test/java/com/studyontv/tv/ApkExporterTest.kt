@@ -22,7 +22,7 @@ class ApkExporterTest {
 
     @Test
     fun publicDownloadsRequiresAndroid10() {
-        // Android 9 及以下写公共目录要 WRITE_EXTERNAL_STORAGE，直接放弃并退回私有 provider
+        // Android 9 trở xuống ghi vào thư mục công cộng cần WRITE_EXTERNAL_STORAGE nên bỏ qua và dùng provider riêng
         assertFalse(ApkExporter.supportsPublicDownloads(28))
         assertTrue(ApkExporter.supportsPublicDownloads(29))
         assertTrue(ApkExporter.supportsPublicDownloads(34))

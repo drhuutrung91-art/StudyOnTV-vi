@@ -12,25 +12,25 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * 本地 TTS 引擎探测（#128：电视端点了朗读没声音）。
+ * Kiểm tra engine TTS cục bộ (#128: bấm đọc trên TV nhưng không có tiếng).
  *
- * 家长在面板上点「检测本地语音」时才跑一次，用来区分三种情况：
- *   - 根本没装 TTS 引擎（引擎列表为空）
- *   - 有引擎，但缺中文语言包（setLanguage 返回 LANG_MISSING_DATA）
- *   - 引擎不支持这种语言（LANG_NOT_SUPPORTED）
- * 分别给出不同的提示和下一步，而不是只有一句「没有本地语音」。
+ * Chỉ chạy một lần khi phụ huynh bấm "Kiểm tra giọng nói cục bộ" trên bảng điều khiển, để phân biệt ba trường hợp:
+ *   - Hoàn toàn chưa cài engine TTS (danh sách engine rỗng)
+ *   - Có engine nhưng thiếu gói ngôn ngữ (setLanguage trả về LANG_MISSING_DATA)
+ *   - Engine không hỗ trợ ngôn ngữ này (LANG_NOT_SUPPORTED)
+ * Đưa ra gợi ý và bước tiếp theo khác nhau cho từng trường hợp, thay vì chỉ báo một câu "Không có giọng nói cục bộ".
  *
- * 注意：TextToSpeech 必须在带 Looper 的线程创建，否则初始化回调永远不来；
- * 这里统一 post 到主线程初始化，调用方线程用 latch 等结果。
+ * Lưu ý: TextToSpeech bắt buộc phải khởi tạo trên luồng có Looper, nếu không callback khởi tạo sẽ không bao giờ tới;
+ * ở đây post thống nhất lên main thread để khởi tạo, luồng gọi dùng latch chờ kết quả.
  */
 object TtsProbe {
     const val TIMEOUT_MS = 3000L
-    /** 初始化失败或超时的 langStatus，和 TextToSpeech 的 LANG_* 负数区分开 */
+    /** langStatus khi khởi tạo thất bại hoặc quá thời gian, tách biệt với các số âm LANG_* của TextToSpeech */
     const val STATUS_INIT_FAILED = -99
 
     /**
-     * 从系统设置读取默认 TTS 引擎包名（Settings.Secure.TTS_DEFAULT_SYNTH）。
-     * TextToSpeech.getDefaultEngine() 是 instance 方法，不能在静态上下文用。
+     * Đọc tên gói engine TTS mặc định từ cài đặt hệ thống (Settings.Secure.TTS_DEFAULT_SYNTH).
+     * TextToSpeech.getDefaultEngine() là phương thức instance, không thể dùng trong ngữ cảnh tĩnh.
      */
     fun defaultEngine(context: Context): String = try {
         android.provider.Settings.Secure.getString(
@@ -39,8 +39,8 @@ object TtsProbe {
     } catch (_: Throwable) { "" }
 
     /**
-     * 已安装的 TTS 引擎：只查 PackageManager，不初始化引擎，很快。
-     * Android 11+ 需要在 AndroidManifest 的 queries 里声明 TTS_SERVICE，否则这里一定是空列表。
+     * Các engine TTS đã cài đặt: chỉ tra PackageManager, không khởi tạo engine, rất nhanh.
+     * Android 11+ cần khai báo TTS_SERVICE trong mục queries của AndroidManifest, nếu không danh sách này chắc chắn rỗng.
      */
     fun installedEngines(context: Context): JSONArray {
         val pm = context.packageManager
@@ -102,10 +102,10 @@ object TtsProbe {
     }
 
     /**
-     * 单次探测的线程安全状态机：
-     * - 结果通过锁内一次性提交（先到者胜出），每次构造独立 JSONObject，杜绝跨线程并发修改；
-     * - 兼容构造期间同步触发 onInit 的 ROM（先记 earlyInitStatus，attachEngine 后立即求值并释放）；
-     * - 保证任意时序（正常/同步回调/超时/超时后迟到回调）下引擎最多且必然 shutdown 一次。
+     * Máy trạng thái an toàn luồng cho một lần kiểm tra:
+     * - Kết quả được chốt một lần bên trong khóa (ai đến trước thắng), mỗi lần tạo JSONObject độc lập để triệt tiêu sửa đổi đồng thời giữa các luồng;
+     * - Tương thích với ROM kích hoạt onInit đồng bộ ngay lúc khởi tạo (ghi earlyInitStatus trước, sau attachEngine thì đánh giá và giải phóng ngay);
+     * - Đảm bảo dưới mọi thứ tự thời gian (bình thường / callback đồng bộ / quá giờ / callback đến muộn sau khi quá giờ) engine luôn được shutdown đúng một lần.
      */
     internal class ProbeCoordinator<E : Any>(
         private val engineName: String,
@@ -229,8 +229,8 @@ object TtsProbe {
     }
 
     /**
-     * 探测默认引擎能不能朗读 `language`。会阻塞最多 `timeoutMs`，只能在后台线程调用。
-     * 返回 {ok, engine, language, langStatus, hint}，hint 直接给家长看。
+     * Kiểm tra engine mặc định có đọc được `language` hay không. Sẽ block tối đa `timeoutMs`, chỉ được gọi trên luồng nền.
+     * Trả về {ok, engine, language, langStatus, hint}, trong đó hint hiển thị trực tiếp cho phụ huynh.
      */
     fun probe(context: Context, language: String = "zh-CN", timeoutMs: Long = TIMEOUT_MS): JSONObject {
         val app = context.applicationContext
@@ -258,7 +258,7 @@ object TtsProbe {
         return result
     }
 
-    /** 打开系统的「安装语音数据」页面；部分电视没有这个入口，返回 false 由面板给替代说明 */
+    /** Mở trang "Cài đặt dữ liệu giọng nói" của hệ thống; một số TV không có lối vào này, trả về false để bảng điều khiển hiển thị hướng dẫn thay thế */
     fun openInstallVoiceData(context: Context): Boolean = try {
         context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

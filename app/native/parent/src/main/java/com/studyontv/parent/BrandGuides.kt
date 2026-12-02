@@ -1,7 +1,7 @@
 package com.studyontv.parent
 
 /**
- * 常见国内电视 / 盒子 / 投影仪开启无线 ADB（TCP 5555）的三步速查指南。
+ * Hướng dẫn tra cứu nhanh 3 bước bật ADB không dây (TCP 5555) cho các dòng TV / TV Box / máy chiếu phổ biến.
  */
 object BrandGuides {
     data class Guide(

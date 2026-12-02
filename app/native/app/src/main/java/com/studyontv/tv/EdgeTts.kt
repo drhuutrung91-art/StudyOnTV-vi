@@ -15,10 +15,10 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 
 /**
- * 免费内置微软 Edge 在线朗读（Read-Aloud WebSocket 协议，零第三方依赖）。
+ * Đọc trực tuyến Microsoft Edge tích hợp miễn phí (giao thức Read-Aloud WebSocket, không phụ thuộc bên thứ ba).
  *
- * 使用带连接超时的底层 Socket + TLS 包装 + RFC 6455 WebSocket 握手与分片重组，
- * 当电视机本地时钟失准导致 HTTP 403 时，自动读取响应头里的 `Date` 校准 `Sec-MS-GEC` 重试一次。
+ * Dùng Socket tầng thấp có timeout kết nối + bọc TLS + bắt tay WebSocket RFC 6455 và ghép mảnh gói tin;
+ * khi đồng hồ cục bộ của TV bị sai lệch dẫn đến HTTP 403, tự động đọc `Date` trong header phản hồi để hiệu chỉnh `Sec-MS-GEC` và thử lại một lần.
  */
 object EdgeTts {
     private const val HOST = EdgeTtsProtocol.HOST
@@ -27,7 +27,7 @@ object EdgeTts {
     private const val CHROMIUM_VERSION = "143.0.3650.75"
     private const val MAX_AUDIO_BYTES = EdgeTtsProtocol.MAX_AUDIO_BYTES
 
-    /** 记录设备时钟与微软服务端时钟的偏差，电视未完成 NTP 校时时后续请求直接复用校准值。 */
+    /** Ghi lại độ lệch giữa đồng hồ thiết bị và máy chủ Microsoft; khi TV chưa đồng bộ NTP, các yêu cầu sau dùng lại trực tiếp giá trị hiệu chỉnh. */
     @Volatile private var clockSkewMs = 0L
 
     val VOICES = listOf(
@@ -70,8 +70,8 @@ object EdgeTts {
     }
 
     /**
-     * Edge 的纯英文音色遇到中文文本会静默丢弃所有汉字并返回 0 字节空音频，
-     * 含汉字时自动切到可中英混读的中文音色。
+     * Giọng tiếng Anh thuần của Edge khi gặp văn bản tiếng Trung sẽ âm thầm bỏ qua mọi chữ Hán và trả về âm thanh rỗng 0 byte,
+     * khi có chữ Hán sẽ tự động chuyển sang giọng tiếng Trung đọc lẫn Trung-Anh được.
      */
     internal fun resolveEffectiveVoice(text: String, configuredVoice: String, language: String): String {
         val base = configuredVoice.trim().ifEmpty { defaultVoice(language) }
@@ -169,8 +169,8 @@ object EdgeTts {
     }
 
     /**
-     * Android 5.x/6.x（API 21–23）上对已连接 IP 的 Socket 包装 SSLSocket 时默认不发 TLS SNI，
-     * 显式开启 SNI 与 TLSv1.2 以兼容老电视并保留主机名校验。
+     * Trên Android 5.x/6.x (API 21-23), khi bọc SSLSocket lên Socket đã kết nối tới IP thì mặc định không gửi TLS SNI,
+     * bật tường minh SNI và TLSv1.2 để tương thích TV cũ mà vẫn giữ kiểm tra tên máy chủ.
      */
     internal fun configureTlsSocket(socket: SSLSocket, host: String) {
         val supported = socket.supportedProtocols.orEmpty()

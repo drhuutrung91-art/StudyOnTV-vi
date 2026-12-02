@@ -9,7 +9,7 @@ import android.view.KeyEvent
 /** Pause cooperative players first; keep a reversible music-stream mute for players that ignore pause. */
 object MediaPause {
     private val listener = AudioManager.OnAudioFocusChangeListener { }
-    // 主线程之外（无障碍服务、家长面板）也可能 release，用线程安全的集合避免持有者被漏掉/重复添加。
+    // Ngoài main thread (dịch vụ trợ năng, trang phụ huynh) cũng có thể gọi release, dùng tập hợp an toàn luồng để tránh bỏ sót hoặc thêm trùng bên giữ khóa.
     private val owners = java.util.concurrent.CopyOnWriteArraySet<Context>()
     private var holding = false
     private var muted = false
@@ -18,22 +18,22 @@ object MediaPause {
     private var originalVolume = 0
     private var originalMuted = false
     private var lastRestoreWarnAt = 0L
-    // 只有读到的媒体流「有音量且未静音」时才允许改全局静音。
-    // HDMI 固定音量 / 部分 Amlogic 盒子会读到 volume=0（甚至 isStreamMute=true）但实际有声音，
-    // 在这种设备上 mute 可能把整机声音锁死，解锁后也不再恢复（issue #116 天猫魔盒 M16S）。
+    // Chỉ khi luồng media đọc được "có âm lượng và chưa bị tắt tiếng" mới cho phép đổi tắt tiếng toàn cục.
+    // Thiết bị HDMI âm lượng cố định / một số TV box Amlogic có thể đọc được volume=0 (thậm chí isStreamMute=true) nhưng thực tế vẫn có tiếng,
+    // trên các thiết bị này thao tác mute có thể khóa chết âm thanh toàn máy, mở khóa xong cũng không khôi phục lại được (issue #116 Tmall Magic Box M16S).
     private var canMute = false
-    // 少数厂商定制固件在调用 adjustStreamVolume 时会抛出 SecurityException(UPDATE_DEVICE_STATS)，
-    // 一旦触发立刻熔断静音降级，避免解锁/轮询反复重试刷屏。
+    // Một số ít firmware tùy biến của hãng sẽ ném SecurityException(UPDATE_DEVICE_STATS) khi gọi adjustStreamVolume,
+    // khi gặp lỗi này lập tức ngắt cầu chì hạ cấp phần tắt tiếng, tránh mở khóa/polling thử lại liên tục gây spam log.
     @Volatile private var muteDeniedBySystem = false
     val active: Boolean get() = owners.isNotEmpty()
-    /** 静音持有者数量；诊断用（>1 时说明有多个 Context 各自持有） */
+    /** Số lượng bên đang giữ tắt tiếng; dùng để chẩn đoán (>1 nghĩa là có nhiều Context cùng giữ) */
     val ownerCount: Int get() = owners.size
-    /** 音乐流是否已经被我们静音（enforce 落库后的状态） */
+    /** Luồng nhạc đã bị ứng dụng tắt tiếng hay chưa (trạng thái sau khi enforce lưu lại) */
     val levelMuted: Boolean get() = muted
 
     /**
-     * 静音前记录的媒体音量比例（0..1）；供朗读在 STREAM_MUSIC 被静音后切到备用音频流时对齐响度，
-     * 避免备用流（如闹钟/无障碍流）默认满音量导致换题突然变响。
+     * Tỷ lệ âm lượng media ghi lại trước khi tắt tiếng (0..1); dùng để căn chỉnh độ lớn khi bộ đọc chuyển sang luồng âm thanh dự phòng sau khi STREAM_MUSIC bị tắt tiếng,
+     * tránh việc luồng dự phòng (như luồng báo thức/trợ năng) mặc định âm lượng tối đa làm đổi câu bị to đột ngột.
      */
     @Synchronized
     fun targetMusicVolumeRatio(context: Context): Float? {
@@ -50,12 +50,12 @@ object MediaPause {
         if (desired <= 0) return null
         return (desired.toFloat() / max.toFloat()).coerceIn(0f, 1f)
     }
-    /** 累计写音量的次数；诊断用（#162 家长可以把数字发给我们核对） */
+    /** Tổng số lần ghi âm lượng tích lũy; dùng để chẩn đoán (#162 phụ huynh có thể gửi con số này để đối chiếu) */
     val writeCount: Int get() = muteWrites
-    /** 最近一次开始静音的时间（elapsedRealtime），用于诊断「静音了多久」 */
+    /** Thời điểm bắt đầu tắt tiếng gần nhất (elapsedRealtime), dùng để chẩn đoán "đã tắt tiếng bao lâu" */
     @Volatile var lastPauseAt: Long = 0L
         private set
-    /** 最近一次暂停时是否真的有音频在播：#122 用来判断“画面上是视频”，据此优先走全屏学习页 */
+    /** Lần tạm dừng gần nhất có thực sự có âm thanh đang phát hay không: #122 dùng để phán đoán "trên màn hình đang chiếu video", từ đó ưu tiên mở trang học toàn màn hình */
     @Volatile var lastPauseHadAudio: Boolean = false
         private set
     @Volatile var lastReleaseAt: Long = 0L
@@ -70,8 +70,8 @@ object MediaPause {
         lastKey = SystemClock.elapsedRealtime()
     }
 
-    // 只在状态确实要变时才写音量：厂商音量面板靠音量变化广播判断显隐（#162），
-    // 每秒 tick 重复写同一个值既没用也会让面板闪。写入次数顺手记进诊断日志。
+    // Chỉ ghi âm lượng khi trạng thái thực sự cần đổi: thanh âm lượng của hãng dựa vào broadcast đổi âm lượng để hiện/ẩn (#162),
+    // mỗi giây tick lại ghi đè cùng một giá trị vừa vô ích vừa làm thanh âm lượng nhấp nháy. Số lần ghi được ghi kèm vào nhật ký chẩn đoán.
     private var muteWrites = 0
 
     @Suppress("DEPRECATION")
@@ -80,8 +80,8 @@ object MediaPause {
             if (Build.VERSION.SDK_INT >= 23) audio.isStreamMute(AudioManager.STREAM_MUSIC)
             else audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
         } catch (_: Exception) { false }
-        // 流已经是目标状态就不写；这和「用户刚用遥控器调过音量」不冲突，
-        // 那种情况下 enforce 会先把状态读出来再决定要不要写。
+        // Nếu luồng đã ở trạng thái đích thì không ghi; điều này không xung đột với việc "người dùng vừa chỉnh âm lượng bằng điều khiển",
+        // trong trường hợp đó enforce sẽ đọc trạng thái ra trước rồi mới quyết định có ghi hay không.
         if (already == value) return
         muteWrites++
         Diag.info("Audio", "mute write $value (#$muteWrites)")
@@ -121,7 +121,7 @@ object MediaPause {
         if (touched && userVolume > 0 && nowVolume != userVolume && (nowVolume <= 0 || nowVolume == savedVolume)) {
             return userVolume
         }
-        // 未执行过音量写回时，按当前档位幂等回写一次，刷新 Sony BRAVIA 等固件底层 audio_hal 的通道静音状态（#197）
+        // Khi chưa từng ghi trả âm lượng, ghi lại một lần theo mức hiện tại một cách lũy đẳng để làm mới trạng thái tắt tiếng kênh audio_hal tầng dưới trên các firmware như Sony BRAVIA (#197)
         if (!preWrote && nowVolume > 0) return nowVolume
         return null
     }
@@ -153,7 +153,7 @@ object MediaPause {
     @Synchronized
     fun enforce(context: Context) {
         if (!active) return
-        // 题目朗读 / 题目音频走的是 STREAM_MUSIC，朗读期间及结束后短暂缓冲期内不能误判成「后台播放器无视暂停」而静音（#168）
+        // Đọc câu hỏi / âm thanh câu hỏi chạy qua STREAM_MUSIC; trong lúc đọc và khoảng đệm ngắn sau khi kết thúc không được phán đoán nhầm thành "trình phát nền phớt lờ lệnh tạm dừng" để rồi tắt tiếng (#168)
         if (SpeechReader.speakingRecently()) return
         val audio = audio(context) ?: return
         try {
@@ -163,8 +163,8 @@ object MediaPause {
                 val audible = if (Build.VERSION.SDK_INT >= 23) !audio.isStreamMute(AudioManager.STREAM_MUSIC)
                     else audio.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
                 if (audible) {
-                    // 遥控器音量键会先解除静音再调音量：记下用户此刻的音量，
-                    // 解锁时以它为准，不能再用静音前的旧值覆盖（音量卡在 17，用户反馈）。
+                    // Phím âm lượng trên điều khiển sẽ bỏ tắt tiếng trước rồi mới chỉnh mức: ghi lại âm lượng của người dùng lúc này,
+                    // khi mở khóa lấy theo mức đó, không được ghi đè lại bằng giá trị cũ trước khi tắt tiếng (lỗi kẹt âm lượng ở mức 17 do người dùng phản ánh).
                     val p = prefs(context)
                     val nowVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                     if (!p.getBoolean("media_user_touched", false) || p.getInt("media_user_volume", -1) != nowVolume) {
@@ -176,8 +176,8 @@ object MediaPause {
             }
             if (SystemClock.elapsedRealtime() - lastKey < 3000) return
             if (!canMute) {
-                // 音量读数为 0：可能本来就没声音，也可能是固定音量设备。继续尝试暂停，
-                // 但绝不写全局静音，避免把整机音频锁死。
+                // Đọc âm lượng bằng 0: có thể vốn dĩ không có tiếng, cũng có thể là thiết bị âm lượng cố định. Tiếp tục thử tạm dừng,
+                // nhưng tuyệt đối không ghi tắt tiếng toàn cục để tránh khóa chết âm thanh toàn máy.
                 if (attempts < 2) { sendPause(audio); attempts++ }
                 return
             }
@@ -207,18 +207,18 @@ object MediaPause {
         val audio = audio(context) ?: return false
         return try {
             val wasMuted = state.getBoolean("media_original_muted", false)
-            // 电视 / HDMI 设备可能使用固定音量，系统读到的媒体音量是 0 但实际有声音。
-            // 这种情况下不要把音量写回 0，只解除我们自己的静音即可，否则解锁后会一直无声。
+            // Thiết bị TV / HDMI có thể dùng âm lượng cố định, hệ thống đọc được âm lượng media bằng 0 nhưng thực tế vẫn có tiếng.
+            // Trong trường hợp này không được ghi trả âm lượng về 0, chỉ cần gỡ tắt tiếng do ứng dụng đặt là được, nếu không sau khi mở khóa sẽ bị mất tiếng mãi.
             val savedVolume = state.getInt("media_original_volume", 0)
-            // 原始音量为 0 + 原始状态静音，才视为「用户本来就静音」；读到正音量却标记静音
-            // 通常是设备误报，必须恢复，否则一次弹题后整机再无声音。
+            // Chỉ khi âm lượng gốc bằng 0 + trạng thái gốc tắt tiếng mới xem là "người dùng vốn đã tắt tiếng"; đọc ra âm lượng dương nhưng vẫn báo cờ tắt tiếng
+            // thường là thiết bị báo sai, bắt buộc phải khôi phục, nếu không chỉ sau một lần hiện câu hỏi là cả máy mất tiếng luôn.
             val originallyMuted = wasMuted && savedVolume <= 0
             val touched = state.getBoolean("media_user_touched", false)
             val userVolume = state.getInt("media_user_volume", 0)
             val current = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-            // 静音只是把流静掉，音量档位一般不动；只有读回 0（少数电视静音时把档位写成 0）
-            // 才需要把原值写回去。用户自己动过音量时一律不写，否则会把孩子/家长刚调低的
-            // 音量顶回静音前的旧值（用户反馈：音量卡在 17，调低又自动恢复）。
+            // Tắt tiếng chỉ ngắt luồng âm, mức âm lượng thường không đổi; chỉ khi đọc lại thấy 0 (một số ít TV tự ghi mức về 0 khi tắt tiếng)
+            // mới cần ghi trả giá trị cũ. Nếu người dùng đã tự chỉnh âm lượng thì tuyệt đối không ghi, nếu không sẽ đẩy ngược mức âm lượng bé/phụ huynh vừa giảm
+            // trở lại giá trị cũ trước khi tắt tiếng (phản ánh của người dùng: âm lượng kẹt ở 17, giảm xuống lại tự hồi về).
             val preWriteVolume = computePreRestoreVolume(originallyMuted, touched, savedVolume, current)
             val writeVolume = preWriteVolume != null
             if (preWriteVolume != null) {
@@ -226,13 +226,13 @@ object MediaPause {
                     preWriteVolume.coerceIn(0, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)), 0)
             }
             if (!originallyMuted) {
-                // 只解除我们自己的静音；本来静音的流不动，避免覆盖用户设置。
+                // Chỉ gỡ tắt tiếng của chính ứng dụng; luồng vốn đã tắt tiếng thì giữ nguyên, tránh ghi đè thiết lập của người dùng.
                 setMuted(audio, false)
-                // 部分电视（小米 / Amlogic 等）对 ADJUST_UNMUTE 的响应不稳定，
-                // 额外调用一次 setStreamMute(false) 兜底。
+                // Một số TV (Xiaomi / Amlogic, v.v.) phản hồi với ADJUST_UNMUTE không ổn định,
+                // gọi bổ sung thêm một lần setStreamMute(false) để dự phòng.
                 if (Build.VERSION.SDK_INT >= 23) try { audio.setStreamMute(AudioManager.STREAM_MUSIC, false) } catch (_: Exception) { }
-                // 有的电视解除静音时会把档位弹回静音前的值（甚至归 0），Sony BRAVIA 等机型则需要
-                // 一次按当前档位的幂等 setStreamVolume 触发 audio_hal 刷新通道静音状态（#197）。
+                // Có một số TV khi bỏ tắt tiếng sẽ bật mức âm lượng về giá trị trước khi tắt (thậm chí về 0), còn các dòng như Sony BRAVIA thì cần
+                // một lần gọi setStreamVolume lũy đẳng theo mức hiện tại để kích hoạt audio_hal làm mới trạng thái tắt tiếng kênh (#197).
                 val nowVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                 val postWriteVolume = computePostUnmuteVolume(originallyMuted, writeVolume, touched, savedVolume, userVolume, nowVolume)
                 if (postWriteVolume != null) {
@@ -243,12 +243,12 @@ object MediaPause {
                         throw e
                     } catch (_: Exception) { }
                 }
-                // 新版 Android 会限制非前台应用改音量；如果这次没生效，保留记录，
-                // 等 Activity 回到前台或下一次 tick 再试，不能把恢复机会一起清掉。
-                // 但重试必须有上限：每秒重写一次会把用户刚调低的音量一直顶回原值。
+                // Android bản mới hạn chế ứng dụng không ở foreground chỉnh âm lượng; nếu lần này chưa có tác dụng thì giữ lại bản ghi,
+                // đợi Activity quay lại foreground hoặc lần tick tiếp theo thử lại, không được xóa mất cơ hội khôi phục.
+                // Nhưng số lần thử lại phải có giới hạn: ghi đè lại mỗi giây sẽ liên tục đẩy mức âm lượng người dùng vừa giảm về lại giá trị cũ.
                 val restoredVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-                // 有的电视解除静音要连按几次才生效：只要流还是静音状态，就继续重试，
-                // 不能只看音量读数（读数正常但流仍静音时，解锁后会整机没声音）。
+                // Có TV phải gọi bỏ tắt tiếng liên tiếp vài lần mới có tác dụng: hễ luồng vẫn ở trạng thái tắt tiếng thì tiếp tục thử lại,
+                // không thể chỉ nhìn chỉ số âm lượng (khi chỉ số bình thường nhưng luồng vẫn tắt tiếng, sau khi mở khóa cả máy sẽ không có tiếng).
                 val stillMuted = if (Build.VERSION.SDK_INT >= 23) try { audio.isStreamMute(AudioManager.STREAM_MUSIC) } catch (_: Exception) { false } else false
                 if ((writeVolume && restoredVolume <= 0) || stillMuted) {
                     val tries = state.getInt("media_restore_attempts", 0) + 1

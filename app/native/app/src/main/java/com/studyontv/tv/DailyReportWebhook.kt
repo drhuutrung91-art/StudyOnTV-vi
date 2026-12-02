@@ -15,8 +15,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * 可选的 Webhook 每日学习日报推送服务：
- * 负责本地脱敏配置、多孩子当日学情汇总、HTTP 发送、测试推送与后台定时防重调度。
+ * Dịch vụ đẩy báo cáo học tập hằng ngày qua Webhook (tùy chọn):
+ * phụ trách cấu hình ẩn thông tin cục bộ, tổng hợp tình hình học trong ngày của nhiều trẻ, gửi HTTP, đẩy thử nghiệm và lập lịch nền chống gửi trùng.
  */
 object DailyReportWebhook {
     private val worker = Executors.newSingleThreadExecutor()
@@ -60,7 +60,7 @@ object DailyReportWebhook {
     private fun statusOf(store: LocalStore): JSONObject =
         try { JSONObject(store.get("daily_report_status", "{}")) } catch (_: Exception) { JSONObject() }
 
-    /** 对外返回脱敏设置：不下发明文 url 与 secret，仅返回 hasUrl / urlHint / hasSecret。 */
+    /** Trả ra thiết lập đã che thông tin: không cấp url và secret dạng văn bản thuần, chỉ trả hasUrl / urlHint / hasSecret. */
     fun settings(store: LocalStore): JSONObject {
         val raw = rawSettings(store)
         val url = raw.optString("url").trim()
@@ -191,7 +191,7 @@ object DailyReportWebhook {
         }
     }
 
-    /** 家长手动点击「立即推送今日日报」；支持未保存草稿地址与渠道临时试发。 */
+    /** Phụ huynh bấm thủ công "Gửi báo cáo hôm nay ngay"; hỗ trợ gửi thử tạm thời với địa chỉ nháp và kênh chưa lưu. */
     fun sendTest(context: Context, store: LocalStore, draft: JSONObject): JSONObject {
         try { DeviceRuntime.learning.flushUsage() } catch (_: Exception) { }
         val saved = rawSettings(store)
@@ -225,7 +225,7 @@ object DailyReportWebhook {
         }
     }
 
-    /** 后台心跳入口（每分钟最多检查一次）：到点且当天未发时在单线程里异步发送。 */
+    /** Đầu vào nhịp kiểm tra nền (kiểm tra tối đa mỗi phút một lần): khi đến giờ và hôm nay chưa gửi thì gửi bất đồng bộ trên đơn luồng. */
     fun tick(context: Context, store: LocalStore) {
         val nowElapsed = SystemClock.elapsedRealtime()
         if (lastTickAt > 0L && nowElapsed - lastTickAt < CHECK_INTERVAL_MS) return

@@ -1,4 +1,4 @@
-// Tên trường trong các ngân hàng câu hỏi ngoài không thống nhất (question / đề bài / stem, options / lựa chọn, answer / đáp án…),
+// Tên trường trong các ngân hàng câu hỏi ngoài không thống nhất (question / đề bài / stem, options / lựa chọn, answer / đáp án...),
 // trong khi máy chủ chỉ nhận bộ trường q / a / k / correctIndices.
 // Phần này chuẩn hóa trước khi gửi và báo cáo theo số thứ tự câu nào bị bỏ qua, lý do bỏ qua.
 import {
@@ -56,9 +56,9 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
     if (!answers.length) throw new Error('Câu điền khuyết thiếu đáp án');
     out.answers = answers;
   } else if (type === 'subjective') {
-    const model = cleanMultiline(lookup(item, ['modelAnswer', 'referenceAnswer', 'đáp án tham khảo', 'đáp án mẫu', '参考答案', '标准答案', '答案']) ?? answer);
+    const model = cleanMultiline(lookup(item, ['modelAnswer', 'referenceAnswer', 'đáp án tham khảo', 'đáp án mẫu', 'đáp án']) ?? answer);
     out.modelAnswer = model;
-    const rubric = cleanMultiline(lookup(item, ['rubric', 'tiêu chí chấm', '评分标准', '评分规则']));
+    const rubric = cleanMultiline(lookup(item, ['rubric', 'tiêu chí chấm', 'hướng dẫn chấm']));
     if (rubric) out.rubric = rubric;
   } else {
     if (options.length < 2) throw new Error('Câu trắc nghiệm cần ít nhất 2 lựa chọn');
@@ -91,15 +91,15 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
   if (listen) out.listen = listen;
   // Ưu tiên văn bản nghe: thiết bị không nhận đồng thời địa chỉ âm thanh, khi nhập bỏ audio thừa
   if (listen) delete (out as any).audio;
-  const listenTimes = Number(lookup(item, ['listenTimes', 'số lần phát', '播放次数']));
+  const listenTimes = Number(lookup(item, ['listenTimes', 'số lần phát']));
   if (listen && listenTimes >= 1 && listenTimes <= 5) out.listenTimes = Math.floor(listenTimes);
-  const listenRequired = lookup(item, ['listenRequired', 'bắt buộc phát', '必须播放']);
+  const listenRequired = lookup(item, ['listenRequired', 'bắt buộc phát', 'bắt buộc nghe']);
   if (listen && typeof listenRequired === 'boolean') out.listenRequired = listenRequired;
-  const listenRate = Number(lookup(item, ['listenRate', 'tốc độ đọc', '语速']));
+  const listenRate = Number(lookup(item, ['listenRate', 'tốc độ đọc']));
   if (listen && listenRate >= 0.7 && listenRate <= 1.5) out.listenRate = listenRate;
   const language = lookup(item, LANGUAGE_KEYS);
   if (language !== undefined) out.language = languageOf(language);
-  const rawEnabled = lookup(item, ['enabled', 'bật', '启用']);
+  const rawEnabled = lookup(item, ['enabled', 'bật', 'kích hoạt']);
   if (rawEnabled === false) out.enabled = false;
   return out;
 }
@@ -107,7 +107,7 @@ function normalizeItem(item: any, numbering: 'zero' | 'one'): any {
 function unwrap(input: any): any[] {
   if (Array.isArray(input)) return input;
   if (!input || typeof input !== 'object') return [];
-  // {"banks":[{"name":"…","questions":[…]}…]}: gắn tên ngân hàng vào từng câu hỏi
+  // {"banks":[{"name":"...","questions":[...]}...]}: gắn tên ngân hàng vào từng câu hỏi
   if (Array.isArray(input.banks)) {
     const out: any[] = [];
     for (const bank of input.banks) {
@@ -120,7 +120,7 @@ function unwrap(input: any): any[] {
     }
     if (out.length) return out;
   }
-  for (const key of ['items', 'questions', 'list', 'data', '题库', '题目']) {
+  for (const key of ['items', 'questions', 'list', 'data', 'bộ đề', 'câu hỏi', 'danh sách']) {
     const value = input[key];
     if (Array.isArray(value)) return value;
     if (value && typeof value === 'object') {

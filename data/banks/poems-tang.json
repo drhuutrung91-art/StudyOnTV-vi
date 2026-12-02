@@ -1,116 +1,143 @@
 {
-  "name": "唐诗300首（节选）",
-  "version": 1,
+  "name": "Ca dao, Tục ngữ & Thơ thiếu nhi Việt Nam",
+  "version": 2,
   "items": [
     {
-      "q": "床前明月光，疑是地上霜。下一句是？",
-      "a": [
-        "举头望明月",
-        "低头思故乡",
-        "疑是银河落九天",
-        "夜来风雨声"
-      ],
-      "k": 0,
-      "tip": "《静夜思》李白：床前明月光，疑是地上霜。举头望明月，低头思故乡。"
+      "type": "single",
+      "q": "Điền tiếp câu ca dao: \"Bầu ơi thương lấy bí cùng / Tuy rằng khác giống nhưng chung ...\"",
+      "a": ["một nhà", "một giàn", "một vườn", "một cành"],
+      "k": 1,
+      "difficulty": 1,
+      "tip": "Bầu ơi thương lấy bí cùng / Tuy rằng khác giống nhưng chung một giàn.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「春眠不觉晓」的下一句是？",
-      "a": [
-        "处处闻啼鸟",
-        "夜来风雨声",
-        "花落知多少",
-        "白日依山尽"
-      ],
-      "k": 0,
-      "tip": "《春晓》孟浩然。"
+      "type": "single",
+      "q": "Điền từ còn thiếu: \"Anh em như thể chân tay / Rách lành đùm bọc, dở hay ...\"",
+      "a": ["chia sẻ", "nương tựa", "đỡ đần", "thương yêu"],
+      "k": 2,
+      "difficulty": 2,
+      "tip": "Anh em như thể chân tay / Rách lành đùm bọc, dở hay đỡ đần.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「白日依山尽」的下一句是？",
-      "a": [
-        "黄河入海流",
-        "欲穷千里目",
-        "更上一层楼",
-        "一片孤城万仞山"
-      ],
-      "k": 0,
-      "tip": "《登鹳雀楼》王之涣。"
+      "type": "single",
+      "q": "Hoàn thành đoạn thơ về quê hương của Đỗ Trung Quân: \"Quê hương là đường đi học / Con về ...\"",
+      "a": ["nắng vàng trải đầy", "mát rượi hàng cây", "rộn ràng tiếng chim", "rợp bướm vàng bay"],
+      "k": 3,
+      "difficulty": 2,
+      "tip": "Trích bài thơ \"Quê hương\" của nhà thơ Đỗ Trung Quân: \"Con về rợp bướm vàng bay\".",
+      "subject": "Tiếng Việt",
+      "level": "Tiểu học",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「欲穷千里目」的下一句是？",
-      "a": [
-        "更上一层楼",
-        "黄河入海流",
-        "白日依山尽",
-        "春风吹又生"
-      ],
+      "type": "single",
+      "q": "Ai là tác giả của bài thơ thiếu nhi nổi tiếng \"Hạt gạo làng ta\"?",
+      "a": ["Trần Đăng Khoa", "Tố Hữu", "Xuân Quỳnh", "Phạm Hổ"],
       "k": 0,
-      "tip": "《登鹳雀楼》王之涣。"
+      "difficulty": 2,
+      "tip": "Nhà thơ Trần Đăng Khoa sáng tác bài \"Hạt gạo làng ta\" năm 1968 khi mới 10 tuổi.",
+      "subject": "Tiếng Việt",
+      "level": "Tiểu học",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「离离原上草」的下一句是？",
-      "a": [
-        "一岁一枯荣",
-        "野火烧不尽",
-        "春风吹又生",
-        "远芳侵古道"
-      ],
-      "k": 0,
-      "tip": "《草》白居易。"
+      "type": "single",
+      "q": "Hai câu thơ \"Mình về mình có nhớ ta / Mười lăm năm ấy thiết tha mặn nồng\" trích từ tác phẩm nào?",
+      "a": ["Truyện Kiều (Nguyễn Du)", "Việt Bắc (Tố Hữu)", "Lục Vân Tiên", "Đất nước"],
+      "k": 1,
+      "difficulty": 3,
+      "tip": "Đây là hai câu mở đầu bài thơ \"Việt Bắc\" của nhà thơ Tố Hữu.",
+      "subject": "Tiếng Việt",
+      "level": "Tiểu học",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「野火烧不尽」的下一句是？",
-      "a": [
-        "春风吹又生",
-        "一岁一枯荣",
-        "远芳侵古道",
-        "晴翠接荒城"
-      ],
-      "k": 0,
-      "tip": "《草》白居易。"
+      "type": "single",
+      "q": "Hoàn thành câu tục ngữ: \"Ăn quả nhớ kẻ ...\"",
+      "a": ["tưới cây", "hái quả", "trồng cây", "giữ vườn"],
+      "k": 2,
+      "difficulty": 1,
+      "tip": "Ăn quả nhớ kẻ trồng cây — nhắc nhở lòng biết ơn đối với người đã tạo ra thành quả.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「谁知盘中餐」的下一句是？",
-      "a": [
-        "粒粒皆辛苦",
-        "锄禾日当午",
-        "汗滴禾下土",
-        "春种一粒粟"
-      ],
-      "k": 0,
-      "tip": "《悯农》李绅。"
+      "type": "single",
+      "q": "Trong bài thơ \"Ảnh Bác\" của Trần Đăng Khoa: \"Nhà em treo ảnh Bác Hồ / Bên trên là một lá cờ ...\"",
+      "a": ["sao vàng", "bay cao", "rực rỡ", "đỏ tươi"],
+      "k": 3,
+      "difficulty": 2,
+      "tip": "Trích bài thơ \"Ảnh Bác\" của Trần Đăng Khoa: \"Nhà em treo ảnh Bác Hồ / Bên trên là một lá cờ đỏ tươi\".",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "「两个黄鹂鸣翠柳」的下一句是？",
-      "a": [
-        "一行白鹭上青天",
-        "窗含西岭千秋雪",
-        "门泊东吴万里船",
-        "孤帆远影碧空尽"
-      ],
+      "type": "single",
+      "q": "Điền tiếp câu ca dao: \"Trong đầm gì đẹp bằng sen / Lá xanh bông trắng lại chen ...\"",
+      "a": ["nhị vàng", "lá vàng", "cánh hồng", "hương thơm"],
       "k": 0,
-      "tip": "《绝句》杜甫。"
+      "difficulty": 1,
+      "tip": "Trong đầm gì đẹp bằng sen / Lá xanh bông trắng lại chen nhị vàng.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "《静夜思》的作者是谁？",
-      "a": [
-        "李白",
-        "杜甫",
-        "白居易",
-        "王维"
-      ],
-      "k": 0,
-      "tip": "李白，字太白，号青莲居士。"
+      "type": "single",
+      "q": "Hoàn thành câu tục ngữ: \"Đi một ngày đàng, học ...\"",
+      "a": ["một điều hay", "một sàng khôn", "một chữ vàng", "một bài thơ"],
+      "k": 1,
+      "difficulty": 1,
+      "tip": "Đi một ngày đàng, học một sàng khôn.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     },
     {
-      "q": "《春晓》的作者是谁？",
+      "type": "single",
+      "q": "Điền tiếp hai chữ còn thiếu: \"Cây ngay không sợ ...\"",
+      "a": ["gió bão", "gãy cành", "chết đứng", "nắng gắt"],
+      "k": 2,
+      "difficulty": 2,
+      "tip": "Cây ngay không sợ chết đứng — ca ngợi người sống ngay thẳng, trung thực.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "Câu ca dao \"Muốn sang thì bắc cầu kiều / Muốn con hay chữ thì yêu lấy thầy\" nhắc nhở điều gì?",
       "a": [
-        "孟浩然",
-        "李白",
-        "杜牧",
-        "李商隐"
+        "Phải xây nhiều cây cầu đẹp",
+        "Chỉ học viết chữ đẹp",
+        "Thích đi chơi cầu",
+        "Kính trọng, biết ơn thầy cô giáo"
       ],
+      "k": 3,
+      "difficulty": 1,
+      "tip": "Câu ca dao thể hiện truyền thống tôn sư trọng đạo của dân tộc Việt Nam.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "Hoàn thành câu tục ngữ: \"Một cây làm chẳng nên non / Ba cây chụm lại nên ...\"",
+      "a": ["hòn núi cao", "ngôi nhà to", "rừng cây xanh", "bóng mát lành"],
       "k": 0,
-      "tip": "孟浩然，唐代山水田园诗人。"
+      "difficulty": 1,
+      "tip": "Một cây làm chẳng nên non / Ba cây chụm lại nên hòn núi cao — đề cao tinh thần đoàn kết.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Ca dao & Thơ Việt Nam"
     }
   ]
 }

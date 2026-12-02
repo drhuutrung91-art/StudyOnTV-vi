@@ -5,8 +5,8 @@ import org.json.JSONObject
 import kotlin.math.min
 
 /**
- * 纯函数扣时规划：按 free_quota_ms -> boot_quota_ms -> credit_ms 顺序无缝扣减，
- * 当免费额度耗尽时把余数继续扣到 credit_ms，不丢尾数。
+ * Lập lịch trừ thời gian bằng hàm thuần túy: trừ liền mạch theo thứ tự free_quota_ms -> boot_quota_ms -> credit_ms,
+ * khi hạn mức miễn phí hết thì trừ tiếp phần dư sang credit_ms, không làm mất phần lẻ.
  */
 internal fun planUsageDeductionImpl(
     requestedMs: Long,
@@ -36,7 +36,7 @@ internal fun computeCanExitImpl(
     free: Boolean
 ): Boolean = !supervision || (reason.isEmpty() && (free || hasUsableWatchQuotaImpl(remainingMs, freeQuotaMs)))
 
-/** 今天还能扣掉的额度：每日上限 - 已用，并且不能超过「距离必须休息」的额度。 */
+/** Hạn mức còn có thể trừ hôm nay: giới hạn mỗi ngày - đã dùng, và không được vượt quá hạn mức "cho tới lúc phải nghỉ". */
 internal fun LearningEngine.capacity(config: JSONObject): Long {
     if (time.left("feedback_deadline") > 0) return 0
     return minOf(
@@ -54,7 +54,7 @@ internal fun LearningEngine.usableCredit(config: JSONObject): Long =
 
 internal fun LearningEngine.day() {
     val db = store.writableDatabase
-    // 结算在开启事务前确定用量日期，事务中的 status() 不能重新日切。
+    // Xác định ngày tính mức sử dụng trước khi mở transaction quyết toán; status() bên trong transaction không được chuyển ngày lại.
     if (db.inTransaction()) return
     val clock = store.clockReading()
     val current = usageDayStart(clock.millis)
@@ -62,10 +62,10 @@ internal fun LearningEngine.day() {
     val previousSource = store.get("usage_day_source")
     val rejectedSystemDay = store.get("usage_day_rejected_system").toLongOrNull()
     val networkTime = clock.source == DeviceClock.Source.NETWORK
-    // 时钟再次回退到系统时间时，已被纠正的未来日期不能再次触发日切。
+    // Khi đồng hồ lùi về giờ hệ thống một lần nữa, ngày tương lai đã được hiệu chỉnh không được kích hoạt chuyển ngày thêm lần nào nữa.
     val rejectedFallback = !networkTime && rejectedSystemDay != null && current >= rejectedSystemDay
 
-    // 无来源的旧版记账日也可能来自错误的系统时间。校正日期时沿用本次账本，不重新发放额度。
+    // Ngày ghi sổ của phiên bản cũ không có nguồn cũng có thể đến từ giờ hệ thống sai. Khi hiệu chỉnh ngày vẫn dùng tiếp sổ cái hiện tại, không cấp lại hạn mức.
     if (networkTime && previousUsageDay != null && current < previousUsageDay &&
         previousSource != DeviceClock.Source.NETWORK.id) {
         db.beginTransaction()
@@ -105,7 +105,7 @@ internal fun LearningEngine.day() {
         pendingUsageMs = 0
         return
     } else {
-        // 部分设备冷启动会先使用出厂日期，校时后才恢复。回拨时保留原来的用量日期和余额。
+        // Một số thiết bị khi khởi động nguội sẽ dùng ngày xuất xưởng rồi mới khôi phục sau khi đồng bộ giờ. Khi đồng hồ lùi lại, giữ nguyên ngày sử dụng và số dư ban đầu.
         if (current < previousUsageDay && lastLoggedRollbackDay != previousUsageDay) {
             lastLoggedRollbackDay = previousUsageDay
             Diag.warn("Day", "Phát hiện ngày bị lùi lại, giữ nguyên ngày ghi sổ và hạn mức previous=$previousUsageDay current=$current")
@@ -115,7 +115,7 @@ internal fun LearningEngine.day() {
         }
     }
     if (store.get("free_used_ms").isEmpty()) {
-        // 旧版本升级：没有 free_used_ms，用当天已用时长估算已消耗的免费额度。
+        // Nâng cấp từ bản cũ: chưa có free_used_ms thì ước lượng hạn mức miễn phí đã dùng từ thời lượng đã dùng trong ngày.
         val daily = store.config().optLong("dailyFreeMinutes", 0L) * 60000L
         put("free_used_ms", min(number("used_ms"), daily).coerceAtLeast(0))
     }
@@ -139,7 +139,7 @@ internal fun LearningEngine.saveConfigImpl(input: JSONObject): JSONObject {
     } finally { db.endTransaction(); publishNavigation() }
 }
 
-/** 纯刷题背诵模式（supervisionEnabled=false）下不启用时长锁屏，优先于一切管控规则放行。 */
+/** Ở chế độ chỉ luyện đề và ghi nhớ (supervisionEnabled=false), không bật khóa màn hình theo thời lượng, ưu tiên cho qua trước mọi quy tắc kiểm soát. */
 internal fun LearningEngine.freeNow(c: JSONObject, point: ScheduleWindow? = activeWindow(c)): Boolean {
     if (!c.optBoolean("supervisionEnabled", true)) return true
     val o = override()
@@ -179,7 +179,7 @@ internal fun LearningEngine.statusImpl(): JSONObject {
     }
     val nextAt = if (reason == "locked") o?.optLong("until") ?: 0L
         else if (reason in listOf("quota", "rounds", "schedule")) nextAvailable(c, reason != "schedule") else 0L
-    // 每日免费、开机免费和奖励额度都可以放行返回键和 Home 键。
+    // Thời lượng miễn phí mỗi ngày, miễn phí khi khởi động và thời lượng thưởng đều cho phép dùng phím Quay lại và phím Home.
     val canExit = LearningEngine.computeCanExit(supervision, reason, remaining, freeQuota, free)
     val activeRound = active()
     val heldFeedback = try { JSONObject(store.get("feedback_result").ifEmpty { "{}" }) } catch (_: Exception) { JSONObject() }
@@ -202,7 +202,7 @@ internal fun LearningEngine.statusImpl(): JSONObject {
         .put("activePoint", point?.let { JSONObject().put("name", it.name).put("mode", it.mode).put("until", it.until) } ?: JSONObject.NULL)
         .put("canExit", canExit)
         .put("scheduleText", scheduleText(c))
-    // 事务内的 status 不能提前对外暴露未提交的奖励或解锁状态
+    // status bên trong transaction không được để lộ sớm trạng thái thưởng hoặc mở khóa chưa commit ra bên ngoài
     if (!inTransaction)
         updateExitSnapshot(LearningExitSnapshot(canExit, SystemClock.elapsedRealtime()))
     return result

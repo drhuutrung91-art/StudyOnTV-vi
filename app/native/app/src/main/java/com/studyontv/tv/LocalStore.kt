@@ -28,20 +28,20 @@ class LocalStore(
     companion object {
         val DEFAULT_PRAISE = listOf("Tuyệt vời!", "Đáp đúng rồi!", "Hoàn toàn chính xác!", "Giỏi quá!", "Xuất sắc, tiếp tục phát huy nhé!", "Tuyệt lắm! Bạn ngày càng thành thạo rồi")
         val DEFAULT_ENCOURAGE = listOf("Không sao đâu, nhớ đáp án đúng là được", "Sắp đúng rồi, cố lên ở câu tiếp theo nhé!", "Làm sai cũng là một phần của việc học", "Đừng nản lòng, tiếp tục cố gắng nhé!")
-        /** 第一个孩子沿用旧版本的存储键（不带前缀），升级时不需要搬运任何数据 */
+        /** Bé đầu tiên dùng lại khóa lưu trữ của phiên bản cũ (không có tiền tố), khi nâng cấp không cần di chuyển bất kỳ dữ liệu nào */
         const val DEFAULT_CHILD = ""
-        /** 设备级共享的设置：不随当前孩子切换 */
+        /** Cài đặt dùng chung ở mức thiết bị: không thay đổi theo bé đang chọn */
         internal val SHARED_KEYS = setOf(
             "admin_token", "speech_settings", "grading_settings", "bank_automation", "bank_automation_status",
             "daily_report_settings", "daily_report_status",
             "children", "active_child", "parent_access", "onboarded", "bank_market_sources",
             "tv_sleep_seq", "tv_last_awake"
         )
-        /** 备份导出时必须排除的含密钥 / 鉴权存储键 */
+        /** Các khóa lưu trữ chứa khóa bí mật / thông tin xác thực bắt buộc phải loại trừ khi xuất sao lưu */
         internal val SECRET_KV_KEYS = setOf(
             "admin_token", "speech_settings", "grading_settings", "parent_access", "daily_report_settings"
         )
-        /** 绑定本机单调时钟、重启计数或半途会话的瞬态存储键：导出与恢复一律跳过，避免换机污染 */
+        /** Các khóa lưu trữ tạm thời gắn với đồng hồ đơn điệu của máy, bộ đếm khởi động lại hoặc phiên dang dở: luôn bỏ qua khi xuất và khôi phục để tránh làm bẩn dữ liệu khi đổi máy */
         internal val EPHEMERAL_KV_KEYS = setOf(
             "active_round", "last_answer", "feedback_result", "feedback_deadline",
             "review_feedback", "remote_override", "rest_deadline", "rest_watched_ms",
@@ -49,10 +49,10 @@ class LocalStore(
             "tv_sleep_seq", "tv_last_awake"
         )
         const val MAX_CHILDREN = 8
-        /** 多设备裁剪式同步允许的范围白名单 */
+        /** Danh sách trắng các phạm vi được phép khi đồng bộ cắt lọc nhiều thiết bị */
         val SYNC_SCOPES = setOf("config", "questions", "speech", "grading")
 
-        /** 统一 SQL 范围过滤结果：全部值通过参数化占位符绑定，杜绝 SQL 注入。 */
+        /** Kết quả lọc phạm vi SQL thống nhất: toàn bộ giá trị được bind qua placeholder tham số hóa, loại bỏ hoàn toàn SQL injection. */
         internal data class SqlFilter(val clause: String, val args: List<String>)
 
         internal fun isValidChildId(id: String): Boolean = isValidChildIdImpl(id)
@@ -103,18 +103,18 @@ class LocalStore(
 
     internal val appContext: Context = context.applicationContext ?: context
 
-    /** 测试库使用独立目录，避免回归测试清理媒体时伤到家庭题库的图片。 */
+    /** Cơ sở dữ liệu kiểm thử dùng thư mục riêng, tránh việc dọn dẹp phương tiện khi kiểm thử hồi quy làm mất ảnh của ngân hàng câu hỏi gia đình. */
     val mediaDir: File = File(
         appContext.filesDir,
         if (databaseName == "studyontv.db") "media"
         else "media_" + databaseName.replace(Regex("[^A-Za-z0-9_.-]"), "_")
     )
 
-    /** 按孩子缓存归一化后的配置 JSON 字符串，避免每秒 tick 反复查库、跑正则和解析周计划。 */
+    /** Lưu đệm chuỗi JSON cấu hình đã chuẩn hóa theo từng bé, tránh mỗi giây tick lại truy vấn DB, chạy regex và phân tích lịch tuần. */
     internal val configCache = ConcurrentHashMap<String, String>()
     @Volatile internal var cachedChild: String? = null
     internal val childLock = Any()
-    /** 批改其他孩子的主观题时在当前线程临时绑定到该孩子，避免改动全局 active_child 影响电视前台。 */
+    /** Khi chấm bài tự luận của bé khác, tạm thời gắn luồng hiện tại vào bé đó, tránh sửa active_child toàn cục làm ảnh hưởng màn hình TV phía trước. */
     internal val childOverride = ThreadLocal<String?>()
 
     override fun onConfigure(db: SQLiteDatabase) {

@@ -8,7 +8,7 @@ class GuardSyncTest {
 
     @Test
     fun allowsImmediateRebindOnColdStartBeforeCooldown() {
-        // 开机第 5 秒，尚未重绑过（lastRebindAt = -1L），必须允许立即重绑
+        // Giây thứ 5 sau khởi động, chưa rebind (lastRebindAt = -1L), phải cho phép rebind ngay lập tức
         assertTrue(GuardSync.canRebind(lastRebindAt = -1L, now = 5_000L))
     }
 

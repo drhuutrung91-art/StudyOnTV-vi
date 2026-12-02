@@ -159,7 +159,7 @@ class LanServer(
                     }
                 }
 
-                // 在真正分配缓冲区读请求体之前先按身份卡死体积上限，防止未登录连接用 24MB 请求打爆内存
+                // Chặn giới hạn kích thước theo danh tính ngay trước khi cấp phát bộ đệm đọc request body, tránh kết nối chưa đăng nhập gửi request 24MB làm tràn bộ nhớ
                 val maxBody = when {
                     !path.startsWith("/api/") || isPublicApi -> MAX_UNAUTH_BODY
                     parent -> MAX_PARENT_BODY
@@ -238,7 +238,7 @@ class LanServer(
         staticAssets.serve(this, path, out, headers["accept-encoding"]?.contains("gzip") == true, headers["if-none-match"], local, origin)
     }
 
-    /** 所有 /api 路由按领域分组登记；路径匹配顺序由 Router 保证（精确路径优先） */
+    /** Toàn bộ route /api được đăng ký theo từng nhóm nghiệp vụ; thứ tự khớp đường dẫn do Router đảm bảo (ưu tiên đường dẫn chính xác) */
     private fun registerRoutes() {
         registerDeviceRoutes()
         registerQuizRoutes()

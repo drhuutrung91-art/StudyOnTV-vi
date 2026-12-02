@@ -7,11 +7,11 @@ import org.junit.Test
 class WatchAccessibilityUninstallTest {
 
     @Test
-    fun detectsChineseAndEnglishUninstallPromptsIncludingAlertDialog() {
+    fun detectsVietnameseAndEnglishUninstallPromptsIncludingAlertDialog() {
         assertTrue(
             WatchAccessibilityService.isSelfUninstallPrompt(
                 className = "android.app.AlertDialog",
-                texts = listOf("题了个题", "要卸载此应用吗？")
+                texts = listOf("Học Trước Xem Sau", "Bạn có muốn gỡ cài đặt ứng dụng này không?")
             )
         )
         assertTrue(
@@ -34,13 +34,13 @@ class WatchAccessibilityUninstallTest {
         assertFalse(
             WatchAccessibilityService.isSelfUninstallPrompt(
                 className = "com.android.packageinstaller.UninstallAlertDialogFragment",
-                texts = listOf("哔哩哔哩", "要卸载此应用吗？")
+                texts = listOf("YouTube", "Bạn có muốn gỡ cài đặt ứng dụng này không?")
             )
         )
         assertFalse(
             WatchAccessibilityService.isSelfUninstallPrompt(
                 className = "android.app.AlertDialog",
-                texts = listOf("题了个题", "安装完成")
+                texts = listOf("Học Trước Xem Sau", "Cài đặt hoàn tất")
             )
         )
     }
@@ -49,16 +49,16 @@ class WatchAccessibilityUninstallTest {
     fun ignoresMiuiSecurityCenterOverlayWindowsButKeepsRealActivities() {
         val miui = "com.miui.securitycenter"
         assertTrue(SystemSettingsGuard.isVendorSecurityCenter(miui))
-        // 微信上方弹出的小米隐私/安全提示浮层（非 Activity/Dialog）必须忽略，不污染前台
+        // Cửa sổ phụ của Xiaomi Security Center phía trên ứng dụng khác (không phải Activity/Dialog) phải bị bỏ qua
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, "android.widget.FrameLayout", true))
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, "android.widget.LinearLayout", true))
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, "com.miui.privacy.PrivacyBannerView", true))
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, null, true))
-        // 真正进入小米手机管家应用管理 / 权限设置 Activity 或弹窗仍必须保留并触发拦截
+        // Activity hoặc Dialog quản lý ứng dụng / cấp quyền thật của Xiaomi vẫn phải giữ lại và chặn
         assertFalse(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, "com.miui.appmanager.ApplicationsDetailsActivity", true))
         assertFalse(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, "com.miui.securityscan.MainActivity", true))
         assertFalse(WatchAccessibilityService.shouldIgnoreOverlayWindow(miui, "miuix.appcompat.app.AlertDialog", true))
-        // 正常第三方应用（如微信）不受影响；但 Toast/PopupWindow 忽略
+        // Ứng dụng bên thứ ba bình thường không bị ảnh hưởng; nhưng Toast/PopupWindow bị bỏ qua
         assertFalse(WatchAccessibilityService.shouldIgnoreOverlayWindow("com.tencent.mm", "com.tencent.mm.ui.LauncherUI", false))
         assertTrue(WatchAccessibilityService.shouldIgnoreOverlayWindow("com.tencent.mm", "android.widget.Toast", false))
     }
@@ -68,16 +68,16 @@ class WatchAccessibilityUninstallTest {
         val self = "com.studyontv.tv"
         val appType = WatchAccessibilityService.WINDOW_TYPE_APPLICATION
         val systemType = 3 // AccessibilityWindowInfo.TYPE_SYSTEM
-        // 普通正常应用（TYPE_APPLICATION 或无法获取窗口类型时）正常识别
+        // Ứng dụng bình thường (TYPE_APPLICATION hoặc không lấy được loại cửa sổ) nhận diện bình thường
         assertTrue(WatchAccessibilityService.isAcceptableActiveWindow("com.tencent.mm", self, false, false, false, appType))
         assertTrue(WatchAccessibilityService.isAcceptableActiveWindow("com.tencent.mm", self, false, false, false, null))
-        // 系统浮层窗口（非 TYPE_APPLICATION）一律过滤
+        // Cửa sổ phủ hệ thống (không phải TYPE_APPLICATION) lọc hết
         assertFalse(WatchAccessibilityService.isAcceptableActiveWindow("com.tencent.mm", self, false, false, false, systemType))
-        // 国产安全中心：系统浮层或未知窗口类型必须过滤，真实 TYPE_APPLICATION 保留
+        // Trung tâm bảo mật hãng: lọc cửa sổ hệ thống hoặc loại không xác định, giữ lại TYPE_APPLICATION thật
         assertFalse(WatchAccessibilityService.isAcceptableActiveWindow("com.miui.securitycenter", self, false, false, true, systemType))
         assertFalse(WatchAccessibilityService.isAcceptableActiveWindow("com.miui.securitycenter", self, false, false, true, null))
         assertTrue(WatchAccessibilityService.isAcceptableActiveWindow("com.miui.securitycenter", self, false, false, true, appType))
-        // 自身、临时窗口、输入法均过滤
+        // Lọc bản thân ứng dụng, cửa sổ tạm thời và bàn phím nhập liệu
         assertFalse(WatchAccessibilityService.isAcceptableActiveWindow(self, self, false, false, false, appType))
         assertFalse(WatchAccessibilityService.isAcceptableActiveWindow("com.android.systemui", self, true, false, false, appType))
         assertFalse(WatchAccessibilityService.isAcceptableActiveWindow("com.sohu.inputmethod.sogou", self, false, true, false, appType))
@@ -85,12 +85,12 @@ class WatchAccessibilityUninstallTest {
 
     @Test
     fun disablesKeyFilterOnHisenseVidaaDevicesToPreserveVendorVolumeUi() {
-        // 海信 / VIDAA（含固件拼写 VIDDA_TV 与 Jamdeo）在答题页也保持关闭按键过滤，防止音量条退回 AOSP 白卡片
+        // Hisense / VIDAA (kể cả firmware VIDDA_TV và Jamdeo) tắt lọc phím cả ở trang làm bài để giữ thanh âm lượng gốc của hãng
         assertFalse(WatchAccessibilityService.shouldRequestKeyFilter(true, "Hisense", "Hisense", "VIDAA_TV"))
         assertFalse(WatchAccessibilityService.shouldRequestKeyFilter(true, "hisense", "hisense", "32X8N-PRO"))
         assertFalse(WatchAccessibilityService.shouldRequestKeyFilter(true, "Unknown", "Unknown", "VIDDA_TV"))
         assertFalse(WatchAccessibilityService.shouldRequestKeyFilter(true, "Jamdeo", "Jamdeo", "TV"))
-        // 其它电视品牌在需要拦 Home 时正常开启，平时关闭
+        // Các hãng TV khác bật khi cần chặn phím Home, bình thường tắt
         assertTrue(WatchAccessibilityService.shouldRequestKeyFilter(true, "Xiaomi", "Xiaomi", "MiTV-MOOQ0"))
         assertTrue(WatchAccessibilityService.shouldRequestKeyFilter(true, "TCL", "TCL", "75Q10G"))
         assertFalse(WatchAccessibilityService.shouldRequestKeyFilter(false, "Xiaomi", "Xiaomi", "MiTV-MOOQ0"))

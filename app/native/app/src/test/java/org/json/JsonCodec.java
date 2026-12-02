@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 仅供纯 JVM 单元测试使用的轻量 JSON 解析/序列化器：
- * Android SDK 的 android.jar 中 org.json 为空壳方法，放在 src/test 可在不引入任何第三方依赖的前提下运行 JSON 单测。
+ * Bộ phân tích / tuần tự hóa JSON gọn nhẹ chỉ dùng cho unit test thuần JVM:
+ * Lớp org.json trong android.jar của Android SDK là stub rỗng, đặt tại src/test để chạy test JSON không cần phụ thuộc ngoài.
  */
 final class JsonCodec {
     private final String src;

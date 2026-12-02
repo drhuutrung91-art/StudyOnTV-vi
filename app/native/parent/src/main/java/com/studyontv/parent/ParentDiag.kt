@@ -23,9 +23,9 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * 家长端独立 App 的运行日志、崩溃捕获与自动上报（零三方依赖，仅使用已有网络权限）：
- * 与设备端共用同一套 OSS / Worker 协议与 `logs/<YYYYMMDD>/` 目录结构，
- * 文件名带 `parent-runtime` / `parent-crash` 标识；严禁记录密码、会话令牌或私钥。
+ * Nhật ký vận hành, bắt lỗi crash và tự động gửi báo cáo cho ứng dụng phụ huynh độc lập (không phụ thuộc bên thứ ba, chỉ dùng quyền mạng sẵn có):
+ * Dùng chung giao thức OSS / Worker và cấu trúc thư mục `logs/<YYYYMMDD>/` với phía thiết bị,
+ * tên tệp có gắn nhãn `parent-runtime` / `parent-crash`; nghiêm cấm ghi mật khẩu, token phiên hoặc khóa riêng tư.
  */
 object ParentDiag {
     private const val PREFS = "sotv_parent_diag"

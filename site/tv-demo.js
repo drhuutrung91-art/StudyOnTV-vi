@@ -5,9 +5,9 @@
   if (!root) return;
 
   var questions = [
-    { subject: '数学 · 二年级', q: '42 - 26 = ?', options: ['18', '7', '6', '16'], correct: 3, tip: '答案是 16。' },
-    { subject: '数学 · 二年级', q: '5 + 54 = ?', options: ['59', '68', '58', '50'], correct: 0, tip: '答案是 59。' },
-    { subject: '数学 · 二年级', q: '29 - 19 = ?', options: ['9', '19', '10', '0'], correct: 2, tip: '答案是 10。' }
+    { subject: 'Toán · Lớp 2', q: '42 - 26 = ?', options: ['18', '7', '6', '16'], correct: 3, tip: 'Đáp án là 16.' },
+    { subject: 'Toán · Lớp 2', q: '5 + 54 = ?', options: ['59', '68', '58', '50'], correct: 0, tip: 'Đáp án là 59.' },
+    { subject: 'Toán · Lớp 2', q: '29 - 19 = ?', options: ['9', '19', '10', '0'], correct: 2, tip: 'Đáp án là 10.' }
   ];
 
   var letters = ['A', 'B', 'C', 'D'];
@@ -62,7 +62,7 @@
     result.hidden = true;
 
     options.innerHTML = item.options.map(function (value, index) {
-      return '<button class="demo-option' + (index === 0 ? ' is-focused' : '') + '" type="button" data-index="' + index + '" aria-label="' + letters[index] + '，' + value + '">' +
+      return '<button class="demo-option' + (index === 0 ? ' is-focused' : '') + '" type="button" data-index="' + index + '" aria-label="' + letters[index] + ', ' + value + '">' +
         '<span class="letter" aria-hidden="true">' + letters[index] + '</span>' +
         '<span>' + value + '</span>' +
       '</button>';
@@ -96,8 +96,8 @@
       if (i === index && !right) button.classList.add('is-wrong');
     });
 
-    feedbackTitle.textContent = right ? '答对了' : '再想一想';
-    feedbackAnswer.textContent = '正确答案：' + item.options[item.correct];
+    feedbackTitle.textContent = right ? 'Chính xác!' : 'Thử lại lần sau nhé';
+    feedbackAnswer.textContent = 'Đáp án đúng: ' + item.options[item.correct];
     feedbackTip.textContent = item.tip;
     feedback.classList.toggle('is-wrong', !right);
     feedback.hidden = false;
@@ -109,8 +109,8 @@
     result.hidden = false;
     score.textContent = String(state.score);
     var passed = state.score === questions.length;
-    reward.textContent = passed ? '获得 10 分钟' : '获得 0 分钟';
-    resultNote.textContent = passed ? '三题全对，按演示设定解锁 10 分钟。' : '还差 ' + (questions.length - state.score) + ' 题。三题全对可解锁 10 分钟（演示设定）。';
+    reward.textContent = passed ? 'Nhận 10 phút' : 'Nhận 0 phút';
+    resultNote.textContent = passed ? 'Đúng cả 3 câu, mở khóa 10 phút theo cấu hình mô phỏng.' : 'Còn thiếu ' + (questions.length - state.score) + ' câu. Đúng cả 3 câu để mở khóa 10 phút (cấu hình mô phỏng).';
     retryButton.focus({ preventScroll: true });
   }
 

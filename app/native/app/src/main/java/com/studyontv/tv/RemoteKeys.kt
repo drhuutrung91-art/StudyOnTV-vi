@@ -5,17 +5,17 @@ import android.view.KeyEvent
 import android.webkit.WebView
 
 /**
- * 把遥控器方向键 / OK / 返回转发给学习页里的 window.TV。
+ * Chuyển tiếp phím điều hướng / OK / Quay lại của điều khiển từ xa tới window.TV trong trang học.
  *
- * 隐藏的家长入口：焦点已在最上方（↑ 无法再移动）时连续短按 ↑ 5 次。
- * 以前只要连按 5 次 ↑ 就会触发，孩子在选项之间上移时很容易误开家长入口。
- * 页面没加载出来（JS 返回 null）时也计数，保证始终能进入家长入口。
+ * Lối vào ẩn cho phụ huynh: khi tiêu điểm đã ở trên cùng (↑ không thể di chuyển thêm), nhấn ngắn liên tiếp phím ↑ 5 lần.
+ * Trước đây chỉ cần nhấn liên tiếp 5 lần ↑ là kích hoạt, trẻ dễ bấm nhầm mở trang phụ huynh khi di chuyển lên giữa các lựa chọn.
+ * Vẫn đếm cả khi trang chưa tải xong (JS trả về null) để đảm bảo luôn vào được lối vào phụ huynh.
  */
 class RemoteKeys(private val openParent: () -> Unit) {
     private var upCount = 0
     private var lastUp = 0L
 
-    /** @return true 表示已处理该按键 */
+    /** @return true nếu đã xử lý phím này */
     fun handle(web: WebView?, event: KeyEvent): Boolean {
         val code = event.keyCode
         val js = when (code) {
@@ -28,7 +28,7 @@ class RemoteKeys(private val openParent: () -> Unit) {
             else -> return false
         }
         if (event.action != KeyEvent.ACTION_DOWN) return true
-        // 长按 OK / 返回不重复触发（多选题长按会来回勾选、提交按钮会重复提交）
+        // Nhấn giữ OK / Quay lại không kích hoạt lặp lại (nhấn giữ ở câu nhiều đáp án sẽ chọn/bỏ chọn qua lại, nút nộp bài sẽ gửi trùng)
         if (event.repeatCount > 0 && (js == "select()" || js == "back()")) return true
         if (code != KeyEvent.KEYCODE_DPAD_UP && event.repeatCount == 0) upCount = 0
         if (web == null) {

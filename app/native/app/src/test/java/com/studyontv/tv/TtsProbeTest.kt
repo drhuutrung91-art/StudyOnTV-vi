@@ -58,7 +58,7 @@ class TtsProbeTest {
         assertFalse(timedOut)
         assertFalse(result.getBoolean("ok"))
         assertEquals(TextToSpeech.LANG_MISSING_DATA, result.getInt("langStatus"))
-        assertTrue(result.getString("hint").contains("缺少 zh-CN 语言包"))
+        assertTrue(result.getString("hint").contains("thiếu gói ngôn ngữ zh-CN"))
         assertEquals(1, fake.shutdownCount.get())
     }
 
@@ -80,7 +80,7 @@ class TtsProbeTest {
         assertTrue(timedOut)
         assertFalse(result.getBoolean("ok"))
         assertEquals(TtsProbe.STATUS_INIT_FAILED, result.getInt("langStatus"))
-        assertTrue(result.getString("hint").contains("检测超时"))
+        assertTrue(result.getString("hint").contains("Kiểm tra quá thời gian"))
 
         // Run main-thread cleanup posted on timeout.
         scheduledCleanup!!.invoke()
@@ -126,6 +126,6 @@ class TtsProbeTest {
         }
         assertFalse(unsupported.ok)
         assertEquals(TextToSpeech.LANG_NOT_SUPPORTED, unsupported.langStatus)
-        assertTrue(unsupported.hint.contains("不支持 zh-HK"))
+        assertTrue(unsupported.hint.contains("không hỗ trợ zh-HK"))
     }
 }

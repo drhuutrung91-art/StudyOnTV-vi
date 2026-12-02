@@ -29,7 +29,7 @@ const edgeVoices:[string,string][]=[['auto','Tự động chọn theo ngôn ng�
 const deepseekVoices:[string,string][]=[['stella','stella (Nữ)'],['tide','tide (Nam)']];
 const recognizeModes:[string,string][]=[['system','Nhận dạng của hệ thống thiết bị'],['auto','Tự động (dùng DeepSeek nếu có Key)'],['deepseek','Chuyển lời nói DeepSeek']];
 /** #126: Ngôn ngữ đọc cấp thiết bị. Rỗng = theo nhãn của từng câu hỏi, "system" = theo ngôn ngữ hệ thống */
-const readLanguages:[string,string][]=[['auto','Theo nhãn từng câu hỏi'],['system','Theo ngôn ngữ hệ thống thiết bị'],['zh-CN','Tiếng Trung (Phổ thông)'],['zh-HK','Tiếng Quảng Đông'],['zh-TW','Tiếng Trung (Đài Loan)'],['en-US','Tiếng Anh (Mỹ)'],['en-GB','Tiếng Anh (Anh)']];
+const readLanguages:[string,string][]=[['auto','Theo nhãn từng câu hỏi'],['system','Theo ngôn ngữ hệ thống thiết bị'],['vi-VN','Tiếng Việt (Việt Nam)'],['en-US','Tiếng Anh (Mỹ)'],['en-GB','Tiếng Anh (Anh)'],['zh-CN','Tiếng Trung (Phổ thông)'],['zh-HK','Tiếng Quảng Đông'],['zh-TW','Tiếng Trung (Đài Loan)']];
 const readLanguageValue=(value:any)=>(readLanguages.some(([v])=>v===value)?value:'auto');
 /** Nội dung đọc: chỉ đọc đề bài, đề bài kèm lựa chọn, thêm đáp án đúng (đáp án chỉ đọc sau khi trả lời, không lộ trước) */
 const readScopes:[string,string][]=[['question','Chỉ đọc câu hỏi'],['questionOptions','Câu hỏi và lựa chọn'],['questionOptionsAnswer','Câu hỏi, lựa chọn và đáp án']];

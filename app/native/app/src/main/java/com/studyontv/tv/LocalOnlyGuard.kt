@@ -4,20 +4,20 @@ import java.net.URL
 import java.util.Locale
 
 /**
- * 仅本地隐私版（EU Local-Only）网络边界守卫（Issue #175）。
+ * Bộ bảo vệ ranh giới mạng cho phiên bản riêng tư chỉ cục bộ (EU Local-Only) (Issue #175).
  *
- * 当 BuildConfig.LOCAL_ONLY 为 true 时：
- * - 禁用所有崩溃/运行日志上报与在线更新检查/安装；
- * - 禁用在线题库市场与节假日联网同步；
- * - AI 与朗读只允许本机或家庭局域网服务（如 Ollama / 本地系统语音）；
- * - WebView 拦截所有公网子资源请求。
+ * Khi BuildConfig.LOCAL_ONLY là true:
+ * - Tắt toàn bộ báo cáo sự cố/nhật ký vận hành và kiểm tra/cài đặt cập nhật trực tuyến;
+ * - Tắt kho đề trực tuyến và đồng bộ ngày lễ qua mạng;
+ * - AI và đọc văn bản chỉ cho phép dịch vụ cục bộ trên máy hoặc trong mạng LAN gia đình (như Ollama / giọng đọc hệ thống cục bộ);
+ * - WebView chặn toàn bộ yêu cầu tài nguyên con ra mạng công cộng.
  */
 object LocalOnlyGuard {
     val enabled: Boolean get() = BuildConfig.LOCAL_ONLY
 
     /**
-     * 零 DNS 纯语法判定：绝不调用 InetAddress.getAllByName()，
-     * 既防止向公网 DNS 泄漏域名查询，也避免在 UI 线程触发 NetworkOnMainThreadException。
+     * Kiểm tra cú pháp thuần túy không dùng DNS: tuyệt đối không gọi InetAddress.getAllByName(),
+     * vừa ngăn rò rỉ truy vấn tên miền ra DNS công cộng, vừa tránh phát sinh NetworkOnMainThreadException trên UI thread.
      */
     fun isLocalHost(rawHost: String?): Boolean {
         val cleaned = rawHost?.trim()?.trimStart('[')?.trimEnd(']')?.lowercase(Locale.US).orEmpty()

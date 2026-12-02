@@ -15,8 +15,8 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * 无线 ADB 向导页的纯代码视图构建与局部渲染器，
- * 承载品牌指南卡、局域网扫描卡、模式/安装包选择卡与实时进度卡。
+ * Bộ dựng giao diện thuần mã và trình kết xuất cục bộ cho trang hướng dẫn ADB không dây,
+ * chứa thẻ hướng dẫn theo hãng, thẻ quét mạng LAN, thẻ chọn chế độ/gói cài đặt và thẻ tiến độ trực tiếp.
  */
 internal class AdbWizardViews(
     private val activity: Activity,
