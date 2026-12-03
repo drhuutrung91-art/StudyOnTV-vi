@@ -1,27 +1,27 @@
 {
-  "version": "0.5.22",
-  "versionCode": 69,
+  "version": "0.5.23",
+  "versionCode": 70,
   "force": false,
-  "notes": "Học Trước Xem Sau v0.5.22: Bổ sung âm thanh báo hiệu đúng / sai / chuỗi đúng liên tiếp sinh động trên TV, Mobile và trình duyệt (kèm công tắc bật/tắt trong bảng phụ huynh).",
-  "publishedAt": "2026-12-03T13:46:34.205Z",
+  "notes": "Học Trước Xem Sau v0.5.23: Thêm cài đặt Giờ đi ngủ (cấm xem TV sau giờ cố định như 21:00) và bổ sung bộ câu hỏi Trạng Nguyên Lớp 2, Đề thi Học kì 1 Lớp 2 (tổng hợp 180 câu nhúng sẵn).",
+  "publishedAt": "2026-12-03T21:38:39.075Z",
   "assets": {
     "tv": {
-      "name": "StudyOnTV-Android-TV-v0.5.22.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.22/StudyOnTV-Android-TV-v0.5.22.apk",
-      "sha256": "fc5424b09f0c4ea9e4e664dd3afb913ce3437b9a8dc79c915cee5769cccd050b",
-      "size": 3295547
+      "name": "StudyOnTV-Android-TV-v0.5.23.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.23/StudyOnTV-Android-TV-v0.5.23.apk",
+      "sha256": "a91e542dd11a1eaf76371de6808beef266e7fcdffddeb9a1e4f0feb0a89af614",
+      "size": 3299488
     },
     "mobile": {
-      "name": "StudyOnTV-Mobile-v0.5.22.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.22/StudyOnTV-Mobile-v0.5.22.apk",
-      "sha256": "dbe49f4d21300b96ab01a2d7d2b4dcc376797ef01227a57da922061ec080453f",
-      "size": 3298907
+      "name": "StudyOnTV-Mobile-v0.5.23.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.23/StudyOnTV-Mobile-v0.5.23.apk",
+      "sha256": "5431911a5c6941425d8f3465decc5aff7d60b05fac8e0424fdfa37dc77eecb6e",
+      "size": 3302769
     },
     "parent": {
-      "name": "StudyOnTV-Parent-v0.5.22.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.22/StudyOnTV-Parent-v0.5.22.apk",
-      "sha256": "132fad83867f45f620ef87818f848841d02047f168f8f9fa0c694dc9042992ef",
-      "size": 747337
+      "name": "StudyOnTV-Parent-v0.5.23.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.23/StudyOnTV-Parent-v0.5.23.apk",
+      "sha256": "7acd882b58fb6e65d0c2b9e73242f182dd9fdc9a451428c6c3fb85285fba3873",
+      "size": 747345
     }
   }
 }
