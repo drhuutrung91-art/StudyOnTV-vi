@@ -6,10 +6,10 @@
 .question-media audio { max-width: 100%; }
 .question, .fb-tip { white-space: pre-wrap; }
 .sotv-mark { background: rgba(255,176,32,.25); color: #FFD166; padding: 0 .22em; border-radius: .25em; }
-html:not(.tv-device) .sotv-mark, html.tv-device[data-mode="light"] .sotv-mark { background: rgba(245,158,11,.22); color: #92400E; }
+html:not(.tv-device) .sotv-mark, html.tv-device[data-mode="light"] .sotv-mark, html.tv-device[data-mode="kids"] .sotv-mark { background: rgba(245,158,11,.22); color: #92400E; }
 html:not(.tv-device)[data-mode="dark"] .sotv-mark { background: rgba(255,176,32,.25); color: #FFD166; }
 .sotv-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: rgba(255,255,255,.08); padding: .08em .35em; border-radius: .28em; }
-html:not(.tv-device) .sotv-code, html.tv-device[data-mode="light"] .sotv-code { background: rgba(0,0,0,.06); }
+html:not(.tv-device) .sotv-code, html.tv-device[data-mode="light"] .sotv-code, html.tv-device[data-mode="kids"] .sotv-code { background: rgba(37,99,235,.08); }
 html:not(.tv-device)[data-mode="dark"] .sotv-code { background: rgba(255,255,255,.08); }
 .sotv-li { display: inline-block; padding-left: .2em; }
 html.tv-device #stage { overflow-y: auto; max-height: calc(100vh - 10rem); }
@@ -24,6 +24,21 @@ html:not(.tv-device) .fb-answer, html:not(.tv-device) .fb-tip { font-size: calc(
   html:not(.tv-device) .question.long { font-size: calc(32px * var(--learn-scale, 1)); }
   html:not(.tv-device) .question.longer { font-size: calc(26px * var(--learn-scale, 1)); }
   html:not(.tv-device) .opt-text { font-size: calc(24px * var(--learn-scale, 1)); }
+}
+html:not(.tv-device)[data-mode="kids"] .question { font-size: calc(30px * var(--learn-scale, 1)); line-height: 1.55; font-weight: 700; }
+html:not(.tv-device)[data-mode="kids"] .question.long { font-size: calc(25px * var(--learn-scale, 1)); }
+html:not(.tv-device)[data-mode="kids"] .question.longer { font-size: calc(21px * var(--learn-scale, 1)); }
+html:not(.tv-device)[data-mode="kids"] .opt-text,
+html:not(.tv-device)[data-mode="kids"] .written-answer { font-size: calc(20px * var(--learn-scale, 1)); line-height: 1.45; }
+html:not(.tv-device)[data-mode="kids"] .fb-answer,
+html:not(.tv-device)[data-mode="kids"] .fb-tip { font-size: calc(17px * var(--learn-scale, 1)); }
+@media (min-width: 900px) {
+  html:not(.tv-device)[data-mode="kids"] .question { font-size: calc(42px * var(--learn-scale, 1)); }
+  html:not(.tv-device)[data-mode="kids"] .question.long { font-size: calc(34px * var(--learn-scale, 1)); }
+  html:not(.tv-device)[data-mode="kids"] .question.longer { font-size: calc(28px * var(--learn-scale, 1)); }
+  html:not(.tv-device)[data-mode="kids"] .option { padding: 24px 28px; min-height: 102px; border-radius: 26px; }
+  html:not(.tv-device)[data-mode="kids"] .option .letter { width: 48px; height: 48px; line-height: 48px; font-size: 19px; border-radius: 15px; }
+  html:not(.tv-device)[data-mode="kids"] .opt-text { font-size: calc(26px * var(--learn-scale, 1)); }
 }
 .opt-body { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; min-width: 0; -webkit-flex: 1; flex: 1; }
 .opt-body > * + * { margin-top: 8px; }
@@ -158,6 +173,33 @@ html.tv-device[data-mode="light"] .hub-card-badge { background: #F0F0F0; color: 
 html.tv-device[data-mode="light"] .hub-badge-warn { background: #FFE4E6; color: #BE123C; }
 html.tv-device[data-mode="light"] .hub-badge-ok { background: #D1FAE5; color: #047857; }
 
+/* Trung tâm tự học ở chế độ Tiểu học (kids) trên TV */
+html.tv-device[data-mode="kids"] .hub-title { color: #1E293B; }
+html.tv-device[data-mode="kids"] .hub-subtitle, html.tv-device[data-mode="kids"] .hub-note { color: #475569; }
+html.tv-device[data-mode="kids"] .hub-stat { background: #FFFFFF; color: #1E293B; border: 2px solid #DBEAFE; }
+html.tv-device[data-mode="kids"] .hub-stat-streak { background: #FEF3C7; color: #B45309; border: 2px solid #FDE68A; }
+html.tv-device[data-mode="kids"] .hub-card {
+  background: #EFF6FF; color: #1E293B; border: 2px solid #BFDBFE; border-radius: 2.6rem;
+  -webkit-box-shadow: 0 .8rem 2.4rem rgba(37,99,235,.08); box-shadow: 0 .8rem 2.4rem rgba(37,99,235,.08);
+}
+html.tv-device[data-mode="kids"] .hub-card[data-focus="due"] { background: #EFF6FF; border-color: #BFDBFE; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="due"] .hub-card-badge { background: #DBEAFE; color: #1D4ED8; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="wrong"] { background: #FFF7ED; border-color: #FED7AA; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="wrong"] .hub-card-badge { background: #FFEDD5; color: #C2410C; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="memorize"] { background: #F5F3FF; border-color: #DDD6FE; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="memorize"] .hub-card-badge { background: #EDE9FE; color: #6D28D9; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="quiz"] { background: #ECFDF5; border-color: #A7F3D0; }
+html.tv-device[data-mode="kids"] .hub-card[data-focus="quiz"] .hub-card-badge { background: #D1FAE5; color: #047857; }
+html.tv-device[data-mode="kids"] .hub-card .hub-badge-warn { background: #FFEDD5; color: #C2410C; }
+html.tv-device[data-mode="kids"] .hub-card .hub-badge-ok { background: #D1FAE5; color: #047857; }
+html.tv-device[data-mode="kids"] .hub-card-desc { color: #475569; }
+html.tv-device[data-mode="kids"] .hub-card.focused {
+  border-color: #2563EB;
+  -webkit-transform: scale(1.03); transform: scale(1.03);
+  -webkit-box-shadow: 0 0 0 .35rem #2563EB, 0 0 0 .75rem rgba(249,115,22,.4), 0 1.8rem 3.6rem rgba(37,99,235,.18);
+  box-shadow: 0 0 0 .35rem #2563EB, 0 0 0 .75rem rgba(249,115,22,.4), 0 1.8rem 3.6rem rgba(37,99,235,.18);
+}
+
 /* Trung tâm tự học trên điện thoại / máy tính bảng */
 html:not(.tv-device) .hub-wrap { max-width: 100%; padding: 8px 0 32px; }
 html:not(.tv-device) .hub-top { margin-bottom: 16px; }
@@ -193,6 +235,24 @@ html:not(.tv-device) .hub-note { font-size: 13px; color: var(--m-text-2); }
 @media (max-width: 640px) {
   html:not(.tv-device) .hub-grid { margin-right: 0; }
   html:not(.tv-device) .hub-card { width: 100%; margin: 0 0 12px 0; }
+}
+html:not(.tv-device)[data-mode="kids"] .hub-stat { border: 1.5px solid #DBEAFE; }
+html:not(.tv-device)[data-mode="kids"] .hub-stat-streak { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+html:not(.tv-device)[data-mode="kids"] .hub-card { border-radius: 24px; border: 2px solid #BFDBFE; box-shadow: 0 6px 18px rgba(37,99,235,.07); }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="due"] { background: #EFF6FF; border-color: #BFDBFE; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="due"] .hub-card-badge { background: #DBEAFE; color: #1D4ED8; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="wrong"] { background: #FFF7ED; border-color: #FED7AA; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="wrong"] .hub-card-badge { background: #FFEDD5; color: #C2410C; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="memorize"] { background: #F5F3FF; border-color: #DDD6FE; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="memorize"] .hub-card-badge { background: #EDE9FE; color: #6D28D9; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="quiz"] { background: #ECFDF5; border-color: #A7F3D0; }
+html:not(.tv-device)[data-mode="kids"] .hub-card[data-focus="quiz"] .hub-card-badge { background: #D1FAE5; color: #047857; }
+html:not(.tv-device)[data-mode="kids"] .hub-card .hub-badge-warn { background: #FFEDD5; color: #C2410C; }
+html:not(.tv-device)[data-mode="kids"] .hub-card .hub-badge-ok { background: #D1FAE5; color: #047857; }
+html:not(.tv-device)[data-mode="kids"] .hub-card:active,
+html:not(.tv-device)[data-mode="kids"] .hub-card.focused {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px #2563EB, 0 0 0 6px rgba(249,115,22,.32);
 }
 
 /* =====================================================================
@@ -257,6 +317,12 @@ html.tv-device[data-mode="light"] .study-card-back { background: #F3F9F4; border
 html.tv-device[data-mode="light"] .study-back-label { color: #2F8A4E; }
 html.tv-device[data-mode="light"] .study-back-answer { color: #1E1E1E; }
 html.tv-device[data-mode="light"] .study-back-tip { border-top-color: rgba(0,0,0,.08); color: #444444; }
+html.tv-device[data-mode="kids"] .study-choice-item { background: #FFFFFF; color: #1E293B; border: 2px solid #DBEAFE; border-radius: 1.8rem; }
+html.tv-device[data-mode="kids"] .study-choice-letter { color: #2563EB; opacity: 1; }
+html.tv-device[data-mode="kids"] .study-card-back { background: #ECFDF5; border: 2px solid #34D399; border-radius: 2.2rem; }
+html.tv-device[data-mode="kids"] .study-back-label { color: #047857; }
+html.tv-device[data-mode="kids"] .study-back-answer { color: #1E293B; }
+html.tv-device[data-mode="kids"] .study-back-tip { border-top-color: rgba(16,185,129,.25); color: #334155; }
 
 html:not(.tv-device) .study-choices-preview { margin: 0 -10px 14px 0; }
 html:not(.tv-device) .study-choice-item {
@@ -374,6 +440,11 @@ html.tv-device[data-mode="light"] .pin-input {
   border-color: rgba(0, 0, 0, .16);
 }
 html.tv-device[data-mode="light"] .pin-error { color: #BE123C; }
+html.tv-device[data-mode="kids"] .pin-dialog { background: #FFFFFF; color: #1E293B; border: 2px solid #BFDBFE; border-radius: 2.4rem; }
+html.tv-device[data-mode="kids"] .pin-sub { color: #475569; }
+html.tv-device[data-mode="kids"] .pin-input { background: #F8FAFC; color: #1E293B; border: 2px solid #93C5FD; }
+html.tv-device[data-mode="kids"] .pin-input:focus { border-color: #2563EB; }
+html.tv-device[data-mode="kids"] .pin-error { color: #C2410C; }
 
 html:not(.tv-device) .pin-modal { padding: 16px; }
 html:not(.tv-device) .pin-dialog {
@@ -417,4 +488,11 @@ html:not(.tv-device) .pin-actions > *:last-child { margin-right: 0; }
   outline: 3px solid #FFB020;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px rgba(255, 176, 32, .32);
+}
+[data-mode="kids"] .hub-child.focused,
+[data-mode="kids"] .hub-card.focused,
+[data-mode="kids"] .pin-key.focused {
+  outline: 3px solid #2563EB;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(249, 115, 22, .36);
 }

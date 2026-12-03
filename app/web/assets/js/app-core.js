@@ -334,14 +334,18 @@
     state.fontScale = scale;
     state.fontKey = key;
   }
-  // Theme: dark / light / system.
+  // Theme: kids (default) / dark / light / system.
   function applyTheme(name) {
     if (name === 'light' || name === 'daylight') name = 'light';
+    else if (name === 'dark' || name === 'midnight' || name === 'nord' || name === 'amber') name = 'dark';
     else if (name === 'system') { var info = {}; try { info = JSON.parse(nativeCall('deviceInfo') || '{}'); } catch (e) {} name = info.night === false ? 'light' : 'dark'; }
-    else name = 'dark';
-    if (document.documentElement.getAttribute('data-mode') === name) return;
-    document.documentElement.setAttribute('data-mode', name);
-    try { window.localStorage.setItem('sotv_mode', name); } catch (e) {}
+    else name = 'kids';
+    if (document.documentElement.getAttribute('data-mode') !== name) {
+      document.documentElement.setAttribute('data-mode', name);
+      try { window.localStorage.setItem('sotv_mode', name); } catch (e) {}
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', name === 'light' ? '#F4F4F4' : name === 'dark' ? '#141414' : '#EEF6FF');
   }
   // Use inline SVG icons instead of Unicode symbols that older TV fonts miss.
   var ICONS = {

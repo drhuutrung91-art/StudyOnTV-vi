@@ -43,11 +43,12 @@ internal class GateOverlayInput(private val context: Context) {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding((64 * dp).toInt(), (24 * dp).toInt(), (64 * dp).toInt(), (24 * dp).toInt())
         }
-        content.addView(TextView(context).apply {
-            text = if (passwordMode) "Xác thực phụ huynh" else "Nhập câu trả lời"
-            textSize = 26f
-            setTextColor(TvUi.foreground(context))
-        })
+        content.addView(TvUi.text(
+            context,
+            if (passwordMode) "Xác thực phụ huynh" else "Nhập câu trả lời",
+            26f,
+            bold = true
+        ))
         if (prompt.isNotBlank()) {
             content.addView(TextView(context).apply {
                 text = prompt.take(200)

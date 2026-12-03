@@ -4,43 +4,62 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
+internal const val DEFAULT_THEME = "kids"
+internal val VALID_THEMES = listOf("kids", "dark", "light", "system")
+
+internal fun normalizeTheme(raw: String?): String = when (raw?.trim()) {
+    "kids" -> "kids"
+    "light", "daylight" -> "light"
+    "system" -> "system"
+    "dark", "midnight", "nord", "amber" -> "dark"
+    else -> DEFAULT_THEME
+}
+
+internal fun validateTheme(theme: String): String {
+    require(theme in VALID_THEMES) { "Giao diện phải là tiểu học (kids), tối, sáng hoặc theo hệ thống" }
+    return theme
+}
+
+internal fun defaultConfigJson(): JSONObject = JSONObject()
+    .put("dailyMinutes", 40).put("dailyFreeMinutes", 0).put("sessionMinutes", 10)
+    .put("questionsPerRound", 5).put("roundsPerDay", 3).put("passRatio", 0.6)
+    .put("windowStart", "18:30").put("windowEnd", "20:00").put("allDay", true)
+    .put("supervisionEnabled", true)
+    .put("spacedRepetitionEnabled", false).put("memorizeFirst", false).put("spacedScope", "all")
+    // Ưu tiên độ phủ: ra trước các câu chưa từng trả lời đúng, đảm bảo mọi câu trong kho đều được gặp qua một lần (có thể tắt ở bảng phụ huynh)
+    .put("coverageFirst", true)
+    // Ưu tiên câu mới: xếp các câu chưa từng ra lần nào lên trước (#230, mặc định tắt)
+    .put("newFirst", false)
+    .put("playMode", "round").put("extraEnabled", true).put("shuffleOptions", false)
+    .put("showCountdown", true).put("countdownPosition", "top-right")
+    .put("wrongThreshold", 3).put("extraQuestions", 2)
+    .put("difficultyRewardEnabled", false)
+    .put("difficultyRewards", JSONObject().put("1", 1).put("2", 2).put("3", 3).put("4", 4).put("5", 5))
+    .put("praisePhrases", JSONArray(LocalStore.DEFAULT_PRAISE)).put("encouragePhrases", JSONArray(LocalStore.DEFAULT_ENCOURAGE))
+    .put("autoNextSeconds", 0).put("scheduleMode", "allow").put("blockSettingsDuringControl", true).put("theme", DEFAULT_THEME)
+    .put("holidayMode", "sunday")
+    .put("bootFreeMinutes", 0).put("bootFreeIntervalMinutes", 0)
+    .put("dailyLimitEnabled", true).put("roundsLimitEnabled", true)
+    .put("restEnabled", false).put("restWatchMinutes", 40).put("restMinutes", 10)
+    .put("wrongReviewSeconds", 0).put("wrongAnswerNext", false).put("fontScale", 100).put("childSelectLevel", false)
+    .put("trafficAssistEnabled", false).put("backgroundAnchorEnabled", true)
+    .put("forceFullscreenGate", false)
+    .put("watchWhitelist", JSONArray()).put("allowQuizUnlock", false)
+    .put("learningContent", "quiz").put("educationalVideos", JSONArray()).put("videoMinutes", 1)
+    .put("quizBanks", JSONArray())
+    .put("quizSubjects", JSONArray()).put("quizLevels", JSONArray())
+    .put("gradeSubjects", JSONObject())
+    .put("timePoints", JSONArray()).put("exemptWindows", JSONArray())
+    .put("timezone", "")
+    .put("version", 1)
+
 internal fun LocalStore.configImpl(child: String): JSONObject {
     // Mỗi lần trả về bản sao JSONObject mới hoàn toàn, tránh bên gọi sửa trực tiếp đối tượng trả về làm bẩn cache
     configCache[child]?.let { return JSONObject(it) }
-    val defaults = JSONObject().put("dailyMinutes", 40).put("dailyFreeMinutes", 0).put("sessionMinutes", 10)
-        .put("questionsPerRound", 5).put("roundsPerDay", 3).put("passRatio", 0.6)
-        .put("windowStart", "18:30").put("windowEnd", "20:00").put("allDay", true)
-        .put("supervisionEnabled", true)
-        .put("spacedRepetitionEnabled", false).put("memorizeFirst", false).put("spacedScope", "all")
-        // Ưu tiên độ phủ: ra trước các câu chưa từng trả lời đúng, đảm bảo mọi câu trong kho đều được gặp qua một lần (có thể tắt ở bảng phụ huynh)
-        .put("coverageFirst", true)
-        // Ưu tiên câu mới: xếp các câu chưa từng ra lần nào lên trước (#230, mặc định tắt)
-        .put("newFirst", false)
-        .put("playMode", "round").put("extraEnabled", true).put("shuffleOptions", false)
-        .put("showCountdown", true).put("countdownPosition", "top-right")
-        .put("wrongThreshold", 3).put("extraQuestions", 2)
-        .put("difficultyRewardEnabled", false)
-        .put("difficultyRewards", JSONObject().put("1", 1).put("2", 2).put("3", 3).put("4", 4).put("5", 5))
-        .put("praisePhrases", JSONArray(LocalStore.DEFAULT_PRAISE)).put("encouragePhrases", JSONArray(LocalStore.DEFAULT_ENCOURAGE))
-        .put("autoNextSeconds", 0).put("scheduleMode", "allow").put("blockSettingsDuringControl", true).put("theme", if (BuildConfig.FLAVOR == "tv") "dark" else "system")
-        .put("holidayMode", "sunday")
-        .put("bootFreeMinutes", 0).put("bootFreeIntervalMinutes", 0)
-        .put("dailyLimitEnabled", true).put("roundsLimitEnabled", true)
-        .put("restEnabled", false).put("restWatchMinutes", 40).put("restMinutes", 10)
-        .put("wrongReviewSeconds", 0).put("wrongAnswerNext", false).put("fontScale", 100).put("childSelectLevel", false)
-        .put("trafficAssistEnabled", false).put("backgroundAnchorEnabled", true)
-        .put("forceFullscreenGate", false)
-        .put("watchWhitelist", JSONArray()).put("allowQuizUnlock", false)
-        .put("learningContent", "quiz").put("educationalVideos", JSONArray()).put("videoMinutes", 1)
-        .put("quizBanks", JSONArray())
-        .put("quizSubjects", JSONArray()).put("quizLevels", JSONArray())
-        .put("gradeSubjects", JSONObject())
-        .put("timePoints", JSONArray()).put("exemptWindows", JSONArray())
-        .put("timezone", "")
-        .put("version", 1)
+    val defaults = defaultConfigJson()
     val saved = try { JSONObject(rawGet(scoped("config", child), "{}")) } catch (_: Exception) { JSONObject() }
     saved.keys().forEach { defaults.put(it, saved.get(it)) }
-    defaults.put("theme", when (defaults.optString("theme")) { "light", "daylight" -> "light"; "system" -> "system"; "dark", "midnight", "nord", "amber" -> "dark"; else -> if (BuildConfig.FLAVOR == "tv") "dark" else "system" })
+    defaults.put("theme", normalizeTheme(defaults.optString("theme")))
     val timePattern = Regex("([01][0-9]|2[0-3]):[0-5][0-9]")
     val validStart = timePattern.matches(defaults.optString("windowStart"))
     val validEnd = timePattern.matches(defaults.optString("windowEnd"))
@@ -254,8 +273,7 @@ internal fun LocalStore.saveConfigImpl(input: JSONObject): JSONObject {
         next.put("holidayMode", input.getString("holidayMode"))
     }
     if (input.has("theme")) {
-        require(input.getString("theme") in listOf("dark", "light", "system")) { "Giao diện phải là tối, sáng hoặc theo hệ thống" }
-        next.put("theme", input.getString("theme"))
+        next.put("theme", validateTheme(input.getString("theme")))
     }
     if (input.has("autoNextSeconds")) {
         val value = input.getInt("autoNextSeconds")

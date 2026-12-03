@@ -149,6 +149,9 @@ class GateOverlay(
             created.addView(view, FrameLayout.LayoutParams(-1, -1))
             container = created
         }
+        val bg = TvUi.background(context)
+        host.setBackgroundColor(bg)
+        view.setBackgroundColor(bg)
         if (view.parent == null) host.addView(view, FrameLayout.LayoutParams(-1, -1))
         val needLoad = !reused || reason != currentReason
         currentReason = reason

@@ -19,7 +19,8 @@ const phraseError=(items:string[])=>{
  return items.length>30?'Tối đa 30 câu':'';
 };
 const themes=[
- {id:'dark',name:'Tối',note:'Khuyên dùng · Phù hợp buổi tối và phòng khách',bg:'#141414',card:'#222222',text:'#E8E8E8',focus:'#2A2A2A',ring:'rgba(229,229,229,.72)'},
+ {id:'kids',name:'Tiểu học (Khuyên dùng)',note:'Màu sắc tươi sáng, chữ to rõ, thân thiện cho học sinh Lớp 2',bg:'linear-gradient(180deg,#EEF6FF 0%,#FFFDF6 100%)',card:'#FFFFFF',text:'#1E293B',focus:'#EFF6FF',ring:'#2563EB'},
+ {id:'dark',name:'Tối',note:'Phù hợp buổi tối và phòng khách',bg:'#141414',card:'#222222',text:'#E8E8E8',focus:'#2A2A2A',ring:'rgba(229,229,229,.72)'},
  {id:'light',name:'Sáng',note:'Phù hợp phòng sáng ban ngày',bg:'#F4F4F4',card:'#FFFFFF',text:'#1E1E1E',focus:'#FFFFFF',ring:'rgba(30,30,30,.5)'},
  {id:'system',name:'Theo hệ thống',note:'Theo chế độ tối của TV',bg:'linear-gradient(135deg,#141414 50%,#F4F4F4 50%)',card:'#999999',text:'#999999',focus:'#B3B3B3',ring:'rgba(120,120,120,.7)'}];
 
@@ -57,7 +58,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
  const change=(setter:(value:string)=>void,value:string)=>{setDirty(true);setSaved(false);setSaveError('');setter(value);};
  function restoreDefaults(){setDirty(true);setSaved(false);setSaveError('');setPraise('');setEncourage('');}
  const saveState:SaveState=save.isPending?'saving':saveError?'error':dirty?(valid?'pending':'error'):saved?'saved':'idle';
- const current=['dark','light','system'].includes(config?.theme)?config.theme:'dark';
+ const current=['kids','dark','light','system'].includes(config?.theme)?config.theme:'kids';
 
  return <section className="space-y-2">
   <SectionHeading icon={MessageCircleHeart} title="Giao diện & phản hồi" action={<SaveStatus state={saveState}/>}/>
@@ -67,7 +68,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
     <Item size="sm" className="flex-col items-stretch rounded-none px-0 py-4">
      <FieldSet className="gap-3">
      <FieldLegend variant="label" className="mb-0">Giao diện trang học trên TV</FieldLegend>
-     <div className="grid grid-cols-3 gap-2">
+     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {themes.map(t=>{
        const on=current===t.id;
        return <Button key={t.id} type="button" variant={on?'secondary':'outline'} aria-pressed={on} disabled={theme.isPending} onClick={()=>theme.mutate(t.id)} className="h-auto min-w-0 flex-col items-stretch justify-start gap-1.5 whitespace-normal rounded-lg p-1.5 text-left">

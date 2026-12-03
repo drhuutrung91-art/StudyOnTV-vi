@@ -153,7 +153,7 @@
     } catch (e) {}
     app.applyFont();
     // Apply cached theme before loading config to avoid a flash.
-    try { app.applyTheme(window.localStorage.getItem('sotv_mode')); } catch (e) { app.applyTheme('dark'); }
+    try { app.applyTheme(window.localStorage.getItem('sotv_mode')); } catch (e) { app.applyTheme('kids'); }
     // Show cached update info on startup if native resolved it before page load.
     try { var cached = app.nativeCall('updateInfo'); if (cached) window.SOTV_UPDATE(JSON.parse(cached)); } catch (e) {}
     route();
