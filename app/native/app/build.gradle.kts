@@ -19,8 +19,8 @@ android {
         minSdk = 21          // Android 5.0
         targetSdk = 34
         testInstrumentationRunner = "com.studyontv.tv.RegressionInstrumentation"
-        versionCode = 68
-        versionName = "0.5.21"
+        versionCode = 69
+        versionName = "0.5.22"
         // Gói có màn hình chính TV được bật true trong buildType desktop
         buildConfigField("boolean", "DESKTOP", "false")
         // Phiên bản riêng tư chỉ cục bộ (EU Local-Only, Issue #175): truyền -PlocalOnly=true để tắt hoàn toàn kết nối/báo cáo ra Internet

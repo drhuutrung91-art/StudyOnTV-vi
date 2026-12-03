@@ -36,7 +36,7 @@ internal fun defaultConfigJson(): JSONObject = JSONObject()
     .put("difficultyRewardEnabled", false)
     .put("difficultyRewards", JSONObject().put("1", 1).put("2", 2).put("3", 3).put("4", 4).put("5", 5))
     .put("praisePhrases", JSONArray(LocalStore.DEFAULT_PRAISE)).put("encouragePhrases", JSONArray(LocalStore.DEFAULT_ENCOURAGE))
-    .put("autoNextSeconds", 0).put("scheduleMode", "allow").put("blockSettingsDuringControl", true).put("theme", DEFAULT_THEME)
+    .put("autoNextSeconds", 0).put("soundEffects", true).put("scheduleMode", "allow").put("blockSettingsDuringControl", true).put("theme", DEFAULT_THEME)
     .put("holidayMode", "sunday")
     .put("bootFreeMinutes", 0).put("bootFreeIntervalMinutes", 0)
     .put("dailyLimitEnabled", true).put("roundsLimitEnabled", true)
@@ -233,7 +233,7 @@ internal fun LocalStore.saveConfigImpl(input: JSONObject): JSONObject {
         "difficultyRewardEnabled", "allDay", "spacedRepetitionEnabled", "blockSettingsDuringControl",
         "shuffleOptions", "showCountdown", "dailyLimitEnabled", "roundsLimitEnabled", "restEnabled",
         "childSelectLevel", "trafficAssistEnabled", "backgroundAnchorEnabled", "forceFullscreenGate",
-        "wrongFirst", "wrongAnswerNext", "allowQuizUnlock"
+        "wrongFirst", "wrongAnswerNext", "allowQuizUnlock", "soundEffects"
     ).forEach {
         if (input.has(it)) next.put(it, input.getBoolean(it))
     }

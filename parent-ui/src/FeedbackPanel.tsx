@@ -10,6 +10,7 @@ import {Field,FieldDescription,FieldError,FieldGroup,FieldLabel,FieldLegend,Fiel
 import {Input} from '@/components/ui/input';
 import {Item,ItemActions,ItemContent,ItemDescription,ItemGroup,ItemTitle} from '@/components/ui/item';
 import {Textarea} from '@/components/ui/textarea';
+import {Switch} from '@/components/ui/switch';
 import {api} from './api';
 
 const lines=(v:string)=>v.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -41,6 +42,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
  latestSignature.current=signature;
  useEffect(()=>{if(config&&!dirty){setPraise((config.praisePhrases||[]).join('\n'));setEncourage((config.encouragePhrases||[]).join('\n'));setAuto(String(config.autoNextSeconds??0));}},[config]);
  const theme=useMutation({mutationFn:(id:string)=>api('/api/config','PUT',{theme:id}),onSuccess:()=>{client.invalidateQueries({queryKey:['state',sessionId]});toast.success('Đã áp dụng giao diện, màn hình TV sẽ cập nhật sau vài giây');},onError:(e:any)=>toast.error(e.message)});
+ const soundMut=useMutation({mutationFn:(enabled:boolean)=>api('/api/config','PUT',{soundEffects:enabled}),onSuccess:()=>client.invalidateQueries({queryKey:['state',sessionId]}),onError:(e:any)=>toast.error(e.message)});
  const save=useMutation({
   mutationFn:(body:typeof payload)=>api('/api/config','PUT',body),
   onMutate:()=>setSaveError(''),
@@ -59,6 +61,7 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
  function restoreDefaults(){setDirty(true);setSaved(false);setSaveError('');setPraise('');setEncourage('');}
  const saveState:SaveState=save.isPending?'saving':saveError?'error':dirty?(valid?'pending':'error'):saved?'saved':'idle';
  const current=['kids','dark','light','system'].includes(config?.theme)?config.theme:'kids';
+ const soundEnabled=config?.soundEffects!==false;
 
  return <section className="space-y-2">
   <SectionHeading icon={MessageCircleHeart} title="Giao diện & phản hồi" action={<SaveStatus state={saveState}/>}/>
@@ -81,6 +84,13 @@ export default function FeedbackPanel({state,sessionId}:{state:any,sessionId:num
       })}
      </div>
     </FieldSet>
+    </Item>
+    <Item size="sm" className="rounded-none px-0 py-4">
+     <ItemContent>
+      <ItemTitle>Âm thanh hiệu ứng đúng / sai</ItemTitle>
+      <ItemDescription className="text-xs">Phát âm báo vui nhộn khi bé trả lời đúng, đạt chuỗi liên tiếp hoặc cần thử lại.</ItemDescription>
+     </ItemContent>
+     <Switch aria-label="Âm thanh hiệu ứng đúng / sai" checked={soundEnabled} disabled={soundMut.isPending} onCheckedChange={v=>soundMut.mutate(v)}/>
     </Item>
     <Item size="sm" className="rounded-none px-0 py-4" data-invalid={!!autoError}>
      <ItemContent>

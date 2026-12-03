@@ -244,6 +244,10 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     @JavascriptInterface
     fun playAudio(url: String) = SpeechReader.playAudio(activity, url, ::speechNotice)
 
+    /** Phát âm thanh hiệu ứng tức thì khi trả lời đúng/sai hoặc chuỗi đúng liên tiếp */
+    @JavascriptInterface
+    fun playSound(kind: String) = SoundEffects.play(activity, kind)
+
     /** Kết quả của lần đọc / phát âm thanh gần nhất; khi thất bại sẽ có giá trị reason/message/degraded (#87 không còn im lặng) */
     @JavascriptInterface
     fun speechStatus(): String = SpeechReader.status().toString()

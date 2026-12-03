@@ -71,6 +71,10 @@
         else if (state.selected.indexOf(i) >= 0) el.className += ' wrong';
       });
       state.feedback = result;
+      if (window.SOTVSound) {
+        var streakCount = (result.next && result.next.streak) || result.streak || 0;
+        window.SOTVSound.playAnswer(!!result.correct, streakCount, !!result.finished);
+      }
       showFeedback(result, item, written);
     });
   }
@@ -207,6 +211,9 @@
 
   function reviewed(result) {
     state.awaiting = false; state.reviewed = true; state.review = result;
+    if (window.SOTVSound && result && result.result) {
+      window.SOTVSound.playAnswer(!!result.result.correct, 0, !!(result.result.finished && result.result.passed));
+    }
     app.show('lock'); app.icon($('lockIcon'), result.result.correct ? 'check' : 'pencil');
     $('lockTitle').textContent = 'Đã chấm xong · ' + result.score + ' điểm';
     $('lockDesc').textContent = result.feedback || 'Đã lưu kết quả chấm bài lần này';
