@@ -1,27 +1,27 @@
 {
-  "version": "0.5.19",
-  "versionCode": 66,
+  "version": "0.5.20",
+  "versionCode": 67,
   "force": false,
-  "notes": "Phiên bản Việt hóa StudyOnTV-vi (Học Trước Xem Sau · v0.5.19)\n\n- Việt hóa toàn diện giao diện học tập trên TV/Mobile, bảng quản trị phụ huynh và ứng dụng Phụ huynh\n- Tích hợp sẵn ngân hàng câu hỏi Lớp 2 Việt Nam (GDPT 2018): Toán, Tiếng Việt, Tiếng Anh, Tự nhiên & Xã hội, Đạo đức / Kỹ năng sống và bài toán thực tế\n- Đóng gói sẵn lịch ngày lễ Việt Nam trong APK và bổ sung bản dựng Offline Local-Only (tắt hoàn toàn kết nối Internet công cộng)\n- Loại bỏ các liên kết máy chủ trung gian bên ngoài, đồng bộ địa chỉ phát hành về drhuutrung91-art/StudyOnTV-vi",
-  "publishedAt": "2026-12-02T16:00:00Z",
+  "notes": "StudyOnTV-vi v0.5.20 (Học Trước Xem Sau)\n\n- Mặc định giọng đọc Edge TTS tiếng Việt (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural) & nhận diện giọng nói vi-VN\n- Bổ sung Kho bộ đề trực tuyến tiếng Việt (index.json) cùng bộ đề Toán Lớp 2 HK1/Violympic (30 câu) & Tiếng Anh Lớp 2 IOE (30 câu)\n- Thêm lịch ngày lễ Việt Nam năm 2027 và cấu hình sẵn Google Gemini AI (gemini-2.5-flash)\n- Sửa quy trình đóng gói update.json để luôn trỏ đúng bộ APK tiêu chuẩn khi phát hành",
+  "publishedAt": "2026-12-03T12:10:11.626Z",
   "assets": {
     "tv": {
-      "name": "HocTruocXemSau-AndroidTV-vi.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/latest/download/HocTruocXemSau-AndroidTV-vi.apk",
-      "sha256": "",
-      "size": 0
+      "name": "StudyOnTV-Android-TV-v0.5.20.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.20/StudyOnTV-Android-TV-v0.5.20.apk",
+      "sha256": "9e818c331fa976d20eda4bf7a431116483bf673fd212d516686f0001617d4cf5",
+      "size": 3285965
     },
     "mobile": {
-      "name": "HocTruocXemSau-Mobile-vi.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/latest/download/HocTruocXemSau-Mobile-vi.apk",
-      "sha256": "",
-      "size": 0
+      "name": "StudyOnTV-Mobile-v0.5.20.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.20/StudyOnTV-Mobile-v0.5.20.apk",
+      "sha256": "fcec1f5ce27f58c9f4504c58d6822d08d78b9b081578bad51a31f4917cd796c7",
+      "size": 3288114
     },
     "parent": {
-      "name": "HocTruocXemSau-PhuHuynh-vi.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/latest/download/HocTruocXemSau-PhuHuynh-vi.apk",
-      "sha256": "",
-      "size": 0
+      "name": "StudyOnTV-Parent-v0.5.20.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.20/StudyOnTV-Parent-v0.5.20.apk",
+      "sha256": "b084326e52c7e1f6faa194f2bfe7658836121302fb5a8c5e07667aa639bdff07",
+      "size": 747346
     }
   }
 }
