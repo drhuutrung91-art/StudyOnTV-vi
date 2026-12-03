@@ -2344,5 +2344,485 @@
     "subject": "An toàn",
     "level": "Lớp 2",
     "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Từ nào viết đúng chính tả?",
+    "a": [
+      "sắp xếp",
+      "xắp xếp",
+      "sắp sếp",
+      "xắp sếp"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Viết đúng là «sắp xếp».",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Điền vần thích hợp vào chỗ trống: «Con cò bay lả bay ...»",
+    "a": [
+      "la",
+      "na",
+      "ra",
+      "da"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Câu ca dao: «Con cò bay lả bay la».",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Giải câu đố: «Cây gì thân đốt, lá nhỏ xanh rì, làm nhà làm đũa, chẳng thiếu thứ gì?»",
+    "a": [
+      "Cây tre",
+      "Cây chuối",
+      "Cây phượng",
+      "Cây bàng"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Cây tre có thân đốt, gắn bó với đời sống làng quê Việt Nam.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Từ nào trái nghĩa với từ «chăm chỉ»?",
+    "a": [
+      "lười biếng",
+      "siêng năng",
+      "cần cù",
+      "ngoan ngoãn"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Trái nghĩa với «chăm chỉ» là «lười biếng».",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Trong các từ sau, từ nào chỉ hoạt động?",
+    "a": [
+      "chạy nhảy",
+      "bàn ghế",
+      "xinh đẹp",
+      "ngoan ngoãn"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "«chạy nhảy» là từ chỉ hoạt động.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Câu nào thuộc mẫu câu «Ai là gì?»?",
+    "a": [
+      "Em là học sinh lớp 2.",
+      "Em đang đọc sách.",
+      "Bông hoa rất đẹp.",
+      "Mẹ đi chợ sớm."
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "«Em là học sinh lớp 2.» có từ «là» nối chủ ngữ và vị ngữ, thuộc mẫu «Ai là gì?».",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Điền từ còn thiếu vào câu tục ngữ: «Có công mài sắt, có ngày nên ...»",
+    "a": [
+      "kim",
+      "kìm",
+      "dao",
+      "kéo"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "«Có công mài sắt, có ngày nên kim» khuyên chúng ta kiên trì.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Từ nào chỉ đặc điểm?",
+    "a": [
+      "trắng tinh",
+      "viết bài",
+      "quyển vở",
+      "cô giáo"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "«trắng tinh» là từ chỉ đặc điểm màu sắc.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Câu «Mặt trời đỏ rực như hòn lửa.» dùng biện pháp gì?",
+    "a": [
+      "So sánh",
+      "Nhân hóa",
+      "Điệp từ",
+      "Đảo ngữ"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Từ «như» dùng để so sánh mặt trời với hòn lửa.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Dòng nào chỉ gồm các từ chỉ sự vật?",
+    "a": [
+      "bút chì, thước kẻ, cặp sách",
+      "chạy, nhảy, múa",
+      "xanh, đỏ, tím",
+      "vui vẻ, hiền lành, tốt bụng"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "Bút chì, thước kẻ, cặp sách đều là đồ vật (từ chỉ sự vật).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Tiếng «nghiêng» bắt đầu bằng âm nào?",
+    "a": [
+      "ngh",
+      "ng",
+      "g",
+      "gh"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Trước i, e, ê ta viết «ngh» (nghiêng).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Giải câu đố: «Con gì có cánh mà lại biết bơi, ngày xuống ao chơi, tối về đẻ trứng?»",
+    "a": [
+      "Con vịt",
+      "Con gà",
+      "Con mèo",
+      "Con trâu"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Con vịt có cánh và bơi giỏi dưới ao.",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Điền dấu câu thích hợp cuối câu: «Ôi, bông hoa này đẹp quá...»",
+    "a": [
+      "!",
+      "?",
+      ",",
+      "."
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Câu bộc lộ cảm xúc ngạc nhiên, khen ngợi dùng dấu chấm than (!).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Từ nào đồng nghĩa với từ «nhanh nhẹn»?",
+    "a": [
+      "hoạt bát",
+      "chậm chạp",
+      "lề mề",
+      "rụt rè"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "«hoạt bát» đồng nghĩa với «nhanh nhẹn».",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Trạng Nguyên] Sắp xếp các từ «rất / chăm / học / Lan» thành câu đúng:",
+    "a": [
+      "Lan rất chăm học.",
+      "Chăm học rất Lan.",
+      "Học rất Lan chăm.",
+      "Rất Lan học chăm."
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Câu đúng là: «Lan rất chăm học.»",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Kết quả của phép tính 38 + 47 là:",
+    "a": [
+      "85",
+      "75",
+      "86",
+      "95"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "8 + 7 = 15 viết 5 nhớ 1; 3 + 4 = 7 thêm 1 bằng 8 → 85.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Kết quả của phép tính 91 - 36 là:",
+    "a": [
+      "55",
+      "65",
+      "56",
+      "45"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "11 - 6 = 5 viết 5 nhớ 1; 9 - 4 = 5 → 55.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Số gồm 7 chục và 4 đơn vị viết là:",
+    "a": [
+      "74",
+      "47",
+      "704",
+      "714"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "7 chục và 4 đơn vị là số 74.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Điền dấu thích hợp: 46 + 18 ... 70 - 6",
+    "a": [
+      "=",
+      "<",
+      ">",
+      "Không so sánh được"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "46 + 18 = 64 và 70 - 6 = 64 nên hai vế bằng nhau (=).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Độ dài đường gấp khúc gồm 3 đoạn thẳng dài 12 cm, 15 cm và 13 cm là:",
+    "a": [
+      "40 cm",
+      "30 cm",
+      "38 cm",
+      "42 cm"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "12 + 15 + 13 = 40 (cm).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Đồng hồ chỉ 15 giờ tức là mấy giờ chiều?",
+    "a": [
+      "3 giờ chiều",
+      "5 giờ chiều",
+      "1 giờ chiều",
+      "4 giờ chiều"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "15 - 12 = 3 giờ chiều.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Một cửa hàng buổi sáng bán được 45 lít dầu, buổi chiều bán được ít hơn buổi sáng 12 lít. Buổi chiều bán được bao nhiêu lít dầu?",
+    "a": [
+      "33 lít",
+      "57 lít",
+      "32 lít",
+      "34 lít"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "45 - 12 = 33 (lít).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Can thứ nhất đựng 18 lít nước, can thứ hai đựng nhiều hơn can thứ nhất 7 lít. Can thứ hai đựng bao nhiêu lít nước?",
+    "a": [
+      "25 lít",
+      "11 lít",
+      "24 lít",
+      "26 lít"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "18 + 7 = 25 (lít).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Hiệu của 82 và 29 là:",
+    "a": [
+      "53",
+      "63",
+      "57",
+      "43"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "82 - 29 = 53.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Tìm y biết: y - 19 = 35",
+    "a": [
+      "54",
+      "16",
+      "44",
+      "55"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "y = 35 + 19 = 54.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] 5 dm = ... cm?",
+    "a": [
+      "50 cm",
+      "5 cm",
+      "500 cm",
+      "15 cm"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "1 dm = 10 cm nên 5 dm = 50 cm.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Trong phép tính 34 + 28 = 62, số 62 được gọi là:",
+    "a": [
+      "Tổng",
+      "Số hạng",
+      "Hiệu",
+      "Số bị trừ"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "Kết quả của phép cộng gọi là Tổng.",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Thứ Tư tuần này là ngày 10 tháng 12. Thứ Tư tuần sau là ngày mấy?",
+    "a": [
+      "Ngày 17 tháng 12",
+      "Ngày 16 tháng 12",
+      "Ngày 18 tháng 12",
+      "Ngày 3 tháng 12"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "10 + 7 = 17 (ngày 17 tháng 12).",
+    "subject": "Toán",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Từ nào viết đúng chính tả trong các từ sau?",
+    "a": [
+      "chia sẻ",
+      "chia xẻ",
+      "trung thu",
+      "chung thu"
+    ],
+    "k": 0,
+    "difficulty": 1,
+    "tip": "«chia sẻ» viết đúng chính tả (chú ý câu hỏi chỉ có 1 đáp án đúng: chia sẻ).",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
+  },
+  {
+    "type": "single",
+    "q": "[Đề thi HK1] Câu «Cô giáo em rất dịu dàng.» thuộc kiểu câu nào?",
+    "a": [
+      "Ai thế nào?",
+      "Ai là gì?",
+      "Ai làm gì?",
+      "Câu hỏi"
+    ],
+    "k": 0,
+    "difficulty": 2,
+    "tip": "«rất dịu dàng» chỉ đặc điểm, tính cách → kiểu câu «Ai thế nào?».",
+    "subject": "Tiếng Việt",
+    "level": "Lớp 2",
+    "bank": "Lớp 2 Việt Nam"
   }
 ]

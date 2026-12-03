@@ -110,7 +110,7 @@ internal fun LearningEngine.answerImpl(input: JSONObject, verdict: Boolean?, qua
     val supervisionEnabled = store.config().optBoolean("supervisionEnabled", true)
     val voluntary = LearningEngine.isVoluntary(round, supervisionEnabled)
     if (verdict == null && !voluntary && round.getString("mode") != "practice" &&
-        st.getString("reason") in listOf("schedule", "quota", "rounds", "rest", "feedback", "locked")) {
+        st.getString("reason") in listOf("schedule", "bedtime", "quota", "rounds", "rest", "feedback", "locked")) {
         return JSONObject().put("blocked", st.getString("reason"))
     }
     val question = round.getJSONObject("question")

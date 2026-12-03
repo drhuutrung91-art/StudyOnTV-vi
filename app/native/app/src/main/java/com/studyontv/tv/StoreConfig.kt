@@ -37,6 +37,7 @@ internal fun defaultConfigJson(): JSONObject = JSONObject()
     .put("difficultyRewards", JSONObject().put("1", 1).put("2", 2).put("3", 3).put("4", 4).put("5", 5))
     .put("praisePhrases", JSONArray(LocalStore.DEFAULT_PRAISE)).put("encouragePhrases", JSONArray(LocalStore.DEFAULT_ENCOURAGE))
     .put("autoNextSeconds", 0).put("soundEffects", true).put("scheduleMode", "allow").put("blockSettingsDuringControl", true).put("theme", DEFAULT_THEME)
+    .put("bedtimeEnabled", false).put("bedtimeStart", "21:00").put("bedtimeEnd", "06:00")
     .put("holidayMode", "sunday")
     .put("bootFreeMinutes", 0).put("bootFreeIntervalMinutes", 0)
     .put("dailyLimitEnabled", true).put("roundsLimitEnabled", true)
@@ -65,6 +66,8 @@ internal fun LocalStore.configImpl(child: String): JSONObject {
     val validEnd = timePattern.matches(defaults.optString("windowEnd"))
     if (!validStart) defaults.put("windowStart", "18:30")
     if (!validEnd) defaults.put("windowEnd", "20:00")
+    if (!timePattern.matches(defaults.optString("bedtimeStart"))) defaults.put("bedtimeStart", "21:00")
+    if (!timePattern.matches(defaults.optString("bedtimeEnd"))) defaults.put("bedtimeEnd", "06:00")
     if (!saved.has("allDay") && validStart && validEnd && saved.optString("windowStart") == saved.optString("windowEnd")) defaults.put("allDay", true)
     val migrated = normalizeWeek(saved.optJSONArray("weekSlots"))
         ?: if (saved.has("allDay") || saved.has("windowStart") || saved.has("windowEnd")) {
@@ -180,6 +183,17 @@ internal fun LocalStore.saveConfigImpl(input: JSONObject): JSONObject {
             require(wantsAllDay || valid) { "Vui lòng nhập thời gian bắt đầu và kết thúc hợp lệ" }
             if (valid) next.put(key, input.getString(key))
         }
+    }
+    listOf("bedtimeStart", "bedtimeEnd").forEach { key ->
+        if (input.has(key)) {
+            val v = input.optString(key).trim()
+            require(Regex("([01][0-9]|2[0-3]):[0-5][0-9]").matches(v)) { "Vui lòng chọn giờ đi ngủ hợp lệ (HH:mm)" }
+            next.put(key, v)
+        }
+    }
+    if (input.has("bedtimeEnabled")) next.put("bedtimeEnabled", input.getBoolean("bedtimeEnabled"))
+    if (next.optBoolean("bedtimeEnabled")) {
+        require(next.optString("bedtimeStart") != next.optString("bedtimeEnd")) { "Giờ bắt đầu và giờ mở lại vào buổi sáng không được trùng nhau" }
     }
     if (input.has("timezone")) {
         val zone = input.optString("timezone").trim()

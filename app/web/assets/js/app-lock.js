@@ -35,8 +35,8 @@
       appendUnlockButton();
       app.focusDefault(); return;
     }
-    app.icon($('lockIcon'), reason === 'schedule' ? 'clock' : 'hourglass');
-    $('lockTitle').textContent = reason === 'schedule' ? 'Chưa đến giờ được phép dùng' : reason === 'rounds' ? 'Đã hoàn thành toàn bộ nhiệm vụ hôm nay' : reason === 'quota' ? 'Đã dùng hết thời gian hôm nay' : 'Đã hết thời gian sử dụng';
+    app.icon($('lockIcon'), (reason === 'schedule' || reason === 'bedtime') ? 'clock' : 'hourglass');
+    $('lockTitle').textContent = reason === 'bedtime' ? 'Đã đến giờ đi ngủ rồi 🌙' : reason === 'schedule' ? 'Chưa đến giờ được phép dùng' : reason === 'rounds' ? 'Đã hoàn thành toàn bộ nhiệm vụ hôm nay' : reason === 'quota' ? 'Đã dùng hết thời gian hôm nay' : 'Đã hết thời gian sử dụng';
     var when = '';
     if (state.learning.nextAvailableAt) {
       // Server formats the text in the parent's timezone when available.
@@ -50,8 +50,10 @@
         when = days === 0 ? 'Hôm nay ' + hm : days === 1 ? 'Ngày mai ' + hm : date.getDate() + '/' + (date.getMonth() + 1) + ' ' + hm;
       }
     }
-    $('lockDesc').textContent = when ? 'Lần mở tiếp theo: ' + when : reason === 'timeup' ? 'Hoàn thành nhiệm vụ học tập rồi mới dùng tiếp thiết bị' : 'Hiện chưa thể sử dụng';
-    $('lockNote').textContent = state.config.allDay ? '' : (app.scheduleText() ? 'Khung giờ cho phép: ' + app.scheduleText() : '');
+    $('lockDesc').textContent = reason === 'bedtime'
+      ? ('Không xem TV từ ' + (state.config.bedtimeStart || '21:00') + ' đến ' + (state.config.bedtimeEnd || '06:00') + (when ? ' · Mở lại: ' + when : ''))
+      : (when ? 'Lần mở tiếp theo: ' + when : reason === 'timeup' ? 'Hoàn thành nhiệm vụ học tập rồi mới dùng tiếp thiết bị' : 'Hiện chưa thể sử dụng');
+    $('lockNote').textContent = reason === 'bedtime' ? 'Ngủ sớm giúp mắt khỏe và học tốt hơn vào ngày mai!' : (state.config.allDay ? '' : (app.scheduleText() ? 'Khung giờ cho phép: ' + app.scheduleText() : ''));
     if (reason === 'timeup' && (state.children || []).length > 1) {
       // With multiple children, show child chooser buttons so progress tracks per child.
       $('lockActions').innerHTML = '';

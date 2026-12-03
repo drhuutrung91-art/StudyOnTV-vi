@@ -1,0 +1,472 @@
+{
+  "name": "Trạng Nguyên Lớp 2 (Tiếng Việt & Toàn Tài)",
+  "version": 1,
+  "items": [
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Từ nào viết đúng chính tả?",
+      "a": [
+        "sắp xếp",
+        "xắp xếp",
+        "sắp sếp",
+        "xắp sếp"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Viết đúng là «sắp xếp».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Điền vần thích hợp vào chỗ trống: «Con cò bay lả bay ...»",
+      "a": [
+        "la",
+        "na",
+        "ra",
+        "da"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Câu ca dao: «Con cò bay lả bay la».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Giải câu đố: «Cây gì thân đốt, lá nhỏ xanh rì, làm nhà làm đũa, chẳng thiếu thứ gì?»",
+      "a": [
+        "Cây tre",
+        "Cây chuối",
+        "Cây phượng",
+        "Cây bàng"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Cây tre có thân đốt, gắn bó với đời sống làng quê Việt Nam.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Từ nào trái nghĩa với từ «chăm chỉ»?",
+      "a": [
+        "lười biếng",
+        "siêng năng",
+        "cần cù",
+        "ngoan ngoãn"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Trái nghĩa với «chăm chỉ» là «lười biếng».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Trong các từ sau, từ nào chỉ hoạt động?",
+      "a": [
+        "chạy nhảy",
+        "bàn ghế",
+        "xinh đẹp",
+        "ngoan ngoãn"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«chạy nhảy» là từ chỉ hoạt động.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Câu nào thuộc mẫu câu «Ai là gì?»?",
+      "a": [
+        "Em là học sinh lớp 2.",
+        "Em đang đọc sách.",
+        "Bông hoa rất đẹp.",
+        "Mẹ đi chợ sớm."
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "«Em là học sinh lớp 2.» có từ «là» nối chủ ngữ và vị ngữ, thuộc mẫu «Ai là gì?».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Điền từ còn thiếu vào câu tục ngữ: «Có công mài sắt, có ngày nên ...»",
+      "a": [
+        "kim",
+        "kìm",
+        "dao",
+        "kéo"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Có công mài sắt, có ngày nên kim» khuyên chúng ta kiên trì.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Từ nào chỉ đặc điểm?",
+      "a": [
+        "trắng tinh",
+        "viết bài",
+        "quyển vở",
+        "cô giáo"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«trắng tinh» là từ chỉ đặc điểm màu sắc.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Câu «Mặt trời đỏ rực như hòn lửa.» dùng biện pháp gì?",
+      "a": [
+        "So sánh",
+        "Nhân hóa",
+        "Điệp từ",
+        "Đảo ngữ"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Từ «như» dùng để so sánh mặt trời với hòn lửa.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Dòng nào chỉ gồm các từ chỉ sự vật?",
+      "a": [
+        "bút chì, thước kẻ, cặp sách",
+        "chạy, nhảy, múa",
+        "xanh, đỏ, tím",
+        "vui vẻ, hiền lành, tốt bụng"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Bút chì, thước kẻ, cặp sách đều là đồ vật (từ chỉ sự vật).",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Tiếng «nghiêng» bắt đầu bằng âm nào?",
+      "a": [
+        "ngh",
+        "ng",
+        "g",
+        "gh"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Trước i, e, ê ta viết «ngh» (nghiêng).",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Giải câu đố: «Con gì có cánh mà lại biết bơi, ngày xuống ao chơi, tối về đẻ trứng?»",
+      "a": [
+        "Con vịt",
+        "Con gà",
+        "Con mèo",
+        "Con trâu"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Con vịt có cánh và bơi giỏi dưới ao.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Điền dấu câu thích hợp cuối câu: «Ôi, bông hoa này đẹp quá...»",
+      "a": [
+        "!",
+        "?",
+        ",",
+        "."
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Câu bộc lộ cảm xúc ngạc nhiên, khen ngợi dùng dấu chấm than (!).",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Từ nào đồng nghĩa với từ «nhanh nhẹn»?",
+      "a": [
+        "hoạt bát",
+        "chậm chạp",
+        "lề mề",
+        "rụt rè"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "«hoạt bát» đồng nghĩa với «nhanh nhẹn».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Sắp xếp các từ «rất / chăm / học / Lan» thành câu đúng:",
+      "a": [
+        "Lan rất chăm học.",
+        "Chăm học rất Lan.",
+        "Học rất Lan chăm.",
+        "Rất Lan học chăm."
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Câu đúng là: «Lan rất chăm học.»",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Tìm x biết: x + 27 = 64",
+      "a": [
+        "37",
+        "47",
+        "35",
+        "91"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "x = 64 - 27 = 37.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Số liền trước của số lớn nhất có hai chữ số là bao nhiêu?",
+      "a": [
+        "98",
+        "99",
+        "100",
+        "97"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Số lớn nhất có hai chữ số là 99, số liền trước là 98.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Lan có 24 nhãn vở, Hà có nhiều hơn Lan 9 nhãn vở. Hỏi Hà có bao nhiêu nhãn vở?",
+      "a": [
+        "33 nhãn vở",
+        "15 nhãn vở",
+        "32 nhãn vở",
+        "34 nhãn vở"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "24 + 9 = 33 (nhãn vở).",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Một tuần lễ có 7 ngày. Hỏi 3 tuần lễ có tất cả bao nhiêu ngày?",
+      "a": [
+        "21 ngày",
+        "14 ngày",
+        "24 ngày",
+        "28 ngày"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "7 x 3 = 21 (ngày).",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Tổng của số nhỏ nhất có hai chữ số và số lớn nhất có một chữ số là:",
+      "a": [
+        "19",
+        "10",
+        "99",
+        "18"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "10 + 9 = 19.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Hình tứ giác có mấy cạnh?",
+      "a": [
+        "4 cạnh",
+        "3 cạnh",
+        "5 cạnh",
+        "6 cạnh"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Hình tứ giác luôn có 4 cạnh và 4 đỉnh.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] 1 ngày có bao nhiêu giờ?",
+      "a": [
+        "24 giờ",
+        "12 giờ",
+        "20 giờ",
+        "48 giờ"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Một ngày đêm có 24 giờ.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Có 18 quả cam xếp đều vào 2 đĩa. Mỗi đĩa có mấy quả cam?",
+      "a": [
+        "9 quả",
+        "8 quả",
+        "10 quả",
+        "6 quả"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "18 : 2 = 9 (quả cam).",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Dãy số 2, 4, 6, 8, ..., 12. Số thích hợp điền vào chỗ trống là:",
+      "a": [
+        "10",
+        "9",
+        "11",
+        "14"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Mỗi số hơn số liền trước 2 đơn vị: 8 + 2 = 10.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Mẹ mua 1 túi đường nặng 1 kg và 1 túi muối nặng 500 g. Túi đường nặng hơn túi muối bao nhiêu gam?",
+      "a": [
+        "500 g",
+        "400 g",
+        "600 g",
+        "1000 g"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "1 kg = 1000 g. 1000 g - 500 g = 500 g.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "text",
+      "q": "[Trạng Nguyên] Điền số thích hợp: 45 + ... = 100",
+      "answers": [
+        "55"
+      ],
+      "difficulty": 2,
+      "tip": "100 - 45 = 55.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "text",
+      "q": "[Trạng Nguyên] Điền chữ còn thiếu: «Uống nước nhớ ...»",
+      "answers": [
+        "nguồn"
+      ],
+      "difficulty": 1,
+      "tip": "Câu tục ngữ «Uống nước nhớ nguồn».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "boolean",
+      "q": "[Trạng Nguyên] Hai số hạng bằng nhau là 25 và 25 thì tổng bằng 50.",
+      "k": 0,
+      "difficulty": 1,
+      "tip": "25 + 25 = 50 là Đúng.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Bộ phận nào của cây giúp hút nước và muối khoáng từ đất?",
+      "a": [
+        "Rễ cây",
+        "Lá cây",
+        "Hoa",
+        "Quả"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Rễ cây bám đất và hút nước, chất khoáng nuôi cây.",
+      "subject": "Tự nhiên & Xã hội",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    },
+    {
+      "type": "single",
+      "q": "[Trạng Nguyên] Khi thấy bạn bị ngã trong sân trường, em nên làm gì?",
+      "a": [
+        "Đỡ bạn dậy và báo cô giáo nếu bạn đau",
+        "Cười đùa rồi bỏ đi",
+        "Đứng nhìn không làm gì",
+        "Trách bạn không cẩn thận"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Giúp đỡ bạn và báo người lớn là hành động đẹp.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Trạng Nguyên Lớp 2"
+    }
+  ]
+}

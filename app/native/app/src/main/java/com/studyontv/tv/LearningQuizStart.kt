@@ -89,7 +89,7 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
     if (feedback?.optString("state") == "graded") return JSONObject().put("reviewed", true).put("status", st)
         .put("reviewId", feedbackId).put("score", feedback.getDouble("score"))
         .put("feedback", feedback.optString("feedback")).put("result", feedback.getJSONObject("result"))
-    if (supervision && !explicitStudy && c.getString("playMode") != "practice" && st.getString("reason") in listOf("quota", "rounds", "schedule")) {
+    if (supervision && !explicitStudy && c.getString("playMode") != "practice" && st.getString("reason") in listOf("quota", "rounds", "schedule", "bedtime")) {
         return JSONObject().put("blocked", st.getString("reason")).put("status", st)
     }
     val hasWatchQuota = st.optLong("remainingSeconds") > 0L || st.optLong("freeQuotaSeconds") > 0L
@@ -117,7 +117,7 @@ internal fun LearningEngine.startImpl(options: JSONObject): JSONObject {
     }
 
     val voluntary = !supervision || st.optBoolean("free") || hasWatchQuota ||
-        st.getString("reason") in listOf("quota", "rounds", "schedule")
+        st.getString("reason") in listOf("quota", "rounds", "schedule", "bedtime")
     val desiredMode = if (voluntary && c.getString("playMode") == "practice" && !wantMemorizeFirst && focus.isEmpty()) "practice"
         else if (voluntary && focus.isNotEmpty()) "round"
         else c.getString("playMode")
@@ -282,7 +282,7 @@ internal fun LearningEngine.rateFlashcardImpl(roundId: String, qid: String, qual
 
 internal fun LearningEngine.videoProgressImpl(id: String, playing: Boolean): JSONObject {
     val state = status()
-    require(state.optString("reason") !in listOf("locked", "rest", "schedule", "quota", "rounds", "feedback")) { "Hiện tạm thời không thể học qua video" }
+    require(state.optString("reason") !in listOf("locked", "rest", "schedule", "bedtime", "quota", "rounds", "feedback")) { "Hiện tạm thời không thể học qua video" }
     return videos.progress(id, playing)
 }
 

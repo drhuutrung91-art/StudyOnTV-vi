@@ -145,6 +145,35 @@ internal fun LearningEngine.allowedAt(config: JSONObject, cal: Calendar): Boolea
     return slots[dayIndex(config, cal)].getOrNull(minute / 30) == '1'
 }
 
+internal fun LearningEngine.inBedtimeAt(config: JSONObject, cal: Calendar): Boolean {
+    if (!config.optBoolean("bedtimeEnabled")) return false
+    val start = TimePointsMath.minutes(config.optString("bedtimeStart", "21:00")) ?: return false
+    val end = TimePointsMath.minutes(config.optString("bedtimeEnd", "06:00")) ?: return false
+    val minute = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+    return TimePointsMath.inRange(start, end, minute)
+}
+
+internal fun LearningEngine.inBedtime(config: JSONObject): Boolean = inBedtimeAt(config, now())
+
+internal fun LearningEngine.nextBedtimeEnd(config: JSONObject): Long {
+    val current = now()
+    val end = TimePointsMath.minutes(config.optString("bedtimeEnd", "06:00")) ?: return current.timeInMillis
+    val next = (current.clone() as Calendar).apply {
+        set(Calendar.HOUR_OF_DAY, end / 60)
+        set(Calendar.MINUTE, end % 60)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    if (next.timeInMillis <= current.timeInMillis) next.add(Calendar.DAY_OF_YEAR, 1)
+    if (!config.optBoolean("allDay")) {
+        val slots = weekSlots(config)
+        if (slots != null && !allowedAt(config, next)) {
+            return LearningEngine.findNextAvailableSlotMillis(slots, next.timeInMillis - 1, false, current.timeZone) { dayIndex(config, it) }
+        }
+    }
+    return next.timeInMillis
+}
+
 internal fun LearningEngine.inWindow(config: JSONObject): Boolean = allowedAt(config, now())
 
 internal fun LearningEngine.scheduleText(config: JSONObject): String {

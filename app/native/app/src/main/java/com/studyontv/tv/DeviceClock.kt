@@ -38,7 +38,7 @@ object DeviceClock {
 
     /** Tùy chọn trên bảng điều khiển; chuỗi rỗng nghĩa là theo thiết bị */
     val ZONES = listOf(
-        "", "UTC",
+        "", "UTC", "Asia/Ho_Chi_Minh",
         "Asia/Shanghai", "Asia/Hong_Kong", "Asia/Taipei", "Asia/Tokyo", "Asia/Seoul", "Asia/Singapore", "Asia/Dubai",
         "Europe/London", "Europe/Paris", "Europe/Berlin", "Europe/Moscow",
         "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Sao_Paulo",

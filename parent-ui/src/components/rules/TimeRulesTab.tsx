@@ -3,7 +3,8 @@ import { Controller, type UseFormReturn } from 'react-hook-form';
 import { ChevronDown, Clock3 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldSet, FieldTitle } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldSet, FieldTitle } from '@/components/ui/field';
 import { zoneOptions, type Rules } from '@/schema';
 import TimePoints from '@/TimePoints';
 import WatchWhitelistField from '@/WatchWhitelistField';
@@ -66,6 +67,49 @@ export default function TimeRulesTab({
                 </FieldContent>
                 {toggle('allDay')}
               </Field>
+              <Field orientation="responsive" className="py-3.5">
+                <FieldContent>
+                  <FieldTitle>Không cho xem TV sau giờ cố định (Giờ đi ngủ)</FieldTitle>
+                  <FieldDescription className="text-xs leading-5">
+                    Khóa TV vào buổi tối (ví dụ từ 21:00 đến 06:00 sáng hôm sau) để bé đi ngủ đúng giờ, kể cả khi vẫn còn phút thưởng
+                  </FieldDescription>
+                </FieldContent>
+                {toggle('bedtimeEnabled')}
+              </Field>
+              {c.bedtimeEnabled && (
+                <>
+                  <Field orientation="responsive" className="py-3.5">
+                    <FieldContent>
+                      <FieldTitle>Cấm xem TV từ</FieldTitle>
+                    </FieldContent>
+                    <div className="flex flex-col items-end gap-1">
+                      <Input
+                        type="time"
+                        aria-label="Cấm xem TV từ"
+                        className="h-8 w-32"
+                        value={c.bedtimeStart || '21:00'}
+                        onChange={e => change('bedtimeStart', e.target.value)}
+                      />
+                      <FieldError>{form.formState.errors.bedtimeStart?.message as string}</FieldError>
+                    </div>
+                  </Field>
+                  <Field orientation="responsive" className="py-3.5">
+                    <FieldContent>
+                      <FieldTitle>Mở lại vào buổi sáng lúc</FieldTitle>
+                    </FieldContent>
+                    <div className="flex flex-col items-end gap-1">
+                      <Input
+                        type="time"
+                        aria-label="Mở lại vào buổi sáng lúc"
+                        className="h-8 w-32"
+                        value={c.bedtimeEnd || '06:00'}
+                        onChange={e => change('bedtimeEnd', e.target.value)}
+                      />
+                      <FieldError>{form.formState.errors.bedtimeEnd?.message as string}</FieldError>
+                    </div>
+                  </Field>
+                </>
+              )}
               {!c.allDay && (
                 <>
                   <Field orientation="responsive" className="py-3.5">

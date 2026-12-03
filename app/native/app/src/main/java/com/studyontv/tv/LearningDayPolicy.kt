@@ -144,6 +144,7 @@ internal fun LearningEngine.freeNow(c: JSONObject, point: ScheduleWindow? = acti
     if (!c.optBoolean("supervisionEnabled", true)) return true
     val o = override()
     if (o != null) return o.optString("mode") in listOf("unlock", "indefinite")
+    if (inBedtime(c)) return false
     if (point != null) return point.mode != "counted"
     return scheduleFree(c)
 }
@@ -169,6 +170,7 @@ internal fun LearningEngine.statusImpl(): JSONObject {
         free -> ""
         rest > 0 -> "rest"
         hold > 0 -> "feedback"
+        inBedtime(c) -> "bedtime"
         used >= time.dailyLimit(limit) -> "quota"
         c.optString("scheduleMode", "allow") != "control" && !inWindow(c) -> "schedule"
         freeQuota > 0 -> ""
@@ -178,6 +180,7 @@ internal fun LearningEngine.statusImpl(): JSONObject {
         else -> "timeup"
     }
     val nextAt = if (reason == "locked") o?.optLong("until") ?: 0L
+        else if (reason == "bedtime") nextBedtimeEnd(c)
         else if (reason in listOf("quota", "rounds", "schedule")) nextAvailable(c, reason != "schedule") else 0L
     // Thời lượng miễn phí mỗi ngày, miễn phí khi khởi động và thời lượng thưởng đều cho phép dùng phím Quay lại và phím Home.
     val canExit = LearningEngine.computeCanExit(supervision, reason, remaining, freeQuota, free)
@@ -228,6 +231,7 @@ internal fun LearningEngine.consumeUsage(milliseconds: Long) {
     if (!config.optBoolean("supervisionEnabled", true)) { flushUsage(); return }
     if (time.restLeft(config) > 0 || time.left("feedback_deadline") > 0) { flushUsage(); return }
     if (freeNow(config)) { flushUsage(); return }
+    if (inBedtime(config)) { flushUsage(); return }
     if (config.optString("scheduleMode", "allow") != "control" && !inWindow(config)) { flushUsage(); return }
     val freeQuotaNow = number("free_quota_ms")
     val bootQuotaNow = number("boot_quota_ms")
