@@ -31,6 +31,8 @@ object EdgeTts {
     @Volatile private var clockSkewMs = 0L
 
     val VOICES = listOf(
+        "vi-VN-HoaiMyNeural",
+        "vi-VN-NamMinhNeural",
         "zh-CN-XiaoxiaoNeural",
         "zh-CN-YunxiNeural",
         "zh-CN-YunjianNeural",
@@ -44,13 +46,14 @@ object EdgeTts {
     internal class Frame(val fin: Boolean, val opcode: Int, val payload: ByteArray)
 
     fun defaultVoice(language: String): String {
-        val tag = language.lowercase(Locale.US)
+        val tag = language.trim().lowercase(Locale.US)
         return when {
             tag.startsWith("zh-hk") || tag.startsWith("yue") -> "zh-HK-HiuGaaiNeural"
             tag.startsWith("zh-tw") -> "zh-TW-HsiaoChenNeural"
+            tag.startsWith("zh") -> "zh-CN-XiaoxiaoNeural"
             tag.startsWith("en-gb") -> "en-GB-SoniaNeural"
             tag.startsWith("en") -> "en-US-JennyNeural"
-            else -> "zh-CN-XiaoxiaoNeural"
+            else -> "vi-VN-HoaiMyNeural"
         }
     }
 
@@ -70,12 +73,12 @@ object EdgeTts {
     }
 
     /**
-     * Giọng tiếng Anh thuần của Edge khi gặp văn bản tiếng Trung sẽ âm thầm bỏ qua mọi chữ Hán và trả về âm thanh rỗng 0 byte,
+     * Giọng tiếng Anh hoặc tiếng Việt của Edge khi gặp văn bản chữ Hán sẽ âm thầm bỏ qua mọi chữ Hán và trả về âm thanh rỗng 0 byte,
      * khi có chữ Hán sẽ tự động chuyển sang giọng tiếng Trung đọc lẫn Trung-Anh được.
      */
     internal fun resolveEffectiveVoice(text: String, configuredVoice: String, language: String): String {
         val base = configuredVoice.trim().ifEmpty { defaultVoice(language) }
-        if (base.startsWith("en-", ignoreCase = true) && containsCjk(text)) {
+        if ((base.startsWith("en-", ignoreCase = true) || base.startsWith("vi-", ignoreCase = true)) && containsCjk(text)) {
             return "zh-CN-XiaoxiaoNeural"
         }
         return base

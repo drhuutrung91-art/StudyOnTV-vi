@@ -191,7 +191,13 @@ jobs:
           NOTES=$(git tag -l --format='%(contents)' "$TAG" 2>/dev/null || echo "")
           PREV_TAG=$(git tag --sort=-v:refname 'v*' | grep -v "^${TAG}$" | head -n 1 || true)
           (cd release-artifacts && sha256sum *.apk > SHA256SUMS.txt)
-          node scripts/make-update-manifest.mjs release-artifacts --notes "$NOTES"
+          mkdir -p "$RUNNER_TEMP/manifest-apks"
+          cp "release-artifacts/StudyOnTV-Android-TV-${TAG}.apk" \
+             "release-artifacts/StudyOnTV-Mobile-${TAG}.apk" \
+             "release-artifacts/StudyOnTV-Parent-${TAG}.apk" \
+             "$RUNNER_TEMP/manifest-apks/"
+          node scripts/make-update-manifest.mjs "$RUNNER_TEMP/manifest-apks" --notes "$NOTES"
+          rm -rf "$RUNNER_TEMP/manifest-apks"
           cat > release-notes.md <<EOF
           ${NOTES}
 

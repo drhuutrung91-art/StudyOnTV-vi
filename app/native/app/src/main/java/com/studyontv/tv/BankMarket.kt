@@ -14,7 +14,7 @@ import java.net.URL
  * mọi lỗi mạng hoặc dữ liệu không hợp lệ đều được bắt an toàn và trả về thông báo tiếng Việt.
  */
 object BankMarket {
-    const val DEFAULT_INDEX = "https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV-banks@main/index.json"
+    const val DEFAULT_INDEX = "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/index.json"
     private const val MAX_BYTES = 20_000_000
     private const val STORE_KEY = "bank_market_sources"
 

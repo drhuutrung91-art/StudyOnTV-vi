@@ -151,7 +151,7 @@ object AiTtsRegression {
         check(SpeechReader.recognitionLanguage("zh-CN") == "zh-CN")
         check(SpeechReader.recognitionLanguage("en-GB") == "en-GB")
         check(SpeechReader.recognitionLanguage("") in SpeechReader.whitelist) { "Câu hỏi không gắn ngôn ngữ nhận dạng theo ngôn ngữ trong danh sách cho phép" }
-        check(SpeechReader.recognitionLanguage("").let { it == SpeechReader.defaultLanguage() || it == "zh-CN" }) { "Khi ngôn ngữ hệ thống nằm trong danh sách cho phép thì theo hệ thống (hệ thống tiếng Quảng Đông / Phồn thể không ép chuyển về Quan thoại nữa)" }
+        check(SpeechReader.recognitionLanguage("").let { it == SpeechReader.defaultLanguage() || it == "vi-VN" }) { "Khi ngôn ngữ hệ thống nằm trong danh sách cho phép thì theo hệ thống (hệ thống tiếng Quảng Đông / Phồn thể không ép chuyển về Quan thoại nữa)" }
         check(SpeechReader.recognitionLanguage("ja-JP") != "ja-JP") { "Ngôn ngữ ngoài danh sách cho phép không được dùng âm thầm nguyên trạng" }
 
         val missing = SpeechReader.resolveLanguage("ja-JP", "zh-CN") {
@@ -189,7 +189,7 @@ object AiTtsRegression {
         check(SpeechReader.normalizeLanguageTag("en") == "en-US")
         check(SpeechReader.normalizeLanguageTag("en-AU") == "en-GB")
         check(SpeechReader.normalizeLanguageTag("ja-JP") == "ja-JP") { "Ngôn ngữ khác giữ nguyên" }
-        check(SpeechReader.normalizeLanguageTag("") == "zh-CN")
+        check(SpeechReader.normalizeLanguageTag("") == "vi-VN")
 
         val default = SpeechReader.defaultLanguage()
         check(default.isNotBlank()) { "Ngôn ngữ mặc định của thiết bị phải đọc được" }

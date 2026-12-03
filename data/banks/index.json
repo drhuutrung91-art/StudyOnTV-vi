@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "banks": [
+    {
+      "name": "Bộ câu hỏi Lớp 2 Việt Nam (GDPT 2018)",
+      "subject": "Tổng hợp",
+      "level": "Lớp 2",
+      "count": 150,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "Bộ đề tổng hợp 150 câu Toán, Tiếng Việt, Tiếng Anh (IOE) và Tự nhiên & Xã hội theo chương trình GDPT 2018.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/lop2-vietnam.json"
+    },
+    {
+      "name": "Toán Lớp 2 HK1 & Violympic / Trạng Nguyên",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "count": 30,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "30 câu Toán Lớp 2 học kỳ 1, đo lường, hình học và toán tư duy Violympic / Trạng Nguyên.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/lop2-toan-hk1.json"
+    },
+    {
+      "name": "Tiếng Anh Lớp 2 (Từ vựng & IOE)",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "count": 30,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "30 câu luyện thi Tiếng Anh Lớp 2 theo dạng bài IOE: chọn từ khác loại, điền chữ cái, sắp xếp câu và ngữ pháp cơ bản.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/lop2-tieng-anh-ioe.json"
+    },
+    {
+      "name": "Cộng trừ trong phạm vi 100",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "count": 30,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "30 câu tính nhẩm cộng trừ có nhớ và không nhớ trong phạm vi 100 kèm lời giải chi tiết.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/math-100.json"
+    },
+    {
+      "name": "Tiếng Anh cơ bản (Từ vựng & Ngữ pháp)",
+      "subject": "Tiếng Anh",
+      "level": "Tiểu học",
+      "count": 12,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "Từ vựng và mẫu câu giao tiếp Tiếng Anh cơ bản cho học sinh Tiểu học.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/english-basic.json"
+    },
+    {
+      "name": "Ca dao, Tục ngữ & Thơ thiếu nhi Việt Nam",
+      "subject": "Tiếng Việt",
+      "level": "Tiểu học",
+      "count": 12,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "Tuyển chọn ca dao, tục ngữ và thơ thiếu nhi Việt Nam giúp bé rèn luyện vốn Tiếng Việt.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/poems-tang.json"
+    },
+    {
+      "name": "Mẫu đủ các dạng câu hỏi",
+      "subject": "Tổng hợp",
+      "level": "Tiểu học",
+      "count": 24,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "24 câu hỏi mẫu minh họa đủ 5 dạng: trắc nghiệm 1 đáp án, nhiều đáp án, Đúng/Sai, điền khuyết và tự luận.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json"
+    }
+  ]
+}

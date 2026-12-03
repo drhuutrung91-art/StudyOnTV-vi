@@ -23,13 +23,23 @@ class EdgeTtsTest {
     }
 
     @Test
+    fun voicesIncludeVietnameseDefaults() {
+        assertTrue("vi-VN-HoaiMyNeural" in EdgeTts.VOICES)
+        assertTrue("vi-VN-NamMinhNeural" in EdgeTts.VOICES)
+    }
+
+    @Test
     fun defaultVoiceMapsLanguages() {
+        assertEquals("vi-VN-HoaiMyNeural", EdgeTts.defaultVoice("vi-VN"))
+        assertEquals("vi-VN-HoaiMyNeural", EdgeTts.defaultVoice("vi"))
+        assertEquals("zh-CN-XiaoxiaoNeural", EdgeTts.defaultVoice("zh-CN"))
+        assertEquals("zh-CN-XiaoxiaoNeural", EdgeTts.defaultVoice("zh"))
         assertEquals("zh-HK-HiuGaaiNeural", EdgeTts.defaultVoice("zh-HK"))
         assertEquals("zh-HK-HiuGaaiNeural", EdgeTts.defaultVoice("yue-HK"))
         assertEquals("zh-TW-HsiaoChenNeural", EdgeTts.defaultVoice("zh-TW"))
         assertEquals("en-GB-SoniaNeural", EdgeTts.defaultVoice("en-GB"))
         assertEquals("en-US-JennyNeural", EdgeTts.defaultVoice("en-US"))
-        assertEquals("zh-CN-XiaoxiaoNeural", EdgeTts.defaultVoice(""))
+        assertEquals("vi-VN-HoaiMyNeural", EdgeTts.defaultVoice(""))
     }
 
     @Test
@@ -202,6 +212,35 @@ class EdgeTtsTest {
             "zh-CN-YunxiNeural",
             EdgeTts.resolveEffectiveVoice("apple \u82f9\u679c", "zh-CN-YunxiNeural", "en-US")
         )
+        // Văn bản tiếng Việt mặc định dùng giọng tiếng Việt; giọng chỉ định giữ nguyên nếu không có chữ Hán
+        assertEquals(
+            "vi-VN-HoaiMyNeural",
+            EdgeTts.resolveEffectiveVoice("Thủ đô của Việt Nam là Hà Nội.", "", "")
+        )
+        assertEquals(
+            "vi-VN-HoaiMyNeural",
+            EdgeTts.resolveEffectiveVoice("Xin chào các bạn!", "", "vi-VN")
+        )
+        assertEquals(
+            "vi-VN-NamMinhNeural",
+            EdgeTts.resolveEffectiveVoice("Xin chào", "vi-VN-NamMinhNeural", "")
+        )
+        assertEquals(
+            "zh-CN-XiaoxiaoNeural",
+            EdgeTts.resolveEffectiveVoice("\u4f60\u597d", "", "")
+        )
+        assertEquals(
+            "zh-CN-XiaoxiaoNeural",
+            EdgeTts.resolveEffectiveVoice("\u4f60\u597d", "vi-VN-HoaiMyNeural", "vi-VN")
+        )
+    }
+
+    @Test
+    fun ssmlFallbackLanguageDefaultsToVietnamese() {
+        val ssml = EdgeTtsProtocol.buildSsmlMessage("req1", "ts", "", "+0%", "Xin chào")
+        assertTrue(ssml.contains("xml:lang='vi-VN'"))
+        val ssmlVi = EdgeTtsProtocol.buildSsmlMessage("req2", "ts", "vi-VN-HoaiMyNeural", "+0%", "Xin chào")
+        assertTrue(ssmlVi.contains("xml:lang='vi-VN'"))
     }
 
     @Test

@@ -25,7 +25,7 @@ const modeHints:Record<string,string>={
  aliyun:'Cần Alibaba Cloud AppKey và AccessKey',
 };
 const speechRates:[string,string][]=[['0.8','0.8x (Chậm hơn)'],['1','1.0x (Bình thường)'],['1.2','1.2x (Nhanh hơn)'],['1.4','1.4x (Nhanh)']];
-const edgeVoices:[string,string][]=[['auto','Tự động chọn theo ngôn ngữ câu hỏi'],['zh-CN-XiaoxiaoNeural','Xiaoxiao (Nữ Phổ thông)'],['zh-CN-YunxiNeural','Yunxi (Nam Phổ thông)'],['zh-CN-YunjianNeural','Yunjian (Nam thuyết minh Phổ thông)'],['zh-CN-XiaoyiNeural','Xiaoyi (Giọng trẻ em/Nữ Phổ thông)'],['zh-HK-HiuGaaiNeural','HiuGaai (Nữ Quảng Đông)'],['zh-TW-HsiaoChenNeural','HsiaoChen (Nữ Đài Loan)'],['en-US-JennyNeural','Jenny (Tiếng Anh - Mỹ)'],['en-GB-SoniaNeural','Sonia (Tiếng Anh - Anh)']];
+const edgeVoices:[string,string][]=[['auto','Tự động chọn theo ngôn ngữ câu hỏi'],['vi-VN-HoaiMyNeural','Hoài My (Tiếng Việt - Nữ)'],['vi-VN-NamMinhNeural','Nam Minh (Tiếng Việt - Nam)'],['zh-CN-XiaoxiaoNeural','Xiaoxiao (Nữ Phổ thông)'],['zh-CN-YunxiNeural','Yunxi (Nam Phổ thông)'],['zh-CN-YunjianNeural','Yunjian (Nam thuyết minh Phổ thông)'],['zh-CN-XiaoyiNeural','Xiaoyi (Giọng trẻ em/Nữ Phổ thông)'],['zh-HK-HiuGaaiNeural','HiuGaai (Nữ Quảng Đông)'],['zh-TW-HsiaoChenNeural','HsiaoChen (Nữ Đài Loan)'],['en-US-JennyNeural','Jenny (Tiếng Anh - Mỹ)'],['en-GB-SoniaNeural','Sonia (Tiếng Anh - Anh)']];
 const deepseekVoices:[string,string][]=[['stella','stella (Nữ)'],['tide','tide (Nam)']];
 const recognizeModes:[string,string][]=[['system','Nhận dạng của hệ thống thiết bị'],['auto','Tự động (dùng DeepSeek nếu có Key)'],['deepseek','Chuyển lời nói DeepSeek']];
 /** #126: Ngôn ngữ đọc cấp thiết bị. Rỗng = theo nhãn của từng câu hỏi, "system" = theo ngôn ngữ hệ thống */

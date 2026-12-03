@@ -253,7 +253,7 @@ internal object EdgeTtsProtocol {
             "{\"context\":{\"synthesis\":{\"audio\":{\"metadataoptions\":{\"sentenceBoundaryEnabled\":\"false\",\"wordBoundaryEnabled\":\"false\"},\"outputFormat\":\"$OUTPUT_FORMAT\"}}}}"
 
     fun buildSsmlMessage(reqId: String, ts: String, chosenVoice: String, rateStr: String, text: String): String {
-        val lang = chosenVoice.split("-").take(2).joinToString("-").ifEmpty { "zh-CN" }
+        val lang = chosenVoice.split("-").take(2).joinToString("-").ifEmpty { "vi-VN" }
         val ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='$lang'>" +
             "<voice name='$chosenVoice'><prosody pitch='+0Hz' rate='$rateStr' volume='+0%'>${escapeXml(text)}</prosody></voice></speak>"
         return "X-RequestId:$reqId\r\n" +

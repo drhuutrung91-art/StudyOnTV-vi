@@ -1,0 +1,16 @@
+{
+  "year": 2027,
+  "days": [
+    { "name": "Tết Dương lịch", "date": "2027-01-01", "isOffDay": true },
+    { "name": "Tết Nguyên đán", "date": "2027-02-05", "isOffDay": true },
+    { "name": "Tết Nguyên đán", "date": "2027-02-06", "isOffDay": true },
+    { "name": "Tết Nguyên đán", "date": "2027-02-07", "isOffDay": true },
+    { "name": "Tết Nguyên đán", "date": "2027-02-08", "isOffDay": true },
+    { "name": "Tết Nguyên đán", "date": "2027-02-09", "isOffDay": true },
+    { "name": "Tết Nguyên đán", "date": "2027-02-10", "isOffDay": true },
+    { "name": "Giỗ Tổ Hùng Vương", "date": "2027-04-16", "isOffDay": true },
+    { "name": "Ngày Giải phóng miền Nam", "date": "2027-04-30", "isOffDay": true },
+    { "name": "Ngày Quốc tế Lao động", "date": "2027-05-01", "isOffDay": true },
+    { "name": "Ngày Quốc khánh", "date": "2027-09-02", "isOffDay": true }
+  ]
+}

@@ -3,6 +3,7 @@ export type Provider={id:string,name:string,baseUrl:string,model:string,visionMo
 // Must stay in sync with GradingService.providers() in the Android app; custom goes last.
 export const builtinProviders:Provider[]=[
  {id:'deepseek',name:'DeepSeek',baseUrl:'https://api.deepseek.com/v1',model:'deepseek-flash',visionModel:'deepseek-flash',note:'Giá hợp lý, hỗ trợ văn bản và ảnh viết tay (bật "Hỗ trợ nhận diện ảnh")',keyUrl:'https://platform.deepseek.com/api_keys'},
+ {id:'gemini',name:'Google Gemini',baseUrl:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-2.5-flash',visionModel:'gemini-2.5-flash',note:'Hỗ trợ OpenAI-compatible & ảnh viết tay',keyUrl:'https://aistudio.google.com/apikey'},
  {id:'dashscope',name:'Alibaba Cloud Bailian (Qwen)',baseUrl:'https://dashscope.aliyuncs.com/compatible-mode/v1',model:'qwen3.8-flash',visionModel:'qwen3.8-flash',note:'',keyUrl:'https://bailian.console.aliyun.com/?apiKey=1'},
  {id:'zhipu',name:'Zhipu GLM',baseUrl:'https://open.bigmodel.cn/api/paas/v4',model:'glm-4.7-flash',visionModel:'glm-4.6v-flash',note:'Có mô hình miễn phí',keyUrl:'https://open.bigmodel.cn/usercenter/apikeys'},
  {id:'moonshot',name:'Moonshot Kimi',baseUrl:'https://api.moonshot.cn/v1',model:'kimi-k3.1-pro',visionModel:'kimi-k3.1-pro',note:'',keyUrl:'https://platform.moonshot.cn/console/api-keys'},

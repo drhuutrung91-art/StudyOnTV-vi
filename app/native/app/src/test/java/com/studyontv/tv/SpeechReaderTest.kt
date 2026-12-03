@@ -275,6 +275,20 @@ class SpeechReaderTest {
     }
 
     @Test
+    fun normalizeAndRecognitionLanguageDefaultToVietnamese() {
+        assertEquals("vi-VN", SpeechReader.normalizeLanguageTag(""))
+        assertEquals("vi-VN", SpeechReader.normalizeLanguageTag("vi"))
+        assertEquals("vi-VN", SpeechReader.normalizeLanguageTag("vi-VN"))
+        assertEquals("vi-VN", SpeechReader.normalizeLanguageTag("vi-Latn-VN"))
+        assertEquals("zh-CN", SpeechReader.normalizeLanguageTag("zh-Hans-CN"))
+        assertEquals("en-US", SpeechReader.normalizeLanguageTag("en"))
+        assertEquals("vi-VN", SpeechReader.recognitionLanguage("vi-VN"))
+        assertEquals("zh-CN", SpeechReader.recognitionLanguage("zh-CN"))
+        assertTrue(SpeechReader.recognitionLanguage("") in SpeechReader.whitelist)
+        assertTrue(SpeechReader.recognitionLanguage("ja-JP") in SpeechReader.whitelist)
+    }
+
+    @Test
     fun computeFallbackGainMatchesPreMuteMusicRatioAndClampsBounds() {
         // Luồng media bình thường không giảm âm lượng thêm
         assertEquals(1f, SpeechAudioPlayer.computeFallbackGain(AudioAttributes.USAGE_MEDIA, 0.3f, 1f), 0.001f)

@@ -1,0 +1,388 @@
+{
+  "name": "Tiếng Anh Lớp 2 (Từ vựng & IOE)",
+  "version": 2,
+  "items": [
+    {
+      "type": "single",
+      "q": "[IOE] Odd one out (Chọn từ khác loại): \"dog, cat, duck, desk\"",
+      "a": ["dog", "cat", "duck", "desk"],
+      "k": 3,
+      "difficulty": 1,
+      "tip": "dog (chó), cat (mèo), duck (vịt) là động vật; desk (bàn học) là đồ vật.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Odd one out (Chọn từ khác loại): \"one, five, nine, pen\"",
+      "a": ["one", "five", "nine", "pen"],
+      "k": 3,
+      "difficulty": 1,
+      "tip": "one (1), five (5), nine (9) là số đếm; pen (bút mực) là đồ dùng học tập.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Odd one out (Chọn từ khác loại): \"banana, orange, mango, ruler\"",
+      "a": ["banana", "orange", "mango", "ruler"],
+      "k": 3,
+      "difficulty": 1,
+      "tip": "banana (chuối), orange (cam), mango (xoài) là trái cây; ruler là cái thước kẻ.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Odd one out (Chọn từ khác loại): \"Monday, Sunday, Tuesday, Yellow\"",
+      "a": ["Monday", "Sunday", "Tuesday", "Yellow"],
+      "k": 3,
+      "difficulty": 2,
+      "tip": "Monday, Sunday, Tuesday là các ngày trong tuần; Yellow là màu vàng.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ màu hồng: \"p i _ k\"",
+      "answers": ["n"],
+      "difficulty": 1,
+      "tip": "pink nghĩa là màu hồng.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ quả cam: \"o r a n _ e\"",
+      "answers": ["g"],
+      "difficulty": 1,
+      "tip": "orange nghĩa là quả cam hoặc màu cam.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ con cá: \"f i _ h\"",
+      "answers": ["s"],
+      "difficulty": 1,
+      "tip": "fish nghĩa là con cá.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ cái bàn học: \"d e _ k\"",
+      "answers": ["s"],
+      "difficulty": 2,
+      "tip": "desk nghĩa là cái bàn học.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ ngôi nhà: \"h o u _ e\"",
+      "answers": ["s"],
+      "difficulty": 2,
+      "tip": "house nghĩa là ngôi nhà.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ người bố: \"f a t h _ r\"",
+      "answers": ["e"],
+      "difficulty": 1,
+      "tip": "father nghĩa là bố / cha.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Sắp xếp các từ sau thành câu đúng: \"is / name / My / Nam / .\"",
+      "a": [
+        "My name is Nam.",
+        "Name my is Nam.",
+        "Is my name Nam.",
+        "My is name Nam."
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Mẫu câu giới thiệu tên: My name is + Tên.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Sắp xếp các từ sau thành câu đúng: \"is / That / bag / my / .\"",
+      "a": [
+        "That my bag is.",
+        "That is my bag.",
+        "My bag that is.",
+        "Is that my bag."
+      ],
+      "k": 1,
+      "difficulty": 2,
+      "tip": "Cấu trúc câu khẳng định: That is my bag. (Đó là cái cặp sách của tôi).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Sắp xếp các từ sau thành câu đúng: \"to / Nice / you / meet / .\"",
+      "a": [
+        "Nice meet to you.",
+        "Meet nice to you.",
+        "Nice to meet you.",
+        "You nice to meet."
+      ],
+      "k": 2,
+      "difficulty": 1,
+      "tip": "Nice to meet you. nghĩa là Rất vui được gặp bạn.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Sắp xếp các từ sau thành câu đúng: \"color / What / it / is / ?\"",
+      "a": [
+        "What color is it?",
+        "What is it color?",
+        "Color what is it?",
+        "It is what color?"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Câu hỏi màu sắc: What color is it? (Nó có màu gì?).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"How ___ books are there?\"",
+      "a": ["much", "many", "old", "long"],
+      "k": 1,
+      "difficulty": 2,
+      "tip": "Hỏi số lượng danh từ đếm được số nhiều (books) ta dùng How many.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"She ___ my sister.\"",
+      "a": ["am", "is", "are", "be"],
+      "k": 1,
+      "difficulty": 1,
+      "tip": "Chủ ngữ ngôi thứ ba số ít \"She\" đi với động từ to be \"is\".",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"They ___ playing football.\"",
+      "a": ["am", "is", "are", "do"],
+      "k": 2,
+      "difficulty": 2,
+      "tip": "Chủ ngữ số nhiều \"They\" đi với động từ to be \"are\".",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"Do you like milk? — Yes, I ___.\"",
+      "a": ["am", "is", "do", "does"],
+      "k": 2,
+      "difficulty": 2,
+      "tip": "Câu hỏi bắt đầu bằng \"Do you...?\" trả lời khẳng định là \"Yes, I do.\".",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"Look at the board and ___ your book.\" (Mở sách ra)",
+      "a": ["close", "open", "sit", "stand"],
+      "k": 1,
+      "difficulty": 1,
+      "tip": "open your book: mở sách ra; close your book: gấp sách lại.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"Stand ___, please!\" (Mời các em đứng dậy)",
+      "a": ["down", "in", "on", "up"],
+      "k": 3,
+      "difficulty": 1,
+      "tip": "Stand up: đứng dậy; Sit down: ngồi xuống.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Từ tiếng Anh nào có nghĩa là \"con hổ\"?",
+      "a": ["lion", "tiger", "monkey", "bear"],
+      "k": 1,
+      "difficulty": 1,
+      "tip": "tiger: con hổ; lion: sư tử; monkey: con khỉ; bear: con gấu.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Từ tiếng Anh nào có nghĩa là \"cục tẩy / cục gôm\"?",
+      "a": ["eraser", "ruler", "marker", "sharpener"],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "eraser (hoặc rubber): cục tẩy; ruler: thước kẻ; sharpener: đồ chuốt bút chì.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Số 20 trong tiếng Anh viết là gì?",
+      "a": ["twelve", "twenty", "thirteen", "thirty"],
+      "k": 1,
+      "difficulty": 2,
+      "tip": "twenty: 20; twelve: 12; thirteen: 13; thirty: 30.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Lời chào \"Good night\" thường dùng khi nào?",
+      "a": [
+        "Khi mới gặp bạn buổi sáng",
+        "Khi ăn trưa ở trường",
+        "Khi chúc ngủ ngon vào buổi tối",
+        "Khi giới thiệu tên"
+      ],
+      "k": 2,
+      "difficulty": 1,
+      "tip": "Good night dùng để chúc ngủ ngon trước khi đi ngủ vào buổi tối.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Phép tính bằng tiếng Anh: \"Nine + Six = ?\"",
+      "a": ["Fourteen", "Fifteen", "Sixteen", "Seventeen"],
+      "k": 1,
+      "difficulty": 2,
+      "tip": "Nine (9) + Six (6) = Fifteen (15).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[IOE] Chọn câu trả lời phù hợp: \"Goodbye, Miss Hien!\" — \"___\"",
+      "a": [
+        "I am fine, thank you.",
+        "My name is Lan.",
+        "Bye, see you tomorrow!",
+        "Good morning!"
+      ],
+      "k": 2,
+      "difficulty": 1,
+      "tip": "Đáp lại lời chào tạm biệt \"Goodbye\" bằng \"Bye, see you tomorrow!\" (Tạm biệt, hẹn gặp lại ngày mai!).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "multiple",
+      "q": "[IOE] Chọn TẤT CẢ các từ chỉ ĐỒ DÙNG HỌC TẬP (School things):",
+      "a": ["notebook", "crayon", "rabbit", "schoolbag"],
+      "correctIndices": [0, 1, 3],
+      "difficulty": 2,
+      "tip": "notebook (quyển vở), crayon (bút sáp màu), schoolbag (cặp sách) là đồ dùng học tập; rabbit là con thỏ.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "multiple",
+      "q": "[IOE] Chọn TẤT CẢ các từ chỉ MÀU SẮC (Colors):",
+      "a": ["purple", "brown", "monkey", "white"],
+      "correctIndices": [0, 1, 3],
+      "difficulty": 2,
+      "tip": "purple (tím), brown (nâu), white (trắng) là màu sắc; monkey là con khỉ.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "boolean",
+      "q": "[IOE] Trong tiếng Anh, \"Sit down\" có nghĩa là \"Ngồi xuống\".",
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Sit down nghĩa là ngồi xuống; Stand up nghĩa là đứng dậy.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    },
+    {
+      "type": "boolean",
+      "q": "[IOE] Từ \"Grandmother\" dùng để chỉ ông nội hoặc ông ngoại.",
+      "k": 1,
+      "difficulty": 1,
+      "tip": "Grandmother nghĩa là bà (bà nội hoặc bà ngoại); ông là Grandfather.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 IOE",
+      "language": "en-US"
+    }
+  ]
+}

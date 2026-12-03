@@ -18,6 +18,7 @@ object GradingService {
         fun p(id: String, name: String, base: String, model: String, vision: String = "", note: String = "", keyUrl: String = "") = put(JSONObject()
             .put("id", id).put("name", name).put("baseUrl", base).put("model", model).put("visionModel", vision).put("note", note).put("keyUrl", keyUrl))
         p("deepseek", "DeepSeek", "https://api.deepseek.com/v1", "deepseek-flash", "deepseek-flash", "Hiệu năng/giá tốt, hỗ trợ văn bản và ảnh viết tay (bật \"Mô hình hỗ trợ hình ảnh\")", "https://platform.deepseek.com/api_keys")
+        p("gemini", "Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", "gemini-2.5-flash", "Hỗ trợ OpenAI-compatible & ảnh viết tay", "https://aistudio.google.com/apikey")
         p("dashscope", "Alibaba Cloud Bailian (Qwen)", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen3.8-flash", "qwen3.8-flash", "", "https://bailian.console.aliyun.com/?apiKey=1")
         p("zhipu", "Zhipu GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-4.7-flash", "glm-4.6v-flash", "Có mô hình miễn phí", "https://open.bigmodel.cn/usercenter/apikeys")
         p("moonshot", "Moonshot Kimi", "https://api.moonshot.cn/v1", "kimi-k3.1-pro", "kimi-k3.1-pro", "", "https://platform.moonshot.cn/console/api-keys")

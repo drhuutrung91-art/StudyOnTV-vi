@@ -303,12 +303,13 @@ internal object CloudSpeechProviders {
     private fun azure(config: JSONObject, text: String, language: String): ByteArray {
         val region = config.getString("azureRegion")
         require(region.matches(Regex("[a-z0-9-]+")))
-        val tag = language.ifBlank { SpeechReader.defaultLanguage() }.let { if (it.startsWith("zh") || it.startsWith("en")) it else "zh-CN" }
+        val tag = language.ifBlank { SpeechReader.defaultLanguage() }.let { if (it.startsWith("vi") || it.startsWith("zh") || it.startsWith("en")) it else "vi-VN" }
         val voice = config.optString("azureVoice").ifBlank { when {
             tag.startsWith("en") -> "en-US-JennyNeural"
             tag == "zh-HK" -> "zh-HK-HiuMaanNeural"
             tag == "zh-TW" -> "zh-TW-HsiaoChenNeural"
-            else -> "zh-CN-XiaoxiaoNeural"
+            tag.startsWith("zh") -> "zh-CN-XiaoxiaoNeural"
+            else -> "vi-VN-HoaiMyNeural"
         } }
         val ssml = "<speak version='1.0' xml:lang='${xml(tag)}'><voice name='${xml(voice)}'>${xml(text)}</voice></speak>"
         return request("https://$region.tts.speech.microsoft.com/cognitiveservices/v1",
