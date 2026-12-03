@@ -1,27 +1,27 @@
 {
-  "version": "0.5.20",
-  "versionCode": 67,
+  "version": "0.5.21",
+  "versionCode": 68,
   "force": false,
-  "notes": "StudyOnTV-vi v0.5.20 (Học Trước Xem Sau)\n\n- Mặc định giọng đọc Edge TTS tiếng Việt (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural) & nhận diện giọng nói vi-VN\n- Bổ sung Kho bộ đề trực tuyến tiếng Việt (index.json) cùng bộ đề Toán Lớp 2 HK1/Violympic (30 câu) & Tiếng Anh Lớp 2 IOE (30 câu)\n- Thêm lịch ngày lễ Việt Nam năm 2027 và cấu hình sẵn Google Gemini AI (gemini-2.5-flash)\n- Sửa quy trình đóng gói update.json để luôn trỏ đúng bộ APK tiêu chuẩn khi phát hành",
-  "publishedAt": "2026-12-03T12:10:11.626Z",
+  "notes": "Phát hành StudyOnTV-vi v0.5.21\n\nĐiểm mới trong phiên bản v0.5.21:\n- Giao diện mặc định mới \"Tiểu học (kids)\" thiết kế riêng cho học sinh Lớp 2 (7-8 tuổi): nền xanh trời ấm áp dịu mắt (#EEF6FF -> #FFFDF6), thẻ bo tròn mềm mại, chữ to rõ dễ đọc.\n- Nhãn đáp án A/B/C/D màu pastel phân biệt trực quan, khung chọn điều khiển TV (D-pad) tương phản cao, màu phản hồi khích lệ (xanh ngọc / cam ấm) và nút \"Tiếp tục\" nổi bật.\n- Đồng bộ giao diện Tiểu học trên cả trang học Web TV/Mobile, màn hình khóa/ghép đôi native (GateOverlay/TvUi), và giao diện Phụ huynh (FeedbackPanel) với đầy đủ 4 chế độ (Tiểu học, Tối, Sáng, Theo hệ thống).\n- Cập nhật versionCode = 68, versionName = \"0.5.21\".",
+  "publishedAt": "2026-12-03T13:04:43.017Z",
   "assets": {
     "tv": {
-      "name": "StudyOnTV-Android-TV-v0.5.20.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.20/StudyOnTV-Android-TV-v0.5.20.apk",
-      "sha256": "9e818c331fa976d20eda4bf7a431116483bf673fd212d516686f0001617d4cf5",
-      "size": 3285965
+      "name": "StudyOnTV-Android-TV-v0.5.21.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.21/StudyOnTV-Android-TV-v0.5.21.apk",
+      "sha256": "e5bbb5ee58bd2390d7ee0015dd337faabf5bd93cd2df64307958c003c95aa880",
+      "size": 3290313
     },
     "mobile": {
-      "name": "StudyOnTV-Mobile-v0.5.20.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.20/StudyOnTV-Mobile-v0.5.20.apk",
-      "sha256": "fcec1f5ce27f58c9f4504c58d6822d08d78b9b081578bad51a31f4917cd796c7",
-      "size": 3288114
+      "name": "StudyOnTV-Mobile-v0.5.21.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.21/StudyOnTV-Mobile-v0.5.21.apk",
+      "sha256": "ebeb63d663f854e9d5ae0e1af65f14b83dbf5eb671ea6b62f32e283ed6120cfa",
+      "size": 3293087
     },
     "parent": {
-      "name": "StudyOnTV-Parent-v0.5.20.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.20/StudyOnTV-Parent-v0.5.20.apk",
-      "sha256": "b084326e52c7e1f6faa194f2bfe7658836121302fb5a8c5e07667aa639bdff07",
-      "size": 747346
+      "name": "StudyOnTV-Parent-v0.5.21.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.21/StudyOnTV-Parent-v0.5.21.apk",
+      "sha256": "721d295195ba18a52cedf2c1a668350bec3b59a216e0cde7342f141818740eb0",
+      "size": 747345
     }
   }
 }
