@@ -3319,6 +3319,501 @@
       "subject": "Tiếng Việt",
       "level": "Lớp 2",
       "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] How do you greet your teacher in the morning?",
+      "a": [
+        "Good morning!",
+        "Good night!",
+        "Goodbye!",
+        "See you later!"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Buổi sáng chào «Good morning!».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Hello, I'm Mai.» — «..., Mai. I'm Nam.»",
+      "a": [
+        "Hi",
+        "Bye",
+        "Night",
+        "Good"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Đáp lại lời chào dùng «Hi» hoặc «Hello».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Which letter comes after «B» in the alphabet?",
+      "a": [
+        "C",
+        "A",
+        "D",
+        "E"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Thứ tự bảng chữ cái: A, B, C, D...",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] What colour is the sun?",
+      "a": [
+        "Yellow",
+        "Blue",
+        "Black",
+        "Purple"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Màu vàng là «yellow».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] How many fingers do you have on one hand?",
+      "a": [
+        "Five",
+        "Four",
+        "Six",
+        "Ten"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Một bàn tay có 5 ngón (five).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «What's this?» — «It's a ...» (cái bút chì)",
+      "a": [
+        "pencil",
+        "ruler",
+        "eraser",
+        "book"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«pencil» là bút chì.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Choose the correct word: «This is my ...» (mẹ của tôi)",
+      "a": [
+        "mother",
+        "father",
+        "brother",
+        "sister"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«mother» nghĩa là mẹ.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Which animal says «Meow»?",
+      "a": [
+        "Cat",
+        "Dog",
+        "Duck",
+        "Cow"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Con mèo (cat) kêu meo meo.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «How old are you?» — «I'm ... years old.» (7 tuổi)",
+      "a": [
+        "seven",
+        "six",
+        "eight",
+        "nine"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Số 7 là «seven».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Choose the odd one out:",
+      "a": [
+        "desk",
+        "red",
+        "green",
+        "blue"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«desk» (cái bàn) là đồ vật, các từ còn lại là màu sắc.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Stand ..., please!» (Xin mời đứng lên!)",
+      "a": [
+        "up",
+        "down",
+        "in",
+        "on"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Stand up» = đứng lên; «Sit down» = ngồi xuống.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Open your ..., please!» (Mở sách ra nào!)",
+      "a": [
+        "book",
+        "pen",
+        "bag",
+        "door"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Open your book» = mở sách ra.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] What number is «twelve»?",
+      "a": [
+        "12",
+        "11",
+        "13",
+        "20"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«twelve» là số 12.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Is it a ruler?» — «Yes, it ...»",
+      "a": [
+        "is",
+        "are",
+        "am",
+        "do"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Câu trả lời khẳng định cho «Is it...?» là «Yes, it is.»",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «What colour is the leaf?» — «It's ...»",
+      "a": [
+        "green",
+        "pink",
+        "white",
+        "grey"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Lá cây màu xanh lá là «green».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Để quý trọng thời gian, buổi tối trước khi đi ngủ em nên làm gì?",
+      "a": [
+        "Soạn sẵn sách vở cho ngày mai và đi ngủ đúng giờ",
+        "Thức khuya xem hoạt hình đến nửa đêm",
+        "Vứt cặp sách bừa bãi rồi đi ngủ",
+        "Sáng mai dậy muộn mới soạn sách"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Soạn sách vở từ tối hôm trước và ngủ đúng giờ giúp em chủ động, khỏe mạnh.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi em lỡ tay làm vỡ chiếc cốc của mẹ, em nên làm gì?",
+      "a": [
+        "Thành thật nhận lỗi với mẹ và dọn cẩn thận",
+        "Đổ lỗi cho em nhỏ hoặc con mèo",
+        "Giấu mảnh vỡ đi không nói với ai",
+        "Im lặng bỏ chạy ra ngoài"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Biết nhận lỗi khi làm sai là đức tính trung thực và dũng cảm.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi bạn cùng bàn quên mang bút chì, em sẽ làm gì?",
+      "a": [
+        "Cho bạn mượn một chiếc bút nếu mình có dư",
+        "Không cho mượn vì sợ bạn làm mòn bút",
+        "Cười chê bạn hay quên",
+        "Giấu hết bút của mình đi"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Sẵn sàng giúp đỡ bạn bè khi bạn gặp khó khăn là việc làm tốt.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi ông bà hoặc bố mẹ đi làm về mệt, em nên làm gì để thể hiện sự quan tâm?",
+      "a": [
+        "Chào hỏi lễ phép, rót nước mời ông bà, bố mẹ",
+        "Đòi mua đồ chơi ngay lập tức",
+        "Bật TV thật to để xem",
+        "Không chào hỏi mà chạy đi chơi"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Lễ phép chào hỏi và rót nước mời người lớn thể hiện lòng hiếu thảo.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Để giữ gìn đồ dùng học tập bền đẹp, em cần làm gì?",
+      "a": [
+        "Cất gọn vào hộp bút, cặp sách sau khi dùng xong",
+        "Vẽ bậy lên sách giáo khoa",
+        "Bẻ cong thước kẻ để chơi",
+        "Vứt bút bừa bãi dưới gầm bàn"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Bảo quản đồ dùng cẩn thận giúp đồ dùng bền lâu và tiết kiệm cho gia đình.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi đã hứa với bạn chiều nay sẽ trả lại truyện, em cần làm gì?",
+      "a": [
+        "Giữ đúng lời hứa, mang trả bạn đúng hẹn",
+        "Cất luôn ở nhà, giả vờ quên",
+        "Cho bạn khác mượn tiếp mà không hỏi",
+        "Khi nào thích thì mới trả"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Giữ lời hứa giúp bạn bè và mọi người tin tưởng em hơn.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Ở nơi công cộng như công viên hoặc thư viện, em nên cư xử thế nào?",
+      "a": [
+        "Giữ trật tự, không hái hoa bẻ cành, bỏ rác đúng nơi quy định",
+        "Chạy nhảy la hét thật to trong thư viện",
+        "Xả rác xuống bãi cỏ công viên",
+        "Chen lấn xô đẩy người khác"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Tuân thủ quy định nơi công cộng thể hiện nếp sống văn minh.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi gặp thầy cô giáo trong sân trường, em nên làm gì?",
+      "a": [
+        "Đứng lại, khoanh tay hoặc cúi đầu chào thầy cô lễ phép",
+        "Quay mặt đi chỗ khác giả vờ không thấy",
+        "Chạy vụt qua thật nhanh",
+        "Chỉ nhìn mà không chào"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Chào hỏi lễ phép với thầy cô giáo là truyền thống «Tôn sư trọng đạo».",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Em nhặt được một chiếc ví rơi trên đường đi học, em nên làm gì?",
+      "a": [
+        "Đưa cho thầy cô giáo hoặc công an, người lớn để tìm trả người mất",
+        "Giữ lại tiêu xài riêng",
+        "Vứt sang bên vệ đường",
+        "Giấu vào cặp sách mang về nhà"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Nhặt được của rơi trả người đánh mất là hành động trung thực đáng khen.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi cô giáo đang giảng bài trên lớp, em cần làm gì?",
+      "a": [
+        "Ngồi ngay ngắn, chăm chú lắng nghe và giơ tay phát biểu",
+        "Nói chuyện riêng với bạn bên cạnh",
+        "Lấy đồ chơi ra chơi dưới ngăn bàn",
+        "Quay xuống trêu bạn phía sau"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Chăm chú nghe giảng giúp em hiểu bài ngay tại lớp và tôn trọng thầy cô.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi muốn ngắt lời người lớn đang nói chuyện để hỏi việc gấp, em nói thế nào?",
+      "a": [
+        "«Thưa bố mẹ/thầy cô, cho con xin phép hỏi một chút ạ!»",
+        "Kéo áo thật mạnh và nói chen vào",
+        "Hét to để mọi người chú ý",
+        "Đứng giậm chân khó chịu"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Xin phép lịch sự trước khi nói thể hiện sự ngoan ngoãn, tôn trọng người lớn.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi thấy em nhỏ bị ngã hoặc khóc, em nên làm gì?",
+      "a": [
+        "Dỗ dành, đỡ em dậy và gọi người lớn nếu em bị đau",
+        "Trêu cho em khóc to hơn",
+        "Bỏ đi chơi chỗ khác",
+        "Mắng em vì đi đứng không cẩn thận"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Yêu thương và nhường nhịn em nhỏ là việc làm tốt của anh chị.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Việc làm nào thể hiện em biết yêu quý và bảo vệ thiên nhiên?",
+      "a": [
+        "Tưới cây, không giẫm lên bãi cỏ, không xả rác",
+        "Bắt chuồn chuồn rồi vặt cánh",
+        "Bẻ cành cây non ở sân trường",
+        "Vứt túi ni-lông xuống ao hồ"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Chăm sóc cây xanh và giữ sạch môi trường giúp thiên nhiên tươi đẹp hơn.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Nếu vô tình làm phiền hoặc va vào người khác, em cần nói gì?",
+      "a": [
+        "«Cháu/Mình xin lỗi ạ!»",
+        "Im lặng bỏ đi",
+        "Trách người kia đi không nhìn đường",
+        "Cười trừ rồi chạy mất"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Biết nói lời xin lỗi kịp thời khi vô tình làm phiền người khác là phép lịch sự tối thiểu.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Đạo đức L2] Khi được người khác giúp đỡ hoặc tặng quà, em cần nói gì?",
+      "a": [
+        "«Cháu/Mình cảm ơn ạ!»",
+        "Không nói gì cả",
+        "Chê món quà không đẹp",
+        "Đòi thêm món khác"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Biết nói lời cảm ơn thể hiện lòng biết ơn và sự lịch sự.",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
     }
   ]
 }

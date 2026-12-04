@@ -1,0 +1,502 @@
+{
+  "name": "Tiếng Anh Lớp 2 Học kì 1",
+  "version": 1,
+  "items": [
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] How do you greet your teacher in the morning?",
+      "a": [
+        "Good morning!",
+        "Good night!",
+        "Goodbye!",
+        "See you later!"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Buổi sáng chào «Good morning!».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Hello, I'm Mai.» — «..., Mai. I'm Nam.»",
+      "a": [
+        "Hi",
+        "Bye",
+        "Night",
+        "Good"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Đáp lại lời chào dùng «Hi» hoặc «Hello».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Which letter comes after «B» in the alphabet?",
+      "a": [
+        "C",
+        "A",
+        "D",
+        "E"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Thứ tự bảng chữ cái: A, B, C, D...",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] What colour is the sun?",
+      "a": [
+        "Yellow",
+        "Blue",
+        "Black",
+        "Purple"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Màu vàng là «yellow».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] How many fingers do you have on one hand?",
+      "a": [
+        "Five",
+        "Four",
+        "Six",
+        "Ten"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Một bàn tay có 5 ngón (five).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «What's this?» — «It's a ...» (cái bút chì)",
+      "a": [
+        "pencil",
+        "ruler",
+        "eraser",
+        "book"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«pencil» là bút chì.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Choose the correct word: «This is my ...» (mẹ của tôi)",
+      "a": [
+        "mother",
+        "father",
+        "brother",
+        "sister"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«mother» nghĩa là mẹ.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Which animal says «Meow»?",
+      "a": [
+        "Cat",
+        "Dog",
+        "Duck",
+        "Cow"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Con mèo (cat) kêu meo meo.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «How old are you?» — «I'm ... years old.» (7 tuổi)",
+      "a": [
+        "seven",
+        "six",
+        "eight",
+        "nine"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Số 7 là «seven».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Choose the odd one out:",
+      "a": [
+        "desk",
+        "red",
+        "green",
+        "blue"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«desk» (cái bàn) là đồ vật, các từ còn lại là màu sắc.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Stand ..., please!» (Xin mời đứng lên!)",
+      "a": [
+        "up",
+        "down",
+        "in",
+        "on"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Stand up» = đứng lên; «Sit down» = ngồi xuống.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Open your ..., please!» (Mở sách ra nào!)",
+      "a": [
+        "book",
+        "pen",
+        "bag",
+        "door"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Open your book» = mở sách ra.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] What number is «twelve»?",
+      "a": [
+        "12",
+        "11",
+        "13",
+        "20"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«twelve» là số 12.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Is it a ruler?» — «Yes, it ...»",
+      "a": [
+        "is",
+        "are",
+        "am",
+        "do"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Câu trả lời khẳng định cho «Is it...?» là «Yes, it is.»",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «What colour is the leaf?» — «It's ...»",
+      "a": [
+        "green",
+        "pink",
+        "white",
+        "grey"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Lá cây màu xanh lá là «green».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Fill in the missing letter: «B_G» (cái cặp sách)",
+      "a": [
+        "A",
+        "E",
+        "I",
+        "O"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "BAG = cái cặp sách / túi xách.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Who is that?» — «That is my ...» (ông nội/ông ngoại)",
+      "a": [
+        "grandfather",
+        "grandmother",
+        "uncle",
+        "brother"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "«grandfather» là ông.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Good ..., Mom!» (Chúc mẹ ngủ ngon!)",
+      "a": [
+        "night",
+        "morning",
+        "afternoon",
+        "bye"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Good night» = chúc ngủ ngon.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Which word starts with letter «D»?",
+      "a": [
+        "Dog",
+        "Cat",
+        "Ball",
+        "Apple"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Dog» bắt đầu bằng chữ D.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Nice to ... you!» (Rất vui được gặp bạn!)",
+      "a": [
+        "meet",
+        "see",
+        "look",
+        "go"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Mẫu câu giao tiếp: «Nice to meet you!».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Thank you!» — «You're ...»",
+      "a": [
+        "welcome",
+        "fine",
+        "good",
+        "sorry"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Đáp lại lời cảm ơn dùng «You're welcome».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] What is «cục tẩy» in English?",
+      "a": [
+        "eraser",
+        "crayon",
+        "notebook",
+        "desk"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«eraser» (hoặc rubber) là cục tẩy.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «Sit ..., please!» (Xin mời ngồi xuống!)",
+      "a": [
+        "down",
+        "up",
+        "on",
+        "at"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Sit down» = ngồi xuống.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Choose the correct spelling:",
+      "a": [
+        "apple",
+        "aple",
+        "appel",
+        "aplle"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Viết đúng là «apple».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «... is your pen?» — «It is on the desk.»",
+      "a": [
+        "Where",
+        "What",
+        "Who",
+        "How"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Hỏi vị trí ở đâu dùng «Where».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] Ten + Five = ?",
+      "a": [
+        "Fifteen",
+        "Fourteen",
+        "Sixteen",
+        "Thirteen"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "10 + 5 = 15 (fifteen).",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "single",
+      "q": "[Tiếng Anh L2 HK1] «I ... a student.»",
+      "a": [
+        "am",
+        "is",
+        "are",
+        "be"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Chủ ngữ «I» đi với «am».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "boolean",
+      "q": "[Tiếng Anh L2 HK1] «Orange» vừa có nghĩa là quả cam vừa có nghĩa là màu cam.",
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Đúng! «Orange» vừa là quả cam, vừa là màu cam.",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[Tiếng Anh L2 HK1] Viết từ tiếng Anh chỉ «con chó»:",
+      "answers": [
+        "dog"
+      ],
+      "difficulty": 1,
+      "tip": "Con chó là «dog».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    },
+    {
+      "type": "text",
+      "q": "[Tiếng Anh L2 HK1] Viết số 10 bằng tiếng Anh:",
+      "answers": [
+        "ten"
+      ],
+      "difficulty": 1,
+      "tip": "Số 10 là «ten».",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "bank": "Tiếng Anh Lớp 2 HK1",
+      "language": "en-US"
+    }
+  ]
+}

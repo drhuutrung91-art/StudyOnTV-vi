@@ -5,7 +5,7 @@
       "name": "Bộ câu hỏi Lớp 2 Việt Nam (GDPT 2018)",
       "subject": "Tổng hợp",
       "level": "Lớp 2",
-      "count": 210,
+      "count": 240,
       "author": "StudyOnTV-vi",
       "license": "CC BY 4.0",
       "description": "Bộ đề tổng hợp 150 câu Toán, Tiếng Việt, Tiếng Anh (IOE) và Tự nhiên & Xã hội theo chương trình GDPT 2018.",
@@ -40,6 +40,26 @@
       "license": "CC BY 4.0",
       "description": "40 câu ôn tập Lớp 2 theo tuần Học kì 2 (bảng nhân chia 2 & 5, số đến 1000, xem đồng hồ, hình học, biển báo giao thông kèm hình vẽ trực quan).",
       "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/lop2-hk2-tuan.json"
+    },
+    {
+      "name": "Tiếng Anh Lớp 2 Học kì 1",
+      "subject": "Tiếng Anh",
+      "level": "Lớp 2",
+      "count": 30,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "30 câu Tiếng Anh Lớp 2 Học kì 1: bảng chữ cái, chào hỏi, số đếm, màu sắc, đồ dùng học tập và gia đình.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/lop2-tieng-anh-hk1.json"
+    },
+    {
+      "name": "Đạo đức Lớp 2 (GDPT 2018)",
+      "subject": "Đạo đức",
+      "level": "Lớp 2",
+      "count": 20,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "20 câu Đạo đức Lớp 2: quý trọng thời gian, nhận lỗi và sửa lỗi, lễ phép, bảo quản đồ dùng và văn minh nơi công cộng.",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/lop2-dao-duc.json"
     },
     {
       "name": "Toán Lớp 2 HK1 & Violympic / Trạng Nguyên",
