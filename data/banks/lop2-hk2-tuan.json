@@ -637,16 +637,20 @@
       "bank": "Lớp 2 HK2 & Theo tuần"
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Tuần 33 · Ôn tập] Điền số thích hợp: 5 x 8 = ?",
-      "answers": [
-        "40"
-      ],
       "difficulty": 1,
       "tip": "5 x 8 = 40.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Lớp 2 HK2 & Theo tuần"
+      "bank": "Lớp 2 HK2 & Theo tuần",
+      "a": [
+        "40",
+        "35",
+        "45",
+        "30"
+      ],
+      "k": 0
     }
   ]
 }

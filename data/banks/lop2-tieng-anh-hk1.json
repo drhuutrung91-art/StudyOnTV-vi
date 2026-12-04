@@ -473,30 +473,38 @@
       "language": "en-US"
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Tiếng Anh L2 HK1] Viết từ tiếng Anh chỉ «con chó»:",
-      "answers": [
-        "dog"
-      ],
       "difficulty": 1,
       "tip": "Con chó là «dog».",
       "subject": "Tiếng Anh",
       "level": "Lớp 2",
       "bank": "Tiếng Anh Lớp 2 HK1",
-      "language": "en-US"
+      "language": "en-US",
+      "a": [
+        "dog",
+        "cat",
+        "duck",
+        "bird"
+      ],
+      "k": 0
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Tiếng Anh L2 HK1] Viết số 10 bằng tiếng Anh:",
-      "answers": [
-        "ten"
-      ],
       "difficulty": 1,
       "tip": "Số 10 là «ten».",
       "subject": "Tiếng Anh",
       "level": "Lớp 2",
       "bank": "Tiếng Anh Lớp 2 HK1",
-      "language": "en-US"
+      "language": "en-US",
+      "a": [
+        "ten",
+        "two",
+        "six",
+        "twelve"
+      ],
+      "k": 0
     }
   ]
 }

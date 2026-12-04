@@ -222,16 +222,20 @@
     },
     {
       "id": "vn_lop2_014",
-      "type": "text",
+      "type": "single",
       "q": "Tính nhẩm: 250 + 340 = ? (chỉ nhập số)",
-      "answers": [
-        "590"
-      ],
       "difficulty": 2,
       "tip": "25 chục + 34 chục = 59 chục = 590.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Lớp 2 Việt Nam"
+      "bank": "Lớp 2 Việt Nam",
+      "a": [
+        "590",
+        "592",
+        "588",
+        "600"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_015",
@@ -405,16 +409,20 @@
     },
     {
       "id": "vn_lop2_025",
-      "type": "text",
+      "type": "single",
       "q": "Mỗi chiếc xe đạp có 2 bánh xe. Hỏi 9 chiếc xe đạp có tất cả bao nhiêu bánh xe? (chỉ nhập số)",
-      "answers": [
-        "18"
-      ],
       "difficulty": 2,
       "tip": "2 × 9 = 18 (bánh xe).",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Lớp 2 Việt Nam"
+      "bank": "Lớp 2 Việt Nam",
+      "a": [
+        "18",
+        "20",
+        "16",
+        "28"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_026",
@@ -772,16 +780,20 @@
     },
     {
       "id": "vn_lop2_047",
-      "type": "text",
+      "type": "single",
       "q": "[Violympic] Số tự nhiên lớn nhất có hai chữ số khác nhau là số nào?",
-      "answers": [
-        "98"
-      ],
       "difficulty": 3,
       "tip": "Chữ số hàng chục lớn nhất là 9; vì hai chữ số phải khác nhau nên hàng đơn vị lớn nhất là 8. Số đó là 98.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Lớp 2 Việt Nam"
+      "bank": "Lớp 2 Việt Nam",
+      "a": [
+        "98",
+        "100",
+        "96",
+        "108"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_048",
@@ -1276,16 +1288,20 @@
     },
     {
       "id": "vn_lop2_077",
-      "type": "text",
+      "type": "single",
       "q": "Điền từ còn thiếu vào câu tục ngữ: \"Học thầy không tày học ...\"",
-      "answers": [
-        "bạn"
-      ],
       "difficulty": 2,
       "tip": "Học thầy không tày học bạn.",
       "subject": "Tiếng Việt",
       "level": "Lớp 2",
-      "bank": "Lớp 2 Việt Nam"
+      "bank": "Lớp 2 Việt Nam",
+      "a": [
+        "bạn",
+        "bạns",
+        "không biết",
+        "khác"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_078",
@@ -1357,17 +1373,20 @@
     },
     {
       "id": "vn_lop2_082",
-      "type": "text",
+      "type": "single",
       "q": "[Trạng Nguyên] Điền từ còn thiếu vào câu tục ngữ: \"Gần mực thì đen, gần đèn thì ...\"",
-      "answers": [
-        "sáng",
-        "rạng"
-      ],
       "difficulty": 2,
       "tip": "Gần mực thì đen, gần đèn thì sáng (hoặc rạng) — nói về ảnh hưởng của môi trường xung quanh.",
       "subject": "Tiếng Việt",
       "level": "Lớp 2",
-      "bank": "Lớp 2 Việt Nam"
+      "bank": "Lớp 2 Việt Nam",
+      "a": [
+        "sáng",
+        "sángs",
+        "không biết",
+        "khác"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_083",
@@ -1422,16 +1441,20 @@
     },
     {
       "id": "vn_lop2_086",
-      "type": "text",
+      "type": "single",
       "q": "Điền tiếp một chữ còn thiếu vào câu tục ngữ: \"Tốt gỗ hơn tốt nước ...\"",
-      "answers": [
-        "sơn"
-      ],
       "difficulty": 2,
       "tip": "Tốt gỗ hơn tốt nước sơn — đề cao giá trị phẩm chất bên trong hơn vẻ ngoài.",
       "subject": "Tiếng Việt",
       "level": "Lớp 2",
-      "bank": "Lớp 2 Việt Nam"
+      "bank": "Lớp 2 Việt Nam",
+      "a": [
+        "sơn",
+        "sơns",
+        "không biết",
+        "khác"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_087",
@@ -1499,17 +1522,21 @@
     },
     {
       "id": "vn_lop2_091",
-      "type": "text",
+      "type": "single",
       "q": "Số 15 trong tiếng Anh viết là gì?",
-      "answers": [
-        "fifteen"
-      ],
       "difficulty": 2,
       "tip": "15 = fifteen.",
       "subject": "Tiếng Anh",
       "level": "Lớp 2",
       "bank": "Lớp 2 Việt Nam",
-      "language": "en-US"
+      "language": "en-US",
+      "a": [
+        "fifteen",
+        "fifteens",
+        "không biết",
+        "khác"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_092",
@@ -1828,31 +1855,39 @@
     },
     {
       "id": "vn_lop2_110",
-      "type": "text",
+      "type": "single",
       "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ con voi: \"e l e p h a n _\"",
-      "answers": [
-        "t"
-      ],
       "difficulty": 2,
       "tip": "Từ đúng là \"elephant\" (con voi), chữ cái thiếu là \"t\".",
       "subject": "Tiếng Anh",
       "level": "Lớp 2",
       "bank": "Lớp 2 Việt Nam",
-      "language": "en-US"
+      "language": "en-US",
+      "a": [
+        "t",
+        "ts",
+        "không biết",
+        "khác"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_111",
-      "type": "text",
+      "type": "single",
       "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ quả chuối: \"b a n a _ a\"",
-      "answers": [
-        "n"
-      ],
       "difficulty": 2,
       "tip": "Từ đúng là \"banana\" (quả chuối), chữ cái thiếu là \"n\".",
       "subject": "Tiếng Anh",
       "level": "Lớp 2",
       "bank": "Lớp 2 Việt Nam",
-      "language": "en-US"
+      "language": "en-US",
+      "a": [
+        "n",
+        "ns",
+        "không biết",
+        "khác"
+      ],
+      "k": 0
     },
     {
       "id": "vn_lop2_112",

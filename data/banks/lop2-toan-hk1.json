@@ -5,7 +5,12 @@
     {
       "type": "single",
       "q": "Kết quả của phép tính 37 + 48 là bao nhiêu?",
-      "a": ["75", "85", "84", "95"],
+      "a": [
+        "75",
+        "85",
+        "84",
+        "95"
+      ],
       "k": 1,
       "difficulty": 1,
       "tip": "7 + 8 = 15 viết 5 nhớ 1; 3 + 4 = 7 thêm 1 bằng 8. Kết quả là 85.",
@@ -16,7 +21,12 @@
     {
       "type": "single",
       "q": "Kết quả của phép tính 63 - 27 là bao nhiêu?",
-      "a": ["36", "46", "34", "44"],
+      "a": [
+        "36",
+        "46",
+        "34",
+        "44"
+      ],
       "k": 0,
       "difficulty": 1,
       "tip": "13 - 7 = 6 viết 6 nhớ 1; 2 thêm 1 bằng 3, 6 - 3 = 3. Kết quả là 36.",
@@ -27,7 +37,12 @@
     {
       "type": "single",
       "q": "Tính: 91 - 35 = ?",
-      "a": ["66", "54", "56", "64"],
+      "a": [
+        "66",
+        "54",
+        "56",
+        "64"
+      ],
       "k": 2,
       "difficulty": 1,
       "tip": "11 - 5 = 6 viết 6 nhớ 1; 3 thêm 1 bằng 4, 9 - 4 = 5. Kết quả là 56.",
@@ -38,7 +53,12 @@
     {
       "type": "single",
       "q": "Tính giá trị biểu thức: 54 + 29 - 16 = ?",
-      "a": ["67", "69", "77", "57"],
+      "a": [
+        "67",
+        "69",
+        "77",
+        "57"
+      ],
       "k": 0,
       "difficulty": 2,
       "tip": "54 + 29 = 83; 83 - 16 = 67.",
@@ -49,7 +69,12 @@
     {
       "type": "single",
       "q": "Trong phép tính 45 + 23 = 68, số 45 và số 23 được gọi là gì?",
-      "a": ["Tổng", "Số hạng", "Số bị trừ", "Thừa số"],
+      "a": [
+        "Tổng",
+        "Số hạng",
+        "Số bị trừ",
+        "Thừa số"
+      ],
       "k": 1,
       "difficulty": 1,
       "tip": "Trong phép cộng, các số cộng lại gọi là số hạng, kết quả gọi là tổng.",
@@ -60,7 +85,12 @@
     {
       "type": "single",
       "q": "Trong phép tính 74 - 28 = 46, số 74 được gọi là gì?",
-      "a": ["Số trừ", "Hiệu", "Số bị trừ", "Số hạng"],
+      "a": [
+        "Số trừ",
+        "Hiệu",
+        "Số bị trừ",
+        "Số hạng"
+      ],
       "k": 2,
       "difficulty": 1,
       "tip": "Trong phép trừ 74 - 28 = 46: 74 là số bị trừ, 28 là số trừ, 46 là hiệu.",
@@ -69,19 +99,30 @@
       "bank": "Toán Lớp 2 HK1 & Violympic"
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "Số liền sau của số lớn nhất có hai chữ số là số nào?",
-      "answers": ["100"],
       "difficulty": 2,
       "tip": "Số lớn nhất có hai chữ số là 99, số liền sau của 99 là 100.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Toán Lớp 2 HK1 & Violympic"
+      "bank": "Toán Lớp 2 HK1 & Violympic",
+      "a": [
+        "100",
+        "102",
+        "98",
+        "110"
+      ],
+      "k": 0
     },
     {
       "type": "single",
       "q": "Tìm y, biết: y + 26 = 62",
-      "a": ["36", "46", "88", "34"],
+      "a": [
+        "36",
+        "46",
+        "88",
+        "34"
+      ],
       "k": 0,
       "difficulty": 2,
       "tip": "Muốn tìm số hạng chưa biết ta lấy tổng trừ đi số hạng kia: y = 62 - 26 = 36.",
@@ -92,7 +133,12 @@
     {
       "type": "single",
       "q": "Tìm y, biết: 70 - y = 25",
-      "a": ["95", "55", "45", "35"],
+      "a": [
+        "95",
+        "55",
+        "45",
+        "35"
+      ],
       "k": 2,
       "difficulty": 2,
       "tip": "Muốn tìm số trừ ta lấy số bị trừ trừ đi hiệu: y = 70 - 25 = 45.",
@@ -103,7 +149,12 @@
     {
       "type": "single",
       "q": "Tìm y, biết: y - 18 = 34",
-      "a": ["16", "42", "52", "62"],
+      "a": [
+        "16",
+        "42",
+        "52",
+        "62"
+      ],
       "k": 2,
       "difficulty": 2,
       "tip": "Muốn tìm số bị trừ ta lấy hiệu cộng với số trừ: y = 34 + 18 = 52.",
@@ -114,7 +165,12 @@
     {
       "type": "single",
       "q": "5 dm + 30 cm = ... cm?",
-      "a": ["35 cm", "80 cm", "53 cm", "85 cm"],
+      "a": [
+        "35 cm",
+        "80 cm",
+        "53 cm",
+        "85 cm"
+      ],
       "k": 1,
       "difficulty": 2,
       "tip": "Đổi 5 dm = 50 cm, sau đó tính 50 cm + 30 cm = 80 cm.",
@@ -125,7 +181,12 @@
     {
       "type": "single",
       "q": "Từ 8 giờ sáng đến 11 giờ trưa cùng ngày là khoảng thời gian mấy giờ?",
-      "a": ["2 giờ", "3 giờ", "4 giờ", "19 giờ"],
+      "a": [
+        "2 giờ",
+        "3 giờ",
+        "4 giờ",
+        "19 giờ"
+      ],
       "k": 1,
       "difficulty": 1,
       "tip": "11 - 8 = 3 giờ.",
@@ -136,7 +197,12 @@
     {
       "type": "single",
       "q": "Can thứ nhất đựng 18 lít dầu, can thứ hai đựng nhiều hơn can thứ nhất 7 lít dầu. Hỏi can thứ hai đựng bao nhiêu lít dầu?",
-      "a": ["11 lít", "24 lít", "25 lít", "26 lít"],
+      "a": [
+        "11 lít",
+        "24 lít",
+        "25 lít",
+        "26 lít"
+      ],
       "k": 2,
       "difficulty": 2,
       "tip": "Số lít dầu ở can thứ hai là: 18 + 7 = 25 (lít).",
@@ -147,7 +213,12 @@
     {
       "type": "single",
       "q": "Con lợn nặng 45 kg, con chó nhẹ hơn con lợn 28 kg. Hỏi con chó nặng bao nhiêu ki-lô-gam?",
-      "a": ["17 kg", "27 kg", "73 kg", "23 kg"],
+      "a": [
+        "17 kg",
+        "27 kg",
+        "73 kg",
+        "23 kg"
+      ],
       "k": 0,
       "difficulty": 2,
       "tip": "Con chó nặng là: 45 - 28 = 17 (kg).",
@@ -158,7 +229,12 @@
     {
       "type": "single",
       "q": "Một sợi dây dài 8 dm, cắt đi 35 cm. Hỏi sợi dây còn lại dài bao nhiêu xăng-ti-mét?",
-      "a": ["27 cm", "45 cm", "55 cm", "43 cm"],
+      "a": [
+        "27 cm",
+        "45 cm",
+        "55 cm",
+        "43 cm"
+      ],
       "k": 1,
       "difficulty": 2,
       "tip": "Đổi 8 dm = 80 cm. Sợi dây còn lại dài: 80 - 35 = 45 (cm).",
@@ -179,7 +255,12 @@
     {
       "type": "single",
       "q": "Độ dài đường gấp khúc MNPQ gồm ba đoạn thẳng MN = 9 cm, NP = 14 cm, PQ = 17 cm là bao nhiêu?",
-      "a": ["30 cm", "39 cm", "40 cm", "41 cm"],
+      "a": [
+        "30 cm",
+        "39 cm",
+        "40 cm",
+        "41 cm"
+      ],
       "k": 2,
       "difficulty": 2,
       "tip": "Độ dài đường gấp khúc MNPQ là: 9 + 14 + 17 = 40 (cm).",
@@ -190,8 +271,16 @@
     {
       "type": "multiple",
       "q": "Những hình nào sau đây có đúng 4 cạnh?",
-      "a": ["Hình vuông", "Hình tam giác", "Hình chữ nhật", "Hình tròn"],
-      "correctIndices": [0, 2],
+      "a": [
+        "Hình vuông",
+        "Hình tam giác",
+        "Hình chữ nhật",
+        "Hình tròn"
+      ],
+      "correctIndices": [
+        0,
+        2
+      ],
       "difficulty": 1,
       "tip": "Hình vuông và hình chữ nhật đều là hình tứ giác có 4 cạnh; hình tam giác có 3 cạnh.",
       "subject": "Toán",
@@ -201,7 +290,12 @@
     {
       "type": "single",
       "q": "Lớp 2B trồng được 34 cây hoa, lớp 2C trồng được ít hơn lớp 2B là 8 cây. Hỏi lớp 2C trồng được bao nhiêu cây hoa?",
-      "a": ["42 cây", "26 cây", "28 cây", "24 cây"],
+      "a": [
+        "42 cây",
+        "26 cây",
+        "28 cây",
+        "24 cây"
+      ],
       "k": 1,
       "difficulty": 2,
       "tip": "Số cây hoa lớp 2C trồng được là: 34 - 8 = 26 (cây).",
@@ -212,7 +306,12 @@
     {
       "type": "single",
       "q": "Lan có 25 bông hoa, Hồng có nhiều hơn Lan 9 bông hoa. Hỏi cả hai bạn có tất cả bao nhiêu bông hoa?",
-      "a": ["34 bông", "43 bông", "59 bông", "60 bông"],
+      "a": [
+        "34 bông",
+        "43 bông",
+        "59 bông",
+        "60 bông"
+      ],
       "k": 2,
       "difficulty": 3,
       "tip": "Hồng có: 25 + 9 = 34 (bông). Cả hai bạn có: 25 + 34 = 59 (bông).",
@@ -223,7 +322,12 @@
     {
       "type": "single",
       "q": "[Violympic] Tìm số thích hợp điền vào dấu ? trong dãy số: 1, 4, 7, 10, ?, 16.",
-      "a": ["12", "13", "14", "15"],
+      "a": [
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
       "k": 1,
       "difficulty": 2,
       "tip": "Quy luật của dãy số là mỗi số đứng sau hơn số đứng trước 3 đơn vị: 10 + 3 = 13.",
@@ -234,7 +338,12 @@
     {
       "type": "single",
       "q": "[Violympic] Có bao nhiêu số tự nhiên có hai chữ số mà chữ số hàng chục và chữ số hàng đơn vị giống nhau?",
-      "a": ["8 số", "9 số", "10 số", "11 số"],
+      "a": [
+        "8 số",
+        "9 số",
+        "10 số",
+        "11 số"
+      ],
       "k": 1,
       "difficulty": 2,
       "tip": "Đó là các số: 11, 22, 33, 44, 55, 66, 77, 88, 99. Có tất cả 9 số.",
@@ -245,7 +354,12 @@
     {
       "type": "single",
       "q": "[Violympic] Hiệu của số lớn nhất có hai chữ số và số bé nhất có hai chữ số khác nhau là bao nhiêu?",
-      "a": ["89", "88", "90", "87"],
+      "a": [
+        "89",
+        "88",
+        "90",
+        "87"
+      ],
       "k": 0,
       "difficulty": 3,
       "tip": "Số lớn nhất có hai chữ số là 99. Số bé nhất có hai chữ số khác nhau là 10. Hiệu là 99 - 10 = 89.",
@@ -256,7 +370,12 @@
     {
       "type": "single",
       "q": "[Trạng Nguyên] Hùng có 18 quyển truyện, Dũng có 12 quyển truyện. Hùng phải cho Dũng mấy quyển để hai bạn có số truyện bằng nhau?",
-      "a": ["6 quyển", "4 quyển", "3 quyển", "2 quyển"],
+      "a": [
+        "6 quyển",
+        "4 quyển",
+        "3 quyển",
+        "2 quyển"
+      ],
       "k": 2,
       "difficulty": 3,
       "tip": "Hùng hơn Dũng: 18 - 12 = 6 quyển. Chia đôi phần hơn: 6 : 2 = 3 quyển (mỗi bạn có 15 quyển).",
@@ -267,7 +386,12 @@
     {
       "type": "single",
       "q": "[Trạng Nguyên] Năm nay mẹ 32 tuổi, con 7 tuổi. Hỏi 5 năm nữa mẹ hơn con bao nhiêu tuổi?",
-      "a": ["20 tuổi", "25 tuổi", "30 tuổi", "37 tuổi"],
+      "a": [
+        "20 tuổi",
+        "25 tuổi",
+        "30 tuổi",
+        "37 tuổi"
+      ],
       "k": 1,
       "difficulty": 3,
       "tip": "Hiệu số tuổi giữa hai người không thay đổi theo thời gian: 32 - 7 = 25 (tuổi).",
@@ -278,7 +402,12 @@
     {
       "type": "single",
       "q": "[Violympic] Tổng của hai số là 46. Nếu giữ nguyên số hạng thứ nhất và tăng số hạng thứ hai thêm 15 đơn vị thì tổng mới là bao nhiêu?",
-      "a": ["31", "51", "61", "71"],
+      "a": [
+        "31",
+        "51",
+        "61",
+        "71"
+      ],
       "k": 2,
       "difficulty": 3,
       "tip": "Khi một số hạng tăng thêm 15 đơn vị và số hạng kia giữ nguyên thì tổng tăng thêm 15 đơn vị: 46 + 15 = 61.",
@@ -289,7 +418,12 @@
     {
       "type": "single",
       "q": "[Trạng Nguyên] Một cầu thang có 15 bậc. Nam đang đứng ở bậc thứ 6 tính từ dưới lên. Hỏi Nam cần bước thêm mấy bậc nữa để lên đến bậc cao nhất?",
-      "a": ["8 bậc", "9 bậc", "10 bậc", "7 bậc"],
+      "a": [
+        "8 bậc",
+        "9 bậc",
+        "10 bậc",
+        "7 bậc"
+      ],
       "k": 1,
       "difficulty": 2,
       "tip": "Số bậc Nam cần bước thêm là: 15 - 6 = 9 (bậc).",
@@ -298,19 +432,30 @@
       "bank": "Toán Lớp 2 HK1 & Violympic"
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Violympic] Từ ba chữ số 2, 5, 8, ta lập được số lớn nhất có hai chữ số khác nhau nào?",
-      "answers": ["85"],
       "difficulty": 2,
       "tip": "Chọn hai chữ số lớn nhất là 8 và 5, xếp chữ số lớn hơn ở hàng chục được số 85.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Toán Lớp 2 HK1 & Violympic"
+      "bank": "Toán Lớp 2 HK1 & Violympic",
+      "a": [
+        "85",
+        "87",
+        "83",
+        "95"
+      ],
+      "k": 0
     },
     {
       "type": "single",
       "q": "[Trạng Nguyên] Trong một phép trừ có hiệu bằng 24. Nếu tăng số bị trừ thêm 10 đơn vị và giữ nguyên số trừ thì hiệu mới là bao nhiêu?",
-      "a": ["14", "24", "34", "44"],
+      "a": [
+        "14",
+        "24",
+        "34",
+        "44"
+      ],
       "k": 2,
       "difficulty": 3,
       "tip": "Số bị trừ tăng thêm 10 và số trừ giữ nguyên thì hiệu tăng thêm 10: 24 + 10 = 34.",
@@ -321,7 +466,12 @@
     {
       "type": "single",
       "q": "[Violympic] Có 5 đội bóng đá thi đấu giao hữu vòng tròn một lượt (hai đội bất kỳ gặp nhau đúng 1 trận). Hỏi có tất cả bao nhiêu trận đấu?",
-      "a": ["5 trận", "8 trận", "10 trận", "12 trận"],
+      "a": [
+        "5 trận",
+        "8 trận",
+        "10 trận",
+        "12 trận"
+      ],
       "k": 2,
       "difficulty": 3,
       "tip": "Đội 1 đá 4 trận, đội 2 thêm 3 trận, đội 3 thêm 2 trận, đội 4 thêm 1 trận: 4 + 3 + 2 + 1 = 10 (trận).",

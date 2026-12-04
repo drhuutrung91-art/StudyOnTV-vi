@@ -434,16 +434,20 @@
       "bank": "Đề thi HK1 Lớp 2"
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Đề thi HK1] Tính nhẩm: 100 - 25 = ?",
-      "answers": [
-        "75"
-      ],
       "difficulty": 1,
       "tip": "100 - 25 = 75.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Đề thi HK1 Lớp 2"
+      "bank": "Đề thi HK1 Lớp 2",
+      "a": [
+        "75",
+        "65",
+        "85",
+        "70"
+      ],
+      "k": 0
     },
     {
       "type": "single",

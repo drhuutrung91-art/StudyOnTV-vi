@@ -403,28 +403,36 @@
       "bank": "Trạng Nguyên Lớp 2"
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Trạng Nguyên] Điền số thích hợp: 45 + ... = 100",
-      "answers": [
-        "55"
-      ],
       "difficulty": 2,
       "tip": "100 - 45 = 55.",
       "subject": "Toán",
       "level": "Lớp 2",
-      "bank": "Trạng Nguyên Lớp 2"
+      "bank": "Trạng Nguyên Lớp 2",
+      "a": [
+        "55",
+        "45",
+        "65",
+        "50"
+      ],
+      "k": 0
     },
     {
-      "type": "text",
+      "type": "single",
       "q": "[Trạng Nguyên] Điền chữ còn thiếu: «Uống nước nhớ ...»",
-      "answers": [
-        "nguồn"
-      ],
       "difficulty": 1,
       "tip": "Câu tục ngữ «Uống nước nhớ nguồn».",
       "subject": "Tiếng Việt",
       "level": "Lớp 2",
-      "bank": "Trạng Nguyên Lớp 2"
+      "bank": "Trạng Nguyên Lớp 2",
+      "a": [
+        "nguồn",
+        "sông",
+        "suối",
+        "biển"
+      ],
+      "k": 0
     },
     {
       "type": "boolean",
