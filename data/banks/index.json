@@ -5,11 +5,21 @@
       "name": "Bộ câu hỏi Lớp 2 Việt Nam (GDPT 2018)",
       "subject": "Tổng hợp",
       "level": "Lớp 2",
-      "count": 240,
+      "count": 270,
       "author": "StudyOnTV-vi",
       "license": "CC BY 4.0",
       "description": "Bộ đề tổng hợp 150 câu Toán, Tiếng Việt, Tiếng Anh (IOE) và Tự nhiên & Xã hội theo chương trình GDPT 2018.",
       "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/lop2-vietnam.json"
+    },
+    {
+      "name": "IQ & Tư duy logic cho trẻ 7 tuổi",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "count": 30,
+      "author": "StudyOnTV-vi",
+      "license": "CC BY 4.0",
+      "description": "30 câu hỏi IQ & tư duy logic cho trẻ 7 tuổi (quy luật số, hình học, đố vui, suy luận nhanh, chọn đáp án trực tiếp trên TV).",
+      "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/lop2-iq-7-tuoi.json"
     },
     {
       "name": "Trạng Nguyên Lớp 2 (Tiếng Việt & Toàn Tài)",

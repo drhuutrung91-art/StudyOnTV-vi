@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {normalizeBank,parseBankJson} from './question-import.ts';
 
-// 离线种子和在线源必须共享稳定 ID，防止首次自动同步把 240 道题翻倍。
+// 离线种子和在线源必须共享稳定 ID，防止首次自动同步把 270 道题翻倍。
 const seed:any[]=JSON.parse(readFileSync(new URL('../../data/seed.json',import.meta.url),'utf8'));
 const official:any=JSON.parse(readFileSync(new URL('../../data/lop2-vietnam.json',import.meta.url),'utf8'));
-assert.equal(seed.length,240);
-assert.equal(new Set(seed.map(q=>q.id)).size,240);
+assert.equal(seed.length,270);
+assert.equal(new Set(seed.map(q=>q.id)).size,270);
 assert(seed.every(q=>typeof q.id==='string'&&q.id.length>0));
 assert.deepEqual(official.items,seed);
 assert.deepEqual(normalizeBank(official).items.map(q=>q.id),seed.map(q=>q.id));

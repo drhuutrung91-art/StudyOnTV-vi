@@ -4054,6 +4054,504 @@
       "subject": "Đạo đức",
       "level": "Lớp 2",
       "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm số tiếp theo trong dãy: 1, 3, 5, 7, ...",
+      "a": [
+        "9",
+        "8",
+        "10",
+        "11"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Mỗi số hơn số liền trước 2 đơn vị: 7 + 2 = 9.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-01"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm số tiếp theo: 2, 4, 8, 16, ...",
+      "a": [
+        "32",
+        "24",
+        "20",
+        "18"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Số sau gấp đôi số trước: 16 x 2 = 32.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-02"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm số còn thiếu: 5, 10, 15, ..., 25, 30",
+      "a": [
+        "20",
+        "18",
+        "22",
+        "19"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Dãy số cách đều 5 đơn vị: 15 + 5 = 20.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-03"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm số tiếp theo: 20, 18, 16, 14, ...",
+      "a": [
+        "12",
+        "13",
+        "10",
+        "11"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Mỗi số giảm đi 2 đơn vị: 14 - 2 = 12.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-04"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm chữ cái tiếp theo: A, C, E, G, ...",
+      "a": [
+        "I",
+        "H",
+        "J",
+        "K"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Cách 1 chữ cái trong bảng chữ cái: A (B) C (D) E (F) G (H) I.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-05"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Lan cao hơn Hoa, Hoa cao hơn Mai. Hỏi ai cao nhất?",
+      "a": [
+        "Lan",
+        "Hoa",
+        "Mai",
+        "Ba bạn cao bằng nhau"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Lan > Hoa > Mai nên Lan cao nhất.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-06"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Trong một cuộc thi chạy, bạn Minh vượt qua người đứng thứ 2. Hỏi bây giờ Minh đứng thứ mấy?",
+      "a": [
+        "Thứ 2",
+        "Thứ 1",
+        "Thứ 3",
+        "Thứ 4"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Vượt qua người thứ 2 thì mình thế vào vị trí thứ 2.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-07"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] 1 kg bông và 1 kg sắt, cái nào nặng hơn?",
+      "a": [
+        "Nặng bằng nhau",
+        "1 kg sắt nặng hơn",
+        "1 kg bông nặng hơn",
+        "Không so sánh được"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Cả hai đều nặng 1 kg nên bằng nhau!",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-08"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Có 3 con vịt đi trước 2 con vịt, 2 con vịt đi sau 3 con vịt. Hỏi có tất cả ít nhất mấy con vịt?",
+      "a": [
+        "5 con vịt",
+        "6 con vịt",
+        "10 con vịt",
+        "3 con vịt"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "3 con đi trước và 2 con đi sau là 3 + 2 = 5 con vịt.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-09"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm vật khác loại nhất:",
+      "a": [
+        "Xe đạp",
+        "Quả táo",
+        "Quả cam",
+        "Quả chuối"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Xe đạp là phương tiện giao thông, còn lại là trái cây.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-10"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm từ khác nhóm:",
+      "a": [
+        "Bút chì",
+        "Con mèo",
+        "Con chó",
+        "Con thỏ"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Bút chì là đồ dùng học tập, còn lại là con vật.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-11"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Nếu hôm qua là Thứ Ba thì ngày mai là thứ mấy?",
+      "a": [
+        "Thứ Năm",
+        "Thứ Tư",
+        "Thứ Sáu",
+        "Thứ Hai"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Hôm qua Thứ Ba → hôm nay Thứ Tư → ngày mai là Thứ Năm.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-12"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Mẹ có 10 cái kẹo, mẹ cho An 3 cái và cho Bình 4 cái. Mẹ còn lại mấy cái kẹo?",
+      "a": [
+        "3 cái",
+        "4 cái",
+        "2 cái",
+        "5 cái"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "10 - 3 - 4 = 3 cái kẹo.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-13"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Một bàn có 4 chân. Hỏi 3 cái bàn như thế có tất cả bao nhiêu chân?",
+      "a": [
+        "12 chân",
+        "10 chân",
+        "8 chân",
+        "16 chân"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "4 + 4 + 4 = 12 chân.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-14"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Trên cành cây có 8 con chim, bác thợ săn bắn 'đoàng' một phát trượt cả. Hỏi trên cành còn lại mấy con chim?",
+      "a": [
+        "0 con (bay hết)",
+        "7 con",
+        "8 con",
+        "1 con"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Nghe tiếng súng nổ, cả đàn chim giật mình bay hết nên còn 0 con.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-15"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Số nào có 2 chữ số giống nhau và lớn hơn 80 nhưng nhỏ hơn 90?",
+      "a": [
+        "88",
+        "77",
+        "99",
+        "80"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Giữa 80 và 90, số có 2 chữ số giống nhau là 88.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-16"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Cái gì càng rửa càng bẩn?",
+      "a": [
+        "Nước",
+        "Quần áo",
+        "Bàn tay",
+        "Cái bát"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Nước dùng để rửa đồ bẩn nên nước ngày càng bẩn đi.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-17"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Con gì buổi sáng đi bằng 4 chân, buổi trưa đi bằng 2 chân, buổi tối đi bằng 3 chân?",
+      "a": [
+        "Con người",
+        "Con mèo",
+        "Con voi",
+        "Con cua"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Con người: lúc nhỏ bò (4 chân), lớn lên đi 2 chân, về già chống gậy (3 chân).",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-18"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm hình tiếp theo theo quy luật: Tròn, Vuông, Tam giác, Tròn, Vuông, ...",
+      "a": [
+        "Tam giác",
+        "Tròn",
+        "Vuông",
+        "Chữ nhật"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Chu kỳ lặp lại 3 hình: Tròn – Vuông – Tam giác.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-19"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Có 4 quả táo trên bàn, bạn lấy đi 3 quả. Hỏi bạn có bao nhiêu quả táo?",
+      "a": [
+        "3 quả",
+        "1 quả",
+        "4 quả",
+        "7 quả"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Bạn lấy đi 3 quả thì bạn đang cầm 3 quả táo!",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-20"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Tìm số còn thiếu: 1, 2, 4, 7, 11, ...",
+      "a": [
+        "16",
+        "15",
+        "14",
+        "17"
+      ],
+      "k": 0,
+      "difficulty": 3,
+      "tip": "Khoảng cách tăng dần +1, +2, +3, +4, +5: 11 + 5 = 16.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-21"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Hùng nặng hơn Dũng, Dũng nặng bằng Nam. Hỏi ai nặng nhất?",
+      "a": [
+        "Hùng",
+        "Dũng",
+        "Nam",
+        "Ba bạn nặng bằng nhau"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Hùng > Dũng = Nam nên Hùng nặng nhất.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-22"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Một con ốc sên leo cây cao 5m. Ban ngày leo lên 2m, ban đêm tụt xuống 1m. Hỏi sau mấy ngày ốc sên lên tới đỉnh?",
+      "a": [
+        "4 ngày",
+        "5 ngày",
+        "3 ngày",
+        "6 ngày"
+      ],
+      "k": 0,
+      "difficulty": 3,
+      "tip": "3 ngày đầu mỗi ngày lên được 1m (đạt 3m), sang ngày thứ 4 leo thêm 2m là chạm đỉnh 5m!",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-23"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Có 5 ngọn nến đang cháy, gió thổi tắt mất 2 ngọn. Hỏi cuối cùng còn lại mấy ngọn nến (khi các ngọn kia cháy hết)?",
+      "a": [
+        "2 ngọn",
+        "3 ngọn",
+        "5 ngọn",
+        "0 ngọn"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "3 ngọn cháy tiếp sẽ chảy hết, chỉ còn lại 2 ngọn bị gió thổi tắt!",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-24"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Từ nào khác loại: Mùa xuân, Mùa hạ, Mùa thu, Tháng năm?",
+      "a": [
+        "Tháng năm",
+        "Mùa xuân",
+        "Mùa hạ",
+        "Mùa thu"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Tháng năm là tháng, các từ còn lại là mùa trong năm.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-25"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Chữ số hàng chục của số 94 là bao nhiêu?",
+      "a": [
+        "9",
+        "4",
+        "94",
+        "13"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Số 94 gồm 9 chục và 4 đơn vị.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-26"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] An có nhiều hơn Bình 6 viên bi. An cho Bình 2 viên bi. Bây giờ An nhiều hơn Bình mấy viên bi?",
+      "a": [
+        "2 viên bi",
+        "4 viên bi",
+        "6 viên bi",
+        "Bằng nhau"
+      ],
+      "k": 0,
+      "difficulty": 3,
+      "tip": "An giảm 2 và Bình tăng 2 → hiệu giảm đi 4: 6 - 4 = 2 viên bi.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-27"
+    },
+    {
+      "type": "single",
+      "q": "[IQ 7 tuổi] Cái gì đi nằm, đứng nằm, nhưng nằm lại đứng?",
+      "a": [
+        "Bàn chân",
+        "Cái ghế",
+        "Cái giường",
+        "Cây cầu"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Khi ta đi hay đứng thì bàn chân nằm ngang; khi ta nằm ngủ thì bàn chân dựng đứng lên.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-28"
+    },
+    {
+      "type": "boolean",
+      "q": "[IQ 7 tuổi] Một hình vuông có 4 cạnh đều bằng nhau.",
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Đúng! Hình vuông luôn có 4 cạnh bằng nhau và 4 góc vuông.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-29"
+    },
+    {
+      "type": "boolean",
+      "q": "[IQ 7 tuổi] Số nhỏ nhất có 2 chữ số là số 11.",
+      "k": 1,
+      "difficulty": 1,
+      "tip": "Sai! Số nhỏ nhất có 2 chữ số là số 10.",
+      "subject": "IQ & Tư duy",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam",
+      "id": "l2-iq-30"
     }
   ]
 }
