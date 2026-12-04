@@ -218,7 +218,7 @@ Khi có công thức toán, lý, hóa, ưu tiên dùng cú pháp LaTeX chuẩn (
         val skipDuplicates = input.optBoolean("skipDuplicates", true)
         val items = JSONArray()
         var duplicate = 0
-        for (i in 0 until raw.length()) {
+        for (i in 0 until minOf(raw.length(), count)) {
             val item = raw.optJSONObject(i) ?: continue
             val type = item.optString("type")
             val q = item.optString("q").trim()

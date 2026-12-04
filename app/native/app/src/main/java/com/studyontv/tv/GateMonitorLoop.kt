@@ -25,8 +25,75 @@ internal fun GateService.sampleAwakeDelta(): Pair<Long, Long> {
 }
 
 internal fun GateService.checkForegroundImpl() {
+    if (monitorStopped) return
+    // 主线程只采样与渲染；运行中的采样合并为一次重查，不在后台线程积压 tick。
+    if (monitorBusy) { monitorAgain = true; return }
+    monitorAgain = false
     val (now, awakeDelta) = sampleAwakeDelta()
-    val config = DeviceRuntime.store.config()
+    val generation = monitorGeneration
+    val counting = wasUsing
+    val countingChild = monitorChild
+    val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+    val interactive = power.isInteractive
+    val locked = (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked
+    val dispOn = displayOn()
+    val awake = screenOn && dispOn && !shuttingDown && !locked &&
+        (interactive || (DeviceBridge.isTv(this) && Playback.hasActive(this)))
+    monitorBusy = true
+    monitorHandler.post {
+        try {
+            val snapshot = synchronized(DeviceRuntime.learning) {
+                val config = DeviceRuntime.store.config()
+                val child = DeviceRuntime.store.activeChild()
+                val supervision = config.optBoolean("supervisionEnabled", true)
+                var status = when {
+                    !supervision -> JSONObject()
+                    counting && countingChild == child -> DeviceRuntime.learning.consumeAndStatus(awakeDelta)
+                    else -> DeviceRuntime.learning.status()
+                }
+                if (supervision && lastAwake != awake) {
+                    DeviceRuntime.learning.awake(awake)
+                    lastAwake = awake
+                    status = DeviceRuntime.learning.status()
+                }
+                GateMonitorSnapshot(config, status, child,
+                    awake, interactive, locked, dispOn, DeviceRuntime.store.get("review_feedback").isNotEmpty())
+            }
+            handler.post {
+                try {
+                    if (!monitorStopped && generation == monitorGeneration) applyMonitorSnapshot(snapshot, awakeDelta)
+                    else if (!monitorStopped) monitorAgain = true
+                } catch (e: Exception) { Diag.error("Gate", "screen time rendering failed", e) }
+                finally {
+                    monitorBusy = false
+                    if (monitorAgain && !monitorStopped) { monitorAgain = false; checkForegroundImpl() }
+                }
+            }
+            // 这些周期任务也会读取 SQLite，不能放回 mediaTick 的界面线程。
+            try { BankAutomation.tick(DeviceRuntime.store) } catch (_: Exception) { }
+            try { DailyReportWebhook.tick(this, DeviceRuntime.store) } catch (_: Exception) { }
+            if (now - lastTelemetryCheckAt >= 1_800_000L) {
+                lastTelemetryCheckAt = now
+                Diag.uploadRuntimeLogsIfDue(this)
+                Updater.check(this) { }
+            }
+        } catch (e: Exception) {
+            Diag.error("Gate", "screen time sampling failed", e)
+            handler.post { monitorBusy = false }
+        }
+    }
+}
+
+internal data class GateMonitorSnapshot(
+    val config: JSONObject, val status: JSONObject, val child: String, val awake: Boolean,
+    val interactive: Boolean, val locked: Boolean, val displayOn: Boolean, val pendingFeedback: Boolean
+)
+
+private fun GateService.applyMonitorSnapshot(snapshot: GateMonitorSnapshot, awakeDelta: Long) {
+    val now = SystemClock.elapsedRealtime()
+    val config = snapshot.config
+    monitorConfig = config
+    monitorChild = snapshot.child
     if (!config.optBoolean("supervisionEnabled", true)) {
         // Ở chế độ chỉ luyện đề / học thuộc, không chặn ứng dụng khác, không khóa cài đặt hệ thống, không tắt tiếng và không nhắc thiếu quyền cửa sổ nổi
         wasUsing = false
@@ -46,8 +113,7 @@ internal fun GateService.checkForegroundImpl() {
     if (wasUsing && awakeDelta > 5_000L) {
         Diag.warn("Gate", "tick delayed awake=${awakeDelta}ms")
     }
-    val status = if (wasUsing) DeviceRuntime.learning.consumeAndStatus(awakeDelta)
-    else DeviceRuntime.learning.status()
+    val status = snapshot.status
     val canOverlay = OverlayAccess.canDraw(this)
     updateAnchorImpl(canOverlay && config.optBoolean("backgroundAnchorEnabled", true))
     if (!canOverlay) currentOverlay().hide()
@@ -66,24 +132,21 @@ internal fun GateService.checkForegroundImpl() {
         if (MediaPause.active) releaseMuteWithoutGateImpl("settings")
         return
     }
-    val power = getSystemService(Context.POWER_SERVICE) as PowerManager
-    val interactive = power.isInteractive
-    val locked = (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isKeyguardLocked
-    val dispOn = displayOn()
-    val awake = screenOn && dispOn && !shuttingDown && !locked &&
-        (interactive || (DeviceBridge.isTv(this) && Playback.hasActive(this)))
-    if (lastAwake != awake) { DeviceRuntime.learning.awake(awake); lastAwake = awake }
+    val interactive = snapshot.interactive
+    val locked = snapshot.locked
+    val dispOn = snapshot.displayOn
+    val awake = snapshot.awake
     val monitoring = canOverlay || WatchAccessibilityService.connected || Foreground.hasUsageAccess(this)
     // #17 hạng mục phụ: khi máy mới cài chưa có quyền giám sát nào, không thể im lặng bỏ qua (liên tục 5 phút mới nhắc một lần)
     trackCapabilityImpl(monitoring, now)
     // Khi Activity của chính ứng dụng (trang học tập / cài đặt phụ huynh / trang hướng dẫn) đang ở foreground thì không đếm giờ và không chặn.
     val ownForeground = Foreground.hasResumedActivity()
-    val pkg = Foreground.current(this)
+    whitelistNow = WatchWhitelist.of(config)
+    val pkg = Foreground.current(this, whitelistNow)
     foregroundPackage = pkg
     ownActivityForeground = ownForeground
     monitoringNow = monitoring
     // Danh sách trắng không đếm giờ: trình bảo vệ màn hình hệ thống, app học trực tuyến khi ở foreground sẽ không trừ thời lượng, cũng không bật câu hỏi / tắt tiếng.
-    whitelistNow = WatchWhitelist.of(DeviceRuntime.store.config())
     val whitelistedNow = pkg != null && whitelistNow.contains(pkg)
     // Ghi nhớ ứng dụng trẻ đang dùng để sau khi mở khóa dùng nó "quay lại màn hình cũ" (issue #68 / #74);
     // khi Gate đang trên màn hình thì không ghi đè, tránh việc trẻ bấm Home khiến tầng dưới quay về màn hình chính làm trôi mất app video gốc.
@@ -93,7 +156,7 @@ internal fun GateService.checkForegroundImpl() {
         pkg == null -> true
         !exempt(pkg) -> true
         else -> launcherPlaying(pkg) || (pkg != packageName && (pkg == launcherPackage() || Foreground.isTransient(pkg)) &&
-            DeviceRuntime.store.config().optBoolean("trafficAssistEnabled") && PlaybackTraffic.playing(this))
+            config.optBoolean("trafficAssistEnabled") && PlaybackTraffic.playing(this))
     }
     if (SystemSettingsGuard.tamperActive()) SystemSettingsGuard.syncForeground(this, pkg, now)
     val settingsBlocked = SystemSettingsGuard.blocked(
@@ -117,7 +180,7 @@ internal fun GateService.checkForegroundImpl() {
     val protecting = awake && monitoring && !ownForeground && !whitelistedNow && !mobileHome && !exemptNonSettings
     val reason = status.getString("reason")
     val gateReason = if (settingsBlocked) "settings" else reason
-    val pendingFeedback = DeviceRuntime.store.get("review_feedback").isNotEmpty()
+    val pendingFeedback = snapshot.pendingFeedback
     val practice = config.optString("playMode") == "practice"
     // Thống nhất một đầu mối trong một tick: trường hợp nào nên có Gate (tắt tiếng và bật màn hình chặn dùng chung phán đoán này)
     gateExpectedNow = settingsBlocked || (!free && !whitelistedNow && !mobileHome && !exemptNonSettings && (gateReason.isNotEmpty() || pendingFeedback || practice))
@@ -134,19 +197,14 @@ internal fun GateService.checkForegroundImpl() {
     }
     // #162: bộ lọc phím trợ năng chỉ bật khi trang học tập thực sự cần chặn phím Home / Đa nhiệm, tránh ảnh hưởng thanh âm lượng hệ thống của hãng
     try { WatchAccessibilityService.setHomeFilter(LearningNavigation.shouldBlockHome()) } catch (_: Exception) { }
-    val snapshot = "reason=$gateReason free=$free awake=$awake screen=$screenOn inter=$interactive lock=$locked disp=$dispOn monitoring=$monitoring own=$ownForeground pkg=$pkg cls=${pkg?.let { Foreground.currentClass(it) }} active=$active gate=${GateService.hasGate()} overlay=$canOverlay mute=${MediaPause.active} failures=$gateFailures"
-    if (snapshot != lastDiag) { lastDiag = snapshot; Diag.info("Gate", snapshot) }
-    if (now - lastTelemetryCheckAt >= 1_800_000L) {
-        lastTelemetryCheckAt = now
-        Diag.uploadRuntimeLogsIfDue(this)
-        Updater.check(this) { }
-    }
+    val diagnostic = "reason=$gateReason free=$free awake=$awake screen=$screenOn inter=$interactive lock=$locked disp=$dispOn monitoring=$monitoring own=$ownForeground pkg=$pkg cls=${pkg?.let { Foreground.currentClass(it) }} active=$active gate=${GateService.hasGate()} overlay=$canOverlay mute=${MediaPause.active} failures=$gateFailures"
+    if (diagnostic != lastDiag) { lastDiag = diagnostic; Diag.info("Gate", diagnostic) }
     val state = GateTickState(now, free, awake, screenOn, monitoring, canOverlay, ownForeground, pkg,
         gateExpectedNow, gateReason, settingsBlocked, active, protecting)
-    ensureGateVisibleImpl(state)
+    ensureGateVisibleImpl(state, config)
     // #110: việc tắt tiếng phải được bảo chứng bởi "thực sự đã bật lên màn hình" -- sau khi bật thất bại hoặc bị thu gọn phải lập tức bỏ tắt tiếng
     if (MediaPause.active && !muteBackedByVisibleGateImpl()) releaseMuteWithoutGateImpl("foreground")
-    updateCountdownImpl(status, state)
+    updateCountdownImpl(status, state, config)
 }
 
 /** Nhịp tim đếm giờ xem (#148): khi đang đếm giờ đồng bộ xuống đĩa mỗi 5 giây một lần, khi dừng lập tức ghi inactive. */
@@ -155,15 +213,16 @@ internal fun GateService.beatWatchImpl(counting: Boolean) {
     if (!WatchGap.beatDue(lastBeatAt, now, counting, alreadyInactive = !beatCounting && lastBeatAt > 0)) return
     lastBeatAt = now
     beatCounting = counting
-    Prefs.setWatchBeat(this, Prefs.WatchBeat(counting, System.currentTimeMillis(), now, SystemClock.uptimeMillis()))
+    val beat = Prefs.WatchBeat(counting, System.currentTimeMillis(), now, SystemClock.uptimeMillis())
+    monitorHandler.post {
+        try { Prefs.setWatchBeat(this, beat) } catch (e: Exception) { Diag.error("Gate", "heartbeat failed", e) }
+    }
 }
 
 /** Khi lần trước tiến trình không thoát bình thường, bù trừ thời gian còn thức trong lúc bị kill (#148). */
 internal fun GateService.recoverWatchGapImpl() {
     val beat = Prefs.watchBeat(this) ?: return
     Prefs.clearWatchBeat(this)
-    lastBeatAt = 0L
-    beatCounting = false
     if (!beat.active) return
     val power = getSystemService(Context.POWER_SERVICE) as PowerManager
     if (!power.isInteractive) return
@@ -174,7 +233,7 @@ internal fun GateService.recoverWatchGapImpl() {
 }
 
 /** Đảm bảo Gate thực sự được bật lên (issue #110 / #122 / ST-002 / ST-101). */
-internal fun GateService.ensureGateVisibleImpl(state: GateTickState) {
+internal fun GateService.ensureGateVisibleImpl(state: GateTickState, config: JSONObject) {
     val now = state.at
     val gateReason = state.gateReason
     val canOverlay = state.canOverlay
@@ -228,7 +287,7 @@ internal fun GateService.ensureGateVisibleImpl(state: GateTickState) {
         return
     }
     val shouldShow = (protecting || settingsBlocked) && gateReason.isNotEmpty()
-    val forcedFullscreen = DeviceRuntime.store.config().optBoolean("forceFullscreenGate", false)
+    val forcedFullscreen = config.optBoolean("forceFullscreenGate", false)
     val preferFullscreen = GatePresentation.preferFullscreen(
         forcedFullscreen, OverlayAccess.probeOnly(this), MediaPause.lastPauseHadAudio)
     when (GatePresentation.fullscreenDecision(preferFullscreen, shouldShow, now, lastGate, lastFullscreenAt)) {
@@ -330,7 +389,7 @@ internal fun GateService.releaseMuteWithoutGateImpl(source: String) =
         gateFailures = gateFailures, lastGateError = lastGateError)
 
 /** Trong lúc xem TV hiển thị số phút còn lại ở góc trên bên phải màn hình; ẩn khi không xem TV / đang chặn / khung giờ tự do / phụ huynh đang mở khóa */
-internal fun GateService.updateCountdownImpl(status: JSONObject, state: GateTickState) {
+internal fun GateService.updateCountdownImpl(status: JSONObject, state: GateTickState, cfg: JSONObject) {
     val active = state.active
     val free = state.free
     val canOverlay = state.canOverlay
@@ -344,7 +403,6 @@ internal fun GateService.updateCountdownImpl(status: JSONObject, state: GateTick
     // Giữ lại huy hiệu đếm ngược khi cùng trình phát đang nạp đệm ngắn, nhưng vẫn ẩn ngay khi chuyển ứng dụng, tắt màn hình hoặc vào trang kiểm soát.
     val recentlyActive = countdownActiveAt >= 0 && now - countdownActiveAt < 12_000 && pkg == countdownPackage
     val seconds = status.optLong("remainingSeconds") + status.optLong("freeQuotaSeconds")
-    val cfg = DeviceRuntime.store.config()
     val show = cfg.optBoolean("showCountdown", true) && canOverlay && awake &&
         monitoring && !ownForeground && !settingsBlocked && (pkg == null || !exempt(pkg, false)) &&
         (active || recentlyActive) && !free && status.optString("reason").isEmpty() &&
@@ -379,8 +437,6 @@ internal fun GateService.hideAllImpl() { currentOverlay().hide(); WatchAccessibi
 internal fun GateService.runMediaTickImpl() {
     try { checkOverlayPermissionImpl() } catch (e: Exception) { Diag.error("Gate", "overlay self-check failed", e) }
     try { checkAccessibilityLostImpl() } catch (e: Exception) { Diag.error("Gate", "accessibility self-check failed", e) }
-    try { BankAutomation.tick(DeviceRuntime.store) } catch (_: Exception) { }
-    try { DailyReportWebhook.tick(this, DeviceRuntime.store) } catch (_: Exception) { }
     // #110: chỉ khi Gate thực sự đang trên màn hình mới duy trì tắt tiếng; nếu không lập tức bỏ tắt tiếng, không để kẹt trạng thái "đã tắt tiếng nhưng không có cửa sổ chặn".
     if (MediaPause.active && !InputSupport.active) {
         if (muteBackedByVisibleGateImpl()) MediaPause.enforce(this)

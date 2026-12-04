@@ -5,41 +5,44 @@ import android.content.Intent
 import android.os.SystemClock
 import org.json.JSONObject
 
-internal fun GateService.handleScreenBroadcast(intent: Intent?) {
+internal fun GateService.handleScreenBroadcast(intent: Intent?, settled: () -> Unit = {}) {
+    monitorGeneration++
     when (intent?.action) {
         Intent.ACTION_SCREEN_ON -> {
             screenOn = true
             shuttingDown = false
             powerExitUntil = 0L
+            checkForegroundImpl()
+            settled()
         }
-        Intent.ACTION_SCREEN_OFF -> {
+        Intent.ACTION_SCREEN_OFF, Intent.ACTION_SHUTDOWN, "android.intent.action.QUICKBOOT_POWEROFF" -> {
+            shuttingDown = intent.action != Intent.ACTION_SCREEN_OFF
             screenOn = false
-            if (wasUsing) {
-                val (_, awakeDelta) = sampleAwakeDelta()
-                if (awakeDelta > 5_000L) Diag.warn("Gate", "tick delayed awake=${awakeDelta}ms (screen_off)")
-                if (awakeDelta > 0L) {
-                    try { DeviceRuntime.learning.consume(awakeDelta) } catch (_: Exception) { }
-                }
-                wasUsing = false
-                beatWatchImpl(false)
-            }
-            // Lưu ngay trạng thái tắt màn hình xuống đĩa: chế độ chờ STR của Smart TV thường đóng băng hoặc dọn tiến trình trong vài trăm mili-giây, không thể đợi đến tick giây tiếp theo
-            if (lastAwake != false) {
-                lastAwake = false
-                try { DeviceRuntime.learning.awake(false) } catch (_: Exception) { }
-            }
-        }
-        Intent.ACTION_SHUTDOWN, "android.intent.action.QUICKBOOT_POWEROFF" -> {
-            shuttingDown = true
-            screenOn = false
+            val countingChild = monitorChild
+            val awakeDelta = if (wasUsing) sampleAwakeDelta().second else 0L
             wasUsing = false
-            beatWatchImpl(false)
-            if (lastAwake != false) {
-                lastAwake = false
-                try { DeviceRuntime.learning.awake(false) } catch (_: Exception) { }
+            lastBeatAt = SystemClock.elapsedRealtime()
+            beatCounting = false
+            val beat = Prefs.WatchBeat(false, System.currentTimeMillis(), lastBeatAt, SystemClock.uptimeMillis())
+            // 与正在执行的 tick 顺序结算；goAsync 持有广播到 SQLite、日志和心跳落盘完成。
+            val posted = monitorHandler.post {
+                try {
+                    synchronized(DeviceRuntime.learning) {
+                        if (awakeDelta > 0 && countingChild == DeviceRuntime.store.activeChild()) DeviceRuntime.learning.consume(awakeDelta)
+                        if (lastAwake != false) { DeviceRuntime.learning.awake(false); lastAwake = false }
+                        DeviceRuntime.learning.flushUsage()
+                    }
+                } catch (e: Exception) { Diag.error("Gate", "screen-off settlement failed", e) }
+                finally {
+                    try { Prefs.setWatchBeat(this, beat) }
+                    catch (e: Exception) { Diag.error("Gate", "screen-off heartbeat failed", e) }
+                    finally { settled() }
+                }
             }
-            handler.post { hideAllImpl(); countdown.hide() }
+            if (!posted) settled()
+            hideAllImpl(); countdown.hide()
         }
+        else -> settled()
     }
 }
 

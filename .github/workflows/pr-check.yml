@@ -42,9 +42,13 @@ jobs:
         working-directory: parent-ui
         run: npm run build
 
-      - name: Run Android unit tests and build TV + Mobile + Parent Debug APKs
+      - name: Run Android unit tests and build TV + Mobile + Parent + Instrumentation Debug APKs
         working-directory: app/native
-        run: gradle testTvDebugUnitTest testMobileDebugUnitTest :parent:testDebugUnitTest assembleTvDebug assembleMobileDebug :parent:assembleDebug --no-daemon
+        run: gradle testTvDebugUnitTest testMobileDebugUnitTest :parent:testDebugUnitTest assembleTvDebug assembleMobileDebug :parent:assembleDebug :app:assembleTvDebugAndroidTest --no-daemon
+
+      - name: Build Local-Only TV and Mobile Debug APKs
+        working-directory: app/native
+        run: gradle assembleTvDebug assembleMobileDebug -PlocalOnly=true --no-daemon
 
   ui-check:
     name: Frontend Tests & TypeScript Check

@@ -108,12 +108,16 @@ export async function api(
   method = 'GET',
   body?: unknown,
   timeoutMs = defaultTimeout(path, method),
+  externalSignal?: AbortSignal,
 ) {
   if (import.meta.env.DEV && previewMode) {
     const { previewApi } = await import('./dev-preview');
     return previewApi(path, method, body);
   }
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (externalSignal?.aborted) controller.abort();
+  else externalSignal?.addEventListener('abort', cancel, { once: true });
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const headers: Record<string, string> = {};
@@ -143,6 +147,7 @@ export async function api(
     return result;
   } catch (error: any) {
     if (error?.name === 'AbortError') {
+      if (externalSignal?.aborted) throw error;
       throw new Error(
         isAiPath(path)
           ? 'Dịch vụ AI phản hồi quá thời gian, vui lòng kiểm tra địa chỉ API, mô hình và mạng của thiết bị rồi thử lại'
@@ -152,6 +157,7 @@ export async function api(
     throw error;
   } finally {
     clearTimeout(timeout);
+    externalSignal?.removeEventListener('abort', cancel);
   }
 }
 

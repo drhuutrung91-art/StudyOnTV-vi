@@ -3,6 +3,7 @@
   "version": 2,
   "items": [
     {
+      "id": "vn_lop2_001",
       "type": "single",
       "q": "Kết quả của phép tính 28 + 37 là bao nhiêu?",
       "a": [
@@ -19,6 +20,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_002",
       "type": "single",
       "q": "Kết quả của phép tính 72 - 28 là bao nhiêu?",
       "a": [
@@ -35,6 +37,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_003",
       "type": "single",
       "q": "100 - 36 = ?",
       "a": [
@@ -51,6 +54,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_004",
       "type": "single",
       "q": "Tìm x, biết: x + 19 = 45",
       "a": [
@@ -67,6 +71,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_005",
       "type": "single",
       "q": "Tìm x, biết: x - 27 = 35",
       "a": [
@@ -83,6 +88,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_006",
       "type": "single",
       "q": "Tìm x, biết: 81 - x = 24",
       "a": [
@@ -99,6 +105,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_007",
       "type": "single",
       "q": "Tổng của số tròn chục lớn nhất có hai chữ số và số nhỏ nhất có hai chữ số là bao nhiêu?",
       "a": [
@@ -115,6 +122,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_008",
       "type": "single",
       "q": "Tính giá trị biểu thức: 46 + 27 - 18 = ?",
       "a": [
@@ -131,6 +139,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_009",
       "type": "multiple",
       "q": "Những phép tính nào sau đây có kết quả bằng 100?",
       "a": [
@@ -150,6 +159,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_010",
       "type": "single",
       "q": "Hiệu của 92 và 47 là bao nhiêu?",
       "a": [
@@ -166,6 +176,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_011",
       "type": "single",
       "q": "Số liền trước của số 500 là số nào?",
       "a": [
@@ -182,6 +193,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_012",
       "type": "single",
       "q": "Số gồm 4 trăm, 0 chục và 7 đơn vị được viết là:",
       "a": [
@@ -198,6 +210,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_013",
       "type": "boolean",
       "q": "Số 682 được đọc là \"Sáu trăm tám mươi hai\".",
       "k": 0,
@@ -208,6 +221,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_014",
       "type": "text",
       "q": "Tính nhẩm: 250 + 340 = ? (chỉ nhập số)",
       "answers": [
@@ -220,6 +234,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_015",
       "type": "single",
       "q": "Số nào lớn nhất trong các số sau: 789, 798, 879, 897?",
       "a": [
@@ -236,6 +251,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_016",
       "type": "single",
       "q": "Kết quả của phép tính 425 + 362 là bao nhiêu?",
       "a": [
@@ -252,6 +268,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_017",
       "type": "single",
       "q": "Kết quả của phép tính 869 - 325 là bao nhiêu?",
       "a": [
@@ -268,6 +285,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_018",
       "type": "single",
       "q": "Tính: 358 + 216 = ?",
       "a": [
@@ -284,6 +302,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_019",
       "type": "single",
       "q": "5 × 7 = ?",
       "a": [
@@ -300,6 +319,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_020",
       "type": "single",
       "q": "2 × 8 = ?",
       "a": [
@@ -316,6 +336,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_021",
       "type": "single",
       "q": "45 : 5 = ?",
       "a": [
@@ -332,6 +353,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_022",
       "type": "single",
       "q": "18 : 2 = ?",
       "a": [
@@ -348,6 +370,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_023",
       "type": "single",
       "q": "Trong phép nhân 2 × 6 = 12, số 12 được gọi là gì?",
       "a": [
@@ -364,6 +387,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_024",
       "type": "single",
       "q": "Cô giáo có 30 quyển vở, chia đều cho 5 bạn học sinh giỏi. Hỏi mỗi bạn được mấy quyển vở?",
       "a": [
@@ -380,6 +404,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_025",
       "type": "text",
       "q": "Mỗi chiếc xe đạp có 2 bánh xe. Hỏi 9 chiếc xe đạp có tất cả bao nhiêu bánh xe? (chỉ nhập số)",
       "answers": [
@@ -392,6 +417,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_026",
       "type": "single",
       "q": "1 m bằng bao nhiêu cm?",
       "a": [
@@ -408,6 +434,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_027",
       "type": "single",
       "q": "3 dm 5 cm = ... cm?",
       "a": [
@@ -424,6 +451,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_028",
       "type": "single",
       "q": "Một hình tứ giác có mấy cạnh?",
       "a": [
@@ -440,6 +468,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_029",
       "type": "single",
       "q": "Độ dài đường gấp khúc ABCD gồm ba đoạn thẳng AB = 12 cm, BC = 15 cm, CD = 13 cm là bao nhiêu?",
       "a": [
@@ -456,6 +485,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_030",
       "type": "single",
       "q": "Một ngày có bao nhiêu giờ?",
       "a": [
@@ -472,6 +502,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_031",
       "type": "single",
       "q": "Khi kim ngắn chỉ quá số 3 một chút và kim dài chỉ đúng số 6 thì đồng hồ đang chỉ mấy giờ?",
       "a": [
@@ -488,6 +519,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_032",
       "type": "single",
       "q": "Nếu hôm nay là Thứ Tư ngày 14 tháng 5, thì Thứ Tư tuần sau là ngày bao nhiêu?",
       "a": [
@@ -504,6 +536,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_033",
       "type": "multiple",
       "q": "Những đồ vật nào dưới đây có dạng khối cầu?",
       "a": [
@@ -523,6 +556,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_034",
       "type": "single",
       "q": "Lớp 2A có 18 bạn nữ và 17 bạn nam. Hỏi lớp 2A có tất cả bao nhiêu học sinh?",
       "a": [
@@ -539,6 +573,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_035",
       "type": "single",
       "q": "An mua một cây bút chì giá 5.000 đồng và một cục tẩy giá 3.000 đồng. An đưa cô bán hàng tờ 10.000 đồng. Cô bán hàng phải thối lại cho An bao nhiêu tiền?",
       "a": [
@@ -555,6 +590,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_036",
       "type": "single",
       "q": "Mẹ đưa cho Minh 20.000 đồng đi mua 2 gói bánh, mỗi gói giá 7.000 đồng. Minh còn thừa bao nhiêu tiền?",
       "a": [
@@ -571,6 +607,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_037",
       "type": "single",
       "q": "Một quyển vở giá 8.000 đồng. Hỏi mua 5 quyển vở như thế hết bao nhiêu tiền?",
       "a": [
@@ -587,6 +624,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_038",
       "type": "single",
       "q": "Mẹ đi chợ mua 2 kg cam và 500 g nho. Nếu tính theo gam, mẹ đã mua tất cả bao nhiêu gam hoa quả?",
       "a": [
@@ -603,6 +641,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_039",
       "type": "single",
       "q": "Khi nấu cơm, mẹ đong nước bằng ca có dung tích 1 lít. Can nước lọc đang có 15 lít, mẹ lấy ra 4 lít để nấu canh và nấu cơm. Trong can còn lại bao nhiêu lít nước?",
       "a": [
@@ -619,6 +658,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_040",
       "type": "single",
       "q": "Bé Lan đi ngủ lúc 9 giờ tối và thức dậy lúc 6 giờ sáng hôm sau. Hỏi bé Lan đã ngủ bao nhiêu giờ?",
       "a": [
@@ -635,6 +675,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_041",
       "type": "boolean",
       "q": "Nếu em bắt đầu vào lớp học lúc 7 giờ 30 phút và đi từ nhà mất 15 phút, thì em cần ra khỏi nhà lúc 7 giờ 15 phút để đến lớp đúng giờ.",
       "k": 0,
@@ -645,6 +686,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_042",
       "type": "single",
       "q": "[Violympic] Tìm số thích hợp điền vào dấu ? trong dãy số: 2, 5, 8, 11, ?, 17.",
       "a": [
@@ -661,6 +703,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_043",
       "type": "single",
       "q": "[Violympic] Tìm số thích hợp điền vào dấu ? trong dãy số: 5, 10, 15, 20, ?, 30.",
       "a": [
@@ -677,6 +720,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_044",
       "type": "single",
       "q": "[Trạng Nguyên] An có 14 viên bi, Bình có 10 viên bi. An phải cho Bình mấy viên bi để số bi của hai bạn bằng nhau?",
       "a": [
@@ -693,6 +737,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_045",
       "type": "single",
       "q": "[Violympic] Các bạn xếp thành một hàng dọc. Bạn Mai đứng thứ 5 từ trên xuống và thứ 4 từ dưới lên. Hỏi hàng đó có tất cả bao nhiêu bạn?",
       "a": [
@@ -709,6 +754,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_046",
       "type": "single",
       "q": "[Trạng Nguyên] Trên đĩa cân bên trái có 1 quả dưa hấu nặng 3 kg và 1 quả cân 2 kg. Đĩa cân bên phải có 1 quả bí ngô thì cân thăng bằng. Hỏi quả bí ngô nặng mấy ki-lô-gam?",
       "a": [
@@ -725,6 +771,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_047",
       "type": "text",
       "q": "[Violympic] Số tự nhiên lớn nhất có hai chữ số khác nhau là số nào?",
       "answers": [
@@ -737,6 +784,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_048",
       "type": "single",
       "q": "[Trạng Nguyên] Một đoạn đường dài 20 m được trồng cây ở một bên đường, hai cây liên tiếp cách nhau 5 m, trồng cây ở cả hai đầu đường. Hỏi có tất cả bao nhiêu cây?",
       "a": [
@@ -753,6 +801,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_049",
       "type": "single",
       "q": "Từ nào sau đây viết đúng chính tả (phân biệt ch / tr)?",
       "a": [
@@ -769,6 +818,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_050",
       "type": "single",
       "q": "Từ nào sau đây viết đúng chính tả (phân biệt s / x)?",
       "a": [
@@ -785,6 +835,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_051",
       "type": "single",
       "q": "Chọn từ viết đúng chính tả để điền vào chỗ trống: \"Bé rất chăm chỉ ... sách mỗi tối.\"",
       "a": [
@@ -801,6 +852,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_052",
       "type": "single",
       "q": "Từ nào dưới đây viết đúng chính tả (phân biệt l / n)?",
       "a": [
@@ -817,6 +869,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_053",
       "type": "single",
       "q": "Từ nào dưới đây viết đúng chính tả (phân biệt r / d / gi)?",
       "a": [
@@ -833,6 +886,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_054",
       "type": "single",
       "q": "Theo quy tắc chính tả, âm \"ngh\" chỉ đứng trước những nguyên âm nào?",
       "a": [
@@ -849,6 +903,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_055",
       "type": "single",
       "q": "Từ nào viết đúng chính tả trong các từ sau?",
       "a": [
@@ -865,6 +920,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_056",
       "type": "single",
       "q": "Từ nào viết sai chính tả cần sửa lại?",
       "a": [
@@ -881,6 +937,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_057",
       "type": "single",
       "q": "Chọn từ đúng điền vào chỗ trống: \"Mặt trời mọc ở hướng ...\"",
       "a": [
@@ -897,6 +954,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_058",
       "type": "single",
       "q": "Từ nào viết đúng dấu hỏi / dấu ngã?",
       "a": [
@@ -913,6 +971,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_059",
       "type": "multiple",
       "q": "Những từ nào dưới đây viết ĐÚNG chính tả?",
       "a": [
@@ -932,6 +991,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_060",
       "type": "boolean",
       "q": "Từ \"con kiến\" viết đúng quy tắc chính tả vì \"k\" đứng trước nguyên âm \"i\".",
       "k": 0,
@@ -942,6 +1002,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_061",
       "type": "single",
       "q": "Từ nào dưới đây là từ chỉ sự vật?",
       "a": [
@@ -958,6 +1019,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_062",
       "type": "single",
       "q": "Các từ \"viết bài, tưới cây, quét nhà\" thuộc nhóm từ chỉ gì?",
       "a": [
@@ -974,6 +1036,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_063",
       "type": "single",
       "q": "Từ nào dưới đây là từ chỉ đặc điểm?",
       "a": [
@@ -990,6 +1053,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_064",
       "type": "single",
       "q": "Từ trái nghĩa với từ \"chăm chỉ\" là từ nào?",
       "a": [
@@ -1006,6 +1070,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_065",
       "type": "single",
       "q": "Từ nào đồng nghĩa (có nghĩa giống hoặc gần giống) với từ \"dũng cảm\"?",
       "a": [
@@ -1022,6 +1087,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_066",
       "type": "multiple",
       "q": "Chọn TẤT CẢ các từ chỉ hoạt động trong danh sách sau:",
       "a": [
@@ -1041,6 +1107,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_067",
       "type": "multiple",
       "q": "Những từ nào sau đây chỉ màu sắc (từ chỉ đặc điểm)?",
       "a": [
@@ -1061,6 +1128,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_068",
       "type": "single",
       "q": "Trong câu \"Bông hoa hồng tỏa hương thơm ngát.\", từ \"thơm ngát\" là từ chỉ gì?",
       "a": [
@@ -1077,6 +1145,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_069",
       "type": "single",
       "q": "Câu \"Em là học sinh lớp 2.\" thuộc kiểu câu nào?",
       "a": [
@@ -1093,6 +1162,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_070",
       "type": "single",
       "q": "Câu \"Đàn cò trắng bay lượn trên cánh đồng.\" thuộc kiểu câu nào?",
       "a": [
@@ -1109,6 +1179,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_071",
       "type": "single",
       "q": "Câu \"Bầu trời mùa thu trong xanh và cao vút.\" thuộc kiểu câu nào?",
       "a": [
@@ -1125,6 +1196,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_072",
       "type": "single",
       "q": "Cuối một câu hỏi, ta phải đặt dấu câu nào?",
       "a": [
@@ -1141,6 +1213,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_073",
       "type": "single",
       "q": "Khi liệt kê nhiều đồ vật trong câu (ví dụ: \"Em có bút chì, thước kẻ, tẩy và vở.\"), ta dùng dấu gì để ngăn cách?",
       "a": [
@@ -1157,6 +1230,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_074",
       "type": "single",
       "q": "Tên riêng nào dưới đây viết hoa ĐÚNG quy tắc tiếng Việt?",
       "a": [
@@ -1173,6 +1247,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_075",
       "type": "boolean",
       "q": "Câu \"Chú mèo đang sưởi nắng ngoài sân.\" là câu thuộc kiểu Ai làm gì?",
       "k": 0,
@@ -1183,6 +1258,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_076",
       "type": "single",
       "q": "Câu tục ngữ \"Có công mài sắt, có ngày nên kim\" khuyên chúng ta điều gì?",
       "a": [
@@ -1199,6 +1275,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_077",
       "type": "text",
       "q": "Điền từ còn thiếu vào câu tục ngữ: \"Học thầy không tày học ...\"",
       "answers": [
@@ -1211,6 +1288,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_078",
       "type": "single",
       "q": "Giải câu đố: \"Mặt tròn tích tắc suốt ngày / Chỉ giờ đi học, chỉ ngày nghỉ ngơi\" là cái gì?",
       "a": [
@@ -1227,6 +1305,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_079",
       "type": "single",
       "q": "[Trạng Nguyên] Chọn từ KHÔNG cùng nhóm với các từ còn lại: \"bút mực, thước kẻ, cặp sách, đá bóng\".",
       "a": [
@@ -1243,6 +1322,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_080",
       "type": "single",
       "q": "[Trạng Nguyên] Giải câu đố dân gian: \"Vừa bằng hạt đỗ, ăn giỗ cả làng\" là con gì?",
       "a": [
@@ -1259,6 +1339,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_081",
       "type": "single",
       "q": "[Trạng Nguyên] Giải câu đố: \"Cây gì thân đốt, lá sắc như gươm, ruột ngọt như đường, ép ra làm mật\"?",
       "a": [
@@ -1275,6 +1356,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_082",
       "type": "text",
       "q": "[Trạng Nguyên] Điền từ còn thiếu vào câu tục ngữ: \"Gần mực thì đen, gần đèn thì ...\"",
       "answers": [
@@ -1288,6 +1370,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_083",
       "type": "single",
       "q": "Câu thành ngữ \"Chân cứng đá mềm\" thường dùng để chúc hoặc động viên điều gì?",
       "a": [
@@ -1304,6 +1387,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_084",
       "type": "single",
       "q": "[Trạng Nguyên] Tiếng nào dưới đây có thể ghép với \"học\" để tạo thành từ chỉ người đi học?",
       "a": [
@@ -1320,6 +1404,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_085",
       "type": "single",
       "q": "[Trạng Nguyên] Điền chữ cái thích hợp vào chỗ trống để được từ chỉ loài hoa nở vào mùa xuân ở miền Bắc: \"hoa ...ào\"",
       "a": [
@@ -1336,6 +1421,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_086",
       "type": "text",
       "q": "Điền tiếp một chữ còn thiếu vào câu tục ngữ: \"Tốt gỗ hơn tốt nước ...\"",
       "answers": [
@@ -1348,6 +1434,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_087",
       "type": "boolean",
       "q": "Trong câu \"Bé Na giúp mẹ nhặt rau\", bộ phận trả lời cho câu hỏi \"Ai?\" là \"Bé Na\".",
       "k": 0,
@@ -1358,6 +1445,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_088",
       "type": "single",
       "q": "Câu nào dưới đây dùng để BỘC LỘ CẢM XÚC (câu cảm)?",
       "a": [
@@ -1374,6 +1462,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_089",
       "type": "single",
       "q": "Từ tiếng Anh nào có nghĩa là \"màu xanh dương\"?",
       "a": [
@@ -1391,6 +1480,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_090",
       "type": "single",
       "q": "\"Book\" trong tiếng Việt có nghĩa là gì?",
       "a": [
@@ -1408,6 +1498,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_091",
       "type": "text",
       "q": "Số 15 trong tiếng Anh viết là gì?",
       "answers": [
@@ -1421,6 +1512,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_092",
       "type": "single",
       "q": "Trong tiếng Anh, \"Cat\" là con vật nào?",
       "a": [
@@ -1438,6 +1530,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_093",
       "type": "single",
       "q": "Từ \"Mother\" dùng để chỉ ai trong gia đình?",
       "a": [
@@ -1455,6 +1548,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_094",
       "type": "single",
       "q": "Từ nào sau đây là màu xanh lá cây trong tiếng Anh?",
       "a": [
@@ -1472,6 +1566,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_095",
       "type": "single",
       "q": "Đồ dùng học tập \"Pencil\" có nghĩa là gì?",
       "a": [
@@ -1489,6 +1584,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_096",
       "type": "single",
       "q": "Phép tính bằng tiếng Anh: \"Ten + Two = ?\"",
       "a": [
@@ -1506,6 +1602,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_097",
       "type": "single",
       "q": "Con vật nào biết bay: \"Bird\", \"Fish\", \"Tiger\", hay \"Cow\"?",
       "a": [
@@ -1523,6 +1620,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_098",
       "type": "single",
       "q": "Bộ phận cơ thể \"Eyes\" là gì?",
       "a": [
@@ -1540,6 +1638,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_099",
       "type": "single",
       "q": "Khi muốn hỏi tên bạn bằng tiếng Anh, ta nói thế nào?",
       "a": [
@@ -1557,6 +1656,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_100",
       "type": "single",
       "q": "Bạn Lan hỏi: \"What colour is the sun?\" (Mặt trời màu gì?). Câu trả lời đúng là:",
       "a": [
@@ -1574,6 +1674,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_101",
       "type": "single",
       "q": "Chọn câu trả lời đúng cho câu hỏi: \"How many pens are there?\" (Có 4 cái bút)",
       "a": [
@@ -1591,6 +1692,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_102",
       "type": "single",
       "q": "Chọn từ đúng điền vào chỗ trống: \"I ___ seven years old.\"",
       "a": [
@@ -1608,6 +1710,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_103",
       "type": "single",
       "q": "Chọn từ đúng điền vào chỗ trống: \"Is this a ruler?\" — \"Yes, ___.\"",
       "a": [
@@ -1625,6 +1728,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_104",
       "type": "single",
       "q": "\"Can you swim?\" có nghĩa là gì?",
       "a": [
@@ -1642,6 +1746,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_105",
       "type": "multiple",
       "q": "Chọn TẤT CẢ các từ chỉ ĐỘNG VẬT (Animals) trong tiếng Anh:",
       "a": [
@@ -1662,6 +1767,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_106",
       "type": "boolean",
       "q": "Trong tiếng Anh, \"Good morning\" dùng để chào vào buổi sáng.",
       "k": 0,
@@ -1673,6 +1779,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_107",
       "type": "boolean",
       "q": "Từ \"Apple\" có nghĩa là quả cam.",
       "k": 1,
@@ -1684,6 +1791,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_108",
       "type": "single",
       "q": "[IOE] Odd one out (Chọn từ khác loại): \"red, blue, green, ruler\".",
       "a": [
@@ -1701,6 +1809,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_109",
       "type": "single",
       "q": "[IOE] Odd one out (Chọn từ khác loại): \"father, mother, sister, classroom\".",
       "a": [
@@ -1718,6 +1827,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_110",
       "type": "text",
       "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ con voi: \"e l e p h a n _\"",
       "answers": [
@@ -1731,6 +1841,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_111",
       "type": "text",
       "q": "[IOE] Điền 1 chữ cái còn thiếu để tạo thành từ chỉ quả chuối: \"b a n a _ a\"",
       "answers": [
@@ -1744,6 +1855,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_112",
       "type": "single",
       "q": "[IOE] Sắp xếp các từ sau thành câu đúng: \"is / my / This / school / .\"",
       "a": [
@@ -1761,6 +1873,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_113",
       "type": "single",
       "q": "[IOE] Chọn từ đúng điền vào chỗ trống: \"What is the weather like today? — It is ___.\" (Trời hôm nay có nắng)",
       "a": [
@@ -1778,6 +1891,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_114",
       "type": "single",
       "q": "[IOE] Sắp xếp các từ thành câu đúng: \"like / I / milk / .\"",
       "a": [
@@ -1795,6 +1909,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_115",
       "type": "single",
       "q": "Ở miền Bắc nước ta, một năm có mấy mùa rõ rệt?",
       "a": [
@@ -1811,6 +1926,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_116",
       "type": "single",
       "q": "Cơ quan nào trong cơ thể giúp chúng ta hít thở không khí?",
       "a": [
@@ -1827,6 +1943,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_117",
       "type": "single",
       "q": "Cơ quan nào giúp nghiền nhỏ và tiêu hóa thức ăn trong cơ thể người?",
       "a": [
@@ -1843,6 +1960,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_118",
       "type": "single",
       "q": "Bộ phận nào của cây xanh có nhiệm vụ hút nước và muối khoáng từ đất?",
       "a": [
@@ -1859,6 +1977,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_119",
       "type": "multiple",
       "q": "Những con vật nào dưới đây sống chủ yếu ở dưới nước?",
       "a": [
@@ -1879,6 +1998,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_120",
       "type": "single",
       "q": "Ngày Nhà giáo Việt Nam được tổ chức vào ngày tháng nào hằng năm?",
       "a": [
@@ -1895,6 +2015,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_121",
       "type": "single",
       "q": "Ngày Giỗ Tổ Hùng Vương (mùng 10 tháng 3 âm lịch) là dịp để nhân dân Việt Nam tưởng nhớ ai?",
       "a": [
@@ -1911,6 +2032,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_122",
       "type": "single",
       "q": "Mặt Trời mọc ở hướng nào vào buổi sáng?",
       "a": [
@@ -1927,6 +2049,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_123",
       "type": "boolean",
       "q": "Nếu đứng quay mặt về hướng Đông, thì sau lưng ta là hướng Tây.",
       "k": 0,
@@ -1937,6 +2060,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_124",
       "type": "single",
       "q": "Nghề nghiệp nào chuyên trồng lúa, trồng rau, chăn nuôi để tạo ra lương thực thực phẩm?",
       "a": [
@@ -1953,6 +2077,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_125",
       "type": "single",
       "q": "Em gái của bố (hoặc chị gái của bố) được gọi là gì ở miền Bắc?",
       "a": [
@@ -1969,6 +2094,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_126",
       "type": "single",
       "q": "Để bảo vệ cây xanh ở sân trường, học sinh nên làm gì?",
       "a": [
@@ -1985,6 +2111,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_127",
       "type": "single",
       "q": "Hoạt động nào giúp xương và cơ của học sinh lớp 2 phát triển khỏe mạnh?",
       "a": [
@@ -2001,6 +2128,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_128",
       "type": "boolean",
       "q": "Nước sạch là tài nguyên vô tận nên chúng ta có thể xả nước thoải mái mà không cần tiết kiệm.",
       "k": 1,
@@ -2011,6 +2139,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_129",
       "type": "single",
       "q": "Tết Trung thu của thiếu nhi Việt Nam diễn ra vào ngày nào theo âm lịch?",
       "a": [
@@ -2027,6 +2156,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_130",
       "type": "single",
       "q": "Loài vật nào dưới đây giúp ích cho nhà nông vì chuyên bắt sâu bọ, chuột hại mùa màng?",
       "a": [
@@ -2043,6 +2173,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_131",
       "type": "single",
       "q": "Để bảo vệ răng miệng, em nên đánh răng ít nhất mấy lần mỗi ngày?",
       "a": [
@@ -2059,6 +2190,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_132",
       "type": "single",
       "q": "Khi vô tình làm vỡ cái cốc trong nhà, cách ứng xử nào thể hiện đức tính trung thực?",
       "a": [
@@ -2075,6 +2207,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_133",
       "type": "single",
       "q": "Khi bạn cùng lớp bị rơi bút và thước kẻ xuống đất, em nên làm gì?",
       "a": [
@@ -2091,6 +2224,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_134",
       "type": "single",
       "q": "Những thời điểm nào bắt buộc phải rửa tay sạch sẽ bằng xà phòng?",
       "a": [
@@ -2107,6 +2241,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_135",
       "type": "multiple",
       "q": "Những hành động nào sau đây giúp tiết kiệm điện và nước hằng ngày?",
       "a": [
@@ -2127,6 +2262,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_136",
       "type": "single",
       "q": "Trong phân loại rác tại nguồn, vỏ chuối, rau thừa và thức ăn thừa thuộc nhóm rác nào?",
       "a": [
@@ -2143,6 +2279,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_137",
       "type": "single",
       "q": "Chai nhựa sạch, giấy báo cũ và vỏ lon nhôm nên bỏ vào thùng rác nào?",
       "a": [
@@ -2159,6 +2296,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_138",
       "type": "single",
       "q": "Khi người lớn (ông bà, bố mẹ, thầy cô) đưa đồ cho em, em nên nhận như thế nào?",
       "a": [
@@ -2175,6 +2313,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_139",
       "type": "boolean",
       "q": "Pin cũ hỏng có thể bỏ chung vào thùng rác hữu cơ đựng rau thừa.",
       "k": 1,
@@ -2185,6 +2324,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_140",
       "type": "single",
       "q": "Buổi tối sau khi học bài xong, việc làm nào giúp em chuẩn bị tốt cho ngày mai?",
       "a": [
@@ -2201,6 +2341,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_141",
       "type": "single",
       "q": "Khi đèn tín hiệu giao thông chuyển sang màu đỏ, người đi đường phải làm gì?",
       "a": [
@@ -2217,6 +2358,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_142",
       "type": "single",
       "q": "Khi thấy mùi khét hoặc khói bốc lên từ ổ cắm điện trong nhà, em nên làm gì trước tiên?",
       "a": [
@@ -2233,6 +2375,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_143",
       "type": "single",
       "q": "Biển báo giao thông hình tròn, viền đỏ, nền trắng, bên trong có vạch ngang màu trắng là biển báo gì?",
       "a": [
@@ -2249,6 +2392,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_144",
       "type": "single",
       "q": "Biển báo hình tam giác đều, viền đỏ, nền vàng, bên trong có hình người đi bộ trên vạch kẻ là biển báo gì?",
       "a": [
@@ -2265,6 +2409,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_145",
       "type": "single",
       "q": "Khi ngồi sau xe máy của bố mẹ tham gia giao thông, trẻ em cần làm gì để an toàn?",
       "a": [
@@ -2281,6 +2426,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_146",
       "type": "single",
       "q": "Số điện thoại khẩn cấp để gọi lực lượng Cảnh sát Phòng cháy chữa cháy và Cứu nạn cứu hộ ở Việt Nam là số nào?",
       "a": [
@@ -2297,6 +2443,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_147",
       "type": "single",
       "q": "Nếu không may xảy ra hỏa hoạn có nhiều khói trong phòng, em nên di chuyển thoát nạn như thế nào?",
       "a": [
@@ -2313,6 +2460,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_148",
       "type": "single",
       "q": "Khi bị lạc bố mẹ ở siêu thị hoặc công viên đông người, em nên làm gì?",
       "a": [
@@ -2329,6 +2477,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_149",
       "type": "boolean",
       "q": "Khi đi bộ qua đường, em phải đi trên vạch kẻ dành cho người đi bộ, quan sát cả hai bên trái – phải trước khi bước sang.",
       "k": 0,
@@ -2339,6 +2488,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_150",
       "type": "boolean",
       "q": "Khi tay đang ướt nước, em vẫn có thể tự cắm phích điện quạt máy vào ổ cắm bình thường.",
       "k": 1,
@@ -2349,6 +2499,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_151",
       "type": "single",
       "q": "[Trạng Nguyên] Từ nào viết đúng chính tả?",
       "a": [
@@ -2365,6 +2516,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_152",
       "type": "single",
       "q": "[Trạng Nguyên] Điền vần thích hợp vào chỗ trống: «Con cò bay lả bay ...»",
       "a": [
@@ -2381,6 +2533,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_153",
       "type": "single",
       "q": "[Trạng Nguyên] Giải câu đố: «Cây gì thân đốt, lá nhỏ xanh rì, làm nhà làm đũa, chẳng thiếu thứ gì?»",
       "a": [
@@ -2397,6 +2550,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_154",
       "type": "single",
       "q": "[Trạng Nguyên] Từ nào trái nghĩa với từ «chăm chỉ»?",
       "a": [
@@ -2413,6 +2567,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_155",
       "type": "single",
       "q": "[Trạng Nguyên] Trong các từ sau, từ nào chỉ hoạt động?",
       "a": [
@@ -2429,6 +2584,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_156",
       "type": "single",
       "q": "[Trạng Nguyên] Câu nào thuộc mẫu câu «Ai là gì?»?",
       "a": [
@@ -2445,6 +2601,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_157",
       "type": "single",
       "q": "[Trạng Nguyên] Điền từ còn thiếu vào câu tục ngữ: «Có công mài sắt, có ngày nên ...»",
       "a": [
@@ -2461,6 +2618,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_158",
       "type": "single",
       "q": "[Trạng Nguyên] Từ nào chỉ đặc điểm?",
       "a": [
@@ -2477,6 +2635,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_159",
       "type": "single",
       "q": "[Trạng Nguyên] Câu «Mặt trời đỏ rực như hòn lửa.» dùng biện pháp gì?",
       "a": [
@@ -2493,6 +2652,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_160",
       "type": "single",
       "q": "[Trạng Nguyên] Dòng nào chỉ gồm các từ chỉ sự vật?",
       "a": [
@@ -2509,6 +2669,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_161",
       "type": "single",
       "q": "[Trạng Nguyên] Tiếng «nghiêng» bắt đầu bằng âm nào?",
       "a": [
@@ -2525,6 +2686,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_162",
       "type": "single",
       "q": "[Trạng Nguyên] Giải câu đố: «Con gì có cánh mà lại biết bơi, ngày xuống ao chơi, tối về đẻ trứng?»",
       "a": [
@@ -2541,6 +2703,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_163",
       "type": "single",
       "q": "[Trạng Nguyên] Điền dấu câu thích hợp cuối câu: «Ôi, bông hoa này đẹp quá...»",
       "a": [
@@ -2557,6 +2720,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_164",
       "type": "single",
       "q": "[Trạng Nguyên] Từ nào đồng nghĩa với từ «nhanh nhẹn»?",
       "a": [
@@ -2573,6 +2737,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_165",
       "type": "single",
       "q": "[Trạng Nguyên] Sắp xếp các từ «rất / chăm / học / Lan» thành câu đúng:",
       "a": [
@@ -2589,6 +2754,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_166",
       "type": "single",
       "q": "[Đề thi HK1] Kết quả của phép tính 38 + 47 là:",
       "a": [
@@ -2605,6 +2771,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_167",
       "type": "single",
       "q": "[Đề thi HK1] Kết quả của phép tính 91 - 36 là:",
       "a": [
@@ -2621,6 +2788,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_168",
       "type": "single",
       "q": "[Đề thi HK1] Số gồm 7 chục và 4 đơn vị viết là:",
       "a": [
@@ -2637,6 +2805,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_169",
       "type": "single",
       "q": "[Đề thi HK1] Điền dấu thích hợp: 46 + 18 ... 70 - 6",
       "a": [
@@ -2653,6 +2822,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_170",
       "type": "single",
       "q": "[Đề thi HK1] Độ dài đường gấp khúc gồm 3 đoạn thẳng dài 12 cm, 15 cm và 13 cm là:",
       "a": [
@@ -2669,6 +2839,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_171",
       "type": "single",
       "q": "[Đề thi HK1] Đồng hồ chỉ 15 giờ tức là mấy giờ chiều?",
       "a": [
@@ -2685,6 +2856,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_172",
       "type": "single",
       "q": "[Đề thi HK1] Một cửa hàng buổi sáng bán được 45 lít dầu, buổi chiều bán được ít hơn buổi sáng 12 lít. Buổi chiều bán được bao nhiêu lít dầu?",
       "a": [
@@ -2701,6 +2873,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_173",
       "type": "single",
       "q": "[Đề thi HK1] Can thứ nhất đựng 18 lít nước, can thứ hai đựng nhiều hơn can thứ nhất 7 lít. Can thứ hai đựng bao nhiêu lít nước?",
       "a": [
@@ -2717,6 +2890,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_174",
       "type": "single",
       "q": "[Đề thi HK1] Hiệu của 82 và 29 là:",
       "a": [
@@ -2733,6 +2907,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_175",
       "type": "single",
       "q": "[Đề thi HK1] Tìm y biết: y - 19 = 35",
       "a": [
@@ -2749,6 +2924,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_176",
       "type": "single",
       "q": "[Đề thi HK1] 5 dm = ... cm?",
       "a": [
@@ -2765,6 +2941,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_177",
       "type": "single",
       "q": "[Đề thi HK1] Trong phép tính 34 + 28 = 62, số 62 được gọi là:",
       "a": [
@@ -2781,6 +2958,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_178",
       "type": "single",
       "q": "[Đề thi HK1] Thứ Tư tuần này là ngày 10 tháng 12. Thứ Tư tuần sau là ngày mấy?",
       "a": [
@@ -2797,6 +2975,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_179",
       "type": "single",
       "q": "[Đề thi HK1] Từ nào viết đúng chính tả trong các từ sau?",
       "a": [
@@ -2813,6 +2992,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_180",
       "type": "single",
       "q": "[Đề thi HK1] Câu «Cô giáo em rất dịu dàng.» thuộc kiểu câu nào?",
       "a": [
@@ -2829,6 +3009,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_181",
       "type": "single",
       "q": "[Tuần 22 · Xem đồng hồ] Nhìn vào mặt đồng hồ bên dưới, đồng hồ đang chỉ mấy giờ?",
       "image": "/assets/img/dong-ho-3h.svg",
@@ -2846,6 +3027,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_182",
       "type": "single",
       "q": "[Tuần 23 · Xem đồng hồ] Đồng hồ trong hình đang chỉ mấy giờ?",
       "image": "/assets/img/dong-ho-8h30.svg",
@@ -2863,6 +3045,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_183",
       "type": "single",
       "q": "[Tuần 24 · Xem đồng hồ] Đồng hồ trong hình chỉ mấy giờ?",
       "image": "/assets/img/dong-ho-10h15.svg",
@@ -2880,6 +3063,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_184",
       "type": "single",
       "q": "[Tuần 25 · Hình học] Hình chữ nhật trong hình có chiều dài 8 cm, chiều rộng 4 cm. Chu vi hình chữ nhật là bao nhiêu?",
       "image": "/assets/img/hinh-chu-nhat.svg",
@@ -2897,6 +3081,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_185",
       "type": "single",
       "q": "[Tuần 26 · Hình học] Tính tổng độ dài 3 cạnh của hình tam giác trong hình:",
       "image": "/assets/img/hinh-tam-giac.svg",
@@ -2914,6 +3099,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_186",
       "type": "single",
       "q": "[Tuần 27 · Hình học] Quan sát hình bên dưới, hình này có tên gọi là gì?",
       "image": "/assets/img/hinh-tu-giac.svg",
@@ -2931,6 +3117,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_187",
       "type": "single",
       "q": "[Tuần 28 · Đường gấp khúc] Tính độ dài đường gấp khúc trong hình vẽ:",
       "image": "/assets/img/duong-gap-khuc.svg",
@@ -2948,6 +3135,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_188",
       "type": "single",
       "q": "[Tuần 29 · Hình khối] Hai khối hình trong bức ảnh lần lượt từ trái sang phải là khối gì?",
       "image": "/assets/img/khoi-tru-khoi-cau.svg",
@@ -2965,6 +3153,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_189",
       "type": "single",
       "q": "[An toàn giao thông] Khi thấy đèn tín hiệu giao thông sáng màu đỏ như hình, người đi đường phải làm gì?",
       "image": "/assets/img/den-giao-thong.svg",
@@ -2982,6 +3171,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_190",
       "type": "single",
       "q": "[An toàn giao thông] Biển báo tam giác viền đỏ nền vàng này có ý nghĩa gì?",
       "image": "/assets/img/bien-giao-nhau-nguoi-di-bo.svg",
@@ -2999,6 +3189,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_191",
       "type": "single",
       "q": "[An toàn giao thông] Biển báo tròn nền đỏ có gạch ngang màu trắng ở giữa là biển gì?",
       "image": "/assets/img/bien-cam-di-nguoc-chieu.svg",
@@ -3016,6 +3207,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_192",
       "type": "single",
       "q": "[Hiểu biết xã hội] Lá cờ trong hình có nền đỏ và ngôi sao vàng mấy cánh ở chính giữa?",
       "image": "/assets/img/la-co-to-quoc.svg",
@@ -3033,6 +3225,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_193",
       "type": "single",
       "q": "[Tuần 19 · Bảng nhân 2] 2 x 7 = ?",
       "a": [
@@ -3049,6 +3242,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_194",
       "type": "single",
       "q": "[Tuần 20 · Bảng nhân 5] Mỗi bàn có 5 quyển vở. Hỏi 6 bàn như thế có tất cả bao nhiêu quyển vở?",
       "a": [
@@ -3065,6 +3259,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_195",
       "type": "single",
       "q": "[Tuần 21 · Bảng chia 2] Có 16 chiếc bánh chia đều cho 2 bạn. Mỗi bạn được mấy chiếc bánh?",
       "a": [
@@ -3081,6 +3276,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_196",
       "type": "single",
       "q": "[Tuần 22 · Bảng chia 5] 45 : 5 = ?",
       "a": [
@@ -3097,6 +3293,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_197",
       "type": "single",
       "q": "[Tuần 23 · Phép chia] Trong phép chia 20 : 5 = 4, số 5 được gọi là gì?",
       "a": [
@@ -3113,6 +3310,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_198",
       "type": "single",
       "q": "[Tuần 24 · Số có 3 chữ số] Số gồm 4 trăm, 0 chục và 5 đơn vị viết là:",
       "a": [
@@ -3129,6 +3327,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_199",
       "type": "single",
       "q": "[Tuần 25 · So sánh số] Số lớn nhất trong các số 589, 598, 859, 895 là:",
       "a": [
@@ -3145,6 +3344,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_200",
       "type": "single",
       "q": "[Tuần 26 · Đo độ dài] 1 km = ... m?",
       "a": [
@@ -3161,6 +3361,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_201",
       "type": "single",
       "q": "[Tuần 27 · Cộng trừ 3 chữ số] Kết quả của phép tính 324 + 153 là:",
       "a": [
@@ -3177,6 +3378,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_202",
       "type": "single",
       "q": "[Tuần 28 · Cộng trừ 3 chữ số] Kết quả của phép tính 685 - 241 là:",
       "a": [
@@ -3193,6 +3395,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_203",
       "type": "single",
       "q": "[Tuần 29 · Tiền Việt Nam] An có 2 tờ tiền mệnh giá 5.000 đồng. An có tất cả bao nhiêu tiền?",
       "a": [
@@ -3209,6 +3412,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_204",
       "type": "single",
       "q": "[Tuần 30 · Cộng có nhớ 3 chữ số] Tính: 456 + 237 = ?",
       "a": [
@@ -3225,6 +3429,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_205",
       "type": "single",
       "q": "[Tuần 31 · Trừ có nhớ 3 chữ số] Tính: 542 - 128 = ?",
       "a": [
@@ -3241,6 +3446,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_206",
       "type": "single",
       "q": "[Tuần 32 · Ôn tập cuối năm] Thư viện trường có 350 quyển truyện, lớp 2A mượn đi 45 quyển. Trong thư viện còn lại bao nhiêu quyển truyện?",
       "a": [
@@ -3257,6 +3463,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_207",
       "type": "single",
       "q": "[Tuần 20 · Tiếng Việt HK2] Từ nào chỉ thời tiết mùa xuân?",
       "a": [
@@ -3273,6 +3480,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_208",
       "type": "single",
       "q": "[Tuần 22 · Tiếng Việt HK2] Chọn từ thích hợp điền vào câu: «Chim sơn ca hót ... trên cành cây.»",
       "a": [
@@ -3289,6 +3497,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_209",
       "type": "single",
       "q": "[Tuần 24 · Tiếng Việt HK2] Dấu hỏi chấm (?) dùng ở cuối câu nào dưới đây?",
       "a": [
@@ -3305,6 +3514,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_210",
       "type": "single",
       "q": "[Tuần 26 · Tiếng Việt HK2] Trong câu «Những đám mây trắng bồng bềnh trôi trên bầu trời.», bộ phận nào trả lời cho câu hỏi «Làm gì?»?",
       "a": [
@@ -3321,6 +3531,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_211",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] How do you greet your teacher in the morning?",
       "a": [
@@ -3338,6 +3549,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_212",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «Hello, I'm Mai.» — «..., Mai. I'm Nam.»",
       "a": [
@@ -3355,6 +3567,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_213",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] Which letter comes after «B» in the alphabet?",
       "a": [
@@ -3372,6 +3585,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_214",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] What colour is the sun?",
       "a": [
@@ -3389,6 +3603,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_215",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] How many fingers do you have on one hand?",
       "a": [
@@ -3406,6 +3621,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_216",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «What's this?» — «It's a ...» (cái bút chì)",
       "a": [
@@ -3423,6 +3639,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_217",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] Choose the correct word: «This is my ...» (mẹ của tôi)",
       "a": [
@@ -3440,6 +3657,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_218",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] Which animal says «Meow»?",
       "a": [
@@ -3457,6 +3675,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_219",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «How old are you?» — «I'm ... years old.» (7 tuổi)",
       "a": [
@@ -3474,6 +3693,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_220",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] Choose the odd one out:",
       "a": [
@@ -3491,6 +3711,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_221",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «Stand ..., please!» (Xin mời đứng lên!)",
       "a": [
@@ -3508,6 +3729,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_222",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «Open your ..., please!» (Mở sách ra nào!)",
       "a": [
@@ -3525,6 +3747,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_223",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] What number is «twelve»?",
       "a": [
@@ -3542,6 +3765,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_224",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «Is it a ruler?» — «Yes, it ...»",
       "a": [
@@ -3559,6 +3783,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_225",
       "type": "single",
       "q": "[Tiếng Anh L2 HK1] «What colour is the leaf?» — «It's ...»",
       "a": [
@@ -3576,6 +3801,7 @@
       "language": "en-US"
     },
     {
+      "id": "vn_lop2_226",
       "type": "single",
       "q": "[Đạo đức L2] Để quý trọng thời gian, buổi tối trước khi đi ngủ em nên làm gì?",
       "a": [
@@ -3592,6 +3818,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_227",
       "type": "single",
       "q": "[Đạo đức L2] Khi em lỡ tay làm vỡ chiếc cốc của mẹ, em nên làm gì?",
       "a": [
@@ -3608,6 +3835,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_228",
       "type": "single",
       "q": "[Đạo đức L2] Khi bạn cùng bàn quên mang bút chì, em sẽ làm gì?",
       "a": [
@@ -3624,6 +3852,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_229",
       "type": "single",
       "q": "[Đạo đức L2] Khi ông bà hoặc bố mẹ đi làm về mệt, em nên làm gì để thể hiện sự quan tâm?",
       "a": [
@@ -3640,6 +3869,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_230",
       "type": "single",
       "q": "[Đạo đức L2] Để giữ gìn đồ dùng học tập bền đẹp, em cần làm gì?",
       "a": [
@@ -3656,6 +3886,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_231",
       "type": "single",
       "q": "[Đạo đức L2] Khi đã hứa với bạn chiều nay sẽ trả lại truyện, em cần làm gì?",
       "a": [
@@ -3672,6 +3903,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_232",
       "type": "single",
       "q": "[Đạo đức L2] Ở nơi công cộng như công viên hoặc thư viện, em nên cư xử thế nào?",
       "a": [
@@ -3688,6 +3920,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_233",
       "type": "single",
       "q": "[Đạo đức L2] Khi gặp thầy cô giáo trong sân trường, em nên làm gì?",
       "a": [
@@ -3704,6 +3937,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_234",
       "type": "single",
       "q": "[Đạo đức L2] Em nhặt được một chiếc ví rơi trên đường đi học, em nên làm gì?",
       "a": [
@@ -3720,6 +3954,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_235",
       "type": "single",
       "q": "[Đạo đức L2] Khi cô giáo đang giảng bài trên lớp, em cần làm gì?",
       "a": [
@@ -3736,6 +3971,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_236",
       "type": "single",
       "q": "[Đạo đức L2] Khi muốn ngắt lời người lớn đang nói chuyện để hỏi việc gấp, em nói thế nào?",
       "a": [
@@ -3752,6 +3988,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_237",
       "type": "single",
       "q": "[Đạo đức L2] Khi thấy em nhỏ bị ngã hoặc khóc, em nên làm gì?",
       "a": [
@@ -3768,6 +4005,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_238",
       "type": "single",
       "q": "[Đạo đức L2] Việc làm nào thể hiện em biết yêu quý và bảo vệ thiên nhiên?",
       "a": [
@@ -3784,6 +4022,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_239",
       "type": "single",
       "q": "[Đạo đức L2] Nếu vô tình làm phiền hoặc va vào người khác, em cần nói gì?",
       "a": [
@@ -3800,6 +4039,7 @@
       "bank": "Lớp 2 Việt Nam"
     },
     {
+      "id": "vn_lop2_240",
       "type": "single",
       "q": "[Đạo đức L2] Khi được người khác giúp đỡ hoặc tặng quà, em cần nói gì?",
       "a": [

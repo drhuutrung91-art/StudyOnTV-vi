@@ -75,10 +75,10 @@ internal fun GateService.trackCapabilityImpl(monitoring: Boolean, now: Long) {
 }
 
 internal fun GateService.checkOverlayPermissionImpl() {
+    val supervisionEnabled = monitorConfig?.optBoolean("supervisionEnabled", true) ?: return
     val now = SystemClock.elapsedRealtime()
     if (lastOverlayCheckAt >= 0 && now - lastOverlayCheckAt < 60_000L) return
     lastOverlayCheckAt = now
-    val supervisionEnabled = try { DeviceRuntime.store.config().optBoolean("supervisionEnabled", true) } catch (_: Exception) { true }
     val p = getSharedPreferences("sotv", Context.MODE_PRIVATE)
     val wasGranted = p.getBoolean("overlay_was_granted", false)
     val granted = GateOverlay.canDraw(this)

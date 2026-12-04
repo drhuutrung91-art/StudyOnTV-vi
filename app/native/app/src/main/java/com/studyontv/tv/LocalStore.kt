@@ -35,7 +35,9 @@ class LocalStore(
             "admin_token", "speech_settings", "grading_settings", "bank_automation", "bank_automation_status",
             "daily_report_settings", "daily_report_status",
             "children", "active_child", "parent_access", "onboarded", "bank_market_sources",
-            "tv_sleep_seq", "tv_last_awake"
+            "tv_sleep_seq", "tv_last_awake",
+            "bank_auto_sync_at", "bank_auto_sync_hash", "bank_auto_sync_attempt",
+            "bank_auto_sync_failures", "bank_auto_sync_validators"
         )
         /** Các khóa lưu trữ chứa khóa bí mật / thông tin xác thực bắt buộc phải loại trừ khi xuất sao lưu */
         internal val SECRET_KV_KEYS = setOf(
@@ -46,6 +48,8 @@ class LocalStore(
             "active_round", "last_answer", "feedback_result", "feedback_deadline",
             "review_feedback", "remote_override", "rest_deadline", "rest_watched_ms",
             "boot_quota_ms", "video_lesson", "daily_report_status",
+            "bank_auto_sync_at", "bank_auto_sync_hash", "bank_auto_sync_attempt",
+            "bank_auto_sync_failures", "bank_auto_sync_validators",
             "tv_sleep_seq", "tv_last_awake"
         )
         const val MAX_CHILDREN = 8

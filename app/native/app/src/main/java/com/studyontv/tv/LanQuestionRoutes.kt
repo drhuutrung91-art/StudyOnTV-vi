@@ -2,16 +2,23 @@ package com.studyontv.tv
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.RejectedExecutionException
 
 /** Route quản lý ngân hàng câu hỏi, sổ câu sai và kho luyện thêm, kho đề trực tuyến/tự động đồng bộ và chấm bài tự luận. */
 internal fun LanServer.registerQuestionRoutes() {
     router.post("/api/questions/generate") { ctx ->
         val input = try { JSONObject(ctx.body.ifEmpty { "{}" }) } catch (_: Exception) { return@post json(ctx, 200, err("bad_json")) }
         try {
-            json(ctx, 200, GradingService.generateQuestions(store, input))
-        } catch (e: Exception) {
-            json(ctx, 200, err("generate_failed").put("message", e.message ?: "Tạo câu hỏi thất bại, vui lòng thử lại sau"))
+            json(ctx, 202, generationJobs.start(store.activeChild(), input))
+        } catch (_: RejectedExecutionException) {
+            json(ctx, 429, err("generation_busy").put("message", "Đang có nhiều yêu cầu tạo đề, vui lòng thử lại sau"))
         }
+    }
+    router.prefixGet("/api/questions/generate/") { ctx ->
+        val id = LanServer.decodePathSegment(ctx.path.removePrefix("/api/questions/generate/"))
+        val job = generationJobs.status(id)
+        if (job == null) json(ctx, 404, err("generation_not_found").put("message", "Yêu cầu tạo đề đã hết hạn, vui lòng tạo lại"))
+        else json(ctx, 200, job)
     }
     router.get("/api/questions") { ctx ->
         val q = ctx.query

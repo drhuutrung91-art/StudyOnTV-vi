@@ -7,7 +7,6 @@ import org.json.JSONObject
 /** Nạp bộ đề mẫu tích hợp sẵn từ `assets/questions.json` (đồng bộ từ `data/seed.json`) khi khởi tạo cơ sở dữ liệu lần đầu. */
 object SeedAssets {
     fun ensureQuestions(context: Context, store: LocalStore) {
-        if (store.countQuestions() > 0) return
         try {
             val raw = context.assets.open("questions.json").use { it.readBytes().toString(Charsets.UTF_8) }
             val arr = JSONArray(raw)
@@ -50,7 +49,12 @@ object SeedAssets {
                 if (src.has("optionImages") && !src.isNull("optionImages")) obj.put("optionImages", src.optJSONArray("optionImages"))
                 normalized.put(obj)
             }
-            if (normalized.length() > 0) store.importQuestions(normalized)
+            if (normalized.length() > 0) {
+                val items = OfficialQuestionBank.normalize(normalized)
+                val empty = store.readableDatabase.rawQuery("SELECT 1 FROM questions LIMIT 1", null).use { !it.moveToFirst() }
+                if (empty) store.importOfficialQuestions(items)
+                else store.reconcileOfficialQuestionIds(items)
+            }
         } catch (e: Exception) {
             Diag.warn("Seed", "failed to load bundled questions.json: ${e.message}")
         }

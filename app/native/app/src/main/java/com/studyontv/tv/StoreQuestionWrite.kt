@@ -85,7 +85,7 @@ internal fun LocalStore.upsertQuestionImpl(item: JSONObject): String {
     details.put("language", language)
     val enabled = if (!item.has("enabled") || item.optBoolean("enabled", true)) 1 else 0
     val createdAt = item.optLong("createdAt", System.currentTimeMillis())
-    writableDatabase.insertWithOnConflict("questions", null, ContentValues().apply {
+    val inserted = writableDatabase.insertWithOnConflict("questions", null, ContentValues().apply {
         put("id", id); put("subject", item.optString("subject", "Kiến thức chung"))
         put("level", item.optString("level", "")); put("difficulty", difficulty)
         put("stem", stem); put("options", options.toString()); put("answer", if (type == "text" || type == "subjective") 0 else indices.getInt(0))
@@ -93,6 +93,7 @@ internal fun LocalStore.upsertQuestionImpl(item: JSONObject): String {
         put("details", details.toString())
         put("bank", bank); put("type", type)
     }, SQLiteDatabase.CONFLICT_REPLACE)
+    check(inserted != -1L) { "Không lưu được câu hỏi, vui lòng kiểm tra dung lượng thiết bị" }
     return id
 }
 

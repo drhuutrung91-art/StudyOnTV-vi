@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
@@ -15,6 +16,14 @@ import android.view.View
 
 class GateService : Service() {
     internal val handler = Handler(Looper.getMainLooper())
+    internal lateinit var monitorHandler: Handler
+    private lateinit var monitorThread: HandlerThread
+    @Volatile internal var monitorStopped = false
+    internal var monitorBusy = false
+    internal var monitorAgain = false
+    internal var monitorGeneration = 0L
+    internal var monitorConfig: org.json.JSONObject? = null
+    internal var monitorChild: String? = null
     internal var lastTickElapsed = SystemClock.elapsedRealtime()
     internal var lastTickUptime = SystemClock.uptimeMillis()
     @Volatile internal var wasUsing = false
@@ -69,7 +78,11 @@ class GateService : Service() {
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            handleScreenBroadcast(intent)
+            val pending = goAsync()
+            val finished = java.util.concurrent.atomic.AtomicBoolean(false)
+            val settle = { if (finished.compareAndSet(false, true)) pending.finish() }
+            try { handleScreenBroadcast(intent, settle) }
+            catch (e: Exception) { settle(); Diag.error("Gate", "screen state failed", e) }
         }
     }
 
@@ -123,7 +136,9 @@ class GateService : Service() {
         Watchdog.schedule(this)
         Watchdog.scheduleAlarm(this)
         // Tiến trình lần trước đã bị firmware kill trực tiếp: bù trừ lại thời lượng xem trong khoảng thời gian bị chết trước khi bắt đầu tick bình thường
-        recoverWatchGapImpl()
+        monitorThread = HandlerThread("sotv-gate-state").apply { start() }
+        monitorHandler = Handler(monitorThread.looper)
+        monitorHandler.post { try { recoverWatchGapImpl() } catch (e: Exception) { Diag.error("Gate", "usage recovery failed", e) } }
         handler.post(tick)
         handler.postDelayed(mediaTick, 1000)
     }
@@ -142,7 +157,15 @@ class GateService : Service() {
     }
 
     override fun onDestroy() {
-        try { DeviceRuntime.learning.flushUsage() } catch (_: Exception) { }
+        monitorStopped = true
+        if (::monitorHandler.isInitialized) {
+            val clearBeat = !wasUsing
+            monitorHandler.post {
+                try { DeviceRuntime.learning.flushUsage() } catch (_: Exception) { }
+                if (clearBeat) Prefs.clearWatchBeat(this)
+            }
+            monitorThread.quitSafely()
+        }
         try { PeerDiscovery.stop() } catch (_: Exception) { }
         if (Prefs.onboarded(this)) scheduleRestart(this, 5000)
         handler.removeCallbacks(tick); handler.removeCallbacks(mediaTick)
@@ -159,8 +182,6 @@ class GateService : Service() {
         }
         instance = null
         Prefs.setServiceRunning(this, false)
-        // Chỉ xóa nhịp tim khi thoát bình thường ở trạng thái không xem; khi đang xem mà bị hệ thống dọn dẹp thì giữ lại nhịp tim để tính bù sau khi khởi động lại
-        if (!wasUsing) Prefs.clearWatchBeat(this)
         Diag.warn("Service", "GateService destroyed at uptime=${SystemClock.uptimeMillis() / 1000}s")
         super.onDestroy()
     }
@@ -256,7 +277,11 @@ class GateService : Service() {
 
         /** Sau thao tác từ điều khiển từ xa thì kiểm tra lại ngay, không đợi giây tiếp theo; khi khóa thì bỏ khoảng chống rung 1.8 giây */
         fun refreshNow() {
-            instance?.handler?.post { instance?.lastGate = 0L; instance?.checkForegroundImpl() }
+            instance?.let { service -> service.handler.post {
+                service.lastGate = 0L
+                service.monitorGeneration++
+                service.checkForegroundImpl()
+            } }
         }
 
         fun onForegroundChanged(context: Context, pkg: String?) {

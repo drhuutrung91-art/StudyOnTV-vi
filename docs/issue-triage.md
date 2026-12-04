@@ -119,6 +119,14 @@ adb install -r app/native/app/build/outputs/apk/androidTest/tv/debug/app-tv-debu
 adb shell am instrument -w com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
 ```
 
-回归覆盖：免费额度即时差额调整、重复保存、无效配置、每日上限、可用时段、跨天；100 次单选/多选答案映射及不改变判断题；清空题库包含暂停题及复习进度。已在本地 Android TV 模拟器执行通过。模拟器不能替代小米/当贝/海信的厂商固件实测。
+官方题库稳定 ID 升级专项（独立 `official-bank-regression.db`）：
+
+```sh
+adb shell am instrument -w -e officialBank 1 com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
+```
+
+覆盖旧 UUID 副本合并、两名孩子的统计与最新复习进度、进行中任务及批改引用、暂停状态、重复迁移和失败导入回滚。
+
+默认回归覆盖：免费额度即时差额调整、重复保存、无效配置、每日上限、可用时段、跨天；100 次单选/多选答案映射及不改变判断题；清空题库包含暂停题及复习进度。已在本地 Android TV 模拟器执行通过。模拟器不能替代小米/当贝/海信的厂商固件实测。
 
 后续新增回归覆盖：数据库 v5→v6 保留题库/规则、当日加减时及跨天、服务重启不重复发放开机额度、强制休息跨引擎恢复、孩子选年级、简单模式、解析停留不能提前跳过、视频未完成不能领奖/不能重复领奖、远程同步失败原子回滚、清空题库使任务失效、朗读密钥不回显。已在 Android TV 模拟器执行通过。\n\nPython 外部看门狗的 9 项测试通过；浏览器验证了年级选择不被轮询覆盖、解析倒计时放行、DOCX/PDF 实际文件提取、独立练习记录保存及离线 worker 激活。TV、mobile、legacy 包编译通过，legacy lint 无错误。没有真实云朗读凭据、Android 4 或厂商电视实机，不能把这些模拟器/浏览器验证等同对应平台的实测。\n\n建议真机复测：填空输入确认和取消、切换应用后余额扣减、共包影视页与真正桌面的计时、角标缓冲宽限、撤销再恢复无障碍、VPN 开关前后的二维码地址、待机唤醒与冷启动、系统卸载入口。记录版本、型号、系统、权限及诊断日志。

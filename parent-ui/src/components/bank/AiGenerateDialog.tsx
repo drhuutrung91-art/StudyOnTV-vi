@@ -1,6 +1,6 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
-import {BookOpen,ClipboardCopy,Copy,ExternalLink,FileJson,RefreshCw,Sparkles,Target} from 'lucide-react';
+import {BookOpen,ClipboardCopy,Copy,ExternalLink,FileJson,Loader2,RefreshCw,Sparkles,Target} from 'lucide-react';
 import {toast} from 'sonner';
 import {Alert,AlertDescription} from '@/components/ui/alert';
 import {Badge} from '@/components/ui/badge';
@@ -13,6 +13,7 @@ import {Tabs,TabsList,TabsTrigger} from '@/components/ui/tabs';
 import {Textarea} from '@/components/ui/textarea';
 import {Toolbar,ToolbarGroup} from '@/components/ui/toolbar';
 import {api,getHost} from '@/api';
+import {generateQuestionCandidates,type GenerationState} from '@/question-generation';
 import {copyText} from '@/lib/clipboard';
 import {ChoiceSelect,MathText,Stars,answerOf,labels} from './shared';
 
@@ -66,6 +67,12 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
   skipDuplicates:true,
  });
  const [aiLoading,setAiLoading]=useState(false);
+ const [aiPhase,setAiPhase]=useState<GenerationState>('queued');
+ const generation=useRef<AbortController|null>(null);
+ useEffect(()=>{
+  setAiLoading(false);
+  return()=>{generation.current?.abort();generation.current=null;};
+ },[open,sessionId]);
  const [aiItems,setAiItems]=useState<any[]>([]);
  const [aiError,setAiError]=useState('');
  const grading=useQuery({queryKey:['grading',sessionId],queryFn:()=>api('/api/grading'),enabled:open});
@@ -90,7 +97,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
     extra:initialPreset.extra??'',
    }));
   }
- },[open,initialPreset]);
+ },[open,initialPreset,sessionId]);
 
  const saveGenerated=useMutation({
   mutationFn:(items:any[])=>api('/api/questions','POST',{items}),
@@ -108,12 +115,15 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
   if(!configured)return toast.error('Vui lòng nhấn «Cài đặt» ở trên để cấu hình API mô hình trước');
   if(!aiForm.fromWrongBook&&!aiForm.topic.trim())return toast.error('Vui lòng nhập phạm vi ra đề hoặc chọn một mẫu ở trên');
   if(!Object.values(aiForm.types).some(Boolean))return toast.error('Vui lòng chọn ít nhất một loại câu hỏi');
-  setAiLoading(true);setAiError('');
+  generation.current?.abort();
+  const controller=new AbortController();
+  generation.current=controller;
+  setAiLoading(true);setAiError('');setAiPhase('queued');
   try{
    const fallbackSubject=aiForm.subject.trim();
    const fallbackLevel=aiForm.level.trim();
    const fallbackBank=aiForm.bank.trim()||'Bộ đề mặc định';
-   const result=await api('/api/questions/generate','POST',{
+   const result=await generateQuestionCandidates({
     fromWrongBook:aiForm.fromWrongBook,
     topic:aiForm.topic.trim(),
     subject:fallbackSubject,
@@ -125,7 +135,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
     extra:aiForm.extra,
     withTip:aiForm.withTip,
     skipDuplicates:aiForm.skipDuplicates,
-   },90000);
+   },(path,method,body)=>api(path,method,body,undefined,controller.signal),controller.signal,setAiPhase);
    setAiItems((result.items||[]).map((q:any)=>({
     ...q,
     subject:q.subject||fallbackSubject,
@@ -135,8 +145,8 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
    })));
    const skipped=result.duplicates?`, bỏ qua ${result.duplicates} câu trùng`:'';
    toast.success(`Đã tạo ${(result.items||[]).length} câu${skipped}`);
-  }catch(e:any){setAiError(e.message);}
-  finally{setAiLoading(false);}
+  }catch(e:any){if(!controller.signal.aborted)setAiError(e.message);}
+  finally{if(generation.current===controller){generation.current=null;setAiLoading(false);}}
  }
 
  const copy=async(value:string)=>{
@@ -152,7 +162,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
  const jsonPrompt=agentPrompt+`\n\nSau khi soạn xong hãy gọi: POST ${base}/api/questions\nHeader: Content-Type: application/json, Authorization: Bearer <Mã quản trị>\nBody: {"items":[Mảng câu hỏi]}`;
  const aiSelected=aiItems.filter((q:any)=>q.include).length;
 
- return <Dialog open={open} onOpenChange={v=>{if(!v&&!aiLoading)onOpenChange(false);}}>
+ return <Dialog open={open} onOpenChange={onOpenChange}>
   <DialogContent className="grid max-h-[90dvh] grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden p-0 sm:max-w-3xl">
    <DialogHeader className="border-b px-5 py-4">
     <DialogTitle className="flex items-center gap-2"><Sparkles className="size-4 text-primary"/>Tạo câu hỏi thông minh bằng AI & Biến thể câu sai</DialogTitle>
@@ -313,7 +323,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
     </FieldGroup>}
    </div>
    <DialogFooter className="border-t px-5 py-3">
-    {aiTab==='api'&&aiItems.length===0&&<><FieldDescription className="me-auto hidden sm:block">{!configured?'Vui lòng nhấn «Cài đặt» ở trên để cấu hình API mô hình':aiLoading?'Đang gọi mô hình để tạo câu hỏi…':aiForm.fromWrongBook?'Sẽ tự động phân tích câu sai gần đây để tạo đề củng cố':'Kết quả sẽ được xem trước'}</FieldDescription><Button variant="outline" onClick={()=>onOpenChange(false)} disabled={aiLoading}>Hủy</Button><Button onClick={generate} disabled={aiLoading||!configured}><Sparkles/>{aiLoading?'Đang tạo…':aiForm.fromWrongBook?'Tạo ngay biến thể câu sai':'Tạo câu hỏi'}</Button></>}
+    {aiTab==='api'&&aiItems.length===0&&<><FieldDescription aria-live="polite" className="me-auto hidden sm:block">{!configured?'Vui lòng nhấn «Cài đặt» ở trên để cấu hình API mô hình':aiLoading?(aiPhase==='queued'?'Đang chờ lượt tạo đề…':'Đang tạo câu hỏi, hoàn tất sẽ hiện bản xem trước…'):aiForm.fromWrongBook?'Sẽ tự động phân tích câu sai gần đây để tạo đề củng cố':'Kết quả sẽ được xem trước'}</FieldDescription><Button variant="outline" onClick={()=>onOpenChange(false)}>{aiLoading?'Dừng chờ':'Hủy'}</Button><Button onClick={generate} disabled={aiLoading||!configured}>{aiLoading?<Loader2 className="size-4 animate-spin"/>:<Sparkles/>}{aiLoading?(aiPhase==='queued'?'Đang chờ…':'Đang tạo…'):aiForm.fromWrongBook?'Tạo ngay biến thể câu sai':'Tạo câu hỏi'}</Button></>}
     {aiTab==='api'&&aiItems.length>0&&<><Button variant="outline" className="me-auto" onClick={()=>setAiItems([])} disabled={saveGenerated.isPending}>Tạo lại</Button><Button disabled={!aiSelected||saveGenerated.isPending} onClick={()=>{const fbBank=aiForm.bank.trim()||'Bộ đề mặc định',fbSubj=aiForm.subject.trim(),fbLvl=aiForm.level.trim();saveGenerated.mutate(aiItems.filter((q:any)=>q.include).map(({include,...q}:any)=>({...q,bank:q.bank||fbBank,subject:q.subject||fbSubj,level:q.level||fbLvl})));}}>{saveGenerated.isPending?'Đang lưu…':`Lưu ${aiSelected} câu vào bộ đề`}</Button></>}
     {aiTab==='agent'&&<Button variant="outline" onClick={()=>onOpenChange(false)}>Đóng</Button>}
    </DialogFooter>

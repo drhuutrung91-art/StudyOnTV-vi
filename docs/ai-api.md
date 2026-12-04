@@ -36,6 +36,8 @@ Mọi thao tác quản trị (đọc/ghi đề, sửa quy tắc, chấm bài) đ
 | `GET` | `/api/questions?limit=5000` | Đọc câu hỏi (hỗ trợ `offset`, `search`, `bank`, `type`, `difficulty`, `subject`, `level`, `wrong=1`) |
 | `GET` | `/api/questions/meta` | Danh sách bộ đề / môn / lớp và số lượng câu |
 | `POST` | `/api/questions` | Thêm hoặc cập nhật một câu / hàng loạt `items` |
+| `POST` | `/api/questions/generate` | 提交后台 AI 出题任务，返回 HTTP 202、`jobId` 和 `state` |
+| `GET` | `/api/questions/generate/{jobId}` | 查询 `queued` / `running` / `done` / `failed`；完成后从 `result.items` 读取题目 |
 | `DELETE` | `/api/questions/{id}` | Xóa một câu hỏi |
 | `POST` | `/api/questions/clear` | Xóa toàn bộ ngân hàng câu hỏi (`{"confirm": true}`) |
 | `DELETE` | `/api/questions/bank` | Xóa theo tên bộ đề (`{"bank": "Tên bộ đề", "confirm": true}`) |
@@ -46,6 +48,8 @@ Mọi thao tác quản trị (đọc/ghi đề, sửa quy tắc, chấm bài) đ
 | `GET` | `/api/events?limit=50` | Nhật ký sự kiện gần đây |
 
 `/api/quiz/start` và `/api/quiz/answer` chỉ dùng nội bộ trên thiết bị học sinh; token quản trị không thể tự trả lời hộ hoặc cộng thời gian.
+
+AI 出题任务固定归属提交时的孩子，最多一个执行、两个排队；满队列返回 HTTP 429。使用家长令牌每秒查询一次即可；完成结果最多保留 15 分钟、8 个任务，服务重启后清空，失效任务返回 HTTP 404。题目需先预览，再调用 `POST /api/questions` 保存。家长面板可停止等待或关闭弹窗；这只中止查询，设备上的任务仍可能完成。旧版设备直接返回 `items`，家长面板仍兼容此响应。
 
 ## Chấm bài tự luận bằng Agent
 

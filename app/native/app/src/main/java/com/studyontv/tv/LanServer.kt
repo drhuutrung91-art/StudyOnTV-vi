@@ -14,7 +14,6 @@ import java.net.Socket
 import java.net.SocketException
 import java.net.URLDecoder
 import java.util.Locale
-import java.util.concurrent.Executors
 
 class LanServer(
     internal val context: Context,
@@ -66,7 +65,10 @@ class LanServer(
     }
 
     private var socket: ServerSocket? = null
-    private val pool = Executors.newFixedThreadPool(if (BuildConfig.FLAVOR == "tv") 4 else 6)
+    private val requests = LanRequestDispatcher(if (BuildConfig.FLAVOR == "tv") 4 else 6) { handle(it) }
+    internal val generationJobs = QuestionGenerationJobs { child, input ->
+        store.withChild(child) { GradingService.generateQuestions(store, input) }
+    }
     internal val router = Router()
     private val staticAssets = LanStaticAssets(context, assets)
     @Volatile private var running = false
@@ -84,7 +86,7 @@ class LanServer(
             while (running) {
                 try {
                     val client = socket!!.accept()
-                    pool.execute { handle(client) }
+                    requests.dispatch(client)
                 } catch (e: Exception) {
                     if (running) Thread.sleep(50)
                 }
@@ -96,7 +98,8 @@ class LanServer(
         running = false
         PeerDiscovery.stop()
         try { socket?.close() } catch (_: Exception) { }
-        pool.shutdownNow()
+        requests.close()
+        generationJobs.close()
     }
 
     private fun tryBind(p: Int): Int? = try {
@@ -295,6 +298,7 @@ class LanServer(
 
     private fun reason(code: Int) = when (code) {
         200 -> "OK"
+        202 -> "Accepted"
         204 -> "No Content"
         301 -> "Moved Permanently"
         304 -> "Not Modified"

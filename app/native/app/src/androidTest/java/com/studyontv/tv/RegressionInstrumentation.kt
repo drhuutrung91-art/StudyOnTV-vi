@@ -20,6 +20,7 @@ class RegressionInstrumentation : Instrumentation() {
     private var st60x = false
     private var remoteOverride = false
     private var wrongAnswerNext = false
+    private var officialBank = false
     private var videoUrl = ""
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
@@ -35,12 +36,24 @@ class RegressionInstrumentation : Instrumentation() {
         st60x = arguments?.getString("st60x") == "1"
         remoteOverride = arguments?.getString("remoteOverride") == "1"
         wrongAnswerNext = arguments?.getString("wrongAnswerNext") == "1"
+        officialBank = arguments?.getString("officialBank") == "1"
         videoUrl = arguments?.getString("url") ?: ""
         start()
     }
 
     override fun onStart() {
         val results = Bundle()
+        if (officialBank) {
+            try {
+                OfficialBankRegression.run(targetContext)
+                results.putString("stream", "PASS: 官方题库稳定 ID、旧副本合并、多孩子进度、引用迁移、暂停状态与失败回滚\n")
+                finish(Activity.RESULT_OK, results)
+            } catch (e: Throwable) {
+                results.putString("stream", android.util.Log.getStackTraceString(e))
+                finish(Activity.RESULT_CANCELED, results)
+            }
+            return
+        }
         if (clockQuota) {
             try {
                 FeatureRegression.clockQuota(targetContext)

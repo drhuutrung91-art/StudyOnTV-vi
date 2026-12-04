@@ -184,7 +184,7 @@ object Foreground {
      * (issue #93 Sony 20/21), còn trả về tên gói cũ sẽ khiến phán đoán kẹt ở ứng dụng đã thoát từ lâu.
      */
     @Suppress("DEPRECATION")
-    fun current(context: Context): String? {
+    fun current(context: Context, watchWhitelist: Set<String>? = null): String? {
         val self = context.packageName
         // Lần đầu lấy được Context thì ghi bổ sung tên gói của chính mình: update() dùng nó để chặn "chính mình" bên ngoài lastRealPackage
         if (selfPackage == null) selfPackage = self
@@ -203,13 +203,13 @@ object Foreground {
                 update(live, if (live == lastPackage) lastClass else null)
                 return live
             }
-            if (hasUsageAccess(context)) usageFallback(context)?.takeUnless { it == self || isTransient(it) || isInputMethod(context, it) }?.let { return it }
+            if (hasUsageAccess(context)) usageFallback(context, watchWhitelist)?.takeUnless { it == self || isTransient(it) || isInputMethod(context, it) }?.let { return it }
             // Khi dự phòng không được trả về chính ứng dụng này: điều đó sẽ bị coi là "đang ở trang học tập của nhà mình" và ngừng trừ thời lượng.
             lastRealPackage?.takeIf { it != self && !isInputMethod(context, it) && fresh(lastRealAt) }?.let { return it }
             return null
         }
         if (!hasUsageAccess(context)) return lastRealPackage?.takeIf { it != self && !isInputMethod(context, it) && fresh(lastRealAt) }
-        return usageFallback(context)?.takeUnless { it == self || isTransient(it) || isInputMethod(context, it) }
+        return usageFallback(context, watchWhitelist)?.takeUnless { it == self || isTransient(it) || isInputMethod(context, it) }
     }
 
     /**
@@ -219,7 +219,7 @@ object Foreground {
      * quá [STALE_MS] sẽ không tin dùng nữa, tránh coi một ứng dụng đã thoát từ lâu là foreground hiện tại (#93).
      * Các sự kiện thuộc tên gói của chính mình sẽ bỏ qua trực tiếp (trừ khi Activity của chúng ta thực sự đang ở foreground).
      */
-    private fun usageFallback(context: Context): String? {
+    private fun usageFallback(context: Context, watchWhitelist: Set<String>?): String? {
         return try {
             val manager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val now = System.currentTimeMillis()
@@ -256,7 +256,7 @@ object Foreground {
             // #173 / #208: khi dùng liên tục cùng một ứng dụng không đếm giờ quá 30 phút mà không chuyển app thì tiếp tục giữ nguyên;
             // nhưng lọc bỏ cửa sổ nổi tạm thời, và không để gói cài đặt hệ thống mượn trạng thái phát video nền để gia hạn vô hạn.
             val stickyWhitelisted = sticky != null && try {
-                WatchWhitelist.of(DeviceRuntime.store.config()).contains(sticky)
+                (watchWhitelist ?: WatchWhitelist.of(DeviceRuntime.store.config())).contains(sticky)
             } catch (_: Throwable) { false }
             val stickySettings = sticky != null && try {
                 SystemSettingsGuard.isSettings(context, sticky)
