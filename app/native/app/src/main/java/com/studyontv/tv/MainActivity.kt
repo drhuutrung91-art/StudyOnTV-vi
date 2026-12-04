@@ -31,6 +31,7 @@ open class MainActivity : Activity() {
             startActivity(Intent(this, OnboardingActivity::class.java)); finish(); return
         }
         DeviceRuntime.ensure(this)
+        BankAutoUpdater.syncIfNeeded(this)
         checkCrashReport()   // Kiểm tra dấu vết crash lần trước, nếu có thì hiện hộp thoại
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (DeviceBridge.isTv(this)) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
