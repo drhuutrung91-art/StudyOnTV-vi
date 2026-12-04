@@ -1,27 +1,27 @@
 {
-  "version": "0.5.25",
-  "versionCode": 72,
+  "version": "0.5.26",
+  "versionCode": 73,
   "force": false,
-  "notes": "Học Trước Xem Sau v0.5.25: Tăng cỡ chữ mặc định lên 120% để trẻ dễ đọc hơn trên TV và máy tính bảng.",
-  "publishedAt": "2026-12-04T02:27:29.636Z",
+  "notes": "Học Trước Xem Sau v0.5.26: Bổ sung bộ câu hỏi Tiếng Anh Lớp 2 Học kì 1 (30 câu) và Đạo đức Lớp 2 (20 câu), nâng tổng bộ đề nhúng sẵn lên 240 câu.",
+  "publishedAt": "2026-12-04T03:41:30.537Z",
   "assets": {
     "tv": {
-      "name": "StudyOnTV-Android-TV-v0.5.25.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.25/StudyOnTV-Android-TV-v0.5.25.apk",
-      "sha256": "c44637511c79d1997845a6ebd930e4b158854d0b9defef4616421b7f124d33c5",
-      "size": 3310626
+      "name": "StudyOnTV-Android-TV-v0.5.26.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.26/StudyOnTV-Android-TV-v0.5.26.apk",
+      "sha256": "bcd5865ef59ba2c4553c8a4535ea8e1d66dc68b5b7413af8fa49a7665cd06a44",
+      "size": 3313765
     },
     "mobile": {
-      "name": "StudyOnTV-Mobile-v0.5.25.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.25/StudyOnTV-Mobile-v0.5.25.apk",
-      "sha256": "aa38889ea15c55db7e7d646bddeb1c1572667cc8808688472b2ff0b9412669af",
-      "size": 3313842
+      "name": "StudyOnTV-Mobile-v0.5.26.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.26/StudyOnTV-Mobile-v0.5.26.apk",
+      "sha256": "b9a53ef5b09270e977ac6b160659779d8228b46054528ad6c038d5bd8ac7f577",
+      "size": 3316980
     },
     "parent": {
-      "name": "StudyOnTV-Parent-v0.5.25.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.25/StudyOnTV-Parent-v0.5.25.apk",
-      "sha256": "0d1371ff228f7b2cfddc1c546168faa5d736a2e4a74e31f39090e22ec295530b",
-      "size": 747345
+      "name": "StudyOnTV-Parent-v0.5.26.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.26/StudyOnTV-Parent-v0.5.26.apk",
+      "sha256": "72bf6eaa1c627e7a7c2aca557beaf16e24ccb80f029f10209ffeeb51b8d6e14f",
+      "size": 747343
     }
   }
 }
