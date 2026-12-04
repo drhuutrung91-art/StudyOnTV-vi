@@ -70,7 +70,7 @@ export function setToken(value: string, persist?: boolean) {
 
 export function resolveMediaUrl(src: string): string {
   if (!src) return '';
-  if (src.startsWith('/api/media/')) {
+  if (src.startsWith('/api/media/') || src.startsWith('/assets/img/')) {
     if (host && (typeof location === 'undefined' || host !== location.host)) {
       return `${scheme}//${host}${src}`;
     }

@@ -34,6 +34,7 @@ class DailyReportWebhookTest {
     @Test
     fun detectChannelMatchesKnownHostsAndFallsBackToCustom() {
         assertEquals("wecom", DailyReportWebhook.detectChannel("https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=abc"))
+        assertEquals("telegram", DailyReportWebhook.detectChannel("https://api.telegram.org/bot123456:ABC/sendMessage"))
         assertEquals("feishu", DailyReportWebhook.detectChannel("https://open.feishu.cn/open-apis/bot/v2/hook/xyz"))
         assertEquals("feishu", DailyReportWebhook.detectChannel("https://open.larksuite.com/open-apis/bot/v2/hook/xyz"))
         assertEquals("dingtalk", DailyReportWebhook.detectChannel("https://oapi.dingtalk.com/robot/send?access_token=abc"))
@@ -151,6 +152,13 @@ class DailyReportWebhookTest {
         assertEquals(1, custom.getJSONArray("children").length())
         assertEquals(15, custom.getJSONArray("children").getJSONObject(0).getInt("answered"))
         assertNotNull(DailyReportWebhook.verifyProviderResponse("custom", 502, "Bad Gateway"))
+
+        val telegram = DailyReportWebhook.buildPayload("telegram", report, "123456789")
+        assertEquals("123456789", telegram.getString("chat_id"))
+        assertTrue(telegram.getString("text").contains("Bé Minh"))
+        assertEquals("98765", DailyReportFormatter.extractTelegramChatId("https://api.telegram.org/bot1:A/sendMessage?chat_id=98765", ""))
+        assertNull(DailyReportWebhook.verifyProviderResponse("telegram", 200, """{"ok":true,"result":{"message_id":1}}"""))
+        assertNotNull(DailyReportWebhook.verifyProviderResponse("telegram", 200, """{"ok":false,"description":"chat not found"}"""))
     }
 
     @Test

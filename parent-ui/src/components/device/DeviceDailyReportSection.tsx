@@ -13,6 +13,7 @@ import { SettingItem, SettingsCard } from './DeviceSettingsFrame';
 
 const CHANNEL_OPTIONS = [
   ['auto', 'Tự động nhận diện (khuyên dùng)'],
+  ['telegram', 'Telegram Bot (khuyên dùng)'],
   ['wecom', 'Bot nhóm WeCom'],
   ['feishu', 'Bot nhóm Feishu / Lark'],
   ['dingtalk', 'Bot nhóm DingTalk'],
@@ -26,6 +27,8 @@ const CHANNEL_LABELS: Record<string, string> = Object.fromEntries(CHANNEL_OPTION
 function placeholderFor(channel: string, localOnly: boolean) {
   if (localOnly) return 'http://192.168.1.20:8123/api/webhook/study';
   switch (channel) {
+    case 'telegram':
+      return 'https://api.telegram.org/bot123456:ABC.../sendMessage';
     case 'wecom':
       return 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=...';
     case 'feishu':
@@ -37,7 +40,7 @@ function placeholderFor(channel: string, localOnly: boolean) {
     case 'serverchan':
       return 'https://sctapi.ftqq.com/SCTxxx.send';
     default:
-      return 'Dán địa chỉ WeCom / Feishu / DingTalk / Bark / ServerChan';
+      return 'Dán địa chỉ Telegram Bot / Webhook JSON / WeCom / Feishu';
   }
 }
 
@@ -90,6 +93,10 @@ export default function DeviceDailyReportSection({
   };
 
   const hasEffectiveUrl = !!url.trim() || (!!data?.hasUrl && !clearUrl);
+  const showTelegramChatId =
+    channel === 'telegram' ||
+    (channel === 'auto' &&
+      (url.toLowerCase().includes('api.telegram.org') || data?.detectedChannel === 'telegram'));
   const showDingTalkSecret =
     channel === 'dingtalk' ||
     (channel === 'auto' &&
@@ -152,7 +159,7 @@ export default function DeviceDailyReportSection({
       description={
         localOnly
           ? 'Bản riêng tư nội bộ chỉ hỗ trợ gửi đến Webhook trên máy hoặc trong mạng LAN (như Home Assistant / Gotify nội bộ).'
-          : 'Hằng ngày tự động gửi số câu đã làm, tỷ lệ đúng và thời gian xem về WeChat, Feishu, DingTalk hoặc iPhone để theo dõi từ xa.'
+          : 'Hằng ngày tự động gửi số câu đã làm, tỷ lệ đúng và thời gian xem về Telegram Bot hoặc Webhook để theo dõi từ xa.'
       }
       footer={
         <>
@@ -262,6 +269,47 @@ export default function DeviceDailyReportSection({
         </div>
       </SettingItem>
 
+      {showTelegramChatId && (
+        <SettingItem
+          wideControl
+          title="Telegram Chat ID"
+          description={
+            data?.hasSecret && !clearSecret
+              ? 'Đã lưu Chat ID (nhập ID mới nếu muốn đổi). Có thể lấy qua @userinfobot hoặc ID nhóm (-100...).'
+              : 'Nhập Chat ID người nhận hoặc nhóm gia đình (lấy từ @userinfobot), ví dụ: 123456789.'
+          }
+        >
+          <div className="flex w-full items-center gap-2 sm:w-80">
+            <Input
+              aria-label="Telegram Chat ID"
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              value={secret}
+              onChange={e => {
+                setSecret(e.target.value);
+                if (e.target.value) setClearSecret(false);
+                setDirty(true);
+              }}
+              placeholder={data?.hasSecret && !clearSecret ? 'Đã lưu (nhập Chat ID mới để thay thế)' : 'Ví dụ: 123456789'}
+            />
+            {data?.hasSecret && !clearSecret && !secret && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setClearSecret(true);
+                  setDirty(true);
+                }}
+              >
+                Xóa
+              </Button>
+            )}
+          </div>
+        </SettingItem>
+      )}
+
       {showDingTalkSecret && (
         <SettingItem
           wideControl
@@ -342,6 +390,12 @@ export default function DeviceDailyReportSection({
           <AccordionItem value="howto">
             <AccordionTrigger>Cách lấy địa chỉ gửi thông báo</AccordionTrigger>
             <AccordionContent className="space-y-1.5 text-xs leading-5 text-muted-foreground">
+              <p>
+                <strong>Telegram Bot (Khuyên dùng)</strong>: Tạo bot với <code>@BotFather</code> để lấy Token, nhắn <code>/start</code> cho bot, lấy Chat ID qua <code>@userinfobot</code>, rồi dán địa chỉ <code>https://api.telegram.org/bot&lt;TOKEN&gt;/sendMessage</code> và điền Chat ID.
+              </p>
+              <p>
+                <strong>Webhook tùy chỉnh (Zalo OA / n8n / Home Assistant)</strong>: Chọn «Webhook JSON tùy chỉnh» và dán URL nhận JSON (<code>event</code>, <code>title</code>, <code>text</code>, <code>children</code>).
+              </p>
               <p>
                 <strong>WeCom</strong>: Ở góc trên bên phải nhóm gia đình chọn «Thêm bot nhóm» → sao chép địa chỉ Webhook (nhận trực tiếp trong WeChat).
               </p>

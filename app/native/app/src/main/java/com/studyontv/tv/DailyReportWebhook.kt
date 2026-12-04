@@ -35,8 +35,9 @@ object DailyReportWebhook {
     internal fun maskUrl(raw: String): String = DailyReportFormatter.maskUrl(raw)
     internal fun signDingTalkUrl(rawUrl: String, secret: String, timestampMs: Long): String =
         DailyReportFormatter.signDingTalkUrl(rawUrl, secret, timestampMs)
-    internal fun buildPayload(channel: String, report: DailyReportFormatter.ReportData): JSONObject =
-        DailyReportFormatter.buildPayload(channel, report)
+    @JvmOverloads
+    internal fun buildPayload(channel: String, report: DailyReportFormatter.ReportData, secret: String = ""): JSONObject =
+        DailyReportFormatter.buildPayload(channel, report, secret)
     internal fun verifyProviderResponse(channel: String, httpCode: Int, responseBody: String): String? =
         DailyReportFormatter.verifyProviderResponse(channel, httpCode, responseBody)
     internal fun shouldTriggerScheduledPush(
@@ -209,7 +210,12 @@ object DailyReportWebhook {
         val target = if (channel == "dingtalk") {
             DailyReportFormatter.signDingTalkUrl(validated.toString(), secret, System.currentTimeMillis())
         } else validated.toString()
-        val payload = DailyReportFormatter.buildPayload(channel, report)
+        val effectiveSecret = if (channel == "telegram") {
+            DailyReportFormatter.extractTelegramChatId(validated.toString(), secret).also {
+                require(it.isNotEmpty()) { "Vui lòng nhập Telegram Chat ID" }
+            }
+        } else secret
+        val payload = DailyReportFormatter.buildPayload(channel, report, effectiveSecret)
         return try {
             postJson(target, channel, payload)
             Diag.info("DailyReport", "test ok channel=$channel host=${validated.host}")
@@ -275,7 +281,12 @@ object DailyReportWebhook {
                 val target = if (channel == "dingtalk") {
                     DailyReportFormatter.signDingTalkUrl(validated.toString(), secret, System.currentTimeMillis())
                 } else validated.toString()
-                postJson(target, channel, DailyReportFormatter.buildPayload(channel, report))
+                val effectiveSecret = if (channel == "telegram") {
+                    DailyReportFormatter.extractTelegramChatId(validated.toString(), secret).also {
+                        require(it.isNotEmpty()) { "Thiếu Telegram Chat ID" }
+                    }
+                } else secret
+                postJson(target, channel, DailyReportFormatter.buildPayload(channel, report, effectiveSecret))
                 retryDay = ""; retryCount = 0; nextRetryAt = 0L
                 store.set(
                     "daily_report_status",

@@ -2827,6 +2827,498 @@
       "subject": "Tiếng Việt",
       "level": "Lớp 2",
       "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 22 · Xem đồng hồ] Nhìn vào mặt đồng hồ bên dưới, đồng hồ đang chỉ mấy giờ?",
+      "image": "/assets/img/dong-ho-3h.svg",
+      "a": [
+        "3 giờ đúng",
+        "12 giờ 15 phút",
+        "6 giờ đúng",
+        "9 giờ đúng"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Kim ngắn chỉ số 3, kim dài chỉ số 12 là 3 giờ đúng.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 23 · Xem đồng hồ] Đồng hồ trong hình đang chỉ mấy giờ?",
+      "image": "/assets/img/dong-ho-8h30.svg",
+      "a": [
+        "8 giờ 30 phút (8 giờ rưỡi)",
+        "6 giờ 40 phút",
+        "9 giờ 30 phút",
+        "8 giờ 15 phút"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Kim ngắn nằm giữa số 8 và 9, kim dài chỉ số 6 là 8 giờ 30 phút.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 24 · Xem đồng hồ] Đồng hồ trong hình chỉ mấy giờ?",
+      "image": "/assets/img/dong-ho-10h15.svg",
+      "a": [
+        "10 giờ 15 phút",
+        "3 giờ 50 phút",
+        "10 giờ 30 phút",
+        "11 giờ 15 phút"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Kim ngắn qua số 10 một chút, kim dài chỉ số 3 (3 x 5 = 15 phút) → 10 giờ 15 phút.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 25 · Hình học] Hình chữ nhật trong hình có chiều dài 8 cm, chiều rộng 4 cm. Chu vi hình chữ nhật là bao nhiêu?",
+      "image": "/assets/img/hinh-chu-nhat.svg",
+      "a": [
+        "24 cm",
+        "12 cm",
+        "32 cm",
+        "16 cm"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Chu vi = 8 + 4 + 8 + 4 = 24 cm.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 26 · Hình học] Tính tổng độ dài 3 cạnh của hình tam giác trong hình:",
+      "image": "/assets/img/hinh-tam-giac.svg",
+      "a": [
+        "16 cm",
+        "15 cm",
+        "11 cm",
+        "18 cm"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "5 + 5 + 6 = 16 cm.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 27 · Hình học] Quan sát hình bên dưới, hình này có tên gọi là gì?",
+      "image": "/assets/img/hinh-tu-giac.svg",
+      "a": [
+        "Hình tứ giác",
+        "Hình tam giác",
+        "Hình tròn",
+        "Hình vuông"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Hình có 4 cạnh và 4 đỉnh gọi là hình tứ giác.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 28 · Đường gấp khúc] Tính độ dài đường gấp khúc trong hình vẽ:",
+      "image": "/assets/img/duong-gap-khuc.svg",
+      "a": [
+        "21 cm",
+        "19 cm",
+        "22 cm",
+        "15 cm"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "6 + 7 + 8 = 21 cm.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 29 · Hình khối] Hai khối hình trong bức ảnh lần lượt từ trái sang phải là khối gì?",
+      "image": "/assets/img/khoi-tru-khoi-cau.svg",
+      "a": [
+        "Khối trụ và khối cầu",
+        "Khối lập phương và khối hộp chữ nhật",
+        "Khối cầu và khối trụ",
+        "Khối nón và khối vuông"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Hình bên trái là khối trụ, hình bên phải là khối cầu.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[An toàn giao thông] Khi thấy đèn tín hiệu giao thông sáng màu đỏ như hình, người đi đường phải làm gì?",
+      "image": "/assets/img/den-giao-thong.svg",
+      "a": [
+        "Dừng lại trước vạch kẻ",
+        "Đi nhanh hơn qua ngã tư",
+        "Bấm còi liên tục",
+        "Rẽ phải ngay lập tức"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Đèn đỏ báo hiệu phải dừng lại để đảm bảo an toàn.",
+      "subject": "An toàn",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[An toàn giao thông] Biển báo tam giác viền đỏ nền vàng này có ý nghĩa gì?",
+      "image": "/assets/img/bien-giao-nhau-nguoi-di-bo.svg",
+      "a": [
+        "Cảnh báo đường dành cho người đi bộ cắt ngang",
+        "Cấm người đi bộ",
+        "Bãi đỗ xe ô tô",
+        "Đường một chiều"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Biển tam giác viền đỏ nền vàng là biển cảnh báo phía trước có người đi bộ sang đường.",
+      "subject": "An toàn",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[An toàn giao thông] Biển báo tròn nền đỏ có gạch ngang màu trắng ở giữa là biển gì?",
+      "image": "/assets/img/bien-cam-di-nguoc-chieu.svg",
+      "a": [
+        "Biển cấm đi ngược chiều",
+        "Biển chỉ dẫn bệnh viện",
+        "Biển được phép rẽ trái",
+        "Biển đường ưu tiên"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "Biển tròn nền đỏ gạch trắng ngang là biển cấm đi ngược chiều.",
+      "subject": "An toàn",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Hiểu biết xã hội] Lá cờ trong hình có nền đỏ và ngôi sao vàng mấy cánh ở chính giữa?",
+      "image": "/assets/img/la-co-to-quoc.svg",
+      "a": [
+        "5 cánh",
+        "4 cánh",
+        "6 cánh",
+        "8 cánh"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Quốc kỳ Việt Nam có nền đỏ và ngôi sao vàng 5 cánh ở chính giữa.",
+      "subject": "Tự nhiên & Xã hội",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 19 · Bảng nhân 2] 2 x 7 = ?",
+      "a": [
+        "14",
+        "12",
+        "16",
+        "9"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "2 x 7 = 14.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 20 · Bảng nhân 5] Mỗi bàn có 5 quyển vở. Hỏi 6 bàn như thế có tất cả bao nhiêu quyển vở?",
+      "a": [
+        "30 quyển vở",
+        "25 quyển vở",
+        "35 quyển vở",
+        "11 quyển vở"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "5 x 6 = 30 (quyển vở).",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 21 · Bảng chia 2] Có 16 chiếc bánh chia đều cho 2 bạn. Mỗi bạn được mấy chiếc bánh?",
+      "a": [
+        "8 chiếc",
+        "6 chiếc",
+        "7 chiếc",
+        "9 chiếc"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "16 : 2 = 8 (chiếc bánh).",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 22 · Bảng chia 5] 45 : 5 = ?",
+      "a": [
+        "9",
+        "8",
+        "7",
+        "5"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "5 x 9 = 45 nên 45 : 5 = 9.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 23 · Phép chia] Trong phép chia 20 : 5 = 4, số 5 được gọi là gì?",
+      "a": [
+        "Số chia",
+        "Số bị chia",
+        "Thương",
+        "Tích"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "20 là số bị chia, 5 là số chia, 4 là thương.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 24 · Số có 3 chữ số] Số gồm 4 trăm, 0 chục và 5 đơn vị viết là:",
+      "a": [
+        "405",
+        "450",
+        "504",
+        "45"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "4 trăm, 0 chục, 5 đơn vị là số 405.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 25 · So sánh số] Số lớn nhất trong các số 589, 598, 859, 895 là:",
+      "a": [
+        "895",
+        "859",
+        "598",
+        "589"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "So sánh hàng trăm trước rồi hàng chục: 895 là lớn nhất.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 26 · Đo độ dài] 1 km = ... m?",
+      "a": [
+        "1000 m",
+        "100 m",
+        "10 m",
+        "500 m"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "1 ki-lô-mét bằng 1000 mét.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 27 · Cộng trừ 3 chữ số] Kết quả của phép tính 324 + 153 là:",
+      "a": [
+        "477",
+        "467",
+        "487",
+        "377"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "324 + 153 = 477.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 28 · Cộng trừ 3 chữ số] Kết quả của phép tính 685 - 241 là:",
+      "a": [
+        "444",
+        "434",
+        "445",
+        "454"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "685 - 241 = 444.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 29 · Tiền Việt Nam] An có 2 tờ tiền mệnh giá 5.000 đồng. An có tất cả bao nhiêu tiền?",
+      "a": [
+        "10.000 đồng",
+        "5.000 đồng",
+        "15.000 đồng",
+        "20.000 đồng"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "5.000 x 2 = 10.000 đồng.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 30 · Cộng có nhớ 3 chữ số] Tính: 456 + 237 = ?",
+      "a": [
+        "693",
+        "683",
+        "694",
+        "703"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "6 + 7 = 13 viết 3 nhớ 1; 5 + 3 + 1 = 9; 4 + 2 = 6 → 693.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 31 · Trừ có nhớ 3 chữ số] Tính: 542 - 128 = ?",
+      "a": [
+        "414",
+        "424",
+        "416",
+        "404"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "12 - 8 = 4 viết 4 nhớ 1; 4 - 3 = 1; 5 - 1 = 4 → 414.",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 32 · Ôn tập cuối năm] Thư viện trường có 350 quyển truyện, lớp 2A mượn đi 45 quyển. Trong thư viện còn lại bao nhiêu quyển truyện?",
+      "a": [
+        "305 quyển",
+        "315 quyển",
+        "395 quyển",
+        "295 quyển"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "350 - 45 = 305 (quyển truyện).",
+      "subject": "Toán",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 20 · Tiếng Việt HK2] Từ nào chỉ thời tiết mùa xuân?",
+      "a": [
+        "ấm áp, mưa phùn",
+        "nắng gắt, oi bức",
+        "rét buốt, giá lạnh",
+        "bão tố, khô hanh"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Mùa xuân thường có tiết trời ấm áp và mưa phùn nhẹ.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 22 · Tiếng Việt HK2] Chọn từ thích hợp điền vào câu: «Chim sơn ca hót ... trên cành cây.»",
+      "a": [
+        "líu lo",
+        "rì rào",
+        "lộp độp",
+        "ầm ầm"
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "Tiếng chim hót thường miêu tả bằng từ «líu lo».",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 24 · Tiếng Việt HK2] Dấu hỏi chấm (?) dùng ở cuối câu nào dưới đây?",
+      "a": [
+        "Cậu đang đọc truyện gì thế?",
+        "Trời hôm nay đẹp quá!",
+        "Em đang làm bài tập về nhà.",
+        "Mùa hè hoa phượng nở đỏ rực."
+      ],
+      "k": 0,
+      "difficulty": 1,
+      "tip": "«Cậu đang đọc truyện gì thế?» là câu hỏi nên dùng dấu chấm hỏi.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
+    },
+    {
+      "type": "single",
+      "q": "[Tuần 26 · Tiếng Việt HK2] Trong câu «Những đám mây trắng bồng bềnh trôi trên bầu trời.», bộ phận nào trả lời cho câu hỏi «Làm gì?»?",
+      "a": [
+        "bồng bềnh trôi trên bầu trời",
+        "Những đám mây trắng",
+        "trên bầu trời",
+        "đám mây trắng"
+      ],
+      "k": 0,
+      "difficulty": 2,
+      "tip": "«bồng bềnh trôi trên bầu trời» nói về hoạt động của đám mây.",
+      "subject": "Tiếng Việt",
+      "level": "Lớp 2",
+      "bank": "Lớp 2 Việt Nam"
     }
   ]
 }

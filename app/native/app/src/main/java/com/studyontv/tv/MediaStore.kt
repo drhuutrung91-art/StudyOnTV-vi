@@ -19,6 +19,7 @@ object MediaStore {
     const val PREFIX = "/api/media/"
 
     private val NAME_PATTERN = Regex("^[0-9a-f]{64}\\.(webp|jpg|png|gif)$")
+    private val ASSET_IMAGE_PATTERN = Regex("^/assets/img/[a-z0-9_-]+\\.(?:svg|png|webp|jpg)$")
 
     /**
      * Quét các tham chiếu phương tiện trong văn bản JSON. Hàm `org.json.JSONObject.toString()` có sẵn của Android sẽ escape `/` thành `\/`,
@@ -129,6 +130,7 @@ object MediaStore {
         val value = raw.trim()
         if (value.isEmpty()) return ""
         if (isMediaPath(value)) return value
+        if (ASSET_IMAGE_PATTERN.matches(value)) return value
         if ((value.startsWith("https://") || value.startsWith("http://")) && value.length <= 2048) return value
         if (value.startsWith("data:image/", ignoreCase = true) && value.length <= maxDataUrlLen) {
             return try {

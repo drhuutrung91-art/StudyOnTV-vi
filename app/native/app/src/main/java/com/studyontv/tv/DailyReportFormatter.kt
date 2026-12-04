@@ -15,7 +15,7 @@ import kotlin.math.roundToInt
  */
 internal object DailyReportFormatter {
     internal const val MAX_DAILY_RETRIES = 3
-    internal val CHANNELS = setOf("auto", "wecom", "feishu", "dingtalk", "bark", "serverchan", "custom")
+    internal val CHANNELS = setOf("auto", "telegram", "wecom", "feishu", "dingtalk", "bark", "serverchan", "custom")
 
     internal data class ChildSnapshot(
         val name: String,
@@ -44,6 +44,7 @@ internal object DailyReportFormatter {
         val url = try { URL(rawUrl.trim()) } catch (_: Exception) { return "custom" }
         val host = url.host.orEmpty().lowercase(Locale.US)
         return when {
+            host == "api.telegram.org" -> "telegram"
             host == "qyapi.weixin.qq.com" -> "wecom"
             host == "open.feishu.cn" || host == "open.larksuite.com" -> "feishu"
             host == "oapi.dingtalk.com" -> "dingtalk"
@@ -132,10 +133,29 @@ internal object DailyReportFormatter {
         }
     }.trim()
 
-    fun buildPayload(channel: String, report: ReportData): JSONObject {
+    fun extractTelegramChatId(rawUrl: String, secret: String): String {
+        val cleanSecret = secret.trim()
+        if (cleanSecret.isNotEmpty()) return cleanSecret
+        val query = try { URL(rawUrl.trim()).query.orEmpty() } catch (_: Exception) { "" }
+        for (pair in query.split("&")) {
+            val idx = pair.indexOf('=')
+            if (idx > 0 && pair.substring(0, idx) == "chat_id") {
+                val value = try { java.net.URLDecoder.decode(pair.substring(idx + 1), "UTF-8") } catch (_: Exception) { pair.substring(idx + 1) }
+                if (value.isNotBlank()) return value.trim()
+            }
+        }
+        return ""
+    }
+
+    @JvmOverloads
+    fun buildPayload(channel: String, report: ReportData, secret: String = ""): JSONObject {
         val plain = renderText(report, markdown = false)
         val md = renderText(report, markdown = true)
         return when (channel) {
+            "telegram" -> JSONObject()
+                .put("chat_id", secret.trim())
+                .put("text", plain)
+                .put("disable_web_page_preview", true)
             "wecom" -> JSONObject().put("msgtype", "markdown").put("markdown", JSONObject().put("content", md))
             "feishu" -> JSONObject().put("msg_type", "text").put("content", JSONObject().put("text", plain))
             "dingtalk" -> JSONObject().put("msgtype", "markdown")
@@ -171,6 +191,11 @@ internal object DailyReportFormatter {
         val json = (if (body.startsWith("{")) try { JSONObject(body) } catch (_: Exception) { null } else null)
             ?: return null
         return when (channel) {
+            "telegram" -> {
+                if (!json.optBoolean("ok", true)) {
+                    "Đẩy Telegram thất bại: ${json.optString("description").take(100)}"
+                } else null
+            }
             "wecom", "dingtalk" -> {
                 val code = json.optInt("errcode", 0)
                 if (code != 0) "Đẩy thông báo bị từ chối (errcode=$code): ${json.optString("errmsg").take(100)}" else null

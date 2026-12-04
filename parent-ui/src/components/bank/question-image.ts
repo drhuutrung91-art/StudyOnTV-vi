@@ -59,7 +59,7 @@ export async function compressImageFile(file: File): Promise<string> {
 }
 
 export function formatImageHint(src: string): string {
-  if (src.startsWith('/api/media/')) return 'Ảnh nội bộ';
+  if (src.startsWith('/api/media/') || src.startsWith('/assets/img/')) return 'Ảnh nội bộ';
   if (src.startsWith('data:image/')) {
     const kb = Math.max(1, Math.round((src.length * 3) / 4 / 1024));
     return `${kb} KB`;

@@ -45,6 +45,9 @@ object SeedAssets {
                 }
                 if (src.has("bank") && !src.isNull("bank")) obj.put("bank", src.optString("bank"))
                 if (src.has("language") && !src.isNull("language")) obj.put("language", src.optString("language"))
+                if (src.has("image") && !src.isNull("image")) obj.put("image", src.optString("image"))
+                if (src.has("images") && !src.isNull("images")) obj.put("images", src.optJSONArray("images"))
+                if (src.has("optionImages") && !src.isNull("optionImages")) obj.put("optionImages", src.optJSONArray("optionImages"))
                 normalized.put(obj)
             }
             if (normalized.length() > 0) store.importQuestions(normalized)

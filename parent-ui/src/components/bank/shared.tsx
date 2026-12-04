@@ -4,7 +4,7 @@ import {Textarea} from '@/components/ui/textarea';
 import {Field as UiField,FieldLabel} from '@/components/ui/field';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 
-const VALID_MEDIA_RE=/^(\/api\/media\/|https?:\/\/|data:image\/)/;
+const VALID_MEDIA_RE=/^(\/api\/media\/|\/assets\/img\/|https?:\/\/|data:image\/)/;
 
 /** Văn bản đa dạng và công thức $...$ trong đề bài / đáp án sẽ do trình kết xuất dùng chung xử lý */
 export function MathText({text,className='',plain=false}:{text:string,className?:string,plain?:boolean}){
