@@ -316,7 +316,7 @@
     return Math.max(4, Math.min(w / 128, h / 72));
   }
   function applyFont() {
-    var scale = Math.max(75, Math.min(200, +state.config.fontScale || 100));
+    var scale = Math.max(75, Math.min(200, +state.config.fontScale || 120));
     var tv = isTv();
     var w = window.innerWidth || document.documentElement.clientWidth || 0;
     var h = window.innerHeight || document.documentElement.clientHeight || 0;
