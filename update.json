@@ -1,27 +1,27 @@
 {
-  "version": "0.5.26",
-  "versionCode": 73,
+  "version": "0.5.27",
+  "versionCode": 74,
   "force": false,
-  "notes": "Học Trước Xem Sau v0.5.26: Bổ sung bộ câu hỏi Tiếng Anh Lớp 2 Học kì 1 (30 câu) và Đạo đức Lớp 2 (20 câu), nâng tổng bộ đề nhúng sẵn lên 240 câu.",
-  "publishedAt": "2026-12-04T03:41:30.537Z",
+  "notes": "Học Trước Xem Sau v0.5.27: Tự động kiểm tra và cập nhật kho đề online từ GitHub/jsDelivr khi mở app (chỉ bản chuẩn, giữ nguyên Offline Local-Only).",
+  "publishedAt": "2026-12-04T03:58:08.436Z",
   "assets": {
     "tv": {
-      "name": "StudyOnTV-Android-TV-v0.5.26.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.26/StudyOnTV-Android-TV-v0.5.26.apk",
-      "sha256": "bcd5865ef59ba2c4553c8a4535ea8e1d66dc68b5b7413af8fa49a7665cd06a44",
-      "size": 3313765
+      "name": "StudyOnTV-Android-TV-v0.5.27.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.27/StudyOnTV-Android-TV-v0.5.27.apk",
+      "sha256": "0b590dd018c08f0df3f37c8dfe890a28ae173f5e7ce42a78cb3006e94ae81576",
+      "size": 3316119
     },
     "mobile": {
-      "name": "StudyOnTV-Mobile-v0.5.26.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.26/StudyOnTV-Mobile-v0.5.26.apk",
-      "sha256": "b9a53ef5b09270e977ac6b160659779d8228b46054528ad6c038d5bd8ac7f577",
-      "size": 3316980
+      "name": "StudyOnTV-Mobile-v0.5.27.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.27/StudyOnTV-Mobile-v0.5.27.apk",
+      "sha256": "b30d3fdae00cb77d3c4c695a92c95fc46ba9aaa7aea4957e61155e015086a7fd",
+      "size": 3319026
     },
     "parent": {
-      "name": "StudyOnTV-Parent-v0.5.26.apk",
-      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.26/StudyOnTV-Parent-v0.5.26.apk",
-      "sha256": "72bf6eaa1c627e7a7c2aca557beaf16e24ccb80f029f10209ffeeb51b8d6e14f",
-      "size": 747343
+      "name": "StudyOnTV-Parent-v0.5.27.apk",
+      "url": "https://github.com/drhuutrung91-art/StudyOnTV-vi/releases/download/v0.5.27/StudyOnTV-Parent-v0.5.27.apk",
+      "sha256": "832ffffad31a0f4381d9fe7fd52a06e449224db27033674c96f1205c884730ea",
+      "size": 747349
     }
   }
 }
