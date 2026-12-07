@@ -167,6 +167,15 @@ internal fun LocalStore.deleteQuestionsImpl(ids: List<String>): Int {
     return count
 }
 
+/** Xóa sạch mọi câu điền từ (text) và tự luận (subjective) còn sót lại trên thiết bị để chỉ giữ câu trắc nghiệm. */
+internal fun LocalStore.deleteWrittenQuestionsImpl(): Int {
+    val ids = ArrayList<String>()
+    readableDatabase.rawQuery("SELECT id FROM questions WHERE type IN ('text','subjective')", null).use { c ->
+        while (c.moveToNext()) ids.add(c.getString(0))
+    }
+    return deleteQuestionsImpl(ids)
+}
+
 internal fun LocalStore.setEnabledImpl(ids: List<String>, enabled: Boolean): Int {
     val db = writableDatabase; var count = 0
     db.beginTransaction()

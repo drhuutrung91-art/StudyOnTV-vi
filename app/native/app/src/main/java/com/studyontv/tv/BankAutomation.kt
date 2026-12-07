@@ -51,10 +51,10 @@ object BankAutomation {
         autoAiNextRetryAt = 0L
         autoAiPausedFingerprint = ""
     }
-    /** Các loại câu hỏi tùy chọn khi AI bổ sung đề (#125: nhập câu điền khuyết trên TV bất tiện, phụ huynh có thể chỉ bổ sung câu trắc nghiệm) */
-    private val QUESTION_TYPES = listOf("single", "multiple", "boolean", "text", "subjective")
-    /** Loại câu hỏi cố định của phiên bản cũ, dùng lại khi cấu hình không có types để tránh hành vi ra đề thay đổi đột ngột sau khi nâng cấp */
-    private val LEGACY_TYPES = listOf("single", "text")
+    /** Các loại câu hỏi tùy chọn khi AI bổ sung đề: chỉ dùng trắc nghiệm thân thiện với TV (bỏ điền từ và tự luận) */
+    private val QUESTION_TYPES = listOf("single", "multiple", "boolean")
+    /** Loại câu hỏi mặc định khi cấu hình chưa chọn hoặc cấu hình cũ chỉ có dạng không còn hỗ trợ */
+    private val LEGACY_TYPES = listOf("single", "multiple", "boolean")
 
     /** Đầu mối điều phối thống nhất cho việc tắt/xóa câu hỏi (mặc định qua LearningEngine để sửa nguyên tử vòng đang hoạt động và làm mới Gate; unit test có thể inject bản thay thế). */
     internal var pauseQuestionsHandler: (LocalStore, List<String>) -> Int = { _, ids ->
@@ -97,7 +97,10 @@ object BankAutomation {
     fun settings(store: LocalStore): JSONObject = JSONObject(store.get("bank_automation", "{}"))
         .apply {
             if (!has("sources")) put("sources", JSONArray())
-            if (optJSONArray("types") == null || optJSONArray("types")!!.length() == 0) put("types", JSONArray(LEGACY_TYPES))
+            val filtered = optJSONArray("types")?.let { arr ->
+                (0 until arr.length()).map { arr.optString(it) }.filter { it in QUESTION_TYPES }.distinct()
+            }.orEmpty().ifEmpty { LEGACY_TYPES }
+            put("types", JSONArray(filtered))
         }
         .put("running", running.get()).put("status", JSONObject(store.get("bank_automation_status", "{}")))
 
@@ -261,6 +264,8 @@ object BankAutomation {
             val keep = mutableSetOf<String>()
             for (i in 0 until items.length()) {
                 val q = items.getJSONObject(i)
+                val qType = q.optString("type", "single")
+                if (qType == "text" || qType == "subjective") continue
                 val id = "remote_${sourceId}_" + hash(q.optString("id").ifBlank { q.getString("q") })
                 require(keep.add(id)) { "Bộ đề từ xa có ID hoặc đề bài bị trùng lặp" }
                 q.put("id", id).put("bank", "Từ xa · " + source.getString("name")).put("remoteSource", sourceId)
@@ -273,7 +278,7 @@ object BankAutomation {
             }
             db.setTransactionSuccessful()
             committed = true
-            return items.length()
+            return keep.size
         } finally {
             db.endTransaction()
             if (committed) {

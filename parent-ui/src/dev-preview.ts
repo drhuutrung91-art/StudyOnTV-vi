@@ -19,10 +19,10 @@ let integration:any={enabled:false,read:true,control:false,hasToken:false};
 let dailyReport:any={enabled:false,channel:'auto',detectedChannel:'',hasUrl:false,urlHint:'',hasSecret:false,hour:21,minute:0,skipIfIdle:false,status:{}};
 let speech:any={mode:'system',autoRead:false,readLanguage:'',readScope:'question',azureKeySet:false,aliyunSecretSet:false};
 let children:any[]=[{id:'',name:'Bé 1',createdAt:Date.now()-86400000,active:true},{id:'c2',name:'Bé Hoa',createdAt:Date.now(),active:false}];
-let automation:any={sources:[],autoAi:false,minimum:30,batch:10,masteryAttempts:5,masteryAccuracy:90,topic:'',types:['single','text'],running:false,status:{}};
+let automation:any={sources:[],autoAi:false,minimum:30,batch:10,masteryAttempts:5,masteryAccuracy:90,topic:'',types:['single','multiple','boolean'],running:false,status:{}};
 let bankSources:any[]=[{name:'Ngân hàng chính thức',url:'https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json',official:true}];
 const marketBanks=[
- {name:'Kiến thức thường thức vui 24 câu',subject:'Tổng hợp',level:'Tiểu học',count:24,author:'StudyOnTV-vi',license:'CC BY 4.0',description:'Kiến thức vui kết hợp Tiếng Việt, Toán, Khoa học, phù hợp hỏi đáp sau bữa cơm.',url:'https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json',source:'Ngân hàng chính thức'},
+ {name:'Ngân hàng mẫu trắc nghiệm (16 câu)',subject:'Tổng hợp',level:'Tiểu học',count:16,author:'StudyOnTV-vi',license:'CC BY 4.0',description:'16 câu hỏi mẫu trắc nghiệm gồm 3 dạng: chọn 1 đáp án, nhiều đáp án và Đúng/Sai.',url:'https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json',source:'Ngân hàng chính thức'},
  {name:'Tính nhẩm lớp 2 (60 câu)',subject:'Toán',level:'Lớp 2',count:60,author:'Mẹ bé Hoa',license:'CC BY-SA 4.0',description:'Cộng trừ nhẩm trong phạm vi 100, độ khó tăng dần.',url:'https://example.com/banks/math-2.json',source:'Phụ huynh chia sẻ'}
 ];
 const previewFetchedBank={name:'Kiến thức vui',items:[

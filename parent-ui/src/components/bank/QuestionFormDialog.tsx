@@ -192,7 +192,7 @@ export default function QuestionFormDialog({ initial, meta, onClose, onSaved }: 
                   field('type', v);
                   if (v !== 'multiple') field('correct', [form.correct[0] ?? 0]);
                 }}
-                options={Object.entries(labels)}
+                options={(['single', 'multiple', 'boolean'] as const).map(k => [k, labels[k]] as [string, string])}
               />
             </Field>
 

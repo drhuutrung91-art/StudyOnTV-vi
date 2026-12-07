@@ -269,6 +269,7 @@ class LocalStore(
     fun importQuestions(items: JSONArray, skipDuplicates: Boolean = false): JSONObject = importQuestionsImpl(items, skipDuplicates)
     fun clearQuestions(): Int = clearQuestionsImpl()
     fun deleteQuestions(ids: List<String>): Int = deleteQuestionsImpl(ids)
+    fun deleteWrittenQuestions(): Int = deleteWrittenQuestionsImpl()
     fun deleteQuestion(id: String): Boolean = deleteQuestions(listOf(id)) > 0
     fun setEnabled(ids: List<String>, enabled: Boolean): Int = setEnabledImpl(ids, enabled)
 

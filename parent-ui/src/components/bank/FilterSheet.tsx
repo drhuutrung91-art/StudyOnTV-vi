@@ -85,8 +85,6 @@ export function FilterSheet({
               <SelectItem value="single">Chọn 1</SelectItem>
               <SelectItem value="multiple">Chọn nhiều</SelectItem>
               <SelectItem value="boolean">Đúng/Sai</SelectItem>
-              <SelectItem value="text">Điền đáp án</SelectItem>
-              <SelectItem value="subjective">Tự luận</SelectItem>
             </FilterSelect>
 
             <FilterSelect label="Độ khó" value={filters.star} onChange={v => onChange('star', v)}>

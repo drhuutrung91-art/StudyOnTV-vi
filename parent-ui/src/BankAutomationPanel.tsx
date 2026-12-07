@@ -13,13 +13,13 @@ import {Separator} from '@/components/ui/separator';
 import {Textarea} from '@/components/ui/textarea';
 import {Switch} from '@/components/ui/switch';
 
-const typeOptions:[string,string][]=[['single','Chọn 1 đáp án'],['multiple','Nhiều đáp án'],['boolean','Đúng / Sai'],['text','Điền khuyết'],['subjective','Tự luận']];
+const typeOptions:[string,string][]=[['single','Chọn 1 đáp án'],['multiple','Nhiều đáp án'],['boolean','Đúng / Sai']];
 const inIntRange=(v:unknown,min:number,max:number)=>{const n=Number(v);return v!==''&&v!==null&&v!==undefined&&Number.isInteger(n)&&n>=min&&n<=max;};
 
 export default function BankAutomationPanel({sessionId}:{sessionId:number}){
  const client=useQueryClient();
  const query=useQuery({queryKey:['bankAutomation',sessionId],queryFn:()=>api('/api/bank-automation'),refetchInterval:5000});
- const [dirty,setDirty]=useState(false),[form,setForm]=useState<any>({sources:[],autoAi:false,minimum:30,batch:10,masteryAttempts:5,masteryAccuracy:90,topic:'',types:['single','text']});
+ const [dirty,setDirty]=useState(false),[form,setForm]=useState<any>({sources:[],autoAi:false,minimum:30,batch:10,masteryAttempts:5,masteryAccuracy:90,topic:'',types:['single','multiple','boolean']});
  const [saveError,setSaveError]=useState(''),[failedSignature,setFailedSignature]=useState('');
  const signature=JSON.stringify(form);
  const latestSignature=useRef(signature);

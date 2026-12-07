@@ -90,9 +90,25 @@ internal fun LanServer.registerQuestionRoutes() {
     router.post("/api/questions") { ctx ->
         val payload = try { JSONObject(ctx.body) } catch (_: Exception) { return@post json(ctx, 200, err("bad_json")) }
         if (payload.has("items")) {
-            val result = store.importQuestions(payload.getJSONArray("items"), payload.optBoolean("skipDuplicates"))
+            val rawItems = payload.getJSONArray("items")
+            val filtered = JSONArray()
+            var filteredOut = 0
+            for (i in 0 until rawItems.length()) {
+                val item = rawItems.optJSONObject(i)
+                val t = item?.optString("type", "single") ?: "single"
+                if (t == "text" || t == "subjective") filteredOut++ else filtered.put(rawItems.get(i))
+            }
+            if (filtered.length() == 0) {
+                return@post json(ctx, 200, JSONObject().put("ok", true).put("added", 0).put("skipped", filteredOut))
+            }
+            val result = store.importQuestions(filtered, payload.optBoolean("skipDuplicates"))
             return@post json(ctx, 200, JSONObject().put("ok", true)
-                .put("added", result.getInt("added")).put("skipped", result.getInt("skipped")))
+                .put("added", result.getInt("added")).put("skipped", result.getInt("skipped") + filteredOut))
+        }
+        val singleType = payload.optString("type", "single")
+        if (singleType == "text" || singleType == "subjective") {
+            return@post json(ctx, 200, JSONObject().put("error", "bad_question")
+                .put("message", "Chỉ hỗ trợ câu hỏi trắc nghiệm (chọn 1, nhiều đáp án, Đúng/Sai); đã tắt dạng điền từ và tự luận"))
         }
         try {
             val id = store.upsertQuestion(payload)

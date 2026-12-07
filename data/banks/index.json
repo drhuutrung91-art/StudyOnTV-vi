@@ -122,13 +122,13 @@
       "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/poems-tang.json"
     },
     {
-      "name": "Mẫu đủ các dạng câu hỏi",
+      "name": "Ngân hàng mẫu trắc nghiệm",
       "subject": "Tổng hợp",
       "level": "Tiểu học",
-      "count": 24,
+      "count": 16,
       "author": "StudyOnTV-vi",
       "license": "CC BY 4.0",
-      "description": "24 câu hỏi mẫu minh họa đủ 5 dạng: trắc nghiệm 1 đáp án, nhiều đáp án, Đúng/Sai, điền khuyết và tự luận.",
+      "description": "16 câu hỏi mẫu trắc nghiệm gồm 3 dạng: chọn 1 đáp án, nhiều đáp án và Đúng/Sai.",
       "url": "https://cdn.jsdelivr.net/gh/drhuutrung91-art/StudyOnTV-vi@main/data/banks/open-play.json"
     }
   ]

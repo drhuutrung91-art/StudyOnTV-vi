@@ -223,7 +223,7 @@
     {
       "id": "vn_lop2_014",
       "type": "single",
-      "q": "Tính nhẩm: 250 + 340 = ? (chỉ nhập số)",
+      "q": "Tính nhẩm: 250 + 340 = ?",
       "difficulty": 2,
       "tip": "25 chục + 34 chục = 59 chục = 590.",
       "subject": "Toán",
@@ -410,7 +410,7 @@
     {
       "id": "vn_lop2_025",
       "type": "single",
-      "q": "Mỗi chiếc xe đạp có 2 bánh xe. Hỏi 9 chiếc xe đạp có tất cả bao nhiêu bánh xe? (chỉ nhập số)",
+      "q": "Mỗi chiếc xe đạp có 2 bánh xe. Hỏi 9 chiếc xe đạp có tất cả bao nhiêu bánh xe?",
       "difficulty": 2,
       "tip": "2 × 9 = 18 (bánh xe).",
       "subject": "Toán",

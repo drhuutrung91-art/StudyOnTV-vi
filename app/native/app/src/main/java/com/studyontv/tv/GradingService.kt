@@ -162,19 +162,19 @@ object GradingService {
         require(topic.isNotEmpty()) { "Vui lòng nhập phạm vi ra đề" }
 
         val count = input.optInt("count", 5).coerceIn(1, 20)
-        val allowed = listOf("single", "multiple", "boolean", "text", "subjective")
+        val allowed = listOf("single", "multiple", "boolean")
         val asked = input.optJSONArray("types")?.let { array ->
             (0 until array.length()).mapNotNull { array.optString(it) }.filter { it in allowed }
         }.orEmpty().ifEmpty { allowed }
         val difficulty = input.optString("difficulty", "mixed")
         val extra = input.optString("extra").trim().take(300)
         val withTip = if (weakSamples.isNotEmpty()) true else input.optBoolean("withTip", true)
-        val labels = mapOf("single" to "Trắc nghiệm 1 đáp án", "multiple" to "Nhiều đáp án", "boolean" to "Đúng/Sai", "text" to "Điền khuyết", "subjective" to "Tự luận")
+        val labels = mapOf("single" to "Trắc nghiệm 1 đáp án", "multiple" to "Nhiều đáp án", "boolean" to "Đúng/Sai")
         val system = """Bạn là giáo viên tiểu học/THCS ra đề tận tâm. Chỉ trả về JSON, không dùng khối mã Markdown, không giải thích thêm.
 Định dạng: {\"items\":[{\"type\":\"single\",\"q\":\"Đề bài\",\"a\":[\"Phương án\",\"Phương án\"],\"k\":1,\"difficulty\":2,\"tip\":\"Giải thích\"}]}
-type chỉ được là: single (1 đáp án, dùng k chỉ số đáp án đúng), multiple (nhiều đáp án, dùng mảng correctIndices), boolean (Đúng/Sai, a cố định là [\"Đúng\",\"Sai\"], k là 0 hoặc 1), text (điền khuyết, dùng mảng answers các đáp án chấp nhận được), subjective (tự luận, dùng modelAnswer và rubric).
+type chỉ được là: single (1 đáp án, dùng k chỉ số đáp án đúng), multiple (nhiều đáp án, dùng mảng correctIndices), boolean (Đúng/Sai, a cố định là [\"Đúng\",\"Sai\"], k là 0 hoặc 1). Tuyệt đối không tạo câu điền từ (text) hay tự luận (subjective).
 Mỗi câu bắt buộc có q, type, difficulty (1-5) và đáp án đầy đủ; giải thích đặt trong tip, không có thì để chuỗi rỗng. Không dùng HTML trong đề bài và các phương án.
-Khi có công thức toán, lý, hóa, ưu tiên dùng cú pháp LaTeX chuẩn (công thức cùng dòng dùng $...$, công thức riêng dòng dùng $$...$$, trong chuỗi JSON cần viết hai dấu gạch chéo ngược như \\frac{1}{2}); với câu điền khuyết answers vẫn đưa đáp án văn bản thuần học sinh gõ trực tiếp được (như "1/2", "3")."""
+Khi có công thức toán, lý, hóa, ưu tiên dùng cú pháp LaTeX chuẩn (công thức cùng dòng dùng $...$, công thức riêng dòng dùng $$...$$, trong chuỗi JSON cần viết hai dấu gạch chéo ngược như \\frac{1}{2})."""
 
         val weakPrompt = if (weakSamples.isEmpty()) "" else buildString {
             append("\nDưới đây là các câu hỏi gốc bé mới làm sai gần đây, hãy phân tích kỹ khái niệm cốt lõi và bẫy dễ nhầm sau mỗi câu, ")

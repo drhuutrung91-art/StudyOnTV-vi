@@ -1,5 +1,5 @@
 {
-  "name": "Mẫu đủ các dạng câu hỏi",
+  "name": "Ngân hàng mẫu trắc nghiệm",
   "version": 2,
   "items": [
     {"type":"single","q":"Tính $\\frac{3}{4}-\\frac{1}{4}$.","a":["$\\frac{1}{4}$","$\\frac{1}{2}$","$\\frac{3}{8}$"],"k":1,"difficulty":2,"tip":"Cùng mẫu số, lấy tử số trừ nhau: $3-1=2$, được $\\frac{2}{4}=\\frac{1}{2}$.","subject":"Toán","level":"Tiểu học","bank":"Ngân hàng mẫu"},
@@ -19,16 +19,6 @@
     {"type":"boolean","q":"Ở áp suất khí quyển tiêu chuẩn, nước sôi ở nhiệt độ 100 °C.","k":0,"difficulty":1,"tip":"Ở điều kiện chuẩn, nước sôi ở 100 °C và đóng băng ở 0 °C.","subject":"Khoa học","level":"Tiểu học","bank":"Ngân hàng mẫu"},
     {"type":"boolean","q":"Trái Đất là hành tinh nằm gần Mặt Trời nhất trong Hệ Mặt Trời.","k":1,"difficulty":2,"tip":"Hành tinh gần Mặt Trời nhất là Sao Thủy, Trái Đất đứng thứ 3.","subject":"Khoa học","level": "Tiểu học","bank":"Ngân hàng mẫu"},
     {"type":"boolean","q":"Câu tục ngữ \"Đi một ngày đàng, học một sàng khôn\" khuyên chúng ta chăm chỉ đi nhiều, quan sát để học hỏi thêm kiến thức.","k":0,"difficulty":1,"tip":"Câu tục ngữ đề cao việc trải nghiệm thực tế và ham học hỏi.","subject":"Tiếng Việt","level":"Lớp 2","bank":"Ngân hàng mẫu"},
-    {"type":"boolean","q":"Âm thanh có thể truyền được trong môi trường chân không.","k":1,"difficulty":2,"tip":"Âm thanh cần môi trường vật chất (rắn, lỏng, khí) để truyền đi, không truyền được trong chân không.","subject":"Khoa học","level":"Tiểu học","bank":"Ngân hàng mẫu"},
-
-    {"type":"text","q":"Công thức hóa học của nước là gì?","answers":["H2O","H₂O"],"difficulty":2,"tip":"Mỗi phân tử nước gồm 2 nguyên tử hiđrô (H) và 1 nguyên tử ôxi (O).","subject":"Khoa học","level":"Tiểu học","bank":"Ngân hàng mẫu"},
-    {"type":"text","q":"Thủ đô của nước Việt Nam là thành phố nào?","answers":["Hà Nội","Ha Noi"],"difficulty":1,"tip":"Hà Nội là thủ đô của nước Cộng hòa Xã hội Chủ nghĩa Việt Nam.","subject":"Địa lý","level":"Lớp 2","bank":"Ngân hàng mẫu"},
-    {"type":"text","q":"Điền từ còn thiếu vào câu ca dao: \"Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong ... chảy ra.\"","answers":["nguồn"],"difficulty":1,"tip":"Công cha như núi Thái Sơn / Nghĩa mẹ như nước trong nguồn chảy ra.","subject":"Tiếng Việt","level":"Lớp 2","bank":"Ngân hàng mẫu"},
-    {"type":"text","q":"Từ \"Cảm ơn\" trong tiếng Anh viết là gì?","answers":["thank you","thanks","thanks a lot"],"difficulty":1,"tip":"\"thank you\" trang trọng hơn, còn \"thanks\" thường dùng thân mật.","subject":"Tiếng Anh","level":"Lớp 2","bank":"Ngân hàng mẫu","language":"en-US"},
-
-    {"type":"subjective","q":"Tìm $x$ biết $x^2-5x+6=0$ và nêu rõ các bước giải.","modelAnswer":"$(x-2)(x-3)=0$, suy ra $x=2$ hoặc $x=3$.","rubric":"Phân tích thành nhân tử đúng 50 điểm, tìm đủ hai nghiệm 50 điểm.","difficulty":3,"subject":"Toán","level":"THCS","bank":"Ngân hàng mẫu"},
-    {"type":"subjective","q":"Khi phát hiện có người bị đuối nước, em cần xử lý thế nào để vừa cứu giúp vừa an toàn? Hãy nêu 2 việc nên làm.","modelAnswer":"Hô hoán thật to để gọi người lớn xung quanh hoặc gọi cứu hộ; đứng trên bờ ném phao, dây hoặc đưa sào dài ra cho người gặp nạn bám vào, tuyệt đối không tự ý nhảy xuống nước.","rubric":"Nêu được cách gọi người lớn/cứu hộ 50 điểm, nêu được cách hỗ trợ từ trên bờ và không tự nhảy xuống 50 điểm.","difficulty":2,"subject":"An toàn","level":"Lớp 2","bank":"Ngân hàng mẫu"},
-    {"type":"subjective","q":"Vào ban ngày mùa hè ở vùng biển, gió thường thổi từ biển vào đất liền. Hãy giải thích ngắn gọn nguyên nhân.","modelAnswer":"Ban ngày đất liền nóng lên nhanh hơn nước biển, không khí trên đất liền nóng và bốc lên cao, không khí mát từ mặt biển tràn vào thay thế tạo thành gió biển.","rubric":"Nêu được đất liền nóng nhanh hơn biển 50 điểm, giải thích được luồng không khí từ biển thổi vào bù chỗ 50 điểm.","difficulty":4,"subject":"Khoa học","level":"Tiểu học","bank":"Ngân hàng mẫu"},
-    {"type":"subjective","q":"Bé Minh có 20.000 đồng, mua 3 quyển vở giá 5.000 đồng một quyển. Hỏi Minh còn lại bao nhiêu tiền? Hãy viết phép tính và đáp số.","modelAnswer":"$20000 - 3 \\times 5000 = 5000$, Minh còn lại 5.000 đồng.","rubric":"Viết đúng phép tính 50 điểm, tính đúng kết quả và đơn vị 50 điểm.","difficulty":2,"subject":"Kỹ năng sống","level":"Lớp 2","bank":"Ngân hàng mẫu"}
+    {"type":"boolean","q":"Âm thanh có thể truyền được trong môi trường chân không.","k":1,"difficulty":2,"tip":"Âm thanh cần môi trường vật chất (rắn, lỏng, khí) để truyền đi, không truyền được trong chân không.","subject":"Khoa học","level":"Tiểu học","bank":"Ngân hàng mẫu"}
   ]
 }

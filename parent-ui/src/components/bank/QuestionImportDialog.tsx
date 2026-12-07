@@ -80,13 +80,19 @@ export default function QuestionImportDialog({open,onOpenChange,meta,onImported}
     return;
    }
    const result=normalizeBank(parseBankJson(raw));
-   if(!result.items.length){
-    const first=result.issues[0];
-    return toast.error(first?`Không có câu hỏi hợp lệ để nhập: Câu ${first.index}: ${first.reason}`:'Bộ đề không được để trống');
+   const allowedItems:any[]=[];
+   const issues=[...result.issues];
+   result.items.forEach((q:any,idx:number)=>{
+    if(q.type==='text'||q.type==='subjective')issues.push({index:idx+1,reason:'Đã bỏ dạng điền từ / tự luận'});
+    else allowedItems.push(q);
+   });
+   if(!allowedItems.length){
+    const first=issues[0];
+    return toast.error(first?`Không có câu hỏi trắc nghiệm hợp lệ để nhập: Câu ${first.index}: ${first.reason}`:'Bộ đề không được để trống');
    }
-   pendingIssues.current=result.issues;
+   pendingIssues.current=issues;
    const bank=importBank.trim()||'Bộ đề mặc định',subject=importSubject.trim(),level=importLevel.trim();
-   importing.mutate(result.items.map((q:any)=>({...q,bank:q.bank||bank,subject:q.subject||subject,level:q.level||level})));
+   importing.mutate(allowedItems.map((q:any)=>({...q,bank:q.bank||bank,subject:q.subject||subject,level:q.level||level})));
   }catch(error:any){toast.error(error.message||'Định dạng bộ đề không hợp lệ');}
  }
  return <Dialog open={open} onOpenChange={next=>{if(!next&&busy)return;onOpenChange(next);}}>

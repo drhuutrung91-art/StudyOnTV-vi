@@ -55,6 +55,8 @@ object SeedAssets {
                 if (empty) store.importOfficialQuestions(items)
                 else store.reconcileOfficialQuestionIds(items)
             }
+            val purged = store.deleteWrittenQuestions()
+            if (purged > 0) Diag.info("Seed", "purged $purged text/subjective questions")
         } catch (e: Exception) {
             Diag.warn("Seed", "failed to load bundled questions.json: ${e.message}")
         }

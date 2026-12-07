@@ -84,7 +84,7 @@ internal class QuestionGenerationJobs(
         put("withTip", input.optBoolean("withTip", true))
         put("skipDuplicates", input.optBoolean("skipDuplicates", true))
         input.optJSONArray("types")?.let { types ->
-            val allowed = setOf("single", "multiple", "boolean", "text", "subjective")
+            val allowed = setOf("single", "multiple", "boolean")
             put("types", JSONArray((0 until minOf(types.length(), 20)).map { types.optString(it) }.filter { it in allowed }.distinct()))
         }
         input.optJSONArray("weakQuestions")?.let { questions ->

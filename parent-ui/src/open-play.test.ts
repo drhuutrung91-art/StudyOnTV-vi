@@ -1,10 +1,10 @@
 // Ngân hàng mẫu là khuôn chuẩn cho phụ huynh và AI tham khảo: phải nhập nguyên vẹn được, không thiếu trường hay dạng câu hỏi.
 // Ràng buộc khớp với kiểm tra trong LocalStore.upsertQuestion phía Android; khi đổi quy tắc cần cập nhật đồng bộ cả hai bên.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readdirSync,readFileSync} from 'node:fs';
 
 const bank:any=JSON.parse(readFileSync(new URL('../../data/banks/open-play.json',import.meta.url),'utf8'));
-const types=['single','multiple','boolean','text','subjective'];
+const types=['single','multiple','boolean'];
 const languages=['','vi-VN','zh-CN','zh-HK','zh-TW','en-US','en-GB'];
 
 assert.equal(bank.version,2);
@@ -18,20 +18,12 @@ for(const item of bank.items){
  assert.ok(item.q.trim().length>0&&item.q.length<=5000,`${where} thiếu đề bài hoặc quá dài`);
  assert.ok(!/<[a-z\/]/i.test(item.q),`${where} đề bài không được chứa HTML`);
  covered.add(type);
- if(type==='text'){
-  assert.ok(Array.isArray(item.answers)&&item.answers.length>0,`${where} dạng điền khuyết thiếu answers`);
-  assert.ok(item.answers.every((a:any)=>typeof a==='string'&&a.trim()),`${where} đáp án điền khuyết không được rỗng`);
- }else if(type==='subjective'){
-  assert.ok(String(item.modelAnswer||'').trim(),`${where} dạng tự luận thiếu modelAnswer`);
-  assert.ok(String(item.rubric||'').trim(),`${where} dạng tự luận thiếu rubric`);
- }else{
-  const options=type==='boolean'?['Đúng','Sai']:item.a;
-  assert.ok(Array.isArray(options)&&options.length>=2&&options.length<=8,`${where} cần có từ 2–8 lựa chọn`);
-  assert.ok(options.every((o:any)=>typeof o==='string'&&o.trim()),`${where} lựa chọn không được rỗng`);
-  const indices=type==='multiple'?item.correctIndices:[item.k];
-  assert.ok(Array.isArray(indices)&&indices.length>0,`${where} thiếu đáp án đúng`);
-  for(const index of indices)assert.ok(Number.isInteger(index)&&index>=0&&index<options.length,`${where} chỉ số đáp án vượt quá số lựa chọn`);
- }
+ const options=type==='boolean'?['Đúng','Sai']:item.a;
+ assert.ok(Array.isArray(options)&&options.length>=2&&options.length<=8,`${where} cần có từ 2–8 lựa chọn`);
+ assert.ok(options.every((o:any)=>typeof o==='string'&&o.trim()),`${where} lựa chọn không được rỗng`);
+ const indices=type==='multiple'?item.correctIndices:[item.k];
+ assert.ok(Array.isArray(indices)&&indices.length>0,`${where} thiếu đáp án đúng`);
+ for(const index of indices)assert.ok(Number.isInteger(index)&&index>=0&&index<options.length,`${where} chỉ số đáp án vượt quá số lựa chọn`);
  const difficulty=item.difficulty??2;
  assert.ok(Number.isInteger(difficulty)&&difficulty>=1&&difficulty<=5,`${where} độ khó phải từ 1–5 sao`);
  if(item.bank!==undefined)assert.ok(item.bank.trim().length>=1&&item.bank.trim().length<=64,`${where} độ dài tên bộ đề không hợp lệ`);
@@ -44,4 +36,21 @@ for(const item of bank.items){
 }
 for(const type of types)assert.ok(covered.has(type),`Ngân hàng mẫu thiếu dạng câu ${type}`);
 assert.ok(subjects.size>=5,`Ngân hàng mẫu có quá ít môn học: ${[...subjects].join(', ')}`);
+
+// Không cho phép tồn tại câu điền từ (text) hay tự luận (subjective) trong bất kỳ kho bộ đề nào
+const dataFiles=[
+ new URL('../../data/seed.json',import.meta.url),
+ new URL('../../data/lop2-vietnam.json',import.meta.url),
+ ...readdirSync(new URL('../../data/banks/',import.meta.url))
+  .filter(f=>f.endsWith('.json')&&f!=='index.json')
+  .map(f=>new URL(`../../data/banks/${f}`,import.meta.url)),
+];
+for(const fileUrl of dataFiles){
+ const parsed:any=JSON.parse(readFileSync(fileUrl,'utf8'));
+ const items:any[]=Array.isArray(parsed)?parsed:(parsed.items||[]);
+ for(const item of items){
+  const t=item.type||'single';
+  assert.ok(types.includes(t),`${fileUrl.pathname}: câu «${String(item.q).slice(0,24)}» vẫn mang dạng ${t}`);
+ }
+}
 console.log(`PASS open-play.json (${bank.items.length} câu, ${types.length} dạng câu hỏi, ${subjects.size} môn học)`);

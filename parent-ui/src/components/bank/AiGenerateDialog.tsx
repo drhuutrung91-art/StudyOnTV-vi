@@ -59,7 +59,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
   subject:'',
   level:'',
   bank:'Bộ đề mặc định',
-  types:{single:true,multiple:true,boolean:true,text:true,subjective:false} as Record<string,boolean>,
+  types:{single:true,multiple:true,boolean:true} as Record<string,boolean>,
   count:10,
   difficulty:'mixed',
   extra:'',
@@ -158,7 +158,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
 
  const base=resolveAgentBaseUrl();
  const scopeDesc=[aiForm.level.trim(),aiForm.subject.trim(),aiForm.topic.trim()].filter(Boolean).join(' · ')||'(Nhập phạm vi kiến thức)';
- const agentPrompt=`Hãy tạo ${aiForm.count} câu hỏi cho ứng dụng «Học Trước Xem Sau», phạm vi: ${scopeDesc}${aiForm.fromWrongBook?' (tạo câu hỏi biến thể cùng dạng bài để củng cố các lỗi trẻ hay sai gần đây)':''}.\nChỉ trả về JSON: {"items":[{"type":"single","q":"Nội dung câu hỏi","a":["Lựa chọn A","Lựa chọn B"],"k":1,"difficulty":2,"subject":"${aiForm.subject.trim()||'Toán'}","level":"${aiForm.level.trim()||'Lớp 2'}","bank":"${aiForm.bank.trim()||'Bộ đề mặc định'}","tip":"Giải thích"}]}\ntype có thể là single / multiple (correctIndices) / boolean (a cố định ["Đúng","Sai"], k là 0 hoặc 1) / text (answers) / subjective (modelAnswer, rubric).\nĐộ khó 1-5, đề bài không dùng HTML. Chi tiết trường và ví dụ: https://github.com/drhuutrung91-art/StudyOnTV-vi/blob/main/docs/question-format.md`;
+ const agentPrompt=`Hãy tạo ${aiForm.count} câu hỏi cho ứng dụng «Học Trước Xem Sau», phạm vi: ${scopeDesc}${aiForm.fromWrongBook?' (tạo câu hỏi biến thể cùng dạng bài để củng cố các lỗi trẻ hay sai gần đây)':''}.\nChỉ trả về JSON: {"items":[{"type":"single","q":"Nội dung câu hỏi","a":["Lựa chọn A","Lựa chọn B"],"k":1,"difficulty":2,"subject":"${aiForm.subject.trim()||'Toán'}","level":"${aiForm.level.trim()||'Lớp 2'}","bank":"${aiForm.bank.trim()||'Bộ đề mặc định'}","tip":"Giải thích"}]}\ntype chỉ dùng: single / multiple (correctIndices) / boolean (a cố định ["Đúng","Sai"], k là 0 hoặc 1); không tạo câu điền từ hay tự luận.\nĐộ khó 1-5, đề bài không dùng HTML. Chi tiết trường và ví dụ: https://github.com/drhuutrung91-art/StudyOnTV-vi/blob/main/docs/question-format.md`;
  const jsonPrompt=agentPrompt+`\n\nSau khi soạn xong hãy gọi: POST ${base}/api/questions\nHeader: Content-Type: application/json, Authorization: Bearer <Mã quản trị>\nBody: {"items":[Mảng câu hỏi]}`;
  const aiSelected=aiItems.filter((q:any)=>q.include).length;
 
@@ -257,7 +257,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
        <FieldDescription>{aiForm.fromWrongBook?'Thiết bị sẽ tự chọn các câu trẻ làm sai gần đây làm mẫu, tạo câu hỏi mới cùng dạng kiến thức với số liệu/ngữ cảnh khác.':'Có thể ghi tên bộ sách, tên chương hoặc kiến thức còn yếu.'}</FieldDescription>
       </UiField>
 
-      <UiField><FieldLabel>Loại câu hỏi</FieldLabel><FieldGroup data-slot="checkbox-group" className="flex flex-row flex-wrap gap-4">{Object.entries(labels).map(([k,v])=><UiField key={k} orientation="horizontal" className="w-auto"><Checkbox id={`ai-type-${k}`} checked={!!aiForm.types[k]} onCheckedChange={checked=>setAiForm({...aiForm,types:{...aiForm.types,[k]:checked===true}})}/><FieldLabel htmlFor={`ai-type-${k}`} className="font-normal">{v}</FieldLabel></UiField>)}</FieldGroup></UiField>
+      <UiField><FieldLabel>Loại câu hỏi</FieldLabel><FieldGroup data-slot="checkbox-group" className="flex flex-row flex-wrap gap-4">{(['single','multiple','boolean'] as const).map(k=><UiField key={k} orientation="horizontal" className="w-auto"><Checkbox id={`ai-type-${k}`} checked={!!aiForm.types[k]} onCheckedChange={checked=>setAiForm({...aiForm,types:{...aiForm.types,[k]:checked===true}})}/><FieldLabel htmlFor={`ai-type-${k}`} className="font-normal">{labels[k]}</FieldLabel></UiField>)}</FieldGroup></UiField>
       <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
        <UiField><FieldLabel htmlFor="ai-count">Số lượng</FieldLabel><ChoiceSelect id="ai-count" label="Số lượng tạo" value={String(aiForm.count)} onChange={value=>setAiForm({...aiForm,count:Number(value)})} options={[5,10,15,20].map(n=>[String(n),`${n} câu`])}/></UiField>
        <UiField><FieldLabel htmlFor="ai-difficulty">Độ khó</FieldLabel><ChoiceSelect id="ai-difficulty" label="Độ khó tạo đề" value={aiForm.difficulty} onChange={value=>setAiForm({...aiForm,difficulty:value})} options={[['mixed','Kết hợp (từ dễ đến khó)'],...[1,2,3,4,5].map(n=>[String(n),'Tất cả '+'★'.repeat(n)] as [string,string])]}/></UiField>
