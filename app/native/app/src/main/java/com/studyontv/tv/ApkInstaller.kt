@@ -1,5 +1,6 @@
 package com.studyontv.tv
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -32,6 +33,13 @@ object ApkInstaller {
      * không bị mất hiệu lực khi tiến trình hiện tại bị kill; nếu null nghĩa là hệ thống không hỗ trợ hoặc xuất bản thất bại, sẽ lùi về provider riêng.
      */
     @Volatile var lastPublicUri: Uri? = null
+        private set
+
+    /**
+     * Lần [install] gần nhất có thực sự giao thành công qua phiên `PackageInstaller` hay không.
+     * Đường dẫn phiên đã có callback từ hệ thống ([UpdateInstallReceiver]), không cần dùng vòng dò versionCode nữa.
+     */
+    @Volatile var lastInstallUsedSession = false
         private set
 
     /**
@@ -235,6 +243,7 @@ object ApkInstaller {
     fun install(ctx: Context, file: File): Boolean {
         checkLocalOnlyBlocked()?.let { lastError = it; return false }
         lastError = ""
+        lastInstallUsedSession = false
         Prefs.setUpdateInstallError(ctx, "")
         if (!file.exists() || !file.isFile || file.length() <= 0L) {
             lastError = "Gói cài đặt không tồn tại hoặc bị hỏng, vui lòng tải lại"
@@ -251,10 +260,25 @@ object ApkInstaller {
         // TV Xiaomi sẽ dừng ứng dụng này sau vài chục mili-giây kể từ startActivity; quyền URI tạm thời gắn với UID
         // sẽ bị system_server thu hồi đồng bộ, khiến trình cài đặt không đọc được tệp và bị crash -> người dùng thấy lỗi kiểm tra gói.
         // Bước này thất bại cũng không sao, phía sau vẫn có thể lùi về provider riêng, chỉ là mất lớp bảo vệ này.
-        lastPublicUri = ApkExporter.publishToDownloads(ctx, file, archiveVersionName(ctx, file))
-        if (confirmInstallActivityAvailable(ctx) && installSession(ctx, file)) return true
+        lastPublicUri = if (ApkExporter.supportsPublicDownloads()) {
+            ApkExporter.publishToDownloads(ctx, file, archiveVersionName(ctx, file))
+        } else null
+        // Android 9 trở xuống không có MediaStore.Downloads (ghi ngoài cần WRITE_EXTERNAL_STORAGE), còn provider riêng dễ bị thu hồi URI khi TV tắt tiến trình (#220).
+        // Phiên PackageInstaller chép APK vào thư mục tạm của hệ thống nên không cần quyền lưu trữ và không sợ mất quyền URI khi app bị dừng.
+        if (usesSessionInstall()) {
+            if (installSession(ctx, file)) { lastInstallUsedSession = true; return true }
+            return installView(ctx, file)
+        }
+        if (confirmInstallActivityAvailable(ctx) && installSession(ctx, file)) {
+            lastInstallUsedSession = true
+            return true
+        }
         return installView(ctx, file)
     }
+
+    /** Android 9 trở xuống ưu tiên cài qua phiên PackageInstaller thay vì MediaStore/FileProvider (#220). */
+    internal fun usesSessionInstall(sdk: Int = Build.VERSION.SDK_INT): Boolean =
+        !ApkExporter.supportsPublicDownloads(sdk)
 
     @Suppress("DEPRECATION")
     private fun archiveVersionName(ctx: Context, file: File): String =
@@ -305,6 +329,7 @@ object ApkInstaller {
             val params = android.content.pm.PackageInstaller.SessionParams(
                 android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
             params.setAppPackageName(ctx.packageName)
+            params.setSize(file.length())
             if (Build.VERSION.SDK_INT >= 31) {
                 params.setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             }
@@ -342,6 +367,28 @@ object ApkInstaller {
         return installView(ctx, file)
     }
 
+    /** Android 5/6 (SDK < 24) đi qua file:// sẽ bị lỗi quyền 0700 ở cacheDir (#227); ưu tiên chép sang externalCacheDir */
+    private fun legacyReadableFile(ctx: Context, file: File): File {
+        val extDir = try { ctx.externalCacheDir } catch (_: Exception) { null }
+        if (extDir != null && (extDir.exists() || extDir.mkdirs())) {
+            val shared = File(extDir, "studyontv-update.apk")
+            val copied = runCatching {
+                file.inputStream().use { input ->
+                    shared.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
+                }
+                shared.setReadable(true, false)
+                shared.length() == file.length()
+            }.getOrDefault(false)
+            if (copied) return shared
+        }
+        runCatching {
+            ctx.cacheDir.setExecutable(true, false)
+            file.parentFile?.setExecutable(true, false)
+            file.setReadable(true, false)
+        }
+        return file
+    }
+
     /** Luồng cũ: giao gói cài đặt cho trình cài đặt hệ thống. Không có callback kết quả cài đặt, chỉ đảm bảo "đã gọi mở" */
     private fun installView(ctx: Context, file: File): Boolean {
         return try {
@@ -349,12 +396,14 @@ object ApkInstaller {
             val uri: Uri = public ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 ApkProvider.uriFor(ctx, file)
             } else {
-                Uri.fromFile(file)
+                Uri.fromFile(legacyReadableFile(ctx, file))
             }
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
+            // Khi gọi từ UpdateActivity không gắn NEW_TASK để trình cài đặt ở cùng task, tránh TV Xiaomi dọn ứng dụng ngay lập tức.
+            if (ctx !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ctx.startActivity(intent)
             lastError = ""
             Diag.info("Install", "ACTION_VIEW installer started, uri=${if (public != null) "public-downloads" else "private-provider"}")

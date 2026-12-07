@@ -1,6 +1,8 @@
 package com.studyontv.tv
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -94,5 +96,53 @@ class WatchAccessibilityUninstallTest {
         assertTrue(WatchAccessibilityService.shouldRequestKeyFilter(true, "Xiaomi", "Xiaomi", "MiTV-MOOQ0"))
         assertTrue(WatchAccessibilityService.shouldRequestKeyFilter(true, "TCL", "TCL", "75Q10G"))
         assertFalse(WatchAccessibilityService.shouldRequestKeyFilter(false, "Xiaomi", "Xiaomi", "MiTV-MOOQ0"))
+    }
+
+    @Test
+    fun detectsPipAndVendorFreeformFloatingVideoOverLearningOrHome() {
+        val self = "com.studyontv.mobile"
+        val tiktok = "com.ss.android.ugc.aweme"
+        val course = "com.example.course"
+        val app = WatchAccessibilityService.WINDOW_TYPE_APPLICATION
+        val sys = 3
+
+        val pipWindows = listOf(
+            WatchAccessibilityService.WindowSnapshot(self, app, layer = 10, inPictureInPicture = false, width = 1080, height = 2400),
+            WatchAccessibilityService.WindowSnapshot(tiktok, app, layer = 10, inPictureInPicture = true, width = 360, height = 640)
+        )
+        assertEquals(
+            tiktok,
+            WatchAccessibilityService.findFloatingExternalPackage(pipWindows, self, self) { it == course }
+        )
+
+        val freeformWindows = listOf(
+            WatchAccessibilityService.WindowSnapshot(self, app, layer = 10, inPictureInPicture = false, width = 1080, height = 2400),
+            WatchAccessibilityService.WindowSnapshot(tiktok, app, layer = 25, inPictureInPicture = false, width = 420, height = 720)
+        )
+        assertEquals(
+            tiktok,
+            WatchAccessibilityService.findFloatingExternalPackage(freeformWindows, self, self) { it == course }
+        )
+
+        val safeWindows = listOf(
+            WatchAccessibilityService.WindowSnapshot(tiktok, app, layer = 5, inPictureInPicture = false, width = 1080, height = 2400),
+            WatchAccessibilityService.WindowSnapshot(self, app, layer = 10, inPictureInPicture = false, width = 1080, height = 2400),
+            WatchAccessibilityService.WindowSnapshot(course, app, layer = 25, inPictureInPicture = false, width = 420, height = 720),
+            WatchAccessibilityService.WindowSnapshot("com.android.systemui", sys, layer = 99, inPictureInPicture = false, width = 1080, height = 100),
+            WatchAccessibilityService.WindowSnapshot(tiktok, app, layer = 30, inPictureInPicture = false, width = 0, height = 0)
+        )
+        assertNull(
+            WatchAccessibilityService.findFloatingExternalPackage(safeWindows, self, self) { it == course }
+        )
+
+        val home = "com.miui.home"
+        val homeFloating = listOf(
+            WatchAccessibilityService.WindowSnapshot(home, app, layer = 2, inPictureInPicture = false, width = 1080, height = 2400),
+            WatchAccessibilityService.WindowSnapshot(tiktok, app, layer = 20, inPictureInPicture = false, width = 400, height = 700)
+        )
+        assertEquals(
+            tiktok,
+            WatchAccessibilityService.findFloatingExternalPackage(homeFloating, home, self) { it == home }
+        )
     }
 }

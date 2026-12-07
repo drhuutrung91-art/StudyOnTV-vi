@@ -1,7 +1,7 @@
 import {Component,useEffect,useRef,useState,lazy,Suspense,type ErrorInfo,type ReactNode} from 'react';
 import {root} from './react-root';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
-import {AlertCircle,LoaderCircle,BookOpen,BookX,ClipboardCheck,SlidersHorizontal,ChartColumn,Leaf,LogOut,ArrowRight,ArrowLeftRight,LockKeyhole,Monitor,MonitorSmartphone,Settings,Sun,Moon,Laptop,ChevronsUpDown,Tv,Palette,KeyRound,CloudDownload,RadioTower,FileText,Bot,Eye,EyeOff,House,ShieldCheck,Users,Search,Volume2,X,RefreshCw} from 'lucide-react';
+import {AlertCircle,LoaderCircle,BookOpen,BookX,ClipboardCheck,SlidersHorizontal,ChartColumn,Leaf,LogOut,ArrowRight,ArrowLeftRight,LockKeyhole,Monitor,MonitorSmartphone,Settings,Sun,Moon,Laptop,ChevronsUpDown,Tv,Palette,KeyRound,CloudDownload,RadioTower,FileText,Bot,Eye,EyeOff,Gamepad2,House,ShieldCheck,Users,Search,Volume2,X,RefreshCw} from 'lucide-react';
 import {Toaster,toast} from 'sonner';
 import {Button} from '@/components/ui/button';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
@@ -26,6 +26,7 @@ import AiSettings from './AiSettings';
 import ChildrenPanel from './ChildrenPanel';
 import FeedbackPanel from './FeedbackPanel';
 import InstallPrompt from './InstallPrompt';
+import TvRemoteSheet from './components/remote/TvRemoteSheet';
 import {useIsMobile} from './hooks/use-mobile';
 const RulesPage=lazy(()=>import('./RulesPage'));
 const QuestionBank=lazy(()=>import('./QuestionBank'));
@@ -306,11 +307,21 @@ function GlobalSearch({go,localOnly}:{go:(p:PageId,s?:SectionId)=>void,localOnly
 function Dashboard({sessionId,logout,onSwitchHost,theme}:{sessionId:number,logout:()=>void,onSwitchHost:(host:string,name?:string)=>void,theme:ReturnType<typeof useTheme>}){
  const isMobile=useIsMobile();
  const{page,section,go}=useRoute();
+ const[remoteOpen,setRemoteOpen]=useState(false);
  const state=useQuery({queryKey:['state',sessionId],queryFn:()=>api('/api/state'),refetchInterval:5000});
+ const today=state.data?.today;
+ const answerRevision=typeof today?.answered==='number'?`${today.dayStart??''}:${today.answered}`:undefined;
+ // Khi cài đặt cập nhật, tiến trình thiết bị khởi động lại khoảng 10 giây; đọc trạng thái cập nhật để phân biệt đang cài cập nhật với mất kết nối thật
+ const updateSnapshot=useQuery({queryKey:['update',sessionId],queryFn:()=>api('/api/update'),enabled:false});
  const device=useQuery({queryKey:['device',sessionId],queryFn:()=>api('/api/device')});
  const reviews=useQuery({queryKey:['reviews',sessionId],queryFn:()=>api('/api/reviews'),refetchInterval:15000});
  const pending=reviews.data?.items?.length||0;
- const connected=!state.error;
+ const installingNow=!!updateSnapshot.data&&(updateSnapshot.data.installState==='downloading'||updateSnapshot.data.installState==='installing')&&Date.now()-updateSnapshot.dataUpdatedAt<120000;
+ const offline=!!state.error;
+ const [offlineSince,setOfflineSince]=useState(0);
+ useEffect(()=>{if(state.isSuccess){setOfflineSince(0);return;}if(state.isError)setOfflineSince(prev=>prev||Date.now());},[state.isSuccess,state.isError]);
+ const reconnecting=offline&&(installingNow||offlineSince===0||Date.now()-offlineSince<15000);
+ const connected=!offline;
  const localOnly=!!device.data?.localOnly;
  const updateChecked=useRef(false);
  // Tự động kiểm tra phiên bản một lần khi mở trang quản lý phụ huynh; nếu bật tải nền tự động thì đợi tải gói cài đặt xong mới hiện thông báo
@@ -349,18 +360,22 @@ function Dashboard({sessionId,logout,onSwitchHost,theme}:{sessionId:number,logou
      }
     >
      <span className={`me-1.5 size-1.5 rounded-full ${connected?'bg-emerald-500':'bg-amber-500'}`}/>
-     {connected?'Đã kết nối':'Mất kết nối'}
+     {connected?'Đã kết nối':reconnecting?'Đang kết nối lại':'Mất kết nối'}
     </Badge>
+    <Button variant="ghost" size="icon" aria-label="Điều khiển TV từ xa" title="Điều khiển TV từ xa" onClick={()=>setRemoteOpen(true)}><Gamepad2 className="size-[18px]"/></Button>
     <GlobalSearch go={go} localOnly={localOnly}/><ThemeSwitch {...theme}/><div className="md:hidden"><DeviceMenu device={device.data} logout={logout}><Button variant="ghost" size="icon" aria-label="Thiết bị và kết nối"><Tv/></Button></DeviceMenu></div>
    </Header>
+   <TvRemoteSheet open={remoteOpen} onOpenChange={setRemoteOpen} deviceName={device.data?.name}/>
    <main className="page-content px-4 pt-4 md:px-6 md:pt-5 w-full max-w-6xl mx-auto">
     <div className={page==='remote'?'hidden':'mb-4 flex items-end justify-between gap-4 border-b pb-4'}><h1 className="text-2xl font-semibold tracking-tight">{current.title}</h1><p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{current.description}</p></div>
-    {state.error&&<Alert variant="destructive" className="mb-4"><AlertCircle/><AlertDescription>Chưa thể làm mới dữ liệu, vui lòng xác nhận thiết bị vẫn ở cùng mạng LAN.</AlertDescription></Alert>}
+    {state.error&&(reconnecting
+     ?<Alert className="mb-4"><LoaderCircle className="size-4 animate-spin"/><AlertDescription>{installingNow?'Thiết bị đang cài đặt bản cập nhật nên tạm ngắt kết nối ít giây, sẽ tự khôi phục sau khi hoàn tất.':'Đang kết nối lại với thiết bị…'}</AlertDescription></Alert>
+     :<Alert variant="destructive" className="mb-4"><AlertCircle/><AlertDescription>Tạm thời không kết nối được thiết bị. Vui lòng kiểm tra thiết bị đã bật và cùng mạng LAN; nếu đang cập nhật, hãy chờ ít giây để tự khôi phục.</AlertDescription></Alert>)}
     <ErrorBoundary resetKey={`${page}-${section}`}>
      {page==='remote'&&<RemotePage state={state.data} sessionId={sessionId}/>}
      <Suspense fallback={<div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin"/>Đang tải…</div>}>
       {page==='rules'&&<RulesPage state={state.data} sessionId={sessionId}/>}
-      {page==='bank'&&<QuestionBank sessionId={sessionId}/>}
+      {page==='bank'&&<QuestionBank key={sessionId} sessionId={sessionId} activeChild={state.data?.activeChild} answerRevision={answerRevision}/>}
       {page==='wrong'&&<WrongBookPage sessionId={sessionId} state={state.data}/>}
       {page==='grading'&&<GradingPage sessionId={sessionId}/>}
       {page==='records'&&<RecordsPage sessionId={sessionId}/>}

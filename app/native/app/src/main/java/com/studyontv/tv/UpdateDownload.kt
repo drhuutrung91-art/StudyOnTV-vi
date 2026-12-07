@@ -37,6 +37,35 @@ internal object UpdateDownload {
         }
     }
 
+    internal fun attach(ctx: Context) = InstallStateStore.attach(ctx)
+
+    /** Gọi khi khởi động tiến trình: khôi phục trạng thái cài đặt còn dang dở, tránh bảng điều khiển báo sai (#225). */
+    fun restoreInstallState(ctx: Context, nowMs: Long = System.currentTimeMillis()) {
+        val saved = InstallStateStore.load(ctx)
+        val activeSession = if (saved?.state == "installing") InstallStateStore.hasActiveSession(ctx) else false
+        val reconciled = saved?.let { InstallStateStore.reconcile(it, Updater.currentVersion(ctx), nowMs, activeSession) }
+        if (reconciled == null) {
+            if (saved != null) {
+                clearReadyApk(ctx)
+                Prefs.setUpdateInstallError(ctx, "")
+                Prefs.setUpdateInProgress(ctx, false)
+            }
+            resetInstallState()
+            return
+        }
+        installSnapshotRef.set(reconciled)
+        InstallStateStore.persist(reconciled)
+        if (reconciled.state == "error") {
+            Prefs.setUpdateInProgress(ctx, false)
+        } else if (reconciled.waitingUser) {
+            GateService.allowInstallPage()
+        }
+        Diag.warn(
+            "Install",
+            "restored install state=${reconciled.state} waitingUser=${reconciled.waitingUser} activeSession=$activeSession target=${reconciled.version} current=${Updater.currentVersion(ctx)}"
+        )
+    }
+
     /** Khi bật tự động tải nền, bản cập nhật không bắt buộc phải chờ tải xong và kiểm tra gói cài đặt sẵn sàng rồi mới bật thông báo; khi tắt tự động tải hoặc là cập nhật bắt buộc thì thông báo ngay. */
     fun shouldPromptOnDevice(autoDownload: Boolean, apkReady: Boolean, force: Boolean): Boolean =
         force || !autoDownload || apkReady
@@ -113,11 +142,23 @@ internal object UpdateDownload {
 
     fun currentInstallSnapshot(nowMs: Long = System.currentTimeMillis()): Updater.InstallSnapshot {
         val current = installSnapshotRef.get()
+        val ttlMs = if (current.waitingUser) Updater.CONFIRM_TTL_MS else Updater.INSTALLING_TTL_MS
         if (current.state == "installing" && current.updatedAtMs > 0L &&
-            nowMs - current.updatedAtMs >= Updater.INSTALLING_TTL_MS
+            nowMs - current.updatedAtMs >= ttlMs
         ) {
-            val idle = Updater.InstallSnapshot()
-            if (installSnapshotRef.compareAndSet(current, idle)) return idle
+            // Quá thời gian chờ chưa có kết quả cài đặt: chuyển sang lỗi có thể bấm thử lại thay vì âm thầm về idle
+            val stale = Updater.InstallSnapshot(
+                state = "error",
+                progress = 100,
+                message = "Cài đặt chưa hoàn tất: nếu thiết bị vẫn đang hiện hộp thoại xác nhận, hãy bấm tiếp tục; nếu không, hãy nhấn «Thử lại cập nhật».",
+                version = current.version,
+                updatedAtMs = current.updatedAtMs,
+                waitingUser = false
+            )
+            if (installSnapshotRef.compareAndSet(current, stale)) {
+                InstallStateStore.persist(stale)
+                return stale
+            }
             return installSnapshotRef.get()
         }
         return current
@@ -125,6 +166,7 @@ internal object UpdateDownload {
 
     fun resetInstallState() {
         installSnapshotRef.set(Updater.InstallSnapshot())
+        InstallStateStore.clear()
     }
 
     fun updateInstallState(
@@ -132,10 +174,12 @@ internal object UpdateDownload {
         progress: Int,
         message: String,
         version: String,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = System.currentTimeMillis(),
+        waitingUser: Boolean = false
     ): Updater.InstallSnapshot {
-        val next = Updater.InstallSnapshot(state, progress.coerceIn(0, 100), message, version, nowMs)
+        val next = Updater.InstallSnapshot(state, progress.coerceIn(0, 100), message, version, nowMs, waitingUser)
         installSnapshotRef.set(next)
+        InstallStateStore.persist(next)
         return next
     }
 
@@ -145,17 +189,26 @@ internal object UpdateDownload {
         progress: Int,
         message: String,
         version: String,
-        nowMs: Long = System.currentTimeMillis()
-    ): Boolean = installSnapshotRef.compareAndSet(
-        expected,
-        Updater.InstallSnapshot(state, progress.coerceIn(0, 100), message, version, nowMs)
-    )
+        nowMs: Long = System.currentTimeMillis(),
+        waitingUser: Boolean = false
+    ): Boolean {
+        val next = Updater.InstallSnapshot(state, progress.coerceIn(0, 100), message, version, nowMs, waitingUser)
+        val updated = installSnapshotRef.compareAndSet(expected, next)
+        if (updated) InstallStateStore.persist(next)
+        return updated
+    }
 
-    fun onInstallPendingUserAction(nowMs: Long = System.currentTimeMillis()) {
+    fun onInstallPendingUserAction(nowMs: Long = System.currentTimeMillis(), version: String = "") {
         val cur = currentInstallSnapshot(nowMs)
-        if (cur.state == "installing") {
-            updateInstallState("installing", 100, "Gói cài đặt đã sẵn sàng, vui lòng xác nhận cài đặt trên màn hình thiết bị", cur.version, nowMs)
-        }
+        val targetVersion = cur.version.ifBlank { version.trim() }
+        updateInstallState(
+            state = "installing",
+            progress = 100,
+            message = "Gói cài đặt đã sẵn sàng, vui lòng chọn «Tiếp tục cập nhật» trên màn hình thiết bị để xác nhận cài đặt",
+            version = targetVersion,
+            nowMs = nowMs,
+            waitingUser = true
+        )
     }
 
     fun onInstallResult(success: Boolean, message: String = "", nowMs: Long = System.currentTimeMillis()) {
@@ -163,7 +216,7 @@ internal object UpdateDownload {
         if (success) {
             resetInstallState()
         } else {
-            updateInstallState("error", 100, message.ifBlank { "Cài đặt thất bại" }, cur.version, nowMs)
+            updateInstallState("error", 100, message.ifBlank { "Cài đặt thất bại" }, cur.version, nowMs, waitingUser = false)
         }
     }
 
@@ -187,19 +240,24 @@ internal object UpdateDownload {
         while (true) {
             val current = installSnapshotRef.get()
             if (current.state == "downloading") return false
-            if (current.state == "installing" &&
-                (current.updatedAtMs <= 0L || nowMs - current.updatedAtMs < Updater.INSTALLING_RETRY_COOLDOWN_MS)
-            ) {
-                return false
+            if (current.state == "installing") {
+                val blockMs = if (current.waitingUser) Updater.CONFIRM_TTL_MS else Updater.INSTALLING_RETRY_COOLDOWN_MS
+                if (current.updatedAtMs <= 0L || nowMs - current.updatedAtMs < blockMs) {
+                    return false
+                }
             }
             val next = Updater.InstallSnapshot(
                 state = "downloading",
                 progress = 0,
                 message = message,
                 version = version,
-                updatedAtMs = nowMs
+                updatedAtMs = nowMs,
+                waitingUser = false
             )
-            if (installSnapshotRef.compareAndSet(current, next)) return true
+            if (installSnapshotRef.compareAndSet(current, next)) {
+                InstallStateStore.clear()
+                return true
+            }
         }
     }
 

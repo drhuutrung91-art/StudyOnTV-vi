@@ -1,7 +1,8 @@
-import {useQuery} from '@tanstack/react-query';
+import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {ShieldCheck,RefreshCw,Copy,CircleCheck,CircleAlert,CircleHelp,Settings} from 'lucide-react';
 import {toast} from 'sonner';
 import {Button} from '@/components/ui/button';
+import {Switch} from '@/components/ui/switch';
 import {api} from './api';
 import {copyText} from './lib/clipboard';
 import {Panel,Row} from './RulesPage';
@@ -36,7 +37,13 @@ function selfCheckText(device:any){
 }
 
 export default function KeepAlivePanel({sessionId}:{sessionId:number}){
+ const qc=useQueryClient();
  const device=useQuery({queryKey:['device',sessionId],queryFn:()=>api('/api/device'),refetchInterval:5000});
+ const adbHeal=useMutation({
+  mutationFn:(enabled:boolean)=>api('/api/device/adb-heal','PUT',{enabled}),
+  onSuccess:()=>{qc.invalidateQueries({queryKey:['device',sessionId]});toast.success('Đã cập nhật cài đặt tự khôi phục ADB mạng');},
+  onError:(e:any)=>toast.error(e?.message||'Không thể lưu cài đặt')
+ });
  const data=device.data;
  const checks=keepAliveChecks(data);
  const summary=keepAliveSummary(data);
@@ -85,6 +92,13 @@ export default function KeepAlivePanel({sessionId}:{sessionId:number}){
      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Tùy chọn nhà phát triển</dt><dd>{debug.developer?'Đã bật':'Chưa bật'}</dd></div>
      <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Gỡ lỗi USB</dt><dd>{debug.usb?'Đã bật':'Chưa bật'}</dd></div>
     </dl>
+    {data.flavor==='tv'&&<div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+     <div className="min-w-0">
+      <div className="text-sm font-medium">Tự khôi phục ADB mạng khi khởi động</div>
+      <p className="mt-0.5 text-xs leading-5 text-muted-foreground">Tự động bật lại gỡ lỗi mạng và tắt giới hạn hết hạn 7 ngày trên TV Xiaomi/Redmi (cần quyền WRITE_SECURE_SETTINGS).</p>
+     </div>
+     <Switch checked={!!data.keepalive.autoHealAdb} disabled={adbHeal.isPending} onCheckedChange={enabled=>adbHeal.mutate(enabled)} aria-label="Tự khôi phục ADB mạng khi khởi động"/>
+    </div>}
    </div>
 
    {autostart&&<div className="rounded-xl border bg-secondary/30 p-4 mt-4">

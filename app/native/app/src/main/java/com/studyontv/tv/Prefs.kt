@@ -54,9 +54,22 @@ object Prefs {
     fun updateInstallError(c: Context): String = sp(c).getString("update_install_error", "") ?: ""
     fun setUpdateInstallError(c: Context, v: String) = sp(c).edit().putString("update_install_error", v).apply()
 
+    /**
+     * Ảnh chụp trạng thái cài đặt cập nhật trực tuyến (JSON). Sau khi bàn giao cài đặt, tiến trình hay bị firmware TV tắt ngay;
+     * lưu đồng bộ xuống đĩa (commit) giúp sau khi khởi động lại bảng điều khiển vẫn biết đang chờ xác nhận hay lỗi chưa xong.
+     */
+    fun installSnapshot(c: Context): String = sp(c).getString("update_install_snapshot", "") ?: ""
+    fun setInstallSnapshot(c: Context, v: String) {
+        sp(c).edit().putString("update_install_snapshot", v).commit()
+    }
+
     /** Có tự động tải trước ngầm gói cập nhật khi phát hiện phiên bản mới hay không (mặc định bật, EU Local-Only luôn là false) */
     fun autoDownloadUpdate(c: Context): Boolean = sp(c).getBoolean("auto_download_update", true)
     fun setAutoDownloadUpdate(c: Context, v: Boolean) = sp(c).edit().putBoolean("auto_download_update", v).apply()
+
+    /** Bản TV mặc định bật, Mobile/Tablet mặc định tắt: tự khôi phục adb_enabled=1 và tắt hạn 7 ngày khi có WRITE_SECURE_SETTINGS (#228) */
+    fun autoHealAdb(c: Context): Boolean = sp(c).getBoolean("auto_heal_adb", BuildConfig.FLAVOR == "tv")
+    fun setAutoHealAdb(c: Context, v: Boolean) = sp(c).edit().putBoolean("auto_heal_adb", v).apply()
 
     /** Số phiên bản và SHA-256 của gói APK đã tải trước và xác thực xong sẵn sàng ở cục bộ */
     fun readyApkVersion(c: Context): String = sp(c).getString("ready_apk_version", "") ?: ""

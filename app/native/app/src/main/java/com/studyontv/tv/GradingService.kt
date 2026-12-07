@@ -68,11 +68,11 @@ object GradingService {
         for (key in listOf("mode", "provider", "endpoint", "model", "vision", "passScore", "temperature")) if (input.has(key)) next.put(key, input.get(key))
         applyApiKeyMutation(next, input)
         require(next.getString("mode") in listOf("manual", "ai")) { "Vui lòng chọn phụ huynh chấm hoặc AI chấm" }
-        next.put("endpoint", next.getString("endpoint").trim())
-        if (next.getString("mode") == "ai") {
-            checkEndpoint(next.getString("endpoint"))
-            require(next.optString("model").isNotBlank()) { "Vui lòng nhập tên mô hình" }
-            require(next.optString("apiKey").isNotEmpty() || GradingClient.privateHost(URL(next.getString("endpoint")).host)) { "Vui lòng nhập API Key" }
+        val endpoint = next.optString("endpoint").trim()
+        next.put("endpoint", endpoint)
+        // Vẫn kiểm tra biên HTTPS / EU Local-Only khi có nhập endpoint, nhưng cho phép lưu trước chế độ AI khi chưa điền API Key/mô hình
+        if (input.has("endpoint") && endpoint.isNotEmpty()) {
+            checkEndpoint(endpoint)
         }
         require(next.getDouble("passScore").isFinite() && next.getDouble("passScore") in 1.0..100.0) { "Điểm đạt cần nằm trong khoảng 1–100" }
         next.put("temperature", validateTemperature(next.optDouble("temperature", 0.0)))
@@ -130,7 +130,10 @@ object GradingService {
     /** Tạo câu hỏi ứng viên cho ngân hàng đề bằng AI đã cấu hình; hỗ trợ tự động lấy điểm yếu từ sổ câu sai của trẻ hiện tại để tạo câu hỏi củng cố biến thể cùng trọng tâm. */
     fun generateQuestions(store: LocalStore, input: JSONObject): JSONObject {
         val config = settings(store, true)
-        require(config.optString("endpoint").isNotBlank() && config.optString("model").isNotBlank()) { "Vui lòng cấu hình dịch vụ chấm bài AI trong phần cài đặt trước" }
+        val endpoint = config.optString("endpoint").trim()
+        require(endpoint.isNotEmpty() && config.optString("model").isNotBlank()) { "Vui lòng cấu hình dịch vụ AI trong phần Cài đặt trước" }
+        val parsedEndpoint = checkEndpoint(endpoint)
+        require(config.optString("apiKey").isNotEmpty() || GradingClient.privateHost(parsedEndpoint.host)) { "Vui lòng nhập API Key trong phần Cài đặt AI trước" }
 
         val fromWrongBook = input.optBoolean("fromWrongBook", false)
         val subject = input.optString("subject").trim().take(32)
@@ -283,6 +286,15 @@ Khi có công thức toán, lý, hóa, ưu tiên dùng cú pháp LaTeX chuẩn (
                 if (review.optString("state") != "pending") return@execute
                 val config = settings(store, true)
                 if (config.getString("mode") != "ai") return@execute
+                val endpoint = config.optString("endpoint").trim()
+                val model = config.optString("model").trim()
+                val hasCreds = endpoint.isNotEmpty() && model.isNotEmpty() &&
+                    (config.optString("apiKey").isNotEmpty() || try { GradingClient.privateHost(URL(endpoint).host) } catch (_: Exception) { false })
+                if (!hasCreds) {
+                    review.put("feedback", "Chưa cấu hình API mô hình AI, vui lòng vào «Cài đặt → Mô hình AI» để điền rồi thử lại, hoặc phụ huynh tự chấm trực tiếp")
+                    store.noteReview(review)
+                    return@execute
+                }
                 val input = review.getJSONObject("input")
                 val rawDrawing = input.optString("drawing")
                 // Cục bộ lưu dạng /api/media/<sha256>.png, trước khi gửi tới mô hình đa phương thức công cộng bắt buộc phải chuyển lại thành Data URL

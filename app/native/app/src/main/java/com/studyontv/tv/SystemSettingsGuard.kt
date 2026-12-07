@@ -134,8 +134,23 @@ object SystemSettingsGuard {
         ) {
             Diag.warn("Guard", "Phát hiện thao tác tắt chống gỡ cài đặt hoặc gỡ cài đặt ứng dụng này, kích hoạt khóa chặn cài đặt")
             flagTamperAttempt()
+            val serviceAlreadyRunning = GateService.running
             GateService.ensureRunning(context, "tamper_guard")
-            GateService.refreshNow()
+            if (serviceAlreadyRunning) {
+                GateService.refreshNow()
+            } else {
+                // Khoảng trống ngay sau khi khởi động (#97): GateService chưa kịp sẵn sàng thì mở thẳng khóa mật khẩu cài đặt
+                runCatching {
+                    val lockIntent = Intent(context, GateActivity::class.java)
+                        .putExtra("reason", "settings")
+                        .addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK or
+                                Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                                Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
+                        )
+                    context.startActivity(lockIntent)
+                }
+            }
             true
         } else false
     } catch (_: Throwable) {

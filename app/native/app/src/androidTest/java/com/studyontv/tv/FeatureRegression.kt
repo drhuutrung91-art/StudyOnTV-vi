@@ -367,7 +367,7 @@ object FeatureRegression {
 
             // Lọc câu sai và bộ đếm trang bộ đề
             store.answered("p0", false)
-            check(store.questionPage(wrongOnly = true).getInt("total") == 1) { "Lọc câu sai chỉ nên có 1 câu" }
+            check(store.questionPage(answerStatus = QuestionAnswerStatus.WRONG).getInt("total") == 1) { "Lọc câu sai chỉ nên có 1 câu" }
             val meta = store.questionMeta()
             check(meta.getInt("total") == 61 && meta.getInt("paused") == 1 && meta.getInt("wrong") == 1) { "Bộ đếm trang bộ đề không đúng: $meta" }
             val banks = meta.getJSONArray("banks")

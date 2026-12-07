@@ -183,9 +183,15 @@
     options.className = 'options' + (optionCount > 4 ? ' many' : '') + (optionCount === 1 ? ' solo' : '') +
       (longest > 26 ? ' wordy' : '') + (app.supportsGrid() ? '' : ' no-grid');
     if (item.type === 'text' || item.type === 'subjective') {
+      if (state.draft && state.draft._qid !== item.id) {
+        state.draft._qid = item.id;
+        state.draft.handwriteOpen = false;
+        if (app.resetInlineHandwrite) app.resetInlineHandwrite();
+      }
       var input = document.createElement('textarea'); input.id = 'writtenAnswer'; input.className = 'written-answer';
       input.placeholder = item.type === 'subjective' ? 'Viết suy nghĩ và câu trả lời của bạn…' : 'Vui lòng nhập đáp án'; input.maxLength = 10000; input.autocomplete = 'off'; input.rows = 4;
       input.value = state.draft.text;
+      if (!app.isTv() && state.draft.handwriteOpen) input.style.display = 'none';
       input.oninput = function () { state.draft.text = input.value; };
       if (app.isTv()) {
         // On TV, pressing OK opens the native input dialog (IME / voice).
@@ -198,24 +204,51 @@
         var hint = document.createElement('div'); hint.className = 'tv-input-hint';
         hint.textContent = '▶  Nhấn phím OK trên điều khiển để mở bàn phím nhập';
         options.appendChild(hint);
-      }
-      var tools = document.createElement('div'); tools.className = 'input-tools';
-      if (app.isTv()) {
+        var tvActions = document.createElement('div'); tvActions.className = 'answer-actions';
         if (app.canVoice()) {
           var voiceBtn = document.createElement('button'); voiceBtn.className = 'btn btn-ghost focusable';
           voiceBtn.setAttribute('data-action', 'voice'); voiceBtn.textContent = 'Nhấn OK để trả lời bằng giọng nói';
-          tools.appendChild(voiceBtn);
+          tvActions.appendChild(voiceBtn);
         }
+        addSubmit(tvActions, 'Gửi đáp án');
+        options.appendChild(tvActions);
       } else {
-        tools.innerHTML = '<button class="btn btn-ghost focusable" data-action="voice">Nhập / ghi âm lại bằng giọng nói</button>' +
-          '<button class="btn btn-ghost focusable" data-action="handwrite">Viết tay trả lời</button>';
+        var hwBox = document.createElement('div');
+        hwBox.id = 'inlineHandwriteBox';
+        hwBox.className = 'inline-handwrite';
+        hwBox.style.display = state.draft.handwriteOpen ? '' : 'none';
+        hwBox.innerHTML = '<div class="inline-hw-bar"><span class="inline-hw-title">Khung viết tay trả lời</span>' +
+          '<div class="inline-hw-tools"><button type="button" class="inline-hw-btn focusable" data-action="hw-undo">Hoàn tác</button>' +
+          '<button type="button" class="inline-hw-btn focusable" data-action="hw-clear">Xóa hết</button></div></div>' +
+          '<canvas id="inlineHandwriteCanvas" class="inline-hw-canvas"></canvas>';
+        options.appendChild(hwBox);
+        var preview = document.createElement('img');
+        preview.id = 'inlineDrawingPreview';
+        preview.className = 'drawing-preview';
+        preview.alt = 'Xem trước bài viết tay';
+        if (state.draft.drawing && !state.draft.handwriteOpen) preview.src = state.draft.drawing;
+        else preview.style.display = 'none';
+        options.appendChild(preview);
+        var actions = document.createElement('div'); actions.className = 'answer-actions';
+        var inlineVoice = document.createElement('button');
+        inlineVoice.id = 'voiceInputBtn';
+        inlineVoice.className = 'btn btn-ghost focusable';
+        inlineVoice.setAttribute('data-action', 'voice');
+        inlineVoice.textContent = 'Giọng nói';
+        actions.appendChild(inlineVoice);
+        var hwToggle = document.createElement('button');
+        hwToggle.id = 'handwriteToggleBtn';
+        hwToggle.className = 'btn btn-ghost focusable';
+        hwToggle.setAttribute('data-action', 'handwrite');
+        hwToggle.textContent = state.draft.handwriteOpen ? 'Nhập chữ' : 'Viết tay';
+        actions.appendChild(hwToggle);
+        addSubmit(actions, 'Gửi đáp án');
+        options.appendChild(actions);
+        if (state.draft.handwriteOpen && app.bindHandwriteCanvas) {
+          app.bindHandwriteCanvas();
+          window.setTimeout(app.redrawInlineHandwrite, 0);
+        }
       }
-      if (tools.childNodes.length) options.appendChild(tools);
-      if (state.draft.drawing) {
-        var image = document.createElement('img'); image.className = 'drawing-preview'; image.src = state.draft.drawing; options.appendChild(image);
-        var clear = document.createElement('button'); clear.className = 'btn btn-ghost focusable'; clear.setAttribute('data-action', 'clear-drawing'); clear.textContent = 'Xóa chữ viết tay'; options.appendChild(clear);
-      }
-      addSubmit(options, 'Gửi đáp án');
     } else {
       item.a.forEach(function (value, index) {
         var button = document.createElement('button'); button.className = 'option focusable';

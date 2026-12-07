@@ -6,12 +6,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.database.ContentObserver
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.View
 
 class GateService : Service() {
@@ -64,6 +66,7 @@ class GateService : Service() {
     /** Mốc thời gian hết hạn nhường sau khi bấm nút nguồn điều khiển từ xa thoát trang học tập toàn màn hình (elapsedRealtime), tránh tick tiếp theo kéo lại ngay */
     @Volatile internal var powerExitUntil = 0L
     internal var screenReceiverRegistered = false
+    internal var accessibilityObserver: ContentObserver? = null
     internal var foregroundChannelCreated = false
     internal var launcherPkgCache: String? = null
     internal var launcherClassCache: String? = null
@@ -128,6 +131,7 @@ class GateService : Service() {
             }
             screenReceiverRegistered = true
         } catch (e: Exception) { Diag.warn("Gate", "cannot register screen receiver: ${e.message}") }
+        registerAccessibilityObserver()
         MediaPause.recover(this)
         checkOverlayPermissionImpl()
         checkAccessibilityLostImpl()   // Khởi động lại sau khi tiến trình bị kill, kiểm tra dịch vụ trợ năng có bị hệ thống xóa mất không
@@ -141,6 +145,28 @@ class GateService : Service() {
         monitorHandler.post { try { recoverWatchGapImpl() } catch (e: Exception) { Diag.error("Gate", "usage recovery failed", e) } }
         handler.post(tick)
         handler.postDelayed(mediaTick, 1000)
+    }
+
+    /**
+     * Theo dõi cài đặt Trợ năng: khi firmware như Xiaomi tự tắt dịch vụ trợ năng, chỉ ghi vào Settings.Secure
+     * mà không phát broadcast. Lắng nghe 2 khóa này giúp tự phục hồi trong vài mili-giây thay vì chờ vòng quét 5 giây.
+     */
+    private fun registerAccessibilityObserver() {
+        if (accessibilityObserver != null) return
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                GuardSync.onAccessibilitySettingsChanged(this@GateService)
+            }
+        }
+        try {
+            contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, observer)
+            contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor(Settings.Secure.ACCESSIBILITY_ENABLED), false, observer)
+            accessibilityObserver = observer
+        } catch (e: Exception) {
+            Diag.warn("Gate", "cannot register accessibility observer: ${e.javaClass.simpleName}")
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -172,6 +198,10 @@ class GateService : Service() {
         if (screenReceiverRegistered) {
             try { unregisterReceiver(screenReceiver) } catch (_: Exception) { }
             screenReceiverRegistered = false
+        }
+        accessibilityObserver?.let {
+            try { contentResolver.unregisterContentObserver(it) } catch (_: Exception) { }
+            accessibilityObserver = null
         }
         if (::overlay.isInitialized) overlay.destroy()
         WatchAccessibilityService.hideGate(); countdown.destroy(); updateAnchorImpl(false)

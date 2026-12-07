@@ -23,15 +23,21 @@ internal fun LanServer.registerQuestionRoutes() {
     router.get("/api/questions") { ctx ->
         val q = ctx.query
         val all = q["all"] == "1" || q["enabledOnly"] == "false"
+        val answerStatus = when {
+            q["answerStatus"] == "mastered" -> QuestionAnswerStatus.MASTERED
+            q["wrong"] == "1" -> QuestionAnswerStatus.WRONG
+            else -> QuestionAnswerStatus.ALL
+        }
+        val child = store.activeChild()
         json(ctx, 200, store.questionPage(
             subject = q["subject"], level = q["level"], bank = q["bank"], search = q["search"],
             type = q["type"], difficulty = q["difficulty"]?.toIntOrNull(),
-            wrongOnly = q["wrong"] == "1", enabledOnly = !all,
+            answerStatus = answerStatus, enabledOnly = !all,
             sortBy = q["sort"] ?: "random",
             limit = q["limit"]?.toIntOrNull() ?: 500,
             offset = q["offset"]?.toIntOrNull() ?: 0,
-            inlineMedia = q["inlineMedia"] == "1"
-        ))
+            inlineMedia = q["inlineMedia"] == "1", child = child
+        ).put("activeChild", child))
     }
     router.get("/api/questions/meta") { ctx ->
         json(ctx, 200, store.questionMeta())
@@ -75,7 +81,9 @@ internal fun LanServer.registerQuestionRoutes() {
         val ids = input.getJSONArray("ids")
         val enabled = input.optBoolean("enabled", false)
         require(ids.length() in 1..50000) { "Vui lòng chọn câu hỏi" }
-        val updated = DeviceRuntime.learning.setQuestionsEnabled((0 until ids.length()).map { ids.getString(it) }, enabled)
+        val updated = DeviceRuntime.learning.setQuestionsEnabled(
+            (0 until ids.length()).map { ids.getString(it) }, enabled, ctx.query["expectedChild"]
+        )
         GateService.refreshNow()
         json(ctx, 200, JSONObject().put("ok", true).put("updated", updated))
     }
@@ -129,13 +137,15 @@ internal fun LanServer.registerQuestionRoutes() {
     router.post("/api/questions/delete") { ctx ->
         val ids = JSONObject(ctx.body).getJSONArray("ids")
         require(ids.length() in 1..50000) { "Vui lòng chọn câu hỏi cần xóa" }
-        val deleted = DeviceRuntime.learning.deleteQuestions((0 until ids.length()).map { ids.getString(it) })
+        val deleted = DeviceRuntime.learning.deleteQuestions(
+            (0 until ids.length()).map { ids.getString(it) }, ctx.query["expectedChild"]
+        )
         GateService.refreshNow()
         json(ctx, 200, JSONObject().put("ok", true).put("deleted", deleted))
     }
     router.prefixDelete("/api/questions/") { ctx ->
         val id = LanServer.decodePathSegment(ctx.path.removePrefix("/api/questions/"))
-        val deleted = DeviceRuntime.learning.deleteQuestions(listOf(id))
+        val deleted = DeviceRuntime.learning.deleteQuestions(listOf(id), ctx.query["expectedChild"])
         GateService.refreshNow()
         json(ctx, 200, JSONObject().put("ok", deleted > 0))
     }

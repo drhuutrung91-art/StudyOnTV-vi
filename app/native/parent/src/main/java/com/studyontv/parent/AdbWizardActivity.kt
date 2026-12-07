@@ -114,14 +114,26 @@ class AdbWizardActivity : Activity() {
         views.setScanningState(scanning = true, statusText = "Đang quét…", clearCandidates = true)
 
         worker.execute {
+            val foundMap = LinkedHashMap<String, LanNet.AdbCandidate>()
             val found = try {
-                LanNet.scanAdbDevices()
+                LanNet.scanAdbDevices { cand ->
+                    val snapshot = synchronized(foundMap) {
+                        foundMap[cand.host] = cand
+                        foundMap.values.sortedBy { it.ip }
+                    }
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        views.setScanningState(scanning = true, statusText = "Đang quét · Tìm thấy ${snapshot.size} thiết bị")
+                        views.renderCandidates(snapshot)
+                    }
+                }
             } catch (_: Exception) {
                 emptyList()
             } finally {
                 scanning.set(false)
             }
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 val status = if (found.isEmpty()) "Không quét được, vui lòng nhập IP thủ công" else "Tìm thấy ${found.size} thiết bị"
                 views.setScanningState(scanning = false, statusText = status)
                 views.renderCandidates(found)

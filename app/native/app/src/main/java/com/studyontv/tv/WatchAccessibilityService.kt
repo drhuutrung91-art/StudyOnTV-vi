@@ -12,6 +12,7 @@ class WatchAccessibilityService : AccessibilityService() {
     /** Trạng thái lọc phím hiện tại; chỉ bật khi cần chặn Home / phím Đa nhiệm (#162) */
     private var keyFilterOn = false
     private var keyFilterApplied = false
+    private var lastWindowsCheckAt = 0L
 
     /**
      * Bật / tắt bộ lọc phím mức hệ thống.
@@ -49,6 +50,14 @@ class WatchAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (!DeviceBridge.isTv(this) && Foreground.learningActivity() != null && now - lastWindowsCheckAt >= 350L) {
+                lastWindowsCheckAt = now
+                GateService.onForegroundChanged(this, null)
+            }
+            return
+        }
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val pkg = event.packageName?.toString()
             if (pkg != null && Foreground.isInputMethod(this, pkg)) return
@@ -179,6 +188,15 @@ class WatchAccessibilityService : AccessibilityService() {
         }
     }
 
+    internal data class WindowSnapshot(
+        val pkg: String?,
+        val windowType: Int,
+        val layer: Int,
+        val inPictureInPicture: Boolean,
+        val width: Int,
+        val height: Int
+    )
+
     companion object {
         private val DEFAULT_SELF_LABELS = setOf("Học Trước Xem Sau", "StudyOnTV")
 
@@ -280,6 +298,77 @@ class WatchAccessibilityService : AccessibilityService() {
         fun hideGate() { instance?.gate?.hide() }
         fun suspendGate() { instance?.gate?.suspend() }
         internal const val WINDOW_TYPE_APPLICATION = 1
+
+        /**
+         * Nhận diện cửa sổ PiP hoặc cửa sổ nổi tự do của bên thứ ba đang nổi phía trên [anchorPackage] (trang học hoặc màn hình chính):
+         * - Chỉ khớp cửa sổ TYPE_APPLICATION kích thước > 0 của ứng dụng ngoài;
+         * - Phải đang ở chế độ PiP hoặc có tầng hiển thị (layer) lớn hơn hẳn cửa sổ mốc;
+         * - Loại trừ cửa sổ hệ thống tạm thời, bàn phím IME, trung tâm bảo mật, màn hình chính và whitelist.
+         */
+        internal fun findFloatingExternalPackage(
+            windows: List<WindowSnapshot>,
+            anchorPackage: String,
+            selfPackage: String,
+            isExcluded: (String) -> Boolean
+        ): String? {
+            val anchorLayer = windows
+                .filter { it.windowType == WINDOW_TYPE_APPLICATION && it.pkg == anchorPackage && it.width > 0 && it.height > 0 }
+                .maxOfOrNull { it.layer }
+            return windows
+                .filter { win ->
+                    val pkg = win.pkg
+                    win.windowType == WINDOW_TYPE_APPLICATION &&
+                        win.width > 0 && win.height > 0 &&
+                        !pkg.isNullOrEmpty() &&
+                        pkg != selfPackage &&
+                        pkg != anchorPackage &&
+                        !isExcluded(pkg) &&
+                        (win.inPictureInPicture || (anchorLayer != null && win.layer > anchorLayer))
+                }
+                .maxByOrNull { it.layer }
+                ?.pkg
+        }
+
+        /** Đọc danh sách cửa sổ hiển thị cùng màn hình, kiểm tra có cửa sổ nổi / PiP bên thứ ba chưa được miễn trừ hay không */
+        @Suppress("DEPRECATION")
+        fun floatingExternalPackage(
+            context: Context,
+            anchorPackage: String,
+            isExcluded: (String) -> Boolean
+        ): String? {
+            val svc = instance ?: return null
+            if (!connected) return null
+            val rawWindows = try { svc.windows } catch (_: Exception) { null } ?: return null
+            val snapshots = ArrayList<WindowSnapshot>(rawWindows.size)
+            val rect = android.graphics.Rect()
+            for (win in rawWindows) {
+                try {
+                    val type = win.type
+                    win.getBoundsInScreen(rect)
+                    val w = rect.width()
+                    val h = rect.height()
+                    if (type != WINDOW_TYPE_APPLICATION || w <= 0 || h <= 0) continue
+                    val root = try { win.root } catch (_: Exception) { null }
+                    val pkg = try {
+                        root?.packageName?.toString()
+                    } finally {
+                        if (root != null && android.os.Build.VERSION.SDK_INT < 34) {
+                            try { root.recycle() } catch (_: Exception) { }
+                        }
+                    }
+                    val inPip = if (android.os.Build.VERSION.SDK_INT >= 26) {
+                        try { win.isInPictureInPictureMode } catch (_: Exception) { false }
+                    } else false
+                    snapshots.add(WindowSnapshot(pkg, type, win.layer, inPip, w, h))
+                } catch (_: Exception) {
+                } finally {
+                    if (android.os.Build.VERSION.SDK_INT < 34) {
+                        try { win.recycle() } catch (_: Exception) { }
+                    }
+                }
+            }
+            return findFloatingExternalPackage(snapshots, anchorPackage, context.packageName, isExcluded)
+        }
 
         /**
          * Kiểm tra cửa sổ đọc được từ rootInActiveWindow có thể dùng làm ứng dụng tiền cảnh không (ST-109):

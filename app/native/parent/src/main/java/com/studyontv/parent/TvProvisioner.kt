@@ -16,6 +16,8 @@ object TvProvisioner {
     const val PKG_MOBILE = "com.studyontv.mobile"
     const val MAIN_ACTIVITY_CLASS = "com.studyontv.tv.MainActivity"
     const val A11Y_SERVICE_CLASS = "com.studyontv.tv.WatchAccessibilityService"
+    const val REVIVAL_LISTENER_CLASS = "com.studyontv.tv.RevivalListener"
+    const val UNINSTALL_GUARD_CLASS = "com.studyontv.tv.UninstallGuard"
     const val REMOTE_TMP_APK = "/data/local/tmp/studyontv-install.apk"
 
     enum class Mode {
@@ -165,7 +167,16 @@ object TvProvisioner {
         val fallbackCommand: String? = null
     )
 
-    internal fun buildPermissionPlan(pkg: String, sdk: Int, mergedA11y: String): List<PermissionSpec> {
+    /** Hợp nhất không phá hủy `enabled_notification_listeners` (giữ nguyên các dịch vụ lắng nghe hiện có) */
+    internal fun mergeNotificationListeners(existingRaw: String?, targetComponent: String): String =
+        mergeAccessibilityServices(existingRaw, targetComponent)
+
+    internal fun buildPermissionPlan(
+        pkg: String,
+        sdk: Int,
+        mergedA11y: String,
+        mergedListeners: String = "$pkg/$REVIVAL_LISTENER_CLASS"
+    ): List<PermissionSpec> {
         val list = ArrayList<PermissionSpec>()
         list.add(PermissionSpec("perm_overlay", "Quyền cửa sổ nổi", "appops set $pkg SYSTEM_ALERT_WINDOW allow", if (sdk >= 24) "cmd appops set $pkg SYSTEM_ALERT_WINDOW allow" else null))
         list.add(PermissionSpec("perm_usage", "Quyền truy cập sử dụng", "appops set $pkg GET_USAGE_STATS allow", if (sdk >= 24) "cmd appops set $pkg GET_USAGE_STATS allow" else null))
@@ -174,6 +185,14 @@ object TvProvisioner {
         }
         list.add(PermissionSpec("perm_a11y", "Dịch vụ trợ năng", "settings put secure enabled_accessibility_services '$mergedA11y' && settings put secure accessibility_enabled 1"))
         list.add(PermissionSpec("perm_secure", "Quyền tự phục hồi trợ năng", "pm grant $pkg android.permission.WRITE_SECURE_SETTINGS"))
+        val revivalComponent = "$pkg/$REVIVAL_LISTENER_CLASS"
+        val putListeners = "settings put secure enabled_notification_listeners '$mergedListeners'"
+        val allowListener = "cmd notification allow_listener $revivalComponent"
+        if (sdk >= 28) {
+            list.add(PermissionSpec("perm_revival", "Tự kéo chạy lại khi bị buộc dừng", allowListener, putListeners))
+        } else {
+            list.add(PermissionSpec("perm_revival", "Tự kéo chạy lại khi bị buộc dừng", putListeners, if (sdk >= 24) allowListener else null))
+        }
         if (sdk >= 33) {
             list.add(PermissionSpec("perm_notify", "Quyền thông báo", "pm grant $pkg android.permission.POST_NOTIFICATIONS"))
         }
@@ -189,6 +208,7 @@ object TvProvisioner {
             lower.contains("securityexception") ||
             lower.contains("error:") ||
             lower.contains("unknown operation") ||
+            lower.contains("unknown command") ||
             lower.contains("not found") ||
             lower.contains("permission denied") ||
             lower.contains("failed")
@@ -265,10 +285,12 @@ object TvProvisioner {
                 okCount++
             }
 
-            // 3. Đọc dịch vụ Trợ năng hiện có và cấp từng quyền một
+            // 3. Đọc dịch vụ Trợ năng và trình nghe thông báo hiện có rồi cấp từng quyền một (không ghi đè dịch vụ sẵn có)
             val existingA11y = try { client.shell("settings get secure enabled_accessibility_services", 10_000) } catch (_: Exception) { "" }
             val mergedA11y = mergeAccessibilityServices(existingA11y, "$targetPkg/$A11Y_SERVICE_CLASS")
-            for (spec in buildPermissionPlan(targetPkg, deviceInfo.sdk, mergedA11y)) {
+            val existingListeners = try { client.shell("settings get secure enabled_notification_listeners", 10_000) } catch (_: Exception) { "" }
+            val mergedListeners = mergeNotificationListeners(existingListeners, "$targetPkg/$REVIVAL_LISTENER_CLASS")
+            for (spec in buildPermissionPlan(targetPkg, deviceInfo.sdk, mergedA11y, mergedListeners)) {
                 emit(listener, spec.id, spec.title, StepState.RUNNING)
                 var out = safeShell(client, spec.command)
                 if (isCommandOutputError(out) && spec.fallbackCommand != null) {
@@ -281,6 +303,14 @@ object TvProvisioner {
                     okCount++
                     emit(listener, spec.id, spec.title, StepState.OK)
                 }
+            }
+
+            // Thử kích hoạt âm thầm Chống gỡ cài đặt cấp hệ thống (Device Owner, #97); nếu thiết bị đã đăng nhập tài khoản thì bỏ qua không báo lỗi
+            safeShell(client, "dpm set-device-owner $targetPkg/$UNINSTALL_GUARD_CLASS", 10_000)
+
+            // Trên TV tắt luôn thời hạn 7 ngày ủy quyền ADB (chuyển thành vĩnh viễn) để giảm mất kết nối trên TV Xiaomi/Redmi (#228)
+            if (targetPkg == PKG_TV) {
+                safeShell(client, "settings put global adb_allowed_connection_time 0", 8_000)
             }
 
             // 4. Khởi động lại và mở ứng dụng (đảm bảo một số TV đọc lại AppOps vừa cấp), sau đó dò /api/hello

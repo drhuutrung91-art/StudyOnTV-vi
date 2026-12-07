@@ -266,6 +266,14 @@ open class DeviceBridge(protected val activity: Activity, private val connection
         activity.runOnUiThread { web?.let { InputSupport.openVoice(activity, it, draft, prompt, SpeechReader.recognitionLanguage(language)) } }
     }
 
+    @JavascriptInterface
+    fun toggleInlineVoice(language: String) {
+        activity.runOnUiThread { web?.let { InlineVoiceInput.toggle(activity, it, language) } }
+    }
+
+    @JavascriptInterface
+    fun stopInlineVoice() { InlineVoiceInput.cancel() }
+
     companion object {
         /** Số phút mở khóa tạm thời sau khi phụ huynh xác minh trên trang khóa */
         const val QUIZ_UNLOCK_MINUTES = 30

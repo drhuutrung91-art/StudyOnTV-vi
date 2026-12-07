@@ -1,6 +1,7 @@
 package com.studyontv.tv
 
 import android.content.Context
+import android.os.SystemClock
 
 object DeviceRuntime {
     private var server: LanServer? = null
@@ -14,16 +15,11 @@ object DeviceRuntime {
     @Synchronized
     fun ensure(context: Context) {
         if (server != null) return
+        val t0 = SystemClock.elapsedRealtime()
         val app = context.applicationContext
         appContext = app
         Diag.installCrashHandler()
         CrashDetector.install(app)   // Cài đặt sau Diag handler để đảm bảo handler của chúng ta nằm ở lớp ngoài cùng
-        // Nếu người dùng đã đồng ý & đã cấu hình endpoint, tải log crash lần trước lên Worker tự dựng
-        Diag.uploadPendingCrash(
-            context = app,
-            endpoint = Prefs.crashEndpoint(app),
-            token = Prefs.crashToken(app)
-        )
         Diag.info("App", "start version=${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) sdk=${android.os.Build.VERSION.SDK_INT} model=${android.os.Build.MODEL}")
         // Phải đọc trước GateService.onCreate: dùng cờ "dịch vụ đang chạy" chưa bị xóa để xác định tiến trình trước có bị hệ thống dọn dẹp không (#120)
         ProcessHealth.noteProcessStart(app)
@@ -39,26 +35,62 @@ object DeviceRuntime {
             override fun onActivitySaveInstanceState(activity: android.app.Activity, state: android.os.Bundle) = Unit
             override fun onActivityDestroyed(activity: android.app.Activity) = Unit
         })
+        val tStore = SystemClock.elapsedRealtime()
         store = LocalStore(app)
+        val storeMs = SystemClock.elapsedRealtime() - tStore
+
+        val tSeed = SystemClock.elapsedRealtime()
         SeedAssets.ensureQuestions(app, store)
-        // Tự phục hồi qua Sync Framework: đăng ký tài khoản phục hồi (lũy đẳng), đồng thời sửa dịch vụ trợ năng khi có WRITE_SECURE_SETTINGS
-        GuardSync.ensure(app)
-        GuardSync.heal(app)
+        val seedMs = SystemClock.elapsedRealtime() - tSeed
+
+        val tEngine = SystemClock.elapsedRealtime()
         learning = LearningEngine(store)
         LearningNavigation.start(learning)
+        // Khôi phục ảnh chụp trạng thái cài đặt trước khi mở HTTP server để bảng điều khiển không báo sai trạng thái
+        UpdateDownload.attach(app)
+        UpdateDownload.restoreInstallState(app)
+        val engineMs = SystemClock.elapsedRealtime() - tEngine
+
+        val tServer = SystemClock.elapsedRealtime()
         server = LanServer(app, store, app.assets).also {
             it.start()
             Prefs.setLocalPort(app, it.boundPort)
         }
         WebShell.PrefsHolder.baseUrl = Prefs.localBase(app)
-        if (GradingService.settings(store).optString("mode") == "ai") {
-            val pending = store.reviews("pending")
-            for (i in 0 until pending.length()) GradingService.enqueue(store, learning, pending.getJSONObject(i).getString("id"))
+        val serverMs = SystemClock.elapsedRealtime() - tServer
+        val totalMs = SystemClock.elapsedRealtime() - t0
+        Diag.info("Startup", "runtime=${totalMs}ms store=${storeMs}ms seed=${seedMs}ms engine=${engineMs}ms server=${serverMs}ms")
+
+        // Đẩy các tác vụ không chặn màn hình đầu tiên ra luồng nền để tăng tốc khởi động lạnh trên TV
+        Thread({
+            val bgStart = SystemClock.elapsedRealtime()
+            runCatching {
+                Diag.uploadPendingCrash(
+                    context = app,
+                    endpoint = Prefs.crashEndpoint(app),
+                    token = Prefs.crashToken(app)
+                )
+            }
+            runCatching {
+                GuardSync.ensure(app)
+                GuardSync.heal(app)
+            }
+            runCatching {
+                if (GradingService.settings(store).optString("mode") == "ai") {
+                    val pending = store.reviews("pending")
+                    for (i in 0 until pending.length()) {
+                        GradingService.enqueue(store, learning, pending.getJSONObject(i).getString("id"))
+                    }
+                }
+            }
+            runCatching { Diag.uploadRuntimeLogsIfDue(app) }
+            runCatching { Updater.check(app) { } }
+            val bgMs = SystemClock.elapsedRealtime() - bgStart
+            Diag.info("Startup", "postInit=${bgMs}ms")
+        }, "sotv-post-init").apply {
+            isDaemon = true
+            start()
         }
-        // Chương trình nâng cao trải nghiệm: tự động gửi báo cáo log chẩn đoán vận hành ở chế độ nền theo chu kỳ
-        Diag.uploadRuntimeLogsIfDue(app)
-        // Tự động kiểm tra cập nhật âm thầm ở nền và tải trước gói cài đặt (EU Local-Only bỏ qua trực tiếp bên trong)
-        Updater.check(app) { }
     }
 
     fun connection(context: Context): org.json.JSONObject {

@@ -63,9 +63,24 @@ export function keepAliveChecks(device:any):KeepAliveCheck[]{
   checks.push(item('accessibility','Dịch vụ trợ năng','unknown','Đã bật trong hệ thống, đang chờ dịch vụ kết nối'));
  }else if(tv){
   // #141: Nhiều TV như Xiaomi không có mục trợ năng trong cài đặt, báo "Cần xử lý" sẽ khiến phụ huynh không biết sửa ở đâu
-  checks.push(item('accessibility','Dịch vụ trợ năng','unknown','Chưa bật, có thể bỏ qua. Nhiều TV không có mục cài đặt trợ năng; Cửa sổ nổi + Thống kê sử dụng đã đủ để tính giờ, trợ năng chỉ giúp phản hồi nhanh hơn khi đổi ứng dụng'));
+  checks.push(item('accessibility','Dịch vụ trợ năng','unknown','Chưa bật, có thể bỏ qua. Nhiều TV không có mục cài đặt trợ năng; Cửa sổ nổi + Thống kê sử dụng đã đủ để tính giờ. Nếu cần tự động khôi phục khi hệ thống tắt, xem mục «Tự phục hồi trợ năng» bên dưới'));
  }else{
   checks.push(item('accessibility','Dịch vụ trợ năng','warn','Chưa bật. Đây là cách đánh thức nền ổn định nhất, khuyên dùng bật trong cài đặt hệ thống'));
+ }
+
+ // #222 / #219: Tự phục hồi trợ năng trên TV phụ thuộc quyền ADB một lần WRITE_SECURE_SETTINGS
+ if(tv&&!monitor.accessibility){
+  const selfHeal=!!keepalive.writeSecureSettings;
+  const denied=!!keepalive.writeSecureSettingsDenied;
+  if(selfHeal&&denied){
+   checks.push(item('guard','Tự phục hồi trợ năng','warn',
+    'Đã cấp quyền nhưng firmware thiết bị vẫn từ chối ghi cài đặt bảo mật, không thể tự khôi phục Trợ năng. Hãy dùng watchdog ngoài hoặc bật lại thủ công'));
+  }else{
+   checks.push(item('guard','Tự phục hồi trợ năng',selfHeal?'ok':'unknown',
+    selfHeal
+     ?'Đã cấp quyền: khi hệ thống tắt Trợ năng, ứng dụng sẽ tự khôi phục lại trong vài giây'
+     :'Chưa cấp quyền: không thể tự khôi phục khi hệ thống tắt Trợ năng. Có thể bật gỡ lỗi mạng trên TV rồi chạy: adb shell pm grant com.studyontv.tv android.permission.WRITE_SECURE_SETTINGS'));
+  }
  }
 
  if(monitor.notificationListener){

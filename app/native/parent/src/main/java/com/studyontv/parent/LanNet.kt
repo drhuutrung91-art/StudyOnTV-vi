@@ -289,8 +289,11 @@ object LanNet {
         return candidates
     }
 
-    /** Chủ động gửi broadcast UDP 18099 để dò tìm TV và máy tính bảng đã cài StudyOnTV trong nhà. */
-    fun discoverStudyOnTvDevices(timeoutMs: Long = 1200L): List<DiscoveredDevice> {
+    /** Chủ động gửi broadcast UDP 18099 để dò tìm TV và máy tính bảng đã cài StudyOnTV trong nhà, hỗ trợ callback luồng tức thì. */
+    fun discoverStudyOnTvDevices(
+        timeoutMs: Long = 1200L,
+        onFound: ((DiscoveredDevice) -> Unit)? = null
+    ): List<DiscoveredDevice> {
         val waitMs = timeoutMs.coerceIn(300L, 4000L)
         val found = LinkedHashMap<String, DiscoveredDevice>()
         val payload = JSONObject().put("magic", MAGIC_DISCOVER).toString().toByteArray(Charsets.UTF_8)
@@ -317,7 +320,12 @@ object LanNet {
                         sock.receive(pkt)
                         val senderIp = pkt.address?.hostAddress.orEmpty()
                         val dev = parsePeerPacket(pkt.data, pkt.length, senderIp)
-                        if (dev != null) found[dev.id] = dev
+                        if (dev != null) {
+                            val prev = found.put(dev.id, dev)
+                            if (prev == null || prev.ip != dev.ip || prev.port != dev.port) {
+                                onFound?.invoke(dev)
+                            }
+                        }
                     } catch (_: SocketTimeoutException) {
                     } catch (_: Exception) {
                         break
@@ -380,7 +388,11 @@ object LanNet {
      * Quét đồng thời các thiết bị đang mở ADB không dây (mặc định TCP 5555) trong mạng LAN `/24` chứa máy hiện tại,
      * đồng thời dò kèm xem đã cài StudyOnTV (8099) chưa để giao diện gắn nhãn "Có thể nâng cấp/sửa quyền".
      */
-    fun scanAdbDevices(port: Int = DEFAULT_ADB_PORT, connectTimeoutMs: Int = 260): List<AdbCandidate> {
+    fun scanAdbDevices(
+        port: Int = DEFAULT_ADB_PORT,
+        connectTimeoutMs: Int = 260,
+        onFound: ((AdbCandidate) -> Unit)? = null
+    ): List<AdbCandidate> {
         val candidates = buildSubnetScanIps(localPrivateIpv4Addresses())
         if (candidates.isEmpty()) return emptyList()
         val found = CopyOnWriteArrayList<AdbCandidate>()
@@ -398,14 +410,14 @@ object LanNet {
                     }
                     if (open) {
                         val hello = probeHello(ip, DEFAULT_HTTP_PORT, timeoutMs = 600)
-                        found.add(
-                            AdbCandidate(
-                                ip = ip,
-                                port = port,
-                                studyOnTvName = hello?.name.orEmpty(),
-                                studyOnTvVersion = hello?.version.orEmpty()
-                            )
+                        val cand = AdbCandidate(
+                            ip = ip,
+                            port = port,
+                            studyOnTvName = hello?.name.orEmpty(),
+                            studyOnTvVersion = hello?.version.orEmpty()
                         )
+                        found.add(cand)
+                        onFound?.invoke(cand)
                     }
                 }
             }

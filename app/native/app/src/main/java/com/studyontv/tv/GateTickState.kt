@@ -22,5 +22,7 @@ data class GateTickState(
     /** Có tính vào thời lượng sử dụng hay không */
     val active: Boolean,
     /** Có tình huống cần chặn hay không (ứng dụng foreground không được miễn trừ) */
-    val protecting: Boolean
+    val protecting: Boolean,
+    /** Phát hiện cửa sổ nổi / PiP của ứng dụng bên thứ ba đang nổi đè lên trang học hoặc màn hình chính trên điện thoại/máy tính bảng */
+    val floatingCoexist: Boolean = false
 )

@@ -121,7 +121,7 @@ object BankAutomation {
         val accuracy = input.optInt("masteryAccuracy", 90)
         require(minimum in 1..500 && batch in 1..20 && attempts in 1..100 && accuracy in 50..100) { "Tham số bộ đề tự động vượt quá phạm vi" }
         val topic = input.optString("topic").trim()
-        require(topic.length <= 2000 && (!input.optBoolean("autoAi") || topic.isNotBlank())) { "Tự động bổ sung câu hỏi cần nhập phạm vi ra đề" }
+        require(topic.length <= 2000) { "Phạm vi ra đề không được vượt quá 2000 ký tự" }
         val types = input.optJSONArray("types")?.let { array ->
             (0 until array.length()).map { array.optString(it) }.filter { it in QUESTION_TYPES }.distinct()
         }

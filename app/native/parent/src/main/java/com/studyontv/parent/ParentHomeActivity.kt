@@ -38,6 +38,7 @@ class ParentHomeActivity : Activity() {
 
     private var devices: List<DeviceStore.SavedDevice> = emptyList()
     private var onlineIds: Set<String> = emptySet()
+    private var lastRenderKey = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -194,46 +195,38 @@ class ParentHomeActivity : Activity() {
         }
         io.execute {
             try {
-                // 1. Dò tìm qua broadcast UDP
-                val udpFound = LanNet.discoverStudyOnTvDevices(timeoutMs = 1200L)
-                val foundMap = LinkedHashMap<String, LanNet.DiscoveredDevice>()
-                for (d in udpFound) foundMap[d.id] = d
-
-                // 2. Thăm dò HTTP/HTTPS /api/hello một lần với các thiết bị đã lưu nhưng không phản hồi UDP (tương thích thiết bị khác AP hoặc thiết bị từ xa/tên miền thêm thủ công)
-                val savedSnapshot = DeviceStore.load(this)
-                for (saved in savedSnapshot) {
-                    if (saved.id in foundMap) continue
-                    val probed = LanNet.probeHello(saved.ip, saved.port, timeoutMs = 1500, scheme = saved.scheme)
-                    if (probed != null) foundMap[probed.id] = probed
+                val res = ParentLanScanner.scan(this) { merged, liveIds ->
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        devices = merged
+                        onlineIds = liveIds
+                        scanStatusView.text = "Đang quét · Trực tuyến ${liveIds.size}"
+                        renderDevices()
+                    }
                 }
-
-                val merged = if (foundMap.isNotEmpty()) {
-                    DeviceStore.recordDiscovered(this, foundMap.values.toList())
-                } else {
-                    savedSnapshot
-                }
-                val liveIds = foundMap.keys.toSet()
-                ParentDiag.info("LanScan", "udp=${udpFound.size} live=${liveIds.size} saved=${savedSnapshot.size}")
+                ParentDiag.info("LanScan", "udp=${res.udpCount} mdns=${res.mdnsCount} live=${res.liveIds.size} total=${res.merged.size}")
 
                 runOnUiThread {
-                    devices = merged
-                    onlineIds = liveIds
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    devices = res.merged
+                    onlineIds = res.liveIds
                     scanBtn.text = "Quét thiết bị"
                     scanBtn.isEnabled = true
                     scanStatusView.text = when {
-                        liveIds.isNotEmpty() -> "Trực tuyến ${liveIds.size}"
-                        merged.isNotEmpty() -> "Tổng ${merged.size}"
+                        res.liveIds.isNotEmpty() -> "Trực tuyến ${res.liveIds.size}"
+                        res.merged.isNotEmpty() -> "Tổng ${res.merged.size}"
                         else -> ""
                     }
                     updateNetworkSubtitle()
                     renderDevices()
-                    if (!silent && liveIds.isEmpty() && merged.isEmpty()) {
+                    if (!silent && res.liveIds.isEmpty() && res.merged.isEmpty()) {
                         Toast.makeText(this, "Không tìm thấy thiết bị, bạn có thể thêm thủ công hoặc cài không dây", Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 ParentDiag.warn("LanScan", "scan failed: ${e.javaClass.simpleName} ${e.message}")
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     scanBtn.text = "Quét thiết bị"
                     scanBtn.isEnabled = true
                     scanStatusView.text = "Quét bị gián đoạn"
@@ -245,6 +238,11 @@ class ParentHomeActivity : Activity() {
     }
 
     private fun renderDevices() {
+        val key = devices.joinToString("|") { d ->
+            "${d.id}:${d.name}:${d.host}:${d.version}:${d.questions}:${d.pinned}:${d.id in onlineIds}:${DeviceStore.hasSessionToken(this, d.id)}"
+        }
+        if (key == lastRenderKey && deviceListContainer.childCount > 0) return
+        lastRenderKey = key
         deviceListContainer.removeAllViews()
         if (devices.isEmpty()) {
             val emptyCard = ParentUi.card(this, p, paddingDp = 16)

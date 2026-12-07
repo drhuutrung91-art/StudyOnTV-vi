@@ -35,6 +35,7 @@ class UpdateActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UpdateDownload.attach(this)
         UpdateDownload.cancelInstallReadyNotification(this)
         if (LocalOnlyGuard.enabled) {
             finish()
@@ -319,17 +320,21 @@ class UpdateActivity : Activity() {
             try {
                 val ready = resolvePreDownloadedApk() ?: if (hasValidCachedApk()) ApkInstaller.apkFile(this) else null
                 if (ready != null) {
+                    Updater.updateInstallState("installing", 100, "Đang gửi tới trình cài đặt hệ thống…", targetVersion)
                     val installed = ApkInstaller.install(this, ready)
                     if (installed) {
                         installHandedOff = true
                     } else {
+                        val err = ApkInstaller.lastError.ifEmpty { "Hệ thống không chấp nhận lần cài đặt này" }
                         Prefs.setUpdateInProgress(this, false)
-                        Updater.updateInstallState("error", 100, ApkInstaller.lastError.ifEmpty { "Hệ thống không chấp nhận lần cài đặt này" }, targetVersion)
+                        Prefs.setUpdateInstallError(this, err)
+                        Updater.updateInstallState("error", 100, err, targetVersion)
                     }
                     runOnUiThread {
                         if (installed) {
                             button.text = "Đang cài đặt…"
-                            armInstallProbe(button)
+                            // Phiên PackageInstaller đã có callback kết quả, không dò lặp versionCode tránh gửi trùng
+                            if (!ApkInstaller.lastInstallUsedSession) armInstallProbe(button)
                         } else {
                             button.isEnabled = true
                             button.text = "Cài đặt thất bại, thử lại"
@@ -344,22 +349,29 @@ class UpdateActivity : Activity() {
                     button.text = "Đang tải 0%"
                     progress?.visibility = View.VISIBLE
                 }
+                Updater.updateInstallState("downloading", 0, "Đang tải v$targetVersion…", targetVersion)
                 val file = ApkInstaller.download(this, url, sha256, { source -> runOnUiThread { status.text = "Nguồn tải: $source" } }) { percent ->
                     runOnUiThread {
                         button.text = if (percent < 0) "Đang tải…" else if (percent < 100) "Đang tải $percent%" else "Đang chuẩn bị cài đặt…"
                         if (percent >= 0) progress?.progress = percent.coerceIn(0, 100)
                     }
                 }
+                if (file != null) {
+                    Updater.updateInstallState("installing", 100, "Đang gửi tới trình cài đặt hệ thống…", targetVersion)
+                }
                 val installed = if (file != null) ApkInstaller.install(this, file) else false
                 if (installed) {
                     installHandedOff = true
                 } else {
+                    val err = ApkInstaller.lastError.ifEmpty { if (file == null) "Tải xuống thất bại, vui lòng kiểm tra mạng" else "Hệ thống không chấp nhận lần cài đặt này" }
                     Prefs.setUpdateInProgress(this, false)
+                    if (file != null) Prefs.setUpdateInstallError(this, err)
+                    Updater.updateInstallState("error", if (file == null) 0 else 100, err, targetVersion)
                 }
                 runOnUiThread {
                     if (installed) {
                         button.text = "Đang cài đặt…"
-                        armInstallProbe(button)
+                        if (!ApkInstaller.lastInstallUsedSession) armInstallProbe(button)
                     } else {
                         button.isEnabled = true
                         button.text = if (file == null) "Tải thất bại, thử lại" else "Cài đặt thất bại, thử lại"

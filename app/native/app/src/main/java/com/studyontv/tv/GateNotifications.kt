@@ -113,7 +113,8 @@ internal fun GateService.checkOverlayPermissionImpl() {
 
 internal fun GateService.checkAccessibilityLostImpl() {
     val now = SystemClock.elapsedRealtime()
-    if (lastAccessibilityCheckAt >= 0 && now - lastAccessibilityCheckAt < 60_000L) return
+    // Kiểm tra mỗi 5 giây để tự khôi phục nhanh khi bị mất quyền; thông báo vẫn chỉ gửi một lần khi chuyển từ có sang mất
+    if (lastAccessibilityCheckAt >= 0 && now - lastAccessibilityCheckAt < 5_000L) return
     lastAccessibilityCheckAt = now
     val p = getSharedPreferences("sotv", Context.MODE_PRIVATE)
     val wasEnabled = p.getBoolean("accessibility_was_enabled", false)
@@ -121,7 +122,12 @@ internal fun GateService.checkAccessibilityLostImpl() {
     val lost = !nowEnabled && (wasEnabled || p.getBoolean("accessibility_lost", false))
     p.edit().putBoolean("accessibility_was_enabled", nowEnabled).putBoolean("accessibility_lost", lost).apply()
     if (nowEnabled) (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(1005)
-    if (!wasEnabled || nowEnabled) return
+    if (nowEnabled) return
+    // Khi đang mất quyền thì thử ghi lại định kỳ mỗi 4 giây (tránh bị bỏ trống nếu lần ghi đầu chạy trước khi hệ thống ổn định)
+    if (lost && GuardSync.canAttemptSecureWrite(GuardSync.hasWriteSecureSettings(this))) {
+        GuardSync.healThrottled(this, GuardSync.LOST_RETRY_MS)
+    }
+    if (!wasEnabled) return
     try {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "sotv_gate_alert"

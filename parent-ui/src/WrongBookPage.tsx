@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from './api';
+import { useViewPref } from '@/lib/view-prefs';
 import { ClearExtraPoolButton } from './components/ClearExtraPoolButton';
 import { FilterSelect } from './components/bank/shared';
 import WrongQuestionCard, { type WrongQuestionItem } from './components/wrong-book/WrongQuestionCard';
@@ -29,10 +30,10 @@ interface WrongQuestionsResponse {
 
 export default function WrongBookPage({ sessionId, state }: { sessionId: number; state?: any }) {
   const client = useQueryClient();
-  const [subject, setSubject] = useState('__all__');
-  const [level, setLevel] = useState('__all__');
-  const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
+  const [subject, setSubject] = useViewPref<string>('wrongBook.subject', '__all__', (v): v is string => typeof v === 'string');
+  const [level, setLevel] = useViewPref<string>('wrongBook.level', '__all__', (v): v is string => typeof v === 'string');
+  const [keyword, setKeyword] = useViewPref<string>('wrongBook.keyword', '', (v): v is string => typeof v === 'string');
+  const [debouncedKeyword, setDebouncedKeyword] = useState(() => keyword.trim());
   const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
@@ -125,6 +126,7 @@ export default function WrongBookPage({ sessionId, state }: { sessionId: number;
       }
       client.invalidateQueries({ queryKey: ['wrong-questions', sessionId] });
       client.invalidateQueries({ queryKey: ['state', sessionId] });
+      client.invalidateQueries({ queryKey: ['bank', sessionId] });
       const doneSet = new Set(ids);
       setSelected(prev => prev.filter(id => !doneSet.has(id)));
       const updated = Number(res?.updated ?? ids.length);

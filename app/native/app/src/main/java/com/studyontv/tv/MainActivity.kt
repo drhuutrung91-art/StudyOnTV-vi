@@ -17,6 +17,20 @@ open class MainActivity : Activity() {
     private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
     private val remote = RemoteKeys { startActivity(Intent(this, ParentActivity::class.java)) }
 
+    private fun handleWatchdogRevive(intent: Intent?): Boolean {
+        if (this is GateActivity) return false
+        if (intent?.getBooleanExtra(EXTRA_WATCHDOG_REVIVE, false) != true) return false
+        // Watchdog kéo sống lại chỉ khôi phục dịch vụ giám sát, tuyệt đối không đẩy trang học toàn màn hình đè lên video đang được mở khóa (#207)
+        DeviceRuntime.ensure(this)
+        GateService.ensureRunning(this, "watchdog")
+        GateService.refreshNow()
+        moveTaskToBack(true)
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(0, 0)
+        return true
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Trang làm bài và trang học toàn màn hình cố định dùng luồng media để phản hồi phím âm lượng, tránh việc khi đọc chuyển sang luồng dự phòng hệ thống lại điều chỉnh âm lượng trợ năng/báo thức (#209)
@@ -30,7 +44,9 @@ open class MainActivity : Activity() {
         if (!Prefs.onboarded(this)) {
             startActivity(Intent(this, OnboardingActivity::class.java)); finish(); return
         }
+        if (handleWatchdogRevive(intent)) return
         DeviceRuntime.ensure(this)
+        syncHideOverlayWindows()
         BankAutoUpdater.syncIfNeeded(this)
         checkCrashReport()   // Kiểm tra dấu vết crash lần trước, nếu có thì hiện hộp thoại
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -176,6 +192,7 @@ open class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (handleWatchdogRevive(intent)) return
         val reason = intent?.getStringExtra("reason")
         page = if (this is GateActivity && reason != null) gateLearningPage(reason) else "quiz"
         val current = if (!webReleased) web else null
@@ -187,6 +204,7 @@ open class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
+        InlineVoiceInput.cancel()
         Updater.removeApkReadyListener(onApkReady)
         if (!webReleased) {
             web?.evaluateJavascript("window.SOTV_PAUSE&&SOTV_PAUSE()", null)
@@ -194,8 +212,21 @@ open class MainActivity : Activity() {
         }
     }
 
+    /** Android 12+ tự động ẩn cửa sổ nổi TYPE_APPLICATION_OVERLAY của bên thứ ba (TikTok/YouTube...) khi đang làm bài */
+    private fun syncHideOverlayWindows() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
+        val shouldHide = try {
+            val cfg = DeviceRuntime.store.config()
+            cfg.optBoolean("supervisionEnabled", true) && !DeviceRuntime.learning.status().optBoolean("free")
+        } catch (_: Exception) {
+            this is GateActivity
+        }
+        try { window.setHideOverlayWindows(shouldHide) } catch (_: Exception) { }
+    }
+
     override fun onResume() {
         super.onResume()
+        syncHideOverlayWindows()
         if (!webReleased) web?.onResume()
         // Thử lại một lần khôi phục tắt tiếng còn sót khi ở foreground (khi không ở foreground hệ thống có thể chặn ghi âm lượng).
         MediaPause.recover(this)
@@ -229,7 +260,13 @@ open class MainActivity : Activity() {
         return remote.handle(view, event) || super.dispatchKeyEvent(event)
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (InlineVoiceInput.onPermissionResult(this, requestCode, grantResults)) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun onDestroy() {
+        InlineVoiceInput.cancel()
         crashDialog?.dismiss()
         crashDialog = null
         val current = web
@@ -243,6 +280,8 @@ open class MainActivity : Activity() {
     }
 
     companion object {
+        const val EXTRA_WATCHDOG_REVIVE = "watchdog_revive"
+
         /** Phím nguồn / ngủ / chờ: không trang nào được phép chặn, nếu không TV sẽ không tắt được máy (#143) */
         fun isPowerKey(code: Int): Boolean = code == KeyEvent.KEYCODE_POWER || code == KeyEvent.KEYCODE_SLEEP ||
             code == KeyEvent.KEYCODE_SOFT_SLEEP

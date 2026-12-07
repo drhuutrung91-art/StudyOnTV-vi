@@ -9,8 +9,40 @@
  function levels(){var values=[];bank.forEach(function(q){if(q.level&&values.indexOf(q.level)<0)values.push(q.level);});$('level').innerHTML='<option value="">Tất cả khối lớp</option>';values.sort().forEach(function(value){var option=document.createElement('option');option.value=value;option.textContent=value;$('level').appendChild(option);});}
  function validate(items){if(!Array.isArray(items)||!items.length||items.length>50000)throw new Error('Ngân hàng câu hỏi cần có từ 1–50.000 câu');items.forEach(function(q){if(!q||typeof q.q!=='string'||!q.q.trim())throw new Error('Câu hỏi thiếu nội dung');q.type=q.type||'single';if(['single','multiple','boolean','text'].indexOf(q.type)<0)throw new Error('Trình duyệt hỗ trợ trắc nghiệm một/nhiều đáp án, đúng/sai và điền từ; câu hỏi tự luận vui lòng dùng ứng dụng Android');if(q.type==='text'){if(!Array.isArray(q.answers)||!q.answers.length)throw new Error('Câu hỏi điền từ thiếu answers');}else{if(!Array.isArray(q.a)||q.a.length<2)throw new Error('Câu hỏi thiếu các lựa chọn');var indices=q.type==='multiple'?q.correctIndices:[q.k];if(!Array.isArray(indices)||!indices.length||indices.some(function(i){return typeof i!=='number'||i%1||i<0||i>=q.a.length;}))throw new Error('Chỉ số đáp án đúng không hợp lệ');}});return items;}
  function importText(text){try{var value=JSON.parse(String(text).replace(/^\uFEFF/,''));bank=validate(Array.isArray(value)?value:value.items);save('bank',bank);round=null;levels();error('Đã nhập '+bank.length+' câu hỏi, hãy bắt đầu một lượt mới.');}catch(e){error(e.message);}}
- $('importText').onclick=function(){importText($('bankText').value);};
- $('bankFile').onchange=function(){var file=this.files&&this.files[0];if(!file)return;if(file.size>4000000){error('Ngân hàng câu hỏi vượt quá 4 MB, vui lòng tách nhỏ');return;}var reader=new FileReader();reader.onload=function(){importText(reader.result);};reader.onerror=function(){error('Đọc tệp thất bại');};reader.readAsText(file);};
+ var bankImportVersion=0;
+ function importFile(file){
+  if(!file)return;
+  var version=++bankImportVersion;
+  if(file.size>4000000){error('Ngân hàng câu hỏi vượt quá 4 MB, vui lòng tách nhỏ');return;}
+  var reader=new FileReader();
+  reader.onload=function(){if(version===bankImportVersion)importText(reader.result);};
+  reader.onerror=function(){if(version===bankImportVersion)error('Đọc tệp thất bại');};
+  reader.readAsText(file);
+ }
+ $('importText').onclick=function(){bankImportVersion++;importText($('bankText').value);};
+ $('bankFile').onchange=function(){importFile(this.files&&this.files[0]);};
+ var bankFileDrop=$('bankFileDrop');
+ if(bankFileDrop){
+  bankFileDrop.ondragover=function(event){
+   var transfer=event.dataTransfer;
+   if(!transfer||Array.prototype.indexOf.call(transfer.types||[],'Files')<0)return;
+   event.preventDefault();
+   transfer.dropEffect='copy';
+   this.setAttribute('data-file-drag','');
+  };
+  bankFileDrop.ondragleave=function(event){
+   if(event.relatedTarget&&this.contains(event.relatedTarget))return;
+   this.removeAttribute('data-file-drag');
+  };
+  bankFileDrop.ondrop=function(event){
+   this.removeAttribute('data-file-drag');
+   var files=event.dataTransfer&&event.dataTransfer.files;
+   if(!files||!files.length)return;
+   event.preventDefault();
+   if(files.length>1){bankImportVersion++;error('Mỗi lần chỉ có thể kéo thả một tệp JSON');return;}
+   importFile(files[0]);
+  };
+ }
  $('exportBank').onclick=function(){if(!window.Blob||!window.URL||!URL.createObjectURL){$('bankText').value=JSON.stringify({items:bank},null,2);error('Vui lòng sao chép JSON ngân hàng câu hỏi trong ô văn bản để lưu dự phòng.');return;}var blob=new Blob([JSON.stringify({items:bank},null,2)],{type:'application/json'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='studyontv-practice-bank.json';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},3000);};
  function shuffle(list){for(var i=list.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=list[i];list[i]=list[j];list[j]=tmp;}return list;}
  $('start').onclick=function(){var count=Number($('target').value);if(count%1||count<1||count>100){error('Mỗi lượt cần từ 1–100 câu');return;}var level=$('level').value,items=bank.filter(function(q){return q.enabled!==false&&(!level||q.level===level);});if(!items.length){error('Khối lớp đã chọn chưa có câu hỏi nào được bật');return;}round={items:shuffle(items.slice()),index:0,target:count,correct:0};error('');render();};

@@ -42,6 +42,11 @@ object KeepAlive {
         .put("notifications", notificationsEnabled(context))
         .put("usbDebugging", usbDebugging(context))
         .put("developerOptions", developerOptions(context))
+        // Tự phục hồi Trợ năng (GuardSync.heal) phụ thuộc quyền ADB một lần này
+        .put("writeSecureSettings", GuardSync.hasWriteSecureSettings(context))
+        // Một số firmware (như Android 5.1) vẫn từ chối ghi dù đã cấp WRITE_SECURE_SETTINGS
+        .put("writeSecureSettingsDenied", GuardSync.isWriteDeniedBySystem)
+        .put("autoHealAdb", Prefs.autoHealAdb(context))
         .put("sdk", Build.VERSION.SDK_INT)
         .put("manufacturer", Build.MANUFACTURER)
         .put("brand", Build.BRAND)

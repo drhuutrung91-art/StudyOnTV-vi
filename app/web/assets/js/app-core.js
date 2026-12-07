@@ -237,7 +237,10 @@
   }
   function show(screen) {
     clearResumeTimer();
-    if (screen !== 'quiz') nativeCall('stopReading');
+    if (screen !== 'quiz') {
+      nativeCall('stopReading');
+      nativeCall('stopInlineVoice');
+    }
     all('.screen').forEach(function (el) { el.className = 'screen'; });
     var target = $('screen-' + screen);
     if (target) target.className = 'screen active';

@@ -82,6 +82,7 @@ class LanServer(
         boundPort = tryBind(port) ?: tryBind(8090) ?: return
         running = true
         PeerDiscovery.start(context, store, portProvider = { boundPort }, ipProvider = { localIp() })
+        MdnsDiscovery.start(context, store, portProvider = { boundPort }, ipProvider = { localIp() })
         Thread {
             while (running) {
                 try {
@@ -97,6 +98,7 @@ class LanServer(
     fun stop() {
         running = false
         PeerDiscovery.stop()
+        MdnsDiscovery.stop()
         try { socket?.close() } catch (_: Exception) { }
         requests.close()
         generationJobs.close()
@@ -111,7 +113,8 @@ class LanServer(
 
     private fun handle(client: Socket) {
         client.use { c ->
-            c.soTimeout = 8000
+            c.tcpNoDelay = true
+        c.soTimeout = 8000
             try {
                 val input = BufferedInputStream(c.getInputStream())
                 val requestLine = readLine(input) ?: return
@@ -248,6 +251,7 @@ class LanServer(
         registerQuestionRoutes()
         registerSettingsRoutes()
         registerBackupRoutes()
+        registerTvRemoteRoutes()
     }
 
     internal fun json(ctx: RouteContext, code: Int, obj: JSONObject) =

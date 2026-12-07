@@ -5,17 +5,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import type { Filter } from './filters';
 
-export type BankFilterState = {
-  bank: string;
-  type: string;
-  star: string;
-  subject: string;
-  level: string;
-  wrong: string;
-  sort: string;
-  showAll: boolean;
-};
+type BankFilterState = Omit<Filter, 'search'>;
 
 interface FilterSheetProps {
   open: boolean;
@@ -116,9 +108,10 @@ export function FilterSheet({
               </FilterSelect>
             )}
 
-            <FilterSelect label="Câu sai" value={filters.wrong} onChange={v => onChange('wrong', v)}>
+            <FilterSelect label="Trạng thái làm bài" value={filters.answerStatus} onChange={v => onChange('answerStatus', v)}>
               <SelectItem value="all">Tất cả câu hỏi</SelectItem>
               <SelectItem value="wrong">Chỉ xem câu sai</SelectItem>
+              <SelectItem value="mastered">Đã thành thạo</SelectItem>
             </FilterSelect>
 
             <FilterSelect label="Sắp xếp" value={filters.sort} onChange={v => onChange('sort', v)}>

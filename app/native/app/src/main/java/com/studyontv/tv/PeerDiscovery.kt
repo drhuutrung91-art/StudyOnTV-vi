@@ -339,6 +339,7 @@ object PeerDiscovery {
      * Ngay cả khi cổng lắng nghe 18099 bị hạ cấp do quyền/chiếm dụng, vẫn có thể hoàn tất quét chủ động qua cổng UDP tạm thời.
      */
     fun scan(timeoutMs: Long = 700L): List<PeerInfo> {
+        MdnsDiscovery.refresh()
         val waitMs = timeoutMs.coerceIn(100L, 3000L)
         val discoverBytes = encodeDiscoverPacket()
         val selfBytes = try { buildSelfPacket() } catch (_: Exception) { null }

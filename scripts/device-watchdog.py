@@ -141,7 +141,12 @@ class Watchdog:
                 self.adb_call("shell", "settings", "put", "secure", "accessibility_enabled", "1")
                 actions.append("restore_accessibility")
         if not state.process or not state.service:
-            response = self.adb_call("shell", "am", "start", "-n", self.package + "/com.studyontv.tv.MainActivity")
+            # Truyền watchdog_revive=true để MainActivity chỉ khôi phục GateService và ẩn lại xuống nền (#207)
+            response = self.adb_call(
+                "shell", "am", "start",
+                "-n", self.package + "/com.studyontv.tv.MainActivity",
+                "--ez", "watchdog_revive", "true",
+            )
             if re.search(r"(?:Error:|Permission Denial|Exception)", response, re.I):
                 raise AdbError("System rejected the recovery activity")
             actions.append("start_application")

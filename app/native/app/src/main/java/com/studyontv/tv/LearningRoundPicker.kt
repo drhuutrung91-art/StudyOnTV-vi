@@ -140,9 +140,11 @@ internal fun effectiveSubjects(config: JSONObject, round: JSONObject): List<Stri
     return if (specific.isNotEmpty()) listOf(specific) else scopeValues(config, "quizSubjects")
 }
 
-internal fun effectiveBanks(config: JSONObject, round: JSONObject): List<String> {
-    val specific = round.optString("bankFilter").trim()
-    return if (specific.isNotEmpty()) listOf(specific) else scopeValues(config, "quizBanks")
+internal fun LearningEngine.effectiveBanks(config: JSONObject, requestedBank: String): List<String> {
+    if (requestedBank.isNotEmpty()) return listOf(requestedBank)
+    val selected = scopeValues(config, "quizBanks")
+    // Trang cài đặt chỉ hiển thị bộ đề còn câu hỏi; nếu tất cả bộ đề đã chọn đều bị xóa sạch thì tự mở về toàn bộ kho đề (#217)
+    return if (store.hasQuestionsInBanks(selected)) selected else emptyList()
 }
 
 internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean = false) {
@@ -151,7 +153,7 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
     val hasExplicitSubject = round.optString("subjectFilter").trim().isNotEmpty()
     val levels = scopeValues(config, "quizLevels")
     val selectedLevel = round.optString("level")
-    val banks = effectiveBanks(config, round)
+    val banks = effectiveBanks(config, round.optString("bankFilter").trim())
     val gradeSubjects = LocalStore.parseGradeSubjects(config.optJSONObject("gradeSubjects"))
     val focus = round.optString("focus")
     val spaced = config.optBoolean("spacedRepetitionEnabled") || focus == "due"
@@ -178,12 +180,15 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
     if (afterWrong) {
         val seen = scopeValues(round, "presentedIds").toMutableSet()
         if (last != null) seen.add(last)
-        fun random(excluded: Set<String>) = store.pickQuestion(
+        // Đổi câu sau khi làm sai vẫn tuân thủ thứ tự ưu tiên của phụ huynh (như ưu tiên câu mới), đồng thời loại trừ các câu vừa xuất hiện
+        fun nextAfterWrong(excluded: Set<String>) = store.pickQuestion(
             subjects = subjects, levels = levels, selectedLevel = selectedLevel, banks = banks,
+            spaced = spaced, spacedWrongOnly = spacedWrongOnly,
+            wrongFirst = wrongFirst, coverageFirst = coverageFirst, newFirst = newFirst,
             gradeSubjects = gradeSubjects, explicitSubjectFilter = hasExplicitSubject, excludeIds = excluded
         )
-        val unseen = random(seen)
-        val question = unseen ?: random(setOfNotNull(last)) ?: random(emptySet())
+        val unseen = nextAfterWrong(seen)
+        val question = unseen ?: nextAfterWrong(setOfNotNull(last)) ?: nextAfterWrong(emptySet())
         if (question != null) {
             // Sau khi duyệt hết phạm vi thì bắt đầu lượt duyệt tiếp theo; vẫn giữ lại câu vừa trả lời sai để tránh vòng mới ra liên tiếp cùng một câu.
             if (unseen == null) round.put("presentedIds", JSONArray(listOfNotNull(last)))
@@ -228,7 +233,8 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
     fun query(exclude: String?, onlyWrong: Boolean = false, missedOnly: Boolean = false): JSONObject? =
         store.pickQuestion(
             subjects = subjects, levels = levels, selectedLevel = selectedLevel, banks = banks,
-            spaced = spaced, wrongFirst = wrongFirst, coverageFirst = coverageFirst, newFirst = newFirst,
+            spaced = spaced, spacedWrongOnly = spacedWrongOnly,
+            wrongFirst = wrongFirst, coverageFirst = coverageFirst, newFirst = newFirst,
             excludeId = exclude, onlyWrong = onlyWrong, missedOnly = missedOnly,
             gradeSubjects = gradeSubjects, explicitSubjectFilter = hasExplicitSubject
         )
@@ -236,10 +242,10 @@ internal fun LearningEngine.nextQuestion(round: JSONObject, afterWrong: Boolean 
     val question = queuedQuestion ?: when {
         focus == "wrong" -> query(last, onlyWrong = true) ?: query(null, onlyWrong = true)
             ?: query(last) ?: query(null)
+        focus == "due" && spacedWrongOnly -> query(last, missedOnly = true) ?: query(null, missedOnly = true)
+            ?: query(last) ?: query(null)
         wrongFirst && extraStage -> query(last, onlyWrong = true)
             ?: (if (spaced && spacedWrongOnly) query(last, missedOnly = true) else null)
-            ?: query(last) ?: query(null)
-        spaced && spacedWrongOnly -> query(last, missedOnly = true) ?: query(null, missedOnly = true)
             ?: query(last) ?: query(null)
         else -> query(last) ?: query(null)
     } ?: throw IllegalArgumentException(

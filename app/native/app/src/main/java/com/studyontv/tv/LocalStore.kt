@@ -197,9 +197,9 @@ class LocalStore(
         coverageFirst: Boolean = false, newFirst: Boolean = false, excludeId: String? = null,
         onlyWrong: Boolean = false, missedOnly: Boolean = false, child: String = activeChild(),
         gradeSubjects: Map<String, List<String>> = emptyMap(), explicitSubjectFilter: Boolean = false,
-        excludeIds: Set<String> = emptySet()
+        excludeIds: Set<String> = emptySet(), spacedWrongOnly: Boolean = false
     ): JSONObject? = pickQuestionImpl(
-        subjects, levels, selectedLevel, banks, spaced, wrongFirst, coverageFirst, newFirst,
+        subjects, levels, selectedLevel, banks, spaced, spacedWrongOnly, wrongFirst, coverageFirst, newFirst,
         excludeId, onlyWrong, missedOnly, child, gradeSubjects, explicitSubjectFilter, excludeIds
     )
 
@@ -209,9 +209,10 @@ class LocalStore(
         wrongFirst: Boolean = false, coverageFirst: Boolean = false, newFirst: Boolean = false,
         excludeId: String? = null, onlyWrong: Boolean = false, missedOnly: Boolean = false,
         child: String = activeChild(), gradeSubjects: Map<String, List<String>> = emptyMap(),
-        explicitSubjectFilter: Boolean = false, excludeIds: Set<String> = emptySet()
+        explicitSubjectFilter: Boolean = false, excludeIds: Set<String> = emptySet(),
+        spacedWrongOnly: Boolean = false
     ): JSONArray = pickDeckImpl(
-        count, subjects, levels, selectedLevel, banks, spaced, wrongFirst, coverageFirst, newFirst,
+        count, subjects, levels, selectedLevel, banks, spaced, spacedWrongOnly, wrongFirst, coverageFirst, newFirst,
         excludeId, onlyWrong, missedOnly, child, gradeSubjects, explicitSubjectFilter, excludeIds
     )
 
@@ -248,11 +249,12 @@ class LocalStore(
 
     fun questionPage(
         subject: String? = null, level: String? = null, bank: String? = null, search: String? = null,
-        type: String? = null, difficulty: Int? = null, wrongOnly: Boolean = false, enabledOnly: Boolean = true,
+        type: String? = null, difficulty: Int? = null, answerStatus: QuestionAnswerStatus = QuestionAnswerStatus.ALL,
+        enabledOnly: Boolean = true,
         sortBy: String = "newest", limit: Int = 50, offset: Int = 0, inlineMedia: Boolean = false,
         child: String = activeChild()
     ): JSONObject = questionPageImpl(
-        subject, level, bank, search, type, difficulty, wrongOnly, enabledOnly, sortBy, limit, offset, inlineMedia, child
+        subject, level, bank, search, type, difficulty, answerStatus, enabledOnly, sortBy, limit, offset, inlineMedia, child
     )
 
     fun questionMeta(child: String = activeChild()): JSONObject = questionMetaImpl(child)

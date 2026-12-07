@@ -57,6 +57,14 @@ class ApkInstallerTest {
     }
 
     @Test
+    fun android9AndBelowUseSessionInstallWithoutStoragePermission() {
+        assertTrue(ApkInstaller.usesSessionInstall(21))
+        assertTrue(ApkInstaller.usesSessionInstall(28))
+        assertFalse(ApkInstaller.usesSessionInstall(29))
+        assertFalse(ApkInstaller.usesSessionInstall(34))
+    }
+
+    @Test
     fun packageMismatchErrorExplainsDebugVsReleaseAndCrossFlavor() {
         assertNull(ApkInstaller.packageMismatchError("com.studyontv.mobile", "com.studyontv.mobile"))
         val debugToRelease = ApkInstaller.packageMismatchError("com.studyontv.mobile.debug", "com.studyontv.mobile")

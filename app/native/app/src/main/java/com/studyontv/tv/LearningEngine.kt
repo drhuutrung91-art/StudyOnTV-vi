@@ -182,9 +182,21 @@ class LearningEngine(
 
     @Synchronized fun flushUsage() = flushUsageImpl()
 
-    @Synchronized fun deleteQuestions(ids: List<String>): Int = deleteQuestionsImpl(ids)
+    @Synchronized
+    fun deleteQuestions(ids: List<String>, expectedChild: String? = null): Int {
+        requireActiveChild(expectedChild)
+        return deleteQuestionsImpl(ids)
+    }
 
-    @Synchronized fun setQuestionsEnabled(ids: List<String>, enabled: Boolean): Int = setQuestionsEnabledImpl(ids, enabled)
+    @Synchronized
+    fun setQuestionsEnabled(ids: List<String>, enabled: Boolean, expectedChild: String? = null): Int {
+        requireActiveChild(expectedChild)
+        return setQuestionsEnabledImpl(ids, enabled)
+    }
+
+    private fun requireActiveChild(expectedChild: String?) {
+        require(expectedChild == null || expectedChild == store.activeChild()) { "Hồ sơ trẻ đang sử dụng đã thay đổi, vui lòng lọc lại câu hỏi" }
+    }
 
     @Synchronized fun onExternalQuestionsRemoved(ids: Set<String>): Boolean = onExternalQuestionsRemovedImpl(ids)
 

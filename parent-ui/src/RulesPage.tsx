@@ -23,6 +23,7 @@ import {
 import ScopeRulesTab from './components/rules/ScopeRulesTab';
 import TaskRulesTab from './components/rules/TaskRulesTab';
 import TimeRulesTab from './components/rules/TimeRulesTab';
+import { useViewPref } from '@/lib/view-prefs';
 import { normalizeRules, ruleSchema, type Rules } from './schema';
 
 export { Choice, Panel, Row };
@@ -32,7 +33,12 @@ export default function RulesPage({ state, sessionId }: { state: any; sessionId:
   const form = useForm<Rules>({ resolver: zodResolver(ruleSchema), defaultValues: initial });
   const c = form.watch();
   const client = useQueryClient();
-  const [tab, setTab] = useState<'task' | 'time' | 'scope' | 'more'>('task');
+  const [tab, setTab] = useViewPref<'task' | 'time' | 'scope' | 'more'>(
+    'rules.tab',
+    'task',
+    (v): v is 'task' | 'time' | 'scope' | 'more' =>
+      v === 'task' || v === 'time' || v === 'scope' || v === 'more',
+  );
   const [gradeSubjectMode, setGradeSubjectMode] = useState(
     () => Object.keys(initial.gradeSubjects || {}).length > 0,
   );

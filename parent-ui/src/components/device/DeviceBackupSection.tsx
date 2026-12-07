@@ -4,6 +4,7 @@ import { ArchiveRestore, Download, HardDriveDownload, LoaderCircle, Upload } fro
 import { toast } from 'sonner';
 import { api } from '@/api';
 import { readFileText } from '@/document-import';
+import { browserFileDropAvailable, singleFileDrop } from '@/file-drop';
 import { download } from '@/components/bank/shared';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -22,6 +23,7 @@ export default function DeviceBackupSection() {
   const client = useQueryClient();
   const [includeQuestions, setIncludeQuestions] = useState(true);
   const [exportingBackup, setExportingBackup] = useState(false);
+  const [readingBackup, setReadingBackup] = useState(false);
   const backupFileRef = useRef<HTMLInputElement>(null);
   const [pendingBackup, setPendingBackup] = useState<{ fileName: string; data: any } | null>(null);
   const [restoreMode, setRestoreMode] = useState<'replace' | 'merge'>('replace');
@@ -47,10 +49,9 @@ export default function DeviceBackupSection() {
     }
   }
 
-  async function handlePickBackupFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (backupFileRef.current) backupFileRef.current.value = '';
-    if (!file) return;
+  async function readBackupFile(file: File) {
+    if (backupBusy) return;
+    setReadingBackup(true);
     try {
       const text = (await readFileText(file)).replace(/^\uFEFF/, '').trim();
       const parsed = JSON.parse(text);
@@ -61,6 +62,8 @@ export default function DeviceBackupSection() {
       setPendingBackup({ fileName: file.name, data: parsed });
     } catch (error: any) {
       toast.error(error?.message ? `Đọc bản sao lưu thất bại: ${error.message}` : 'Tệp sao lưu không phải JSON hợp lệ');
+    } finally {
+      setReadingBackup(false);
     }
   }
 
@@ -93,6 +96,8 @@ export default function DeviceBackupSection() {
     },
     onError: (error: any) => toast.error(error?.message || 'Khôi phục bản sao lưu thất bại'),
   });
+  const backupBusy = readingBackup || !!pendingBackup || restoreBackup.isPending;
+  const canDrop = browserFileDropAvailable();
 
   return (
     <>
@@ -128,23 +133,33 @@ export default function DeviceBackupSection() {
           description="Chọn tệp JSON sao lưu, hỗ trợ ghi đè hoặc gộp vào dữ liệu hiện có."
           wideControl
         >
-          <input
-            ref={backupFileRef}
-            type="file"
-            accept=".json,application/json,text/plain"
-            tabIndex={-1}
-            className="sr-only"
-            onChange={handlePickBackupFile}
-          />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={restoreBackup.isPending}
-            onClick={() => backupFileRef.current?.click()}
+          <div
+            className="flex flex-wrap items-center justify-end gap-2 rounded-md data-[file-drag]:bg-accent"
+            {...(canDrop ? singleFileDrop(readBackupFile, backupBusy) : {})}
           >
-            <Upload />
-            Chọn tệp sao lưu
-          </Button>
+            <input
+              ref={backupFileRef}
+              type="file"
+              accept=".json,application/json,text/plain"
+              tabIndex={-1}
+              className="sr-only"
+              onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                if (file) void readBackupFile(file);
+              }}
+            />
+            {canDrop && <span className="hidden text-xs text-muted-foreground can-hover:inline">Cũng có thể kéo thả tệp sao lưu vào đây</span>}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={backupBusy}
+              onClick={() => backupFileRef.current?.click()}
+            >
+              {readingBackup ? <LoaderCircle className="animate-spin" /> : <Upload />}
+              {readingBackup ? 'Đang đọc…' : 'Chọn tệp sao lưu'}
+            </Button>
+          </div>
         </SettingItem>
       </SettingsCard>
 

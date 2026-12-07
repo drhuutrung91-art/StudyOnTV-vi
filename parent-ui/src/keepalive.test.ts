@@ -51,6 +51,20 @@ assert.match(tvNoA11yCheck?.detail||'',/có thể bỏ qua/);
 assert.equal(keepAliveSummary(tvNoA11y).level,'unknown');
 assert.equal(keepAliveChecks({...broken,flavor:'tv'}).find(item=>item.id==='accessibility')?.level,'unknown');
 
+// #222 / #219: Khi Trợ năng ngắt trên TV, hiển thị trạng thái tự phục hồi
+assert.equal(keepAliveChecks(healthy).some(item=>item.id==='guard'),false);
+const tvNoA11yNoWss:any={...tvNoA11y,keepalive:{...tvNoA11y.keepalive,writeSecureSettings:false}};
+const guardItem=keepAliveChecks(tvNoA11yNoWss).find(item=>item.id==='guard');
+assert.equal(guardItem?.level,'unknown');
+assert.match(guardItem?.detail||'',/WRITE_SECURE_SETTINGS/);
+const tvNoA11yWss:any={...tvNoA11y,keepalive:{...tvNoA11y.keepalive,writeSecureSettings:true}};
+assert.equal(keepAliveChecks(tvNoA11yWss).find(item=>item.id==='guard')?.level,'ok');
+const tvNoA11yWssDenied:any={...tvNoA11y,keepalive:{...tvNoA11y.keepalive,writeSecureSettings:true,writeSecureSettingsDenied:true}};
+const guardDenied=keepAliveChecks(tvNoA11yWssDenied).find(item=>item.id==='guard');
+assert.equal(guardDenied?.level,'warn');
+assert.match(guardDenied?.detail||'',/từ chối ghi/);
+assert.equal(keepAliveChecks(broken).some(item=>item.id==='guard'),false);
+
 const stale:any={...healthy,monitor:{...healthy.monitor,lastTickSeconds:42}};
 assert.match(keepAliveChecks(stale).find(item=>item.id==='service')?.detail||'',/42/);
 assert.equal(keepAliveSummary(stale).level,'warn');

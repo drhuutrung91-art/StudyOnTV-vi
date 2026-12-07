@@ -139,10 +139,31 @@ private fun GateService.applyMonitorSnapshot(snapshot: GateMonitorSnapshot, awak
     val monitoring = canOverlay || WatchAccessibilityService.connected || Foreground.hasUsageAccess(this)
     // #17 hạng mục phụ: khi máy mới cài chưa có quyền giám sát nào, không thể im lặng bỏ qua (liên tục 5 phút mới nhắc một lần)
     trackCapabilityImpl(monitoring, now)
-    // Khi Activity của chính ứng dụng (trang học tập / cài đặt phụ huynh / trang hướng dẫn) đang ở foreground thì không đếm giờ và không chặn.
-    val ownForeground = Foreground.hasResumedActivity()
+    // Khi Activity của chính ứng dụng (trang học tập / cài đặt phụ huynh / trang hướng dẫn) đang ở foreground thì không đếm giờ và không chặn;
+    // nhưng trên điện thoại/máy tính bảng nếu phát hiện cửa sổ PiP hoặc cửa sổ nổi tự do của bên thứ ba (TikTok/YouTube...) đang nổi trên trang học hoặc màn hình chính thì vẫn tính giờ và chặn bằng lớp phủ Trợ năng.
+    val rawOwnForeground = Foreground.hasResumedActivity()
     whitelistNow = WatchWhitelist.of(config)
-    val pkg = Foreground.current(this, whitelistNow)
+    val rawPkg = Foreground.current(this, whitelistNow)
+    val rawMobileHome = !rawOwnForeground && rawPkg != null && !DeviceBridge.isTv(this) &&
+        (rawPkg == launcherPackage() || Foreground.isLauncher(rawPkg)) && !launcherPlaying(rawPkg)
+    val floatingPkg = if (!DeviceBridge.isTv(this) && awake && WatchAccessibilityService.connected) {
+        val anchorPkg = when {
+            rawOwnForeground && Foreground.learningActivity() != null -> packageName
+            rawMobileHome -> rawPkg
+            else -> null
+        }
+        anchorPkg?.let { anchor ->
+            WatchAccessibilityService.floatingExternalPackage(this, anchor) { candidate ->
+                Foreground.isTransient(candidate) ||
+                    Foreground.isInputMethod(this, candidate) ||
+                    SystemSettingsGuard.isVendorSecurityCenter(candidate) ||
+                    exempt(candidate, includeLauncher = true)
+            }
+        }
+    } else null
+    val floatingCoexist = floatingPkg != null
+    val ownForeground = rawOwnForeground && !floatingCoexist
+    val pkg = floatingPkg ?: rawPkg
     foregroundPackage = pkg
     ownActivityForeground = ownForeground
     monitoringNow = monitoring
@@ -197,10 +218,10 @@ private fun GateService.applyMonitorSnapshot(snapshot: GateMonitorSnapshot, awak
     }
     // #162: bộ lọc phím trợ năng chỉ bật khi trang học tập thực sự cần chặn phím Home / Đa nhiệm, tránh ảnh hưởng thanh âm lượng hệ thống của hãng
     try { WatchAccessibilityService.setHomeFilter(LearningNavigation.shouldBlockHome()) } catch (_: Exception) { }
-    val diagnostic = "reason=$gateReason free=$free awake=$awake screen=$screenOn inter=$interactive lock=$locked disp=$dispOn monitoring=$monitoring own=$ownForeground pkg=$pkg cls=${pkg?.let { Foreground.currentClass(it) }} active=$active gate=${GateService.hasGate()} overlay=$canOverlay mute=${MediaPause.active} failures=$gateFailures"
+    val diagnostic = "reason=$gateReason free=$free awake=$awake screen=$screenOn inter=$interactive lock=$locked disp=$dispOn monitoring=$monitoring own=$ownForeground pkg=$pkg cls=${pkg?.let { Foreground.currentClass(it) }} active=$active gate=${GateService.hasGate()} overlay=$canOverlay mute=${MediaPause.active} failures=$gateFailures${if (floatingCoexist) " float=true" else ""}"
     if (diagnostic != lastDiag) { lastDiag = diagnostic; Diag.info("Gate", diagnostic) }
     val state = GateTickState(now, free, awake, screenOn, monitoring, canOverlay, ownForeground, pkg,
-        gateExpectedNow, gateReason, settingsBlocked, active, protecting)
+        gateExpectedNow, gateReason, settingsBlocked, active, protecting, floatingCoexist)
     ensureGateVisibleImpl(state, config)
     // #110: việc tắt tiếng phải được bảo chứng bởi "thực sự đã bật lên màn hình" -- sau khi bật thất bại hoặc bị thu gọn phải lập tức bỏ tắt tiếng
     if (MediaPause.active && !muteBackedByVisibleGateImpl()) releaseMuteWithoutGateImpl("foreground")
@@ -274,7 +295,7 @@ internal fun GateService.ensureGateVisibleImpl(state: GateTickState, config: JSO
         lastGateError = ""
         lastGateErrorAt = -1L
     }
-    if (Foreground.learningActivity() != null) {
+    if (Foreground.learningActivity() != null && !state.floatingCoexist) {
         if (gateFailures > 0) Diag.info("Gate", "gate đã hiển thị bằng trang học toàn màn hình, đặt lại $gateFailures lần thất bại")
         gateFailures = 0
         lastGateError = ""
@@ -288,7 +309,7 @@ internal fun GateService.ensureGateVisibleImpl(state: GateTickState, config: JSO
     }
     val shouldShow = (protecting || settingsBlocked) && gateReason.isNotEmpty()
     val forcedFullscreen = config.optBoolean("forceFullscreenGate", false)
-    val preferFullscreen = GatePresentation.preferFullscreen(
+    val preferFullscreen = !state.floatingCoexist && GatePresentation.preferFullscreen(
         forcedFullscreen, OverlayAccess.probeOnly(this), MediaPause.lastPauseHadAudio)
     when (GatePresentation.fullscreenDecision(preferFullscreen, shouldShow, now, lastGate, lastFullscreenAt)) {
         GatePresentation.FullscreenDecision.WAIT_COOLDOWN -> return
@@ -306,9 +327,11 @@ internal fun GateService.ensureGateVisibleImpl(state: GateTickState, config: JSO
     val delay = if (gateFailures > 0) GatePresentation.failureRetryDelayMs(gateFailures) else GatePresentation.VISIBLE_RETRY_MS
     if (now - lastGate <= delay) return
     lastGate = now
-    // Đầu thu cũ SDK < 26 dùng WebView nổi dễ bị màn hình đen nên ưu tiên Activity toàn màn hình; các máy còn lại theo thứ tự lớp phủ trợ năng -> WebView nổi
+    // Đầu thu cũ SDK < 26 dùng WebView nổi dễ bị màn hình đen nên ưu tiên Activity toàn màn hình; các máy còn lại theo thứ tự lớp phủ trợ năng -> WebView nổi.
+    // Khi trang học ở lớp dưới và phát hiện cửa sổ nổi/PiP bên thứ ba cùng hiện, chỉ dùng lớp phủ Trợ năng tầng cao nhất để tránh xung đột với setHideOverlayWindows.
     val shown = try {
         if (Build.VERSION.SDK_INT < 26) false
+        else if (state.floatingCoexist && Foreground.learningActivity() != null) WatchAccessibilityService.showGate(gateReason)
         else if (canOverlay) WatchAccessibilityService.showGate(gateReason) || overlay.show(gateReason)
         else WatchAccessibilityService.showGate(gateReason)
     } catch (e: Exception) {
@@ -326,11 +349,11 @@ internal fun GateService.ensureGateVisibleImpl(state: GateTickState, config: JSO
         overlayError = overlay.lastError.ifEmpty { "kind=${overlay.lastErrorKind}" },
         api = Build.VERSION.SDK_INT)
     Diag.warn("Gate", "cannot show gate attempt=$gateFailures reason=$gateReason retry=${GatePresentation.failureRetryDelayMs(gateFailures)}ms $lastGateError")
-    if (MediaPause.active) {
+    if (MediaPause.active && Foreground.learningActivity() == null) {
         Diag.warn("Audio", "gate not shown → release mute (owners=${MediaPause.ownerCount})")
         MediaPause.releaseAll(this)
     }
-    fallbackToActivityImpl(now, gateReason)
+    if (Foreground.learningActivity() == null) fallbackToActivityImpl(now, gateReason)
 }
 
 /** Chủ động chuyển sang trang học tập toàn màn hình để hiển thị Gate (#122 Hisense VIDAA). */

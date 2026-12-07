@@ -90,17 +90,86 @@ class UpdaterTest {
     }
 
     @Test
-    fun installingStateAutoConvergesToIdleAfterTtl() {
+    fun installingStateAutoConvergesToRetryableErrorAfterTtl() {
         val t0 = 2_000_000L
         Updater.updateInstallState("installing", 100, "Vui lòng xác nhận cài đặt trên màn hình thiết bị", "0.5.5", nowMs = t0)
         // Before TTL (60s): remains installing
         assertEquals("installing", Updater.currentInstallSnapshot(t0 + Updater.INSTALLING_TTL_MS - 1L).state)
-        // At/after TTL: automatically converges back to idle so Web UI stops polling and unlocks button
+        // At/after TTL: converts to visible, retryable error so parent panel doesn't silently hide outcome
         val expired = Updater.currentInstallSnapshot(t0 + Updater.INSTALLING_TTL_MS)
-        assertEquals("idle", expired.state)
-        assertEquals(0, expired.progress)
-        assertEquals("", expired.message)
+        assertEquals("error", expired.state)
+        assertEquals(100, expired.progress)
+        assertTrue(expired.message.contains("Thử lại cập nhật"))
         assertTrue(Updater.tryBeginInstall("0.5.5", nowMs = t0 + Updater.INSTALLING_TTL_MS + 1L))
+    }
+
+    @Test
+    fun restoredInstallingSnapshotRespectsHandoffGraceAndWaitingUserConfirmWindow() {
+        val t0 = 5_000_000L
+        val installing = Updater.InstallSnapshot(
+            state = "installing",
+            progress = 100,
+            message = "Vui lòng xác nhận cài đặt trên màn hình thiết bị",
+            version = "0.6.2",
+            updatedAtMs = t0
+        )
+
+        val withinGrace = InstallStateStore.reconcile(installing, "0.5.20", t0 + 10_000L)
+        assertEquals("installing", withinGrace?.state)
+        assertEquals("0.6.2", withinGrace?.version)
+        assertEquals(t0, withinGrace?.updatedAtMs)
+
+        val waiting = installing.copy(waitingUser = true)
+        val restoredWaiting = InstallStateStore.reconcile(waiting, "0.5.20", t0 + Updater.CONFIRM_TTL_MS - 1_000L)
+        assertEquals("installing", restoredWaiting?.state)
+        assertTrue(restoredWaiting?.waitingUser == true)
+        assertTrue(restoredWaiting!!.message.contains("Tiếp tục cập nhật"))
+
+        val restoredBySession = InstallStateStore.reconcile(
+            installing,
+            "0.5.20",
+            t0 + Updater.HANDOFF_RESTORE_GRACE_MS + 60_000L,
+            hasActiveSession = true
+        )
+        assertEquals("installing", restoredBySession?.state)
+        assertTrue(restoredBySession?.waitingUser == true)
+
+        val expiredGrace = InstallStateStore.reconcile(installing, "0.5.20", t0 + Updater.HANDOFF_RESTORE_GRACE_MS + 1_000L)
+        assertEquals("error", expiredGrace?.state)
+        assertEquals("0.6.2", expiredGrace?.version)
+        assertTrue(expiredGrace!!.message.contains("chưa hoàn tất"))
+        assertTrue(expiredGrace.message.contains("0.6.2"))
+
+        val expiredConfirm = InstallStateStore.reconcile(waiting, "0.5.20", t0 + Updater.CONFIRM_TTL_MS + 1_000L)
+        assertEquals("error", expiredConfirm?.state)
+        assertFalse(expiredConfirm?.waitingUser == true)
+
+        assertNull(InstallStateStore.reconcile(installing, "0.6.2", t0 + 10_000L))
+        assertNull(InstallStateStore.reconcile(waiting, "0.6.3", t0 + 10_000L))
+
+        val failed = installing.copy(state = "error", message = "Cài đặt đã bị hủy")
+        assertEquals(failed, InstallStateStore.reconcile(failed, "0.5.20", t0 + 10_000L))
+        assertNull(InstallStateStore.reconcile(failed, "0.6.2", t0 + 10_000L))
+
+        assertNull(InstallStateStore.reconcile(Updater.InstallSnapshot(), "0.5.20", t0))
+        assertNull(InstallStateStore.reconcile(installing.copy(state = "downloading"), "0.5.20", t0))
+    }
+
+    @Test
+    fun waitingUserBlocksDuplicateInstallSessionsAndWorksFromIdle() {
+        val t0 = 6_000_000L
+        Updater.resetInstallState()
+        Updater.onInstallPendingUserAction(nowMs = t0, version = "0.6.3")
+        val snap = Updater.currentInstallSnapshot(t0 + 1_000L)
+        assertEquals("installing", snap.state)
+        assertTrue(snap.waitingUser)
+        assertEquals("0.6.3", snap.version)
+
+        assertFalse(Updater.tryBeginInstall("0.6.3", nowMs = t0 + Updater.INSTALLING_RETRY_COOLDOWN_MS + 5_000L))
+        assertFalse(Updater.tryBeginInstall("0.6.3", nowMs = t0 + Updater.CONFIRM_TTL_MS - 1L))
+        val expired = Updater.currentInstallSnapshot(t0 + Updater.CONFIRM_TTL_MS)
+        assertEquals("error", expired.state)
+        assertTrue(Updater.tryBeginInstall("0.6.3", nowMs = t0 + Updater.CONFIRM_TTL_MS + 1L))
     }
 
     @Test

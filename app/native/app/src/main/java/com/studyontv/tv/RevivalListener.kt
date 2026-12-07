@@ -55,6 +55,8 @@ class RevivalListener : NotificationListenerService() {
         super.onListenerConnected()
         connected = true
         log("connected")
+        // Khi tiến trình bị firmware buộc dừng và được NotificationListener kéo lên trước (#219), tranh thủ tự phục hồi Trợ năng + ADB
+        if (Prefs.onboarded(this)) GuardSync.healThrottled(this)
         startRecovery("listener connected")
     }
 
