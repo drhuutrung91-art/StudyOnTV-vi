@@ -2,7 +2,9 @@ package com.studyontv.tv
 
 import android.content.Context
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTrack
+import android.media.ToneGenerator
 import java.util.concurrent.Executors
 import kotlin.math.PI
 import kotlin.math.exp
@@ -10,8 +12,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Bộ tổng hợp âm thanh phản hồi tức thì (đúng / sai / chuỗi đúng liên tiếp) dùng AudioTrack PCM,
- * không cần tệp âm thanh ngoài và tự định tuyến qua [SpeechAudioPlayer.routeFor] để vẫn nghe rõ trên TV.
+ * Bộ tổng hợp âm thanh phản hồi tức thì (đúng / sai / chuỗi đúng liên tiếp) dùng AudioTrack MODE_STREAM
+ * tương thích Android TV (giống [SpeechAudioPlayer]), có dự phòng [ToneGenerator] nếu thiết bị từ chối AudioTrack.
  */
 object SoundEffects {
     internal const val SAMPLE_RATE = 24_000
@@ -38,18 +40,18 @@ object SoundEffects {
     private fun buildSamples(kind: String): ShortArray {
         val notes = when (kind) {
             "right" -> listOf(
-                Note(523.25, 0, 115, 0.42),   // C5
-                Note(659.25, 85, 175, 0.48)   // E5
+                Note(523.25, 0, 125, 0.55),   // C5
+                Note(659.25, 90, 200, 0.62)   // E5
             )
             "streak" -> listOf(
-                Note(523.25, 0, 95, 0.36),    // C5
-                Note(659.25, 75, 95, 0.38),   // E5
-                Note(783.99, 150, 105, 0.40), // G5
-                Note(1046.50, 225, 210, 0.46) // C6
+                Note(523.25, 0, 100, 0.48),    // C5
+                Note(659.25, 80, 100, 0.52),   // E5
+                Note(783.99, 160, 115, 0.55),  // G5
+                Note(1046.50, 240, 230, 0.62)  // C6
             )
             else -> listOf(
-                Note(349.23, 0, 130, 0.36),   // F4 dịu nhẹ
-                Note(277.18, 110, 190, 0.34)  // C#4/Db4 xuống thấp nhẹ nhàng
+                Note(349.23, 0, 140, 0.48),    // F4 dịu nhẹ
+                Note(277.18, 115, 210, 0.45)   // C#4 xuống thấp nhẹ nhàng
             )
         }
         val totalMs = notes.maxOf { it.startMs + it.durationMs }
@@ -65,7 +67,7 @@ object SoundEffects {
                 val tSec = i.toDouble() / SAMPLE_RATE
                 val attack = if (i < attackSamples) i.toDouble() / attackSamples else 1.0
                 val progress = i.toDouble() / lenSamples
-                val decay = exp(-3.4 * progress)
+                val decay = exp(-3.2 * progress)
                 val tailFade = if (i > lenSamples - 120) (lenSamples - i).toDouble() / 120.0 else 1.0
                 val wave = 0.84 * sin(2.0 * PI * note.freqHz * tSec) +
                     0.16 * sin(2.0 * PI * (note.freqHz * 2.0) * tSec)
@@ -89,7 +91,9 @@ object SoundEffects {
         if (!enabled) return
         val base = synthesize(kind) ?: return
         worker.execute {
-            playPcm(ctx, base)
+            if (!playPcmStream(ctx, base)) {
+                playFallbackTone(kind)
+            }
         }
     }
 
@@ -104,17 +108,19 @@ object SoundEffects {
         }
     }
 
-    private fun playPcm(context: Context, base: ShortArray) {
+    private fun playPcmStream(context: Context, base: ShortArray): Boolean {
         stopActive()
         val route = SpeechAudioPlayer.routeFor(context)
-        val scaled = if (route.gain < 0.999f) {
-            ShortArray(base.size) { i -> (base[i] * route.gain).roundToInt().toShort() }
-        } else {
-            base
+        val silenceTail = (SAMPLE_RATE * 150) / 1000
+        val scaled = ShortArray(base.size + silenceTail) { i ->
+            if (i < base.size) {
+                if (route.gain < 0.999f) (base[i] * route.gain).roundToInt().toShort() else base[i]
+            } else 0
         }
-        val byteSize = scaled.size * 2
         var created: AudioTrack? = null
-        try {
+        return try {
+            val minBytes = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            val bufferBytes = maxOf(minBytes.coerceAtLeast(4096), 16 * 1024)
             val track = AudioTrack(
                 route.attributes,
                 AudioFormat.Builder()
@@ -122,29 +128,54 @@ object SoundEffects {
                     .setSampleRate(SAMPLE_RATE)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build(),
-                byteSize,
-                AudioTrack.MODE_STATIC,
-                android.media.AudioManager.AUDIO_SESSION_ID_GENERATE
+                bufferBytes,
+                AudioTrack.MODE_STREAM,
+                AudioManager.AUDIO_SESSION_ID_GENERATE
             )
             created = track
             if (track.state != AudioTrack.STATE_INITIALIZED) {
+                Diag.warn("SFX", "AudioTrack init failed state=${track.state}")
                 track.release()
-                return
+                return false
             }
-            track.write(scaled, 0, scaled.size)
             synchronized(trackLock) {
                 activeTrack = track
             }
             track.play()
-            val durationMs = (scaled.size * 1000L) / SAMPLE_RATE + 45L
+            var offset = 0
+            while (offset < scaled.size) {
+                val written = track.write(scaled, offset, minOf(4096, scaled.size - offset))
+                if (written <= 0) break
+                offset += written
+            }
+            val durationMs = (scaled.size * 1000L) / SAMPLE_RATE + 40L
             Thread.sleep(durationMs)
-        } catch (_: Throwable) {
+            true
+        } catch (e: Throwable) {
+            Diag.warn("SFX", "AudioTrack play failed: ${e.javaClass.simpleName}: ${e.message}")
+            false
         } finally {
             synchronized(trackLock) {
                 if (activeTrack === created) activeTrack = null
             }
             try { created?.stop() } catch (_: Throwable) { }
             try { created?.release() } catch (_: Throwable) { }
+        }
+    }
+
+    private fun playFallbackTone(kind: String) {
+        var tg: ToneGenerator? = null
+        try {
+            tg = ToneGenerator(AudioManager.STREAM_MUSIC, 85)
+            val tone = when (kind.trim().lowercase()) {
+                "wrong", "incorrect" -> ToneGenerator.TONE_PROP_NACK
+                else -> ToneGenerator.TONE_PROP_ACK
+            }
+            tg.startTone(tone, 220)
+            Thread.sleep(240)
+        } catch (_: Throwable) {
+        } finally {
+            try { tg?.release() } catch (_: Throwable) { }
         }
     }
 }
